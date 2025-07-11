@@ -24,6 +24,7 @@ const DataContext = createContext<DataContextType | undefined>(undefined);
 export const useData = () => {
   const context = useContext(DataContext);
   if (!context) {
+    console.error('useData must be used within a DataProvider. Current context:', context);
     throw new Error('useData must be used within a DataProvider');
   }
   return context;

@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { DataProvider } from "./contexts/DataContext";
 import { Layout } from "./components/Layout";
+import ErrorBoundary from "./components/ErrorBoundary";
 import Dashboard from "./pages/Dashboard";
 import ImportData from "./pages/ImportData";
 import Search from "./pages/Search";
@@ -20,31 +21,33 @@ import NotFound from "./pages/NotFound";
 const queryClient = new QueryClient();
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <DataProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Layout>
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/import" element={<ImportData />} />
-              <Route path="/search" element={<Search />} />
-              <Route path="/data" element={<DataView />} />
-              <Route path="/messages" element={<Messages />} />
-              <Route path="/hygiene" element={<Hygiene />} />
-              <Route path="/dispatch" element={<Dispatch />} />
-              <Route path="/strategies" element={<Strategies />} />
-              <Route path="/reports" element={<Reports />} />
-              <Route path="/analytics" element={<Analytics />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Layout>
-        </BrowserRouter>
-      </DataProvider>
-    </TooltipProvider>
-  </QueryClientProvider>
+  <ErrorBoundary>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <DataProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Layout>
+              <Routes>
+                <Route path="/" element={<Dashboard />} />
+                <Route path="/import" element={<ImportData />} />
+                <Route path="/search" element={<Search />} />
+                <Route path="/data" element={<DataView />} />
+                <Route path="/messages" element={<Messages />} />
+                <Route path="/hygiene" element={<Hygiene />} />
+                <Route path="/dispatch" element={<Dispatch />} />
+                <Route path="/strategies" element={<Strategies />} />
+                <Route path="/reports" element={<Reports />} />
+                <Route path="/analytics" element={<Analytics />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Layout>
+          </BrowserRouter>
+        </DataProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
+  </ErrorBoundary>
 );
 
 export default App;
