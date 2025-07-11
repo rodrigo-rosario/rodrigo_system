@@ -8,14 +8,14 @@ export interface ImportData {
   contrato: string;
   vencimento: string;
   valor: number;
-  riscoTotal: number;
+  riscoTotal: number; // Nova coluna
   scoreWhatsapp: number;
   telefone: string;
   valorAtualizado: number;
-  valorAtualizadoRiscoTotal: number;
+  valorAtualizadoRiscoTotal: number; // Nova coluna
   cpfCnpjDisparo: string;
-  valorMenos30: number;
-  riscoTotalMenos30: number;
+  valorMenos30: number; // Nova coluna
+  riscoTotalMenos30: number; // Nova coluna
   blocklist?: string;
 }
 

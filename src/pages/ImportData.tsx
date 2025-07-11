@@ -467,14 +467,14 @@ export default function ImportData() {
 
   const downloadTemplate = () => {
     const headers = [
-      "Data Envio", "Atraso", "Cpf/Cnpj", "Cliente", "Contrato", "Vencimento", 
-      "Valor", "Risco Total", "Score Whatsapp", "Telefone", 
-      "Valor Atualizado", "Valor Atualizado Risco Total", 
-      "Cpf/Cnpj Disparo", "Valor -30%", "Risco Total -30%", "Blocklist"
+      "DATA DE ENVIO", "ATRASO", "CPF/CNPJ", "CLIENTE", "CONTRATO", "VENCIMENTO", 
+      "VALOR", "RISCO TOTAL", "SCORE WHATSAPP", "TELEFONE", 
+      "VALOR ATUALIZADO", "VALOR ATUALIZADO RISCO TOTAL", 
+      "CPF/CNPJ DISPARO", "VALOR -30%", "RISCO TOTAL -30%"
     ];
     
     const csvContent = headers.join(",") + "\n" + 
-      "2024-01-15,30,12345678901,João Silva,CNT001234,2024-01-15,1500.00,2000.00,3,11999887766,1650.00,2200.00,12345678901,1050.00,1400.00,não";
+      "45849,30,12345678901,João Silva,CNT001234,45750,1500.00,2000.00,3,11999887766,1650.00,2200.00,12345678901,1050.00,1400.00";
     
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");

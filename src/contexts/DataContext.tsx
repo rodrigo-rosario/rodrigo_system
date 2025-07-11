@@ -80,7 +80,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
           scoreWhatsapp: bestPhone.scoreWhatsapp,
           atraso: bestPhone.atraso,
           valorAtualizado: bestPhone.valorAtualizado,
-          dataEnvio: bestPhone.dataEnvio || new Date().toISOString(),
+          dataEnvio: bestPhone.dataEnvio,
           status: 'Enviado'
         };
 
