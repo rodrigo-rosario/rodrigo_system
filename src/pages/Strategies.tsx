@@ -11,20 +11,20 @@ import { Filter, Download, Play, Phone, Settings } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const availableFilters = [
-  { id: "atraso", label: "ATRASO", required: false },
-  { id: "cpfCnpj", label: "CPF/CNPJ", required: false },
-  { id: "cliente", label: "CLIENTE", required: false },
-  { id: "contrato", label: "CONTRATO", required: false },
-  { id: "vencimento", label: "VENCIMENTO", required: false },
-  { id: "valor", label: "VALOR", required: false },
-  { id: "riscoTotal", label: "RISCO TOTAL", required: false },
-  { id: "scoreWhatsapp", label: "SCORE WHATSAPP", required: false },
-  { id: "telefone", label: "TELEFONE", required: true },
-  { id: "valorAtualizado", label: "VALOR ATUALIZADO", required: false },
-  { id: "valorAtualizadoRiscoTotal", label: "VALOR ATUALIZADO RISCO TOTAL", required: false },
-  { id: "cpfCnpjDisparo", label: "CPF/CNPJ DISPARO", required: false },
-  { id: "valorMenos30", label: "VALOR -30%", required: false },
-  { id: "riscoTotalMenos30", label: "RISCO TOTAL -30%", required: false }
+  { id: "atraso", label: "Atraso", required: false },
+  { id: "cpfCnpj", label: "Cpf/Cnpj", required: false },
+  { id: "cliente", label: "Cliente", required: false },
+  { id: "contrato", label: "Contrato", required: false },
+  { id: "vencimento", label: "Vencimento", required: false },
+  { id: "valor", label: "Valor", required: false },
+  { id: "riscoTotal", label: "Risco Total", required: false },
+  { id: "scoreWhatsapp", label: "Score Whatsapp", required: false },
+  { id: "telefone", label: "Telefone", required: true },
+  { id: "valorAtualizado", label: "Valor Atualizado", required: false },
+  { id: "valorAtualizadoRiscoTotal", label: "Valor Atualizado Risco Total", required: false },
+  { id: "cpfCnpjDisparo", label: "Cpf/Cnpj Disparo", required: false },
+  { id: "valorMenos30", label: "Valor -30%", required: false },
+  { id: "riscoTotalMenos30", label: "Risco Total -30%", required: false }
 ];
 
 const Strategies = () => {
@@ -76,7 +76,7 @@ const Strategies = () => {
     if (!selectedFilters.includes("telefone")) {
       toast({
         title: "Erro",
-        description: "O campo TELEFONE é obrigatório",
+        description: "O campo Telefone é obrigatório",
         variant: "destructive"
       });
       return;

@@ -467,10 +467,10 @@ export default function ImportData() {
 
   const downloadTemplate = () => {
     const headers = [
-      "DATA ENVIO", "ATRASO", "CPF/CNPJ", "CLIENTE", "CONTRATO", "VENCIMENTO", 
-      "VALOR", "RISCO TOTAL", "SCORE WHATSAPP", "TELEFONE", 
-      "VALOR ATUALIZADO", "VALOR ATUALIZADO RISCO TOTAL", 
-      "CPF/CNPJ DISPARO", "VALOR -30%", "RISCO TOTAL -30%", "BLOCKLIST"
+      "Data Envio", "Atraso", "Cpf/Cnpj", "Cliente", "Contrato", "Vencimento", 
+      "Valor", "Risco Total", "Score Whatsapp", "Telefone", 
+      "Valor Atualizado", "Valor Atualizado Risco Total", 
+      "Cpf/Cnpj Disparo", "Valor -30%", "Risco Total -30%", "Blocklist"
     ];
     
     const csvContent = headers.join(",") + "\n" + 

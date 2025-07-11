@@ -48,14 +48,14 @@ export default function SearchSidebar() {
           Pesquisa Individual
         </CardTitle>
         <CardDescription>
-          Busque por CPF/CNPJ ou telefone
+          Busque por Cpf/Cnpj ou Telefone
         </CardDescription>
       </CardHeader>
       
       <CardContent className="space-y-4">
         <div className="flex gap-2">
           <Input
-            placeholder="Digite CPF/CNPJ ou telefone..."
+            placeholder="Digite Cpf/Cnpj ou Telefone..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
@@ -89,7 +89,7 @@ export default function SearchSidebar() {
                         <span>{result.telefone}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-muted-foreground">CPF/CNPJ:</span>
+                        <span className="text-muted-foreground">Cpf/Cnpj:</span>
                         <span>{result.cpfCnpj}</span>
                       </div>
                     </div>
