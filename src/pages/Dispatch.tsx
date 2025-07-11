@@ -7,33 +7,118 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Search, Filter, Download, Send } from "lucide-react";
+import { useData } from "@/contexts/DataContext";
 
-// Configuração de parâmetros por dia
-const dispatchConfig = {
-  "d1, d2, d7": ["Telefone", "Nome", "Vencimento"],
-  "d3, d5, d9-d12, d14-d20, d22, d26, d28": ["Telefone", "Nome"],
-  "d4, d6, d8": ["Telefone", "Nome", "Risco Total"],
-  "d13": ["Telefone", "CPF/CNPJ DISPARO", "Nome"],
-  "d24": ["Telefone", "Nome", "CPF/CNPJ DISPARO"],
-  "d30": ["Telefone", "Nome", "CPF/CNPJ DISPARO", "Valor"],
-  "d31-60": ["Telefone", "Nome"],
-  "d61-120": ["Telefone", "Nome", "CPF/CNPJ DISPARO", "Valor"]
-};
+// Configuração detalhada por dia individual
+const dispatchConfigByDay = [
+  { day: "d1", parameters: ["Telefone", "Nome", "Vencimento"] },
+  { day: "d2", parameters: ["Telefone", "Nome", "Vencimento"] },
+  { day: "d3", parameters: ["Telefone", "Nome"] },
+  { day: "d4", parameters: ["Telefone", "Nome", "Risco Total"] },
+  { day: "d5", parameters: ["Telefone", "Nome"] },
+  { day: "d6", parameters: ["Telefone", "Nome", "Risco Total"] },
+  { day: "d7", parameters: ["Telefone", "Nome", "Vencimento"] },
+  { day: "d8", parameters: ["Telefone", "Risco Total", "Nome"] },
+  { day: "d9", parameters: ["Telefone", "Nome"] },
+  { day: "d10", parameters: ["Telefone", "Nome"] },
+  { day: "d11", parameters: ["Telefone", "Nome"] },
+  { day: "d12", parameters: ["Telefone", "Nome"] },
+  { day: "d13", parameters: ["Telefone", "CPF/CNPJ DISPARO", "Nome"] },
+  { day: "d14", parameters: ["Telefone", "Nome"] },
+  { day: "d15", parameters: ["Telefone", "Nome"] },
+  { day: "d16", parameters: ["Telefone", "Nome"] },
+  { day: "d17", parameters: ["Telefone", "Nome"] },
+  { day: "d18", parameters: ["Telefone", "Nome"] },
+  { day: "d19", parameters: ["Telefone", "Nome"] },
+  { day: "d20", parameters: ["Telefone", "Nome"] },
+  { day: "d22", parameters: ["Telefone", "Nome"] },
+  { day: "d24", parameters: ["Telefone", "Nome", "CPF/CNPJ DISPARO"] },
+  { day: "d26", parameters: ["Telefone", "Nome"] },
+  { day: "d28", parameters: ["Telefone", "Nome"] },
+  { day: "d30", parameters: ["Telefone", "Nome", "CPF/CNPJ DISPARO", "Valor"] },
+  { day: "d31-60", parameters: ["Telefone", "Nome"] },
+  { day: "d61-120", parameters: ["Telefone", "Nome", "CPF/CNPJ DISPARO", "Valor"] },
+];
 
 const Dispatch = () => {
-  const [selectedDays, setSelectedDays] = useState<string[]>([]);
-  const [filterDelay, setFilterDelay] = useState("");
+  const { messagesSent } = useData();
   const [searchTerm, setSearchTerm] = useState("");
 
-  // Dados de exemplo
-  const dispatchData = [
-    { day: "d1", description: "Primeiro contato", parameters: ["Telefone", "Nome", "Vencimento"], count: 150 },
-    { day: "d2", description: "Segundo contato", parameters: ["Telefone", "Nome", "Vencimento"], count: 120 },
-    { day: "d3", description: "Terceiro contato", parameters: ["Telefone", "Nome"], count: 98 },
-    { day: "d7", description: "Uma semana", parameters: ["Telefone", "Nome", "Vencimento"], count: 85 },
-    { day: "d13", description: "Contato especial", parameters: ["Telefone", "CPF/CNPJ DISPARO", "Nome"], count: 65 },
-    { day: "d30", description: "Um mês", parameters: ["Telefone", "Nome", "CPF/CNPJ DISPARO", "Valor"], count: 45 },
-  ];
+  // Função para contar disparos por dia de atraso
+  const getDispatchCountByDay = (day: string): number => {
+    if (day.includes("-")) {
+      // Para faixas como d31-60, d61-120
+      const [start, end] = day.replace("d", "").split("-").map(Number);
+      return messagesSent.filter(msg => {
+        const atraso = parseInt(msg.atraso?.toString() || "0");
+        return atraso >= start && atraso <= end;
+      }).length;
+    } else {
+      // Para dias individuais como d1, d2, etc.
+      const dayNumber = parseInt(day.replace("d", ""));
+      return messagesSent.filter(msg => 
+        parseInt(msg.atraso?.toString() || "0") === dayNumber
+      ).length;
+    }
+  };
+
+  // Função para exportar CSV por dia
+  const exportCSVByDay = (day: string, parameters: string[]) => {
+    let filteredData;
+    
+    if (day.includes("-")) {
+      const [start, end] = day.replace("d", "").split("-").map(Number);
+      filteredData = messagesSent.filter(msg => {
+        const atraso = parseInt(msg.atraso?.toString() || "0");
+        return atraso >= start && atraso <= end;
+      });
+    } else {
+      const dayNumber = parseInt(day.replace("d", ""));
+      filteredData = messagesSent.filter(msg => 
+        parseInt(msg.atraso?.toString() || "0") === dayNumber
+      );
+    }
+
+    if (filteredData.length === 0) {
+      alert(`Nenhum dado encontrado para ${day}`);
+      return;
+    }
+
+    // Criar CSV com base nos parâmetros solicitados
+    const headers = parameters;
+    const csvContent = [
+      headers.join(","),
+      ...filteredData.map(msg => {
+        return parameters.map(param => {
+          switch (param) {
+            case "Telefone": return msg.telefone || "";
+            case "Nome": return msg.cliente || "";
+            case "Vencimento": return ""; // Adicionar campo vencimento quando disponível
+            case "Risco Total": return ""; // Adicionar campo risco total quando disponível
+            case "CPF/CNPJ DISPARO": return msg.cpfCnpjDisparo || "";
+            case "Valor": return msg.valorAtualizado || "";
+            default: return "";
+          }
+        }).join(",");
+      })
+    ].join("\n");
+
+    // Download do arquivo
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", `disparo_${day}.csv`);
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Filtrar dados de acordo com a busca
+  const filteredDispatchData = dispatchConfigByDay.filter(item =>
+    searchTerm === "" || item.day.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   const getParameterColor = (param: string) => {
     const colors = {
@@ -67,12 +152,12 @@ const Dispatch = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Filter className="w-5 h-5" />
-            Filtros de Configuração
+            Buscar Configuração
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
+        <CardContent>
+          <div className="flex gap-4">
+            <div className="flex-1">
               <Label htmlFor="search">Buscar por dia</Label>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
@@ -85,73 +170,16 @@ const Dispatch = () => {
                 />
               </div>
             </div>
-            <div>
-              <Label htmlFor="delay-filter">Filtrar por atraso</Label>
-              <Select value={filterDelay} onValueChange={setFilterDelay}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione o período" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="early">Primeiros dias (d1-d7)</SelectItem>
-                  <SelectItem value="medium">Período médio (d8-d30)</SelectItem>
-                  <SelectItem value="late">Período tardio (d31-d120)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="flex items-end">
-              <Button variant="outline" className="w-full">
-                <Download className="w-4 h-4 mr-2" />
-                Exportar Config
-              </Button>
-            </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Configurações de Disparo */}
+      {/* Tabela de Parâmetros por Dia */}
       <Card className="bg-card/80 backdrop-blur-xl border-border/50">
         <CardHeader>
-          <CardTitle>Configurações por Dia de Atraso</CardTitle>
+          <CardTitle>Parâmetros por Dia de Atraso</CardTitle>
           <CardDescription>
-            Parâmetros automáticos baseados no dia de atraso do cliente
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-6">
-            {Object.entries(dispatchConfig).map(([days, parameters], index) => (
-              <div key={index} className="p-4 border border-border/30 rounded-xl bg-muted/20">
-                <div className="flex justify-between items-start mb-3">
-                  <div>
-                    <h3 className="font-semibold text-foreground">{days}</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Configuração automática para estes dias
-                    </p>
-                  </div>
-                  <Badge variant="secondary">{parameters.length} parâmetros</Badge>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {parameters.map((param, paramIndex) => (
-                    <Badge
-                      key={paramIndex}
-                      variant="outline"
-                      className={getParameterColor(param)}
-                    >
-                      {param}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Dados de Disparo */}
-      <Card className="bg-card/80 backdrop-blur-xl border-border/50">
-        <CardHeader>
-          <CardTitle>Dados para Disparo</CardTitle>
-          <CardDescription>
-            Registros disponíveis para cada configuração de dia
+            Configuração detalhada dos parâmetros exigidos para cada dia de atraso
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -159,45 +187,54 @@ const Dispatch = () => {
             <TableHeader>
               <TableRow>
                 <TableHead>Dia</TableHead>
-                <TableHead>Descrição</TableHead>
-                <TableHead>Parâmetros</TableHead>
-                <TableHead>Quantidade</TableHead>
-                <TableHead>Ações</TableHead>
+                <TableHead>Parâmetros Exigidos</TableHead>
+                <TableHead>Quantidade de Disparos</TableHead>
+                <TableHead>Download</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {dispatchData.map((item, index) => (
-                <TableRow key={index}>
-                  <TableCell>
-                    <Badge variant="outline" className="font-mono">
-                      {item.day}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>{item.description}</TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      {item.parameters.map((param, paramIndex) => (
-                        <Badge
-                          key={paramIndex}
-                          variant="secondary"
-                          className="text-xs"
-                        >
-                          {param}
-                        </Badge>
-                      ))}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{item.count} registros</Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Button size="sm" variant="outline">
-                      <Send className="w-3 h-3 mr-1" />
-                      Enviar
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {filteredDispatchData.map((config, index) => {
+                const dispatchCount = getDispatchCountByDay(config.day);
+                
+                return (
+                  <TableRow key={index}>
+                    <TableCell>
+                      <Badge variant="outline" className="font-mono">
+                        {config.day}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1">
+                        {config.parameters.map((param, paramIndex) => (
+                          <Badge
+                            key={paramIndex}
+                            variant="secondary"
+                            className={getParameterColor(param)}
+                          >
+                            {param}
+                          </Badge>
+                        ))}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={dispatchCount > 0 ? "default" : "secondary"}>
+                        {dispatchCount} {dispatchCount === 1 ? "disparo" : "disparos"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => exportCSVByDay(config.day, config.parameters)}
+                        disabled={dispatchCount === 0}
+                      >
+                        <Download className="w-3 h-3 mr-1" />
+                        CSV
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </CardContent>
