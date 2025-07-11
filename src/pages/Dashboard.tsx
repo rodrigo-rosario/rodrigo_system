@@ -35,9 +35,9 @@ export default function Dashboard() {
 
   // Dados para gráfico de pizza
   const pieData = [
-    { name: 'Entregues', value: deliveredCount, color: 'hsl(155 60% 25%)' },
-    { name: 'Lidas', value: readCount, color: 'hsl(215 85% 20%)' },
-    { name: 'Enviadas', value: sentCount, color: 'hsl(40 90% 40%)' },
+    { name: 'Entregues', value: deliveredCount, color: '#4d7c9e' },
+    { name: 'Lidas', value: readCount, color: '#10344e' },
+    { name: 'Enviadas', value: sentCount, color: '#4d7c9e' },
     { name: 'Falhas', value: failedCount, color: 'hsl(0 75% 40%)' }
   ].filter(item => item.value > 0);
 
@@ -266,8 +266,8 @@ export default function Dashboard() {
                       ]}
                     />
                     <Legend />
-                    <Bar yAxisId="left" dataKey="quantidade" fill="hsl(215 85% 20%)" name="quantidade" />
-                    <Bar yAxisId="right" dataKey="valor" fill="hsl(155 60% 25%)" name="valor" />
+                    <Bar yAxisId="left" dataKey="quantidade" fill="#10344e" name="quantidade" />
+                    <Bar yAxisId="right" dataKey="valor" fill="#4d7c9e" name="valor" />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -311,7 +311,7 @@ export default function Dashboard() {
                     yAxisId="left" 
                     type="monotone" 
                     dataKey="disparos" 
-                    stroke="hsl(215 85% 20%)" 
+                    stroke="#10344e" 
                     strokeWidth={2}
                     name="disparos"
                   />
@@ -319,7 +319,7 @@ export default function Dashboard() {
                     yAxisId="right" 
                     type="monotone" 
                     dataKey="valor" 
-                    stroke="hsl(155 60% 25%)" 
+                    stroke="#4d7c9e" 
                     strokeWidth={2}
                     name="valor"
                   />
