@@ -1,22 +1,10 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Users, 
-  MessageSquare, 
-  TrendingUp, 
-  AlertTriangle, 
-  Upload, 
-  FileText, 
-  BarChart3,
-  CheckCircle,
-  Clock,
-  Eye 
-} from "lucide-react";
+import { Users, MessageSquare, TrendingUp, AlertTriangle, Upload, FileText, BarChart3, CheckCircle, Clock, Eye } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useNavigate } from "react-router-dom";
 import DispatchChart from "@/components/DispatchChart";
-
 export default function Dashboard() {
   const {
     importedData,
@@ -26,24 +14,19 @@ export default function Dashboard() {
   } = useData();
   const navigate = useNavigate();
   const filteredMessages = getFilteredMessages();
-  
+
   // Calcular estatísticas mais detalhadas
   const totalMessages = filteredMessages.length;
   const deliveredCount = filteredMessages.filter(m => m.statusEntrega === 'Entregue' || m.status === 'Entregue').length;
   const failedCount = filteredMessages.filter(m => m.statusEntrega === 'Falha' || m.status === 'Falha').length;
   const readCount = filteredMessages.filter(m => m.statusEntrega === 'Lida' || m.status === 'Lida').length;
-  const sentCount = filteredMessages.filter(m => 
-    (m.statusEntrega === 'Enviado' || m.status === 'Enviado') && 
-    (!m.statusEntrega || m.statusEntrega === 'Enviado')
-  ).length;
-  
+  const sentCount = filteredMessages.filter(m => (m.statusEntrega === 'Enviado' || m.status === 'Enviado') && (!m.statusEntrega || m.statusEntrega === 'Enviado')).length;
   const totalValue = filteredMessages.reduce((sum, msg) => sum + msg.valorAtualizado, 0);
   const uniqueClients = new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size;
-  
+
   // Verificar se há dados de retorno processados
   const hasReturnData = returnData.length > 0;
   const processedWithReturn = filteredMessages.filter(m => m.statusEntrega).length;
-  
   const stats = [{
     title: "Dados Importados",
     value: importedData.length.toLocaleString(),
@@ -58,7 +41,7 @@ export default function Dashboard() {
     color: "text-success"
   }, {
     title: "Taxa de Entrega",
-    value: totalMessages > 0 ? `${((deliveredCount / totalMessages) * 100).toFixed(1)}%` : "0%",
+    value: totalMessages > 0 ? `${(deliveredCount / totalMessages * 100).toFixed(1)}%` : "0%",
     description: `${deliveredCount} entregues`,
     icon: CheckCircle,
     color: "text-success"
@@ -128,39 +111,12 @@ export default function Dashboard() {
 
       {/* Quick Actions */}
       <Card className="bg-gradient-card border-0 shadow-custom-sm">
-        <CardHeader>
-          <CardTitle className="text-xl">Ações Rápidas</CardTitle>
-          <CardDescription>
-            Principais funcionalidades do sistema
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {quickActions.map((action, index) => <Card key={index} className="cursor-pointer hover:shadow-custom-md transition-all duration-200 group">
-                <CardContent className="p-4">
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 bg-accent rounded-lg group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                      <action.icon className="h-4 w-4" />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-sm mb-1">{action.title}</h3>
-                      <p className="text-xs text-muted-foreground mb-3">
-                        {action.description}
-                      </p>
-                      <Button variant={action.variant} size="sm" onClick={action.action} className="w-full">
-                        Acessar
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>)}
-          </div>
-        </CardContent>
+        
+        
       </Card>
 
       {/* Status Distribution - Only show if there's return data */}
-      {hasReturnData && totalMessages > 0 && (
-        <Card className="bg-gradient-card border-0 shadow-custom-sm">
+      {hasReturnData && totalMessages > 0 && <Card className="bg-gradient-card border-0 shadow-custom-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <FileText className="h-5 w-5" />
@@ -179,7 +135,7 @@ export default function Dashboard() {
                 </div>
                 <p className="text-2xl font-bold text-success">{deliveredCount}</p>
                 <p className="text-xs text-muted-foreground">
-                  {totalMessages > 0 ? ((deliveredCount / totalMessages) * 100).toFixed(1) : 0}% do total
+                  {totalMessages > 0 ? (deliveredCount / totalMessages * 100).toFixed(1) : 0}% do total
                 </p>
               </div>
               
@@ -190,7 +146,7 @@ export default function Dashboard() {
                 </div>
                 <p className="text-2xl font-bold text-danger">{failedCount}</p>
                 <p className="text-xs text-muted-foreground">
-                  {totalMessages > 0 ? ((failedCount / totalMessages) * 100).toFixed(1) : 0}% do total
+                  {totalMessages > 0 ? (failedCount / totalMessages * 100).toFixed(1) : 0}% do total
                 </p>
               </div>
               
@@ -201,7 +157,7 @@ export default function Dashboard() {
                 </div>
                 <p className="text-2xl font-bold text-info">{readCount}</p>
                 <p className="text-xs text-muted-foreground">
-                  {totalMessages > 0 ? ((readCount / totalMessages) * 100).toFixed(1) : 0}% do total
+                  {totalMessages > 0 ? (readCount / totalMessages * 100).toFixed(1) : 0}% do total
                 </p>
               </div>
               
@@ -212,24 +168,21 @@ export default function Dashboard() {
                 </div>
                 <p className="text-2xl font-bold text-warning">{sentCount}</p>
                 <p className="text-xs text-muted-foreground">
-                  {totalMessages > 0 ? ((sentCount / totalMessages) * 100).toFixed(1) : 0}% do total
+                  {totalMessages > 0 ? (sentCount / totalMessages * 100).toFixed(1) : 0}% do total
                 </p>
               </div>
             </div>
             
-            {processedWithReturn < totalMessages && (
-              <div className="mt-4 p-3 bg-warning/10 rounded-lg border border-warning/20">
+            {processedWithReturn < totalMessages && <div className="mt-4 p-3 bg-warning/10 rounded-lg border border-warning/20">
                 <div className="flex items-center gap-2 text-warning">
                   <AlertTriangle className="h-4 w-4" />
                   <span className="text-sm font-medium">
                     {totalMessages - processedWithReturn} mensagens ainda não foram cruzadas com a base de retorno
                   </span>
                 </div>
-              </div>
-            )}
+              </div>}
           </CardContent>
-        </Card>
-      )}
+        </Card>}
 
       {/* Gráfico de Disparos */}
       {messagesSent.length > 0 && <DispatchChart />}
@@ -256,12 +209,7 @@ export default function Dashboard() {
                       </p>
                     </div>
                   </div>
-                  <Badge variant={
-                    message.statusEntrega === 'Entregue' || message.status === 'Entregue' ? 'default' : 
-                    message.statusEntrega === 'Falha' || message.status === 'Falha' ? 'destructive' : 
-                    message.statusEntrega === 'Lida' || message.status === 'Lida' ? 'secondary' :
-                    'outline'
-                  } className="text-xs">
+                  <Badge variant={message.statusEntrega === 'Entregue' || message.status === 'Entregue' ? 'default' : message.statusEntrega === 'Falha' || message.status === 'Falha' ? 'destructive' : message.statusEntrega === 'Lida' || message.status === 'Lida' ? 'secondary' : 'outline'} className="text-xs">
                     {message.statusEntrega || message.status}
                   </Badge>
                 </div>)}
