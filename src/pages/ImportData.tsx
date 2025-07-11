@@ -28,6 +28,7 @@ export default function ImportData() {
   const [isUploading, setIsUploading] = useState(false);
   const [fileName, setFileName] = useState("");
   const [importType, setImportType] = useState<"disparos" | "retorno">("disparos");
+  const [returnData, setReturnData] = useState<any[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { importedData, setImportedData, processData, clearData, messagesSent, setMessagesSent } = useData();
   const { toast } = useToast();
@@ -122,7 +123,7 @@ export default function ImportData() {
           console.log(`Linhas de dados: ${rows.length}`);
           
           if (importType === "retorno") {
-            // Processar dados de retorno para atualizar status
+            // Para retorno, carregar os dados e aguardar processamento manual
             processReturnData(rows, headers);
             resolve([]);
             return;
@@ -191,7 +192,7 @@ export default function ImportData() {
           
           try {
             if (importType === "retorno") {
-              // Processar dados de retorno para atualizar status
+              // Para retorno, carregar os dados e aguardar processamento manual
               processReturnDataCsv(results.data);
               resolve([]);
               return;
@@ -243,7 +244,7 @@ export default function ImportData() {
 
   // Função para processar dados de retorno (Excel)
   const processReturnData = (rows: any[][], headers: string[]) => {
-    const returnData = rows
+    const returnDataProcessed = rows
       .filter(row => row.some(cell => cell !== null && cell !== undefined && String(cell).trim() !== ''))
       .map(row => {
         const rowData: any = {};
@@ -263,14 +264,18 @@ export default function ImportData() {
         };
       });
 
-    console.log(`Dados de retorno processados (Excel): ${returnData.length} registros`);
-    console.log('Amostra dos dados:', returnData.slice(0, 3));
-    updateMessageStatus(returnData);
+    console.log(`Dados de retorno carregados (Excel): ${returnDataProcessed.length} registros`);
+    setReturnData(returnDataProcessed);
+    
+    toast({
+      title: "Arquivo carregado!",
+      description: `${returnDataProcessed.length} registros de retorno foram carregados. Clique em "Processar Retorno" para atualizar os status.`,
+    });
   };
 
   // Função para processar dados de retorno (CSV)
   const processReturnDataCsv = (data: any[]) => {
-    const returnData = data
+    const returnDataProcessed = data
       .filter((row: any) => Object.values(row).some(value => 
         value !== null && value !== undefined && String(value).trim() !== ''
       ))
@@ -292,9 +297,13 @@ export default function ImportData() {
         };
       });
 
-    console.log(`Dados de retorno processados (CSV): ${returnData.length} registros`);
-    console.log('Amostra dos dados:', returnData.slice(0, 3));
-    updateMessageStatus(returnData);
+    console.log(`Dados de retorno carregados (CSV): ${returnDataProcessed.length} registros`);
+    setReturnData(returnDataProcessed);
+    
+    toast({
+      title: "Arquivo carregado!",
+      description: `${returnDataProcessed.length} registros de retorno foram carregados. Clique em "Processar Retorno" para atualizar os status.`,
+    });
   };
 
   // Função para atualizar status das mensagens
@@ -418,9 +427,23 @@ export default function ImportData() {
     });
   };
 
+  const handleProcessReturn = () => {
+    if (returnData.length === 0) {
+      toast({
+        title: "Erro",
+        description: "Nenhum dado de retorno carregado para processar.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    updateMessageStatus(returnData);
+  };
+
   const handleClearData = () => {
     clearData();
     setFileName("");
+    setReturnData([]);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -588,7 +611,7 @@ export default function ImportData() {
               <FileSpreadsheet className="h-4 w-4 text-success" />
               <span className="text-sm font-medium">{fileName}</span>
               <Badge variant="secondary" className="ml-auto">
-                {importedData.length} registros
+                {importType === "disparos" ? importedData.length : returnData.length} registros
               </Badge>
             </div>
           )}
@@ -603,7 +626,7 @@ export default function ImportData() {
       </Card>
 
       {/* Data Summary */}
-      {(fileName || importedData.length > 0) && (
+      {(fileName || importedData.length > 0 || returnData.length > 0) && (
         <Card className="bg-gradient-card border-0 shadow-custom-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -646,8 +669,8 @@ export default function ImportData() {
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 <div className="text-center p-3 bg-background/50 rounded-lg">
-                  <p className="text-2xl font-bold text-primary">{messagesSent.length}</p>
-                  <p className="text-sm text-muted-foreground">Mensagens processadas</p>
+                  <p className="text-2xl font-bold text-primary">{returnData.length}</p>
+                  <p className="text-sm text-muted-foreground">Registros carregados</p>
                 </div>
                 <div className="text-center p-3 bg-background/50 rounded-lg">
                   <p className="text-2xl font-bold text-success">
@@ -675,6 +698,16 @@ export default function ImportData() {
                 >
                   <CheckCircle className="h-4 w-4 mr-2" />
                   Processar Base de Mensagens
+                </Button>
+              )}
+              {importType === "retorno" && (
+                <Button 
+                  onClick={handleProcessReturn}
+                  className="flex-1"
+                  disabled={returnData.length === 0}
+                >
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                  Processar Retorno
                 </Button>
               )}
               <Button 
