@@ -443,11 +443,15 @@ export default function ImportData() {
     link.click();
   };
 
-  const requiredFields = [
+  const requiredFields = importType === "disparos" ? [
     "ATRASO", "CPF/CNPJ", "CLIENTE", "CONTRATO", "VENCIMENTO", 
     "VALOR", "RISCO TOTAL", "SCORE WHATSAPP", "TELEFONE", 
     "VALOR ATUALIZADO", "VALOR ATUALIZADO RISCO TOTAL", 
     "CPF/CNPJ DISPARO", "VALOR -30%", "RISCO TOTAL -30%"
+  ] : [
+    "HSM NOME DO TEMPLATE", "NÚMERO DE TELEFONE DO SOLICITANTE", 
+    "HSM STATUS", "HSM DATA DE ENVIO", "HSM DESCRIÇÃO DO TEMPLATE", 
+    "TICKETS DISPARO ATIVO"
   ];
 
   return (
@@ -543,58 +547,84 @@ export default function ImportData() {
       </Card>
 
       {/* Data Summary */}
-      {importedData.length > 0 && importType === "disparos" && (
+      {(fileName || importedData.length > 0) && (
         <Card className="bg-gradient-card border-0 shadow-custom-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <CheckCircle className="h-5 w-5 text-success" />
-              Dados Importados
+              {importType === "disparos" ? "Dados Importados" : "Retorno Processado"}
             </CardTitle>
             <CardDescription>
-              Resumo dos dados carregados no sistema
+              {importType === "disparos" 
+                ? "Resumo dos dados carregados no sistema"
+                : "Status das mensagens atualizadas com base no arquivo de retorno"
+              }
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="text-center p-3 bg-background/50 rounded-lg">
-                <p className="text-2xl font-bold text-primary">{importedData.length}</p>
-                <p className="text-sm text-muted-foreground">Total de registros</p>
+            {importType === "disparos" ? (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="text-center p-3 bg-background/50 rounded-lg">
+                  <p className="text-2xl font-bold text-primary">{importedData.length}</p>
+                  <p className="text-sm text-muted-foreground">Total de registros</p>
+                </div>
+                <div className="text-center p-3 bg-background/50 rounded-lg">
+                  <p className="text-2xl font-bold text-success">
+                    {importedData.filter(d => d.telefone && d.telefone.trim() !== '').length}
+                  </p>
+                  <p className="text-sm text-muted-foreground">Com telefone</p>
+                </div>
+                <div className="text-center p-3 bg-background/50 rounded-lg">
+                  <p className="text-2xl font-bold text-warning">
+                    {importedData.filter(d => d.blocklist === "sim").length}
+                  </p>
+                  <p className="text-sm text-muted-foreground">Bloqueados</p>
+                </div>
+                <div className="text-center p-3 bg-background/50 rounded-lg">
+                  <p className="text-2xl font-bold text-foreground">
+                    R$ {importedData.reduce((sum, item) => sum + item.valor, 0).toLocaleString()}
+                  </p>
+                  <p className="text-sm text-muted-foreground">Valor total</p>
+                </div>
               </div>
-              <div className="text-center p-3 bg-background/50 rounded-lg">
-                <p className="text-2xl font-bold text-success">
-                  {importedData.filter(d => d.telefone && d.telefone.trim() !== '').length}
-                </p>
-                <p className="text-sm text-muted-foreground">Com telefone</p>
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div className="text-center p-3 bg-background/50 rounded-lg">
+                  <p className="text-2xl font-bold text-primary">{messagesSent.length}</p>
+                  <p className="text-sm text-muted-foreground">Mensagens processadas</p>
+                </div>
+                <div className="text-center p-3 bg-background/50 rounded-lg">
+                  <p className="text-2xl font-bold text-success">
+                    {messagesSent.filter(m => m.status === 'Entregue').length}
+                  </p>
+                  <p className="text-sm text-muted-foreground">Entregues</p>
+                </div>
+                <div className="text-center p-3 bg-background/50 rounded-lg">
+                  <p className="text-2xl font-bold text-destructive">
+                    {messagesSent.filter(m => m.status === 'Falha').length}
+                  </p>
+                  <p className="text-sm text-muted-foreground">Falhas</p>
+                </div>
               </div>
-              <div className="text-center p-3 bg-background/50 rounded-lg">
-                <p className="text-2xl font-bold text-warning">
-                  {importedData.filter(d => d.blocklist === "sim").length}
-                </p>
-                <p className="text-sm text-muted-foreground">Bloqueados</p>
-              </div>
-              <div className="text-center p-3 bg-background/50 rounded-lg">
-                <p className="text-2xl font-bold text-foreground">
-                  R$ {importedData.reduce((sum, item) => sum + item.valor, 0).toLocaleString()}
-                </p>
-                <p className="text-sm text-muted-foreground">Valor total</p>
-              </div>
-            </div>
+            )}
 
             <Separator />
 
             <div className="flex flex-col sm:flex-row gap-3">
-              <Button 
-                onClick={handleProcessData}
-                className="flex-1"
-                disabled={importedData.length === 0}
-              >
-                <CheckCircle className="h-4 w-4 mr-2" />
-                Processar Base de Mensagens
-              </Button>
+              {importType === "disparos" && (
+                <Button 
+                  onClick={handleProcessData}
+                  className="flex-1"
+                  disabled={importedData.length === 0}
+                >
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                  Processar Base de Mensagens
+                </Button>
+              )}
               <Button 
                 variant="outline" 
                 onClick={handleClearData}
-                className="flex-1 sm:flex-initial"
+                className={importType === "disparos" ? "flex-1 sm:flex-initial" : "flex-1"}
               >
                 <Trash2 className="h-4 w-4 mr-2" />
                 Limpar Dados
