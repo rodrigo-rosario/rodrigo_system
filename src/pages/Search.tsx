@@ -40,7 +40,19 @@ export default function SearchPage() {
   };
 
   const formatDate = (dateString: string) => {
-    // Verificar se é um timestamp numérico
+    // Verificar se é um número Excel (serial date)
+    if (typeof dateString === 'string' && /^\d+$/.test(dateString)) {
+      const excelEpoch = new Date(1900, 0, 1);
+      const daysOffset = parseInt(dateString) - 1;
+      const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+      return date.toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      });
+    }
+    
+    // Se for um timestamp numérico normal
     if (!isNaN(Number(dateString))) {
       const timestamp = Number(dateString);
       const date = new Date(timestamp);
@@ -51,7 +63,7 @@ export default function SearchPage() {
       });
     }
     
-    // Tentar como string de data normal
+    // Se for uma string de data normal
     const date = new Date(dateString);
     
     if (isNaN(date.getTime())) {

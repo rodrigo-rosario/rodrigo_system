@@ -184,8 +184,25 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       datasEnvio: messages.map(msg => msg.dataEnvio),
       statusEntrega: messages.map(msg => msg.statusEntrega || msg.status),
       ultimoEnvio: messages.reduce((latest, msg) => {
-        const msgDate = new Date(msg.dataEnvio);
-        const latestDate = new Date(latest);
+        // Converter data Excel se necessário para comparação
+        let msgDate: Date;
+        if (typeof msg.dataEnvio === 'string' && /^\d+$/.test(msg.dataEnvio)) {
+          const excelEpoch = new Date(1900, 0, 1);
+          const daysOffset = parseInt(msg.dataEnvio) - 1;
+          msgDate = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+        } else {
+          msgDate = new Date(msg.dataEnvio);
+        }
+        
+        let latestDate: Date;
+        if (typeof latest === 'string' && /^\d+$/.test(latest)) {
+          const excelEpoch = new Date(1900, 0, 1);
+          const daysOffset = parseInt(latest) - 1;
+          latestDate = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+        } else {
+          latestDate = new Date(latest);
+        }
+        
         return msgDate > latestDate ? msg.dataEnvio : latest;
       }, messages[0].dataEnvio)
     };
@@ -215,8 +232,25 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         datasEnvio: messages.map(msg => msg.dataEnvio),
         statusEntrega: messages.map(msg => msg.statusEntrega || msg.status),
         ultimoEnvio: messages.reduce((latest, msg) => {
-          const msgDate = new Date(msg.dataEnvio);
-          const latestDate = new Date(latest);
+          // Converter data Excel se necessário para comparação
+          let msgDate: Date;
+          if (typeof msg.dataEnvio === 'string' && /^\d+$/.test(msg.dataEnvio)) {
+            const excelEpoch = new Date(1900, 0, 1);
+            const daysOffset = parseInt(msg.dataEnvio) - 1;
+            msgDate = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+          } else {
+            msgDate = new Date(msg.dataEnvio);
+          }
+          
+          let latestDate: Date;
+          if (typeof latest === 'string' && /^\d+$/.test(latest)) {
+            const excelEpoch = new Date(1900, 0, 1);
+            const daysOffset = parseInt(latest) - 1;
+            latestDate = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+          } else {
+            latestDate = new Date(latest);
+          }
+          
           return msgDate > latestDate ? msg.dataEnvio : latest;
         }, messages[0].dataEnvio)
       };
