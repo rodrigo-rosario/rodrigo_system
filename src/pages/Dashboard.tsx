@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye, BarChart3, TrendingUp, Send } from "lucide-react";
+import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye, BarChart3, TrendingUp, Send, Smartphone } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LineChart, Line, Legend } from "recharts";
 import DateFilterButton from "@/components/DateFilterButton";
@@ -158,6 +158,10 @@ export default function Dashboard() {
   console.log('timelineChartData:', timelineChartData);
   const hasReturnData = returnData.length > 0;
   const processedWithReturn = filteredMessages.filter(m => m.statusEntrega).length;
+  
+  // Calcular clientes com WhatsApp verificado (scoreWhatsapp = 1)
+  const clientsWithValidWhatsApp = filteredMessages.filter(m => m.scoreWhatsapp === 1).length;
+  
   const stats = [{
     title: "Total de Disparos",
     value: totalMessages.toLocaleString(),
@@ -165,11 +169,11 @@ export default function Dashboard() {
     icon: MessageSquare,
     color: "text-primary"
   }, {
-    title: "Taxa de Entrega",
-    value: totalMessages > 0 ? `${(deliveredCount / totalMessages * 100).toFixed(1)}%` : "0%",
-    description: `${deliveredCount} entregues`,
-    icon: CheckCircle,
-    color: "text-success"
+    title: "Clientes",
+    value: new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size.toLocaleString(),
+    description: "CPFs/CNPJs distintos",
+    icon: Users,
+    color: "text-warning"
   }, {
     title: "Valor Total",
     value: `R$ ${filteredMessages.reduce((sum, msg) => sum + (msg.valorAtualizado || 0), 0).toLocaleString('pt-BR', {
@@ -179,11 +183,11 @@ export default function Dashboard() {
     icon: TrendingUp,
     color: "text-info"
   }, {
-    title: "Clientes Únicos",
-    value: new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size.toLocaleString(),
-    description: "CPFs/CNPJs distintos",
-    icon: Users,
-    color: "text-warning"
+    title: "Clientes com WhatsApp Verificado",
+    value: clientsWithValidWhatsApp.toLocaleString(),
+    description: `${totalMessages > 0 ? (clientsWithValidWhatsApp / totalMessages * 100).toFixed(1) : 0}% do total`,
+    icon: Smartphone,
+    color: "text-success"
   }];
   return <div className="space-y-6">
       {/* Header e Filtros */}
@@ -259,28 +263,29 @@ export default function Dashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              {/* Disparos Realizados */}
               <Button 
                 variant="outline" 
-                className="p-6 h-auto flex flex-col items-start bg-success/10 hover:bg-success/20 border-success/20 hover:border-success/30 transition-all" 
+                className="p-6 h-auto flex flex-col items-start bg-primary/10 hover:bg-primary/20 border-primary/20 hover:border-primary/30 transition-all" 
                 onClick={() => {
-                  const entregues = filteredMessages.filter(m => m.statusEntrega === 'Entregue' || m.statusEntrega === 'Entregue ao cliente' || (m.status === 'Entregue' && !m.statusEntrega));
-                  setSelectedClients(entregues);
-                  setModalTitle('Clientes com Mensagens Entregues');
+                  setSelectedClients(filteredMessages);
+                  setModalTitle('Todos os Disparos Realizados');
                   setModalStatusType('entregues');
                   setModalOpen(true);
                 }}
               >
                 <div className="flex items-center gap-2 mb-2 w-full">
-                  <CheckCircle className="h-4 w-4 text-success" />
-                  <span className="font-medium text-sm text-success">Entregues</span>
+                  <MessageSquare className="h-4 w-4 text-primary" />
+                  <span className="font-medium text-sm text-primary">Disparos Realizados</span>
                 </div>
-                <p className="text-2xl font-bold text-success mb-1">{deliveredCount}</p>
+                <p className="text-2xl font-bold text-primary mb-1">{totalMessages}</p>
                 <p className="text-xs text-muted-foreground">
-                  {totalMessages > 0 ? (deliveredCount / totalMessages * 100).toFixed(1) : 0}% do total
+                  100% do total
                 </p>
               </Button>
-              
+
+              {/* Enviadas */}
               <Button 
                 variant="outline" 
                 className="p-6 h-auto flex flex-col items-start bg-warning/10 hover:bg-warning/20 border-warning/20 hover:border-warning/30 transition-all" 
@@ -302,6 +307,29 @@ export default function Dashboard() {
                 </p>
               </Button>
 
+              {/* Entregues */}
+              <Button 
+                variant="outline" 
+                className="p-6 h-auto flex flex-col items-start bg-success/10 hover:bg-success/20 border-success/20 hover:border-success/30 transition-all" 
+                onClick={() => {
+                  const entregues = filteredMessages.filter(m => m.statusEntrega === 'Entregue' || m.statusEntrega === 'Entregue ao cliente' || (m.status === 'Entregue' && !m.statusEntrega));
+                  setSelectedClients(entregues);
+                  setModalTitle('Clientes com Mensagens Entregues');
+                  setModalStatusType('entregues');
+                  setModalOpen(true);
+                }}
+              >
+                <div className="flex items-center gap-2 mb-2 w-full">
+                  <CheckCircle className="h-4 w-4 text-success" />
+                  <span className="font-medium text-sm text-success">Entregues</span>
+                </div>
+                <p className="text-2xl font-bold text-success mb-1">{deliveredCount}</p>
+                <p className="text-xs text-muted-foreground">
+                  {totalMessages > 0 ? (deliveredCount / totalMessages * 100).toFixed(1) : 0}% do total
+                </p>
+              </Button>
+
+              {/* Falhas */}
               <Button 
                 variant="outline" 
                 className="p-6 h-auto flex flex-col items-start bg-destructive/10 hover:bg-destructive/20 border-destructive/20 hover:border-destructive/30 transition-all" 
