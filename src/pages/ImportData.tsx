@@ -58,10 +58,23 @@ export default function ImportData() {
       reader.onload = (e) => {
         try {
           const data = new Uint8Array(e.target?.result as ArrayBuffer);
-          const workbook = XLSX.read(data, { type: 'array' });
+          const workbook = XLSX.read(data, { 
+            type: 'array',
+            cellDates: false,
+            cellText: false
+          });
           const sheetName = workbook.SheetNames[0];
           const worksheet = workbook.Sheets[sheetName];
-          const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+          
+          // Usar sheet_to_json com header: 1 para obter todas as linhas
+          const jsonData = XLSX.utils.sheet_to_json(worksheet, { 
+            header: 1,
+            defval: '',
+            raw: false,
+            dateNF: 'yyyy-mm-dd'
+          });
+          
+          console.log(`Total de linhas lidas do Excel: ${jsonData.length}`);
           
           if (jsonData.length < 2) {
             reject(new Error('Arquivo vazio ou sem dados'));
@@ -71,8 +84,16 @@ export default function ImportData() {
           const headers = jsonData[0] as string[];
           const rows = jsonData.slice(1) as any[][];
           
+          console.log(`Headers encontrados: ${headers.join(', ')}`);
+          console.log(`Linhas de dados: ${rows.length}`);
+          
           const parsedData: ImportDataType[] = rows
-            .filter(row => row.some(cell => cell !== null && cell !== undefined && cell !== ''))
+            .filter(row => {
+              // Filtrar apenas linhas que não são completamente vazias
+              return row.some(cell => 
+                cell !== null && cell !== undefined && String(cell).trim() !== ''
+              );
+            })
             .map((row) => {
               const rowData: any = {};
               headers.forEach((header, i) => {
@@ -88,21 +109,23 @@ export default function ImportData() {
                 cliente: String(rowData.cliente || ''),
                 contrato: String(rowData.contrato || ''),
                 vencimento: String(rowData.vencimento || ''),
-                valor: Number(rowData.valor) || 0,
-                riscoTotal: Number(rowData.riscoTotal) || 0,
+                valor: Number(String(rowData.valor || '').replace(/[^0-9.-]/g, '')) || 0,
+                riscoTotal: Number(String(rowData.riscoTotal || '').replace(/[^0-9.-]/g, '')) || 0,
                 scoreWhatsapp: Number(rowData.scoreWhatsapp) || 0,
                 telefone: String(rowData.telefone || ''),
-                valorAtualizado: Number(rowData.valorAtualizado) || 0,
-                valorAtualizadoRiscoTotal: Number(rowData.valorAtualizadoRiscoTotal) || 0,
+                valorAtualizado: Number(String(rowData.valorAtualizado || '').replace(/[^0-9.-]/g, '')) || 0,
+                valorAtualizadoRiscoTotal: Number(String(rowData.valorAtualizadoRiscoTotal || '').replace(/[^0-9.-]/g, '')) || 0,
                 cpfCnpjDisparo: String(rowData.cpfCnpjDisparo || ''),
-                valorMenos30: Number(rowData.valorMenos30) || 0,
-                riscoTotalMenos30: Number(rowData.riscoTotalMenos30) || 0,
+                valorMenos30: Number(String(rowData.valorMenos30 || '').replace(/[^0-9.-]/g, '')) || 0,
+                riscoTotalMenos30: Number(String(rowData.riscoTotalMenos30 || '').replace(/[^0-9.-]/g, '')) || 0,
                 blocklist: String(rowData.blocklist || 'não').toLowerCase()
               };
             });
 
+          console.log(`Linhas processadas com sucesso: ${parsedData.length}`);
           resolve(parsedData);
         } catch (error) {
+          console.error('Erro no parseExcelFile:', error);
           reject(error);
         }
       };
@@ -115,10 +138,25 @@ export default function ImportData() {
     return new Promise((resolve, reject) => {
       Papa.parse(file, {
         header: true,
-        skipEmptyLines: true,
+        skipEmptyLines: 'greedy',
+        dynamicTyping: false,
+        worker: false,
+        fastMode: false,
         complete: (results) => {
+          console.log(`Total de linhas lidas do CSV: ${results.data.length}`);
+          if (results.errors.length > 0) {
+            console.log('Erros durante a leitura:', results.errors);
+          }
+          
           try {
-            const parsedData: ImportDataType[] = results.data.map((row: any) => {
+            const parsedData: ImportDataType[] = results.data
+              .filter((row: any) => {
+                // Filtrar linhas que não são completamente vazias
+                return Object.values(row).some(value => 
+                  value !== null && value !== undefined && String(value).trim() !== ''
+                );
+              })
+              .map((row: any) => {
               const getFieldValue = (keywords: string[]) => {
                 const key = Object.keys(row).find(k => 
                   keywords.some(keyword => k.toLowerCase().includes(keyword))
