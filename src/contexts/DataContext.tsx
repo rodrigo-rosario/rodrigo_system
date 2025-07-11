@@ -128,13 +128,16 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         const statusMap: Record<string, string> = {
           'delivered': 'Entregue',
           'entregue': 'Entregue',
+          'entregue ao cliente': 'Entregue',
+          'enviado ao cliente': 'Entregue',
           'sent': 'Enviado',
           'enviado': 'Enviado',
           'failed': 'Falha',
           'falha': 'Falha',
           'error': 'Falha',
           'read': 'Lida',
-          'lida': 'Lida'
+          'lida': 'Lida',
+          'lida pelo cliente': 'Lida'
         };
         
         const mappedStatus = statusMap[returnRecord.status.toLowerCase()] || returnRecord.status;
