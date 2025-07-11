@@ -163,12 +163,6 @@ export default function Dashboard() {
   const clientsWithValidWhatsApp = filteredMessages.filter(m => m.scoreWhatsapp === 1).length;
   
   const stats = [{
-    title: "Total de Disparos",
-    value: totalMessages.toLocaleString(),
-    description: "mensagens processadas",
-    icon: MessageSquare,
-    color: "text-primary"
-  }, {
     title: "Clientes",
     value: new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size.toLocaleString(),
     description: "CPFs/CNPJs distintos",
@@ -183,11 +177,17 @@ export default function Dashboard() {
     icon: TrendingUp,
     color: "text-info"
   }, {
-    title: "Clientes com WhatsApp Verificado",
-    value: clientsWithValidWhatsApp.toLocaleString(),
-    description: `${totalMessages > 0 ? (clientsWithValidWhatsApp / totalMessages * 100).toFixed(1) : 0}% do total`,
-    icon: Smartphone,
+    title: "Taxa de Entrega",
+    value: totalMessages > 0 ? `${(deliveredCount / totalMessages * 100).toFixed(1)}%` : "0%",
+    description: `${deliveredCount} entregues`,
+    icon: CheckCircle,
     color: "text-success"
+  }, {
+    title: "Total de Disparos",
+    value: totalMessages.toLocaleString(),
+    description: "mensagens processadas",
+    icon: MessageSquare,
+    color: "text-primary"
   }];
   return <div className="space-y-6">
       {/* Header e Filtros */}
