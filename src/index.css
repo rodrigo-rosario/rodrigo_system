@@ -6,63 +6,63 @@
 
 @layer base {
   :root {
-    /* Core colors - Clean & Elegant theme */
-    --background: 0 0% 99%;
-    --foreground: 220 9% 15%;
+    /* Core colors - Corporate B2B theme */
+    --background: 0 0% 98%;
+    --foreground: 215 25% 15%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 9% 15%;
+    --card-foreground: 215 25% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 9% 15%;
+    --popover-foreground: 215 25% 15%;
 
-    /* Sophisticated slate primary */
-    --primary: 215 20% 25%;
+    /* Corporate navy blue */
+    --primary: 215 85% 20%;
     --primary-foreground: 0 0% 98%;
-    --primary-hover: 215 20% 20%;
+    --primary-hover: 215 85% 16%;
 
-    /* Muted sage green */
-    --success: 150 25% 35%;
+    /* Professional emerald */
+    --success: 155 60% 25%;
     --success-foreground: 0 0% 98%;
-    --success-light: 150 25% 96%;
+    --success-light: 155 60% 95%;
 
-    /* Subtle amber */
-    --warning: 45 85% 50%;
-    --warning-foreground: 0 0% 15%;
-    --warning-light: 45 85% 96%;
+    /* Corporate amber */
+    --warning: 40 90% 40%;
+    --warning-foreground: 0 0% 98%;
+    --warning-light: 40 90% 95%;
 
-    /* Refined crimson */
-    --danger: 355 60% 45%;
+    /* Corporate red */
+    --danger: 0 75% 40%;
     --danger-foreground: 0 0% 98%;
-    --danger-light: 355 60% 96%;
+    --danger-light: 0 75% 95%;
 
-    --secondary: 220 8% 95%;
-    --secondary-foreground: 220 9% 15%;
+    --secondary: 215 15% 92%;
+    --secondary-foreground: 215 25% 15%;
 
-    --muted: 220 8% 96%;
-    --muted-foreground: 220 6% 50%;
+    --muted: 215 12% 94%;
+    --muted-foreground: 215 15% 45%;
 
-    --accent: 220 8% 94%;
-    --accent-foreground: 220 9% 15%;
+    --accent: 215 12% 90%;
+    --accent-foreground: 215 25% 15%;
 
-    --destructive: 355 60% 45%;
+    --destructive: 0 75% 40%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 220 6% 88%;
-    --input: 220 6% 92%;
-    --ring: 215 20% 25%;
+    --border: 215 10% 85%;
+    --input: 215 10% 88%;
+    --ring: 215 85% 20%;
 
     --radius: 0.75rem;
 
     /* Custom gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(215 20% 25%), hsl(215 20% 20%));
-    --gradient-success: linear-gradient(135deg, hsl(150 25% 35%), hsl(150 25% 25%));
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(220 6% 97%));
+    --gradient-primary: linear-gradient(135deg, hsl(215 85% 20%), hsl(215 85% 16%));
+    --gradient-success: linear-gradient(135deg, hsl(155 60% 25%), hsl(155 60% 20%));
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(215 12% 96%));
     
     /* Shadows */
-    --shadow-sm: 0 2px 4px -1px hsl(215 20% 25% / 0.08);
-    --shadow-md: 0 4px 12px -2px hsl(215 20% 25% / 0.12);
-    --shadow-lg: 0 8px 25px -5px hsl(215 20% 25% / 0.15);
+    --shadow-sm: 0 2px 4px -1px hsl(215 85% 20% / 0.06);
+    --shadow-md: 0 4px 12px -2px hsl(215 85% 20% / 0.10);
+    --shadow-lg: 0 8px 25px -5px hsl(215 85% 20% / 0.12);
 
     /* Animations */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
