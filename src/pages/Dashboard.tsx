@@ -33,12 +33,12 @@ export default function Dashboard() {
   const readCount = filteredMessages.filter(m => m.statusEntrega === 'Lida' || m.status === 'Lida').length;
   const sentCount = filteredMessages.filter(m => (m.statusEntrega === 'Enviado' || m.status === 'Enviado') && (!m.statusEntrega || m.statusEntrega === 'Enviado')).length;
 
-  // Dados para gráfico de pizza com gradientes
+  // Dados para gráfico de pizza
   const pieData = [
-    { name: 'Entregues', value: deliveredCount, color: '#4d7c9e', gradient: 'url(#gradientEntregues)' },
-    { name: 'Lidas', value: readCount, color: '#10344e', gradient: 'url(#gradientLidas)' },
-    { name: 'Enviadas', value: sentCount, color: '#4d7c9e', gradient: 'url(#gradientEnviadas)' },
-    { name: 'Falhas', value: failedCount, color: '#dc2626', gradient: 'url(#gradientFalhas)' }
+    { name: 'Entregues', value: deliveredCount, color: '#4d7c9e' },
+    { name: 'Lidas', value: readCount, color: '#10344e' },
+    { name: 'Enviadas', value: sentCount, color: '#10344e' },
+    { name: 'Falhas', value: failedCount, color: '#4d7c9e' }
   ].filter(item => item.value > 0);
 
   // Calcular dados por faixa de atraso
@@ -218,24 +218,6 @@ export default function Dashboard() {
               <div className="h-80 relative">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <defs>
-                      <radialGradient id="gradientEntregues" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" style={{ stopColor: '#6da3c7', stopOpacity: 1 }} />
-                        <stop offset="100%" style={{ stopColor: '#4d7c9e', stopOpacity: 1 }} />
-                      </radialGradient>
-                      <radialGradient id="gradientLidas" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" style={{ stopColor: '#2c5a7a', stopOpacity: 1 }} />
-                        <stop offset="100%" style={{ stopColor: '#10344e', stopOpacity: 1 }} />
-                      </radialGradient>
-                      <radialGradient id="gradientEnviadas" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" style={{ stopColor: '#6da3c7', stopOpacity: 1 }} />
-                        <stop offset="100%" style={{ stopColor: '#4d7c9e', stopOpacity: 1 }} />
-                      </radialGradient>
-                      <radialGradient id="gradientFalhas" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" style={{ stopColor: '#f87171', stopOpacity: 1 }} />
-                        <stop offset="100%" style={{ stopColor: '#dc2626', stopOpacity: 1 }} />
-                      </radialGradient>
-                    </defs>
                     <Pie
                       data={pieData}
                       cx="50%"
@@ -250,7 +232,7 @@ export default function Dashboard() {
                       {pieData.map((entry, index) => (
                         <Cell 
                           key={`cell-${index}`} 
-                          fill={entry.gradient}
+                          fill={entry.color}
                           style={{
                             filter: 'drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1))',
                             transition: 'all 0.3s ease'
