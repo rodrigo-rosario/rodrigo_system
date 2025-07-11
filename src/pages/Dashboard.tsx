@@ -53,10 +53,41 @@ export default function Dashboard() {
 
   // Calcular estatísticas mais detalhadas
   const totalMessages = filteredMessages.length;
-  const deliveredCount = filteredMessages.filter(m => m.statusEntrega === 'Entregue' || m.status === 'Entregue').length;
-  const failedCount = filteredMessages.filter(m => m.statusEntrega === 'Falha' || m.status === 'Falha').length;
-  const readCount = filteredMessages.filter(m => m.statusEntrega === 'Lida' || m.status === 'Lida').length;
-  const sentCount = filteredMessages.filter(m => (m.statusEntrega === 'Enviado' || m.status === 'Enviado') && (!m.statusEntrega || m.statusEntrega === 'Enviado')).length;
+  
+  // Debug: verificar status únicos
+  const statusCounts = filteredMessages.reduce((acc, m) => {
+    const status = m.statusEntrega || m.status;
+    acc[status] = (acc[status] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+  
+  console.log('=== DEBUG STATUS ===');
+  console.log('Status únicos encontrados:', statusCounts);
+  console.log('Sample messages com statusEntrega:', filteredMessages.filter(m => m.statusEntrega).slice(0, 3).map(m => ({ 
+    telefone: m.telefone, 
+    status: m.status, 
+    statusEntrega: m.statusEntrega 
+  })));
+  
+  const deliveredCount = filteredMessages.filter(m => {
+    const status = m.statusEntrega || m.status;
+    return status === 'Entregue';
+  }).length;
+  
+  const failedCount = filteredMessages.filter(m => {
+    const status = m.statusEntrega || m.status;
+    return status === 'Falha';
+  }).length;
+  
+  const readCount = filteredMessages.filter(m => {
+    const status = m.statusEntrega || m.status;
+    return status === 'Lida';
+  }).length;
+  
+  const sentCount = filteredMessages.filter(m => {
+    const status = m.statusEntrega || m.status;
+    return status === 'Enviado' && !m.statusEntrega; // Apenas enviados que não foram atualizados
+  }).length;
 
   // Dados para gráfico de pizza (sem lidas)
   const pieData = [
