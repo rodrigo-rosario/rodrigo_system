@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Calendar, Upload, Database, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -36,7 +37,7 @@ export default function Configuracao() {
   
   // Paginação para Block List
   const [blockListPage, setBlockListPage] = useState(1);
-  const blockListItemsPerPage = 10;
+  const [blockListItemsPerPage, setBlockListItemsPerPage] = useState(25);
   const blockListTotalPages = Math.ceil(blockedContacts.length / blockListItemsPerPage);
   const blockListStartIndex = (blockListPage - 1) * blockListItemsPerPage;
   const blockListEndIndex = blockListStartIndex + blockListItemsPerPage;
@@ -44,7 +45,7 @@ export default function Configuracao() {
 
   // Paginação para Registro de Dados
   const [importRecordsPage, setImportRecordsPage] = useState(1);
-  const importRecordsItemsPerPage = 10;
+  const [importRecordsItemsPerPage, setImportRecordsItemsPerPage] = useState(25);
   const importRecordsTotalPages = Math.ceil(importRecords.length / importRecordsItemsPerPage);
   const importRecordsStartIndex = (importRecordsPage - 1) * importRecordsItemsPerPage;
   const importRecordsEndIndex = importRecordsStartIndex + importRecordsItemsPerPage;
@@ -203,10 +204,31 @@ export default function Configuracao() {
                     <p className="text-sm text-muted-foreground">
                       {blockedContacts.length} contatos bloqueados carregados
                     </p>
-                    <Button onClick={exportBlockedData} variant="outline" size="sm">
-                      <Download className="w-4 h-4 mr-2" />
-                      Exportar Bloqueados
-                    </Button>
+                    <div className="flex items-center gap-4">
+                      <div className="flex items-center gap-2">
+                        <Label htmlFor="block-list-per-page" className="text-sm">Linhas por página:</Label>
+                        <Select 
+                          value={blockListItemsPerPage.toString()} 
+                          onValueChange={(value) => {
+                            setBlockListItemsPerPage(Number(value));
+                            setBlockListPage(1);
+                          }}
+                        >
+                          <SelectTrigger className="w-20" id="block-list-per-page">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="25">25</SelectItem>
+                            <SelectItem value="50">50</SelectItem>
+                            <SelectItem value="100">100</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <Button onClick={exportBlockedData} variant="outline" size="sm">
+                        <Download className="w-4 h-4 mr-2" />
+                        Exportar Bloqueados
+                      </Button>
+                    </div>
                   </div>
 
                   <div className="max-h-60 overflow-auto border rounded-lg">
@@ -291,6 +313,28 @@ export default function Configuracao() {
                 </div>
               ) : (
                 <div className="space-y-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <Label htmlFor="import-records-per-page" className="text-sm">Linhas por página:</Label>
+                      <Select 
+                        value={importRecordsItemsPerPage.toString()} 
+                        onValueChange={(value) => {
+                          setImportRecordsItemsPerPage(Number(value));
+                          setImportRecordsPage(1);
+                        }}
+                      >
+                        <SelectTrigger className="w-20" id="import-records-per-page">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="25">25</SelectItem>
+                          <SelectItem value="50">50</SelectItem>
+                          <SelectItem value="100">100</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  
                   <div className="max-h-96 overflow-auto">
                     <div className="grid grid-cols-4 gap-4 p-3 bg-muted rounded-lg font-semibold text-sm">
                       <div>Data</div>
