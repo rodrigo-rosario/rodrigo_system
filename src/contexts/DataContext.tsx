@@ -228,7 +228,17 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     if (!dateFilter.start && !dateFilter.end) return messagesSent;
 
     return messagesSent.filter(msg => {
-      const msgDate = new Date(msg.dataEnvio);
+      let msgDate: Date;
+      
+      // Converter data Excel se necessário
+      if (typeof msg.dataEnvio === 'string' && /^\d+$/.test(msg.dataEnvio)) {
+        const excelEpoch = new Date(1900, 0, 1);
+        const daysOffset = parseInt(msg.dataEnvio) - 1;
+        msgDate = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+      } else {
+        msgDate = new Date(msg.dataEnvio);
+      }
+      
       if (dateFilter.start && msgDate < dateFilter.start) return false;
       if (dateFilter.end && msgDate > dateFilter.end) return false;
       return true;
