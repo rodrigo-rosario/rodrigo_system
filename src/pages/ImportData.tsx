@@ -16,6 +16,8 @@ import {
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
 import type { ImportData as ImportDataType } from "@/types/data";
+import Papa from 'papaparse';
+import * as XLSX from 'xlsx';
 
 export default function ImportData() {
   const [isUploading, setIsUploading] = useState(false);
@@ -23,6 +25,135 @@ export default function ImportData() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { importedData, setImportedData, processData, clearData } = useData();
   const { toast } = useToast();
+
+  const mapHeaderToField = (header: string): string | null => {
+    const normalizedHeader = header.toLowerCase().trim();
+    
+    const mappings: Record<string, string> = {
+      'atraso': 'atraso',
+      'cpf/cnpj': 'cpfCnpj',
+      'cpf': 'cpfCnpj',
+      'cnpj': 'cpfCnpj',
+      'cliente': 'cliente',
+      'contrato': 'contrato',
+      'vencimento': 'vencimento',
+      'valor': 'valor',
+      'risco total': 'riscoTotal',
+      'score whatsapp': 'scoreWhatsapp',
+      'telefone': 'telefone',
+      'valor atualizado': 'valorAtualizado',
+      'valor atualizado risco total': 'valorAtualizadoRiscoTotal',
+      'cpf/cnpj disparo': 'cpfCnpjDisparo',
+      'valor -30%': 'valorMenos30',
+      'risco total -30%': 'riscoTotalMenos30',
+      'blocklist': 'blocklist'
+    };
+
+    return mappings[normalizedHeader] || null;
+  };
+
+  const parseExcelFile = (file: File): Promise<ImportDataType[]> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target?.result as ArrayBuffer);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const sheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[sheetName];
+          const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+          
+          if (jsonData.length < 2) {
+            reject(new Error('Arquivo vazio ou sem dados'));
+            return;
+          }
+
+          const headers = jsonData[0] as string[];
+          const rows = jsonData.slice(1) as any[][];
+          
+          const parsedData: ImportDataType[] = rows
+            .filter(row => row.some(cell => cell !== null && cell !== undefined && cell !== ''))
+            .map((row) => {
+              const rowData: any = {};
+              headers.forEach((header, i) => {
+                const key = mapHeaderToField(header);
+                if (key) {
+                  rowData[key] = row[i] || '';
+                }
+              });
+              
+              return {
+                atraso: Number(rowData.atraso) || 0,
+                cpfCnpj: String(rowData.cpfCnpj || ''),
+                cliente: String(rowData.cliente || ''),
+                contrato: String(rowData.contrato || ''),
+                vencimento: String(rowData.vencimento || ''),
+                valor: Number(rowData.valor) || 0,
+                riscoTotal: Number(rowData.riscoTotal) || 0,
+                scoreWhatsapp: Number(rowData.scoreWhatsapp) || 0,
+                telefone: String(rowData.telefone || ''),
+                valorAtualizado: Number(rowData.valorAtualizado) || 0,
+                valorAtualizadoRiscoTotal: Number(rowData.valorAtualizadoRiscoTotal) || 0,
+                cpfCnpjDisparo: String(rowData.cpfCnpjDisparo || ''),
+                valorMenos30: Number(rowData.valorMenos30) || 0,
+                riscoTotalMenos30: Number(rowData.riscoTotalMenos30) || 0,
+                blocklist: String(rowData.blocklist || 'não').toLowerCase()
+              };
+            });
+
+          resolve(parsedData);
+        } catch (error) {
+          reject(error);
+        }
+      };
+      reader.onerror = () => reject(new Error('Erro ao ler arquivo'));
+      reader.readAsArrayBuffer(file);
+    });
+  };
+
+  const parseCsvFile = (file: File): Promise<ImportDataType[]> => {
+    return new Promise((resolve, reject) => {
+      Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
+        complete: (results) => {
+          try {
+            const parsedData: ImportDataType[] = results.data.map((row: any) => {
+              const getFieldValue = (keywords: string[]) => {
+                const key = Object.keys(row).find(k => 
+                  keywords.some(keyword => k.toLowerCase().includes(keyword))
+                );
+                return row[key] || '';
+              };
+
+              return {
+                atraso: Number(getFieldValue(['atraso'])) || 0,
+                cpfCnpj: String(getFieldValue(['cpf', 'cnpj'])),
+                cliente: String(getFieldValue(['cliente'])),
+                contrato: String(getFieldValue(['contrato'])),
+                vencimento: String(getFieldValue(['vencimento'])),
+                valor: Number(getFieldValue(['valor']).toString().replace(/[^0-9.-]/g, '')) || 0,
+                riscoTotal: Number(getFieldValue(['risco total']).toString().replace(/[^0-9.-]/g, '')) || 0,
+                scoreWhatsapp: Number(getFieldValue(['score whatsapp'])) || 0,
+                telefone: String(getFieldValue(['telefone'])),
+                valorAtualizado: Number(getFieldValue(['valor atualizado']).toString().replace(/[^0-9.-]/g, '')) || 0,
+                valorAtualizadoRiscoTotal: Number(getFieldValue(['valor atualizado risco']).toString().replace(/[^0-9.-]/g, '')) || 0,
+                cpfCnpjDisparo: String(getFieldValue(['disparo'])) || String(getFieldValue(['cpf', 'cnpj'])),
+                valorMenos30: Number(getFieldValue(['valor -30', 'valor 30']).toString().replace(/[^0-9.-]/g, '')) || 0,
+                riscoTotalMenos30: Number(getFieldValue(['risco total -30', 'risco 30']).toString().replace(/[^0-9.-]/g, '')) || 0,
+                blocklist: String(getFieldValue(['blocklist', 'bloqueio'])).toLowerCase() || 'não'
+              };
+            });
+
+            resolve(parsedData);
+          } catch (error) {
+            reject(error);
+          }
+        },
+        error: (error) => reject(error)
+      });
+    });
+  };
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -41,39 +172,26 @@ export default function ImportData() {
     setFileName(file.name);
 
     try {
-      // Simular processamento do arquivo
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Gerar dados de exemplo baseados no arquivo
-      const mockData: ImportDataType[] = Array.from({ length: 150 }, (_, i) => ({
-        atraso: Math.floor(Math.random() * 180) + 1,
-        cpfCnpj: `${String(Math.floor(Math.random() * 99999999999)).padStart(11, '0')}`,
-        cliente: `Cliente ${i + 1}`,
-        contrato: `CNT${String(i + 1).padStart(6, '0')}`,
-        vencimento: new Date(Date.now() - Math.random() * 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-        valor: Math.floor(Math.random() * 10000) + 100,
-        riscoTotal: Math.floor(Math.random() * 15000) + 100,
-        scoreWhatsapp: Math.floor(Math.random() * 10) + 1,
-        telefone: `11${String(Math.floor(Math.random() * 999999999)).padStart(9, '0')}`,
-        valorAtualizado: Math.floor(Math.random() * 12000) + 100,
-        valorAtualizadoRiscoTotal: Math.floor(Math.random() * 18000) + 100,
-        cpfCnpjDisparo: `${String(Math.floor(Math.random() * 99999999999)).padStart(11, '0')}`,
-        valorMenos30: Math.floor(Math.random() * 8000) + 70,
-        riscoTotalMenos30: Math.floor(Math.random() * 12000) + 70,
-        blocklist: Math.random() > 0.9 ? "sim" : "não"
-      }));
+      let parsedData: ImportDataType[];
 
-      setImportedData(mockData);
+      if (file.name.endsWith('.csv')) {
+        parsedData = await parseCsvFile(file);
+      } else {
+        parsedData = await parseExcelFile(file);
+      }
+
+      setImportedData(parsedData);
       
       toast({
         title: "Importação concluída!",
-        description: `${mockData.length} registros foram importados com sucesso.`,
+        description: `${parsedData.length} registros foram importados com sucesso.`,
       });
 
     } catch (error) {
+      console.error('Erro na importação:', error);
       toast({
         title: "Erro na importação",
-        description: "Ocorreu um erro ao processar o arquivo. Tente novamente.",
+        description: "Ocorreu um erro ao processar o arquivo. Verifique o formato e tente novamente.",
         variant: "destructive",
       });
     } finally {
