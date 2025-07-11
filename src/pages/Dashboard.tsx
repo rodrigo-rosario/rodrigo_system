@@ -33,12 +33,12 @@ export default function Dashboard() {
   const readCount = filteredMessages.filter(m => m.statusEntrega === 'Lida' || m.status === 'Lida').length;
   const sentCount = filteredMessages.filter(m => (m.statusEntrega === 'Enviado' || m.status === 'Enviado') && (!m.statusEntrega || m.statusEntrega === 'Enviado')).length;
 
-  // Dados para gráfico de pizza
+  // Dados para gráfico de pizza com gradientes
   const pieData = [
-    { name: 'Entregues', value: deliveredCount, color: '#4d7c9e' },
-    { name: 'Lidas', value: readCount, color: '#10344e' },
-    { name: 'Enviadas', value: sentCount, color: '#4d7c9e' },
-    { name: 'Falhas', value: failedCount, color: 'hsl(0 75% 40%)' }
+    { name: 'Entregues', value: deliveredCount, color: '#4d7c9e', gradient: 'url(#gradientEntregues)' },
+    { name: 'Lidas', value: readCount, color: '#10344e', gradient: 'url(#gradientLidas)' },
+    { name: 'Enviadas', value: sentCount, color: '#4d7c9e', gradient: 'url(#gradientEnviadas)' },
+    { name: 'Falhas', value: failedCount, color: '#dc2626', gradient: 'url(#gradientFalhas)' }
   ].filter(item => item.value > 0);
 
   // Calcular dados por faixa de atraso
@@ -210,30 +210,73 @@ export default function Dashboard() {
                 Enviados x Entregues x Falhas ({totalMessages} total)
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="h-80">
+            <CardContent className="p-6">
+              <div className="h-80 relative">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
+                    <defs>
+                      <radialGradient id="gradientEntregues" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" style={{ stopColor: '#6da3c7', stopOpacity: 1 }} />
+                        <stop offset="100%" style={{ stopColor: '#4d7c9e', stopOpacity: 1 }} />
+                      </radialGradient>
+                      <radialGradient id="gradientLidas" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" style={{ stopColor: '#2c5a7a', stopOpacity: 1 }} />
+                        <stop offset="100%" style={{ stopColor: '#10344e', stopOpacity: 1 }} />
+                      </radialGradient>
+                      <radialGradient id="gradientEnviadas" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" style={{ stopColor: '#6da3c7', stopOpacity: 1 }} />
+                        <stop offset="100%" style={{ stopColor: '#4d7c9e', stopOpacity: 1 }} />
+                      </radialGradient>
+                      <radialGradient id="gradientFalhas" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" style={{ stopColor: '#f87171', stopOpacity: 1 }} />
+                        <stop offset="100%" style={{ stopColor: '#dc2626', stopOpacity: 1 }} />
+                      </radialGradient>
+                    </defs>
                     <Pie
                       data={pieData}
                       cx="50%"
                       cy="50%"
-                      innerRadius={60}
-                      outerRadius={120}
-                      paddingAngle={5}
+                      innerRadius={70}
+                      outerRadius={130}
+                      paddingAngle={3}
                       dataKey="value"
+                      stroke="rgba(255,255,255,0.3)"
+                      strokeWidth={2}
                     >
                       {pieData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
+                        <Cell 
+                          key={`cell-${index}`} 
+                          fill={entry.gradient}
+                          style={{
+                            filter: 'drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1))',
+                            transition: 'all 0.3s ease'
+                          }}
+                        />
                       ))}
                     </Pie>
                     <Tooltip 
+                      contentStyle={{
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        border: 'none',
+                        borderRadius: '12px',
+                        boxShadow: '0 10px 30px rgba(0, 0, 0, 0.15)',
+                        padding: '12px 16px',
+                        backdropFilter: 'blur(10px)'
+                      }}
                       formatter={(value, name) => [
-                        `${value} (${((value as number) / totalMessages * 100).toFixed(1)}%)`,
-                        name
+                        <span style={{ fontWeight: '600', color: '#1f2937' }}>
+                          {value} ({((value as number) / totalMessages * 100).toFixed(1)}%)
+                        </span>,
+                        <span style={{ color: '#6b7280' }}>{name}</span>
                       ]}
                     />
-                    <Legend />
+                    <Legend 
+                      wrapperStyle={{
+                        paddingTop: '20px',
+                        fontSize: '14px',
+                        fontWeight: '500'
+                      }}
+                    />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
@@ -251,23 +294,82 @@ export default function Dashboard() {
                 Quantidade de clientes e valor por faixa de dias
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
               <div className="h-80">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={agingChartData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="faixa" />
-                    <YAxis yAxisId="left" />
-                    <YAxis yAxisId="right" orientation="right" />
+                  <BarChart data={agingChartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                    <defs>
+                      <linearGradient id="gradientQuantidade" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" style={{ stopColor: '#2c5a7a', stopOpacity: 1 }} />
+                        <stop offset="100%" style={{ stopColor: '#10344e', stopOpacity: 0.8 }} />
+                      </linearGradient>
+                      <linearGradient id="gradientValor" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" style={{ stopColor: '#6da3c7', stopOpacity: 1 }} />
+                        <stop offset="100%" style={{ stopColor: '#4d7c9e', stopOpacity: 0.8 }} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(107, 114, 128, 0.2)" />
+                    <XAxis 
+                      dataKey="faixa" 
+                      tick={{ fontSize: 12, fill: '#6b7280' }}
+                      axisLine={{ stroke: '#e5e7eb' }}
+                    />
+                    <YAxis 
+                      yAxisId="left" 
+                      tick={{ fontSize: 12, fill: '#6b7280' }}
+                      axisLine={{ stroke: '#e5e7eb' }}
+                    />
+                    <YAxis 
+                      yAxisId="right" 
+                      orientation="right" 
+                      tick={{ fontSize: 12, fill: '#6b7280' }}
+                      axisLine={{ stroke: '#e5e7eb' }}
+                    />
                     <Tooltip 
+                      contentStyle={{
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        border: 'none',
+                        borderRadius: '12px',
+                        boxShadow: '0 10px 30px rgba(0, 0, 0, 0.15)',
+                        padding: '12px 16px',
+                        backdropFilter: 'blur(10px)'
+                      }}
                       formatter={(value, name) => [
-                        name === 'quantidade' ? `${value} clientes` : `R$ ${(value as number).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-                        name === 'quantidade' ? 'Quantidade' : 'Valor Total'
+                        <span style={{ fontWeight: '600', color: '#1f2937' }}>
+                          {name === 'quantidade' ? `${value} clientes` : `R$ ${(value as number).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
+                        </span>,
+                        <span style={{ color: '#6b7280' }}>
+                          {name === 'quantidade' ? 'Quantidade' : 'Valor Total'}
+                        </span>
                       ]}
                     />
-                    <Legend />
-                    <Bar yAxisId="left" dataKey="quantidade" fill="#10344e" name="quantidade" />
-                    <Bar yAxisId="right" dataKey="valor" fill="#4d7c9e" name="valor" />
+                    <Legend 
+                      wrapperStyle={{
+                        paddingTop: '20px',
+                        fontSize: '14px',
+                        fontWeight: '500'
+                      }}
+                    />
+                    <Bar 
+                      yAxisId="left" 
+                      dataKey="quantidade" 
+                      fill="url(#gradientQuantidade)" 
+                      name="quantidade"
+                      radius={[4, 4, 0, 0]}
+                      style={{
+                        filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1))'
+                      }}
+                    />
+                    <Bar 
+                      yAxisId="right" 
+                      dataKey="valor" 
+                      fill="url(#gradientValor)" 
+                      name="valor"
+                      radius={[4, 4, 0, 0]}
+                      style={{
+                        filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1))'
+                      }}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -288,40 +390,97 @@ export default function Dashboard() {
               Disparos e valores ao longo do tempo
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-6">
             <div className="h-80">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={timelineChartData}>
-                  <CartesianGrid strokeDasharray="3 3" />
+                <LineChart data={timelineChartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                  <defs>
+                    <linearGradient id="gradientLineDisparos" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" style={{ stopColor: '#10344e', stopOpacity: 0.2 }} />
+                      <stop offset="100%" style={{ stopColor: '#10344e', stopOpacity: 0 }} />
+                    </linearGradient>
+                    <linearGradient id="gradientLineValor" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" style={{ stopColor: '#4d7c9e', stopOpacity: 0.2 }} />
+                      <stop offset="100%" style={{ stopColor: '#4d7c9e', stopOpacity: 0 }} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(107, 114, 128, 0.2)" />
                   <XAxis 
                     dataKey="date" 
                     tickFormatter={(value) => new Date(value).toLocaleDateString('pt-BR')}
+                    tick={{ fontSize: 12, fill: '#6b7280' }}
+                    axisLine={{ stroke: '#e5e7eb' }}
                   />
-                  <YAxis yAxisId="left" />
-                  <YAxis yAxisId="right" orientation="right" />
+                  <YAxis 
+                    yAxisId="left" 
+                    tick={{ fontSize: 12, fill: '#6b7280' }}
+                    axisLine={{ stroke: '#e5e7eb' }}
+                  />
+                  <YAxis 
+                    yAxisId="right" 
+                    orientation="right" 
+                    tick={{ fontSize: 12, fill: '#6b7280' }}
+                    axisLine={{ stroke: '#e5e7eb' }}
+                  />
                   <Tooltip 
                     labelFormatter={(value) => new Date(value).toLocaleDateString('pt-BR')}
+                    contentStyle={{
+                      backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                      border: 'none',
+                      borderRadius: '12px',
+                      boxShadow: '0 10px 30px rgba(0, 0, 0, 0.15)',
+                      padding: '12px 16px',
+                      backdropFilter: 'blur(10px)'
+                    }}
                     formatter={(value, name) => [
-                      name === 'disparos' ? `${value} disparos` : `R$ ${(value as number).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-                      name === 'disparos' ? 'Disparos' : 'Valor Total'
+                      <span style={{ fontWeight: '600', color: '#1f2937' }}>
+                        {name === 'disparos' ? `${value} disparos` : `R$ ${(value as number).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
+                      </span>,
+                      <span style={{ color: '#6b7280' }}>
+                        {name === 'disparos' ? 'Disparos' : 'Valor Total'}
+                      </span>
                     ]}
                   />
-                  <Legend />
+                  <Legend 
+                    wrapperStyle={{
+                      paddingTop: '20px',
+                      fontSize: '14px',
+                      fontWeight: '500'
+                    }}
+                  />
                   <Line 
                     yAxisId="left" 
                     type="monotone" 
                     dataKey="disparos" 
                     stroke="#10344e" 
-                    strokeWidth={2}
+                    strokeWidth={3}
                     name="disparos"
+                    dot={{ fill: '#10344e', strokeWidth: 2, r: 6 }}
+                    activeDot={{ 
+                      r: 8, 
+                      fill: '#10344e',
+                      stroke: '#ffffff',
+                      strokeWidth: 3,
+                      style: { filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2))' }
+                    }}
+                    fill="url(#gradientLineDisparos)"
                   />
                   <Line 
                     yAxisId="right" 
                     type="monotone" 
                     dataKey="valor" 
                     stroke="#4d7c9e" 
-                    strokeWidth={2}
+                    strokeWidth={3}
                     name="valor"
+                    dot={{ fill: '#4d7c9e', strokeWidth: 2, r: 6 }}
+                    activeDot={{ 
+                      r: 8, 
+                      fill: '#4d7c9e',
+                      stroke: '#ffffff',
+                      strokeWidth: 3,
+                      style: { filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2))' }
+                    }}
+                    fill="url(#gradientLineValor)"
                   />
                 </LineChart>
               </ResponsiveContainer>
