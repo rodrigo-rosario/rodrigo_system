@@ -67,14 +67,19 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }));
 
     setImportedData(dataWithBlockCheck);
+    
+    // Processar dados automaticamente após importação
+    setTimeout(() => {
+      processDataFromImported(dataWithBlockCheck);
+    }, 100);
   };
 
-  const processData = () => {
+  const processDataFromImported = (dataToProcess: ImportData[] = importedData) => {
     // Processar dados importados e gerar mensagens enviadas
     const processed: MessageSent[] = [];
     
     // Agrupar por cliente/CPF para encontrar o melhor telefone
-    const groupedByClient = importedData.reduce((acc, item) => {
+    const groupedByClient = dataToProcess.reduce((acc, item) => {
       const key = `${item.cliente}_${item.cpfCnpjDisparo}`;
       if (!acc[key]) {
         acc[key] = [];
@@ -118,7 +123,12 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       }
     });
 
+    console.log('Processados:', processed.length, 'mensagens');
     setMessagesSent(processed);
+  };
+
+  const processData = () => {
+    processDataFromImported();
   };
 
   // Função para normalizar telefones (remove +55 do início)
