@@ -130,7 +130,7 @@ export default function Dashboard() {
     if (typeof msg.dataEnvio === 'string' && /^\d+$/.test(msg.dataEnvio)) {
       // É número Excel - converter
       const excelEpoch = new Date(1900, 0, 1);
-      const daysOffset = parseInt(msg.dataEnvio) - 2; // Excel conta errado os primeiros dias
+      const daysOffset = parseInt(msg.dataEnvio) - 1; // Ajuste correto para Excel
       msgDate = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
     } else {
       msgDate = new Date(msg.dataEnvio);
