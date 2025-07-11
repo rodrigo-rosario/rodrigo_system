@@ -57,7 +57,7 @@ export function AppSidebar() {
   return <Sidebar className={collapsed ? "w-14" : "w-72"} collapsible="icon">
       <SidebarContent className={`bg-card/95 backdrop-blur-xl border-r border-border/50 shadow-glass transition-all duration-300`}>
         {/* Modern Header */}
-        <div className="p-6 border-b border-border/20">
+        <div className="p-6 border-b border-border/20 bg-slate-50">
           <div className="flex items-center gap-4">
             <div className="relative">
               <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-3xl flex items-center justify-center shadow-custom-lg transform transition-all duration-300 hover:scale-105 p-1.5">
