@@ -13,10 +13,15 @@ import {
   Loader2,
   MessageSquare,
   Smartphone,
-  Settings
+  Settings,
+  Download,
+  ChevronLeft,
+  ChevronRight,
+  FileDown
 } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
+import { formatCpfCnpj } from "@/lib/utils";
 
 export default function Hygiene() {
   const { messagesSent, setMessagesSent } = useData();
@@ -24,6 +29,8 @@ export default function Hygiene() {
   const [isValidating, setIsValidating] = useState(false);
   const [progress, setProgress] = useState(0);
   const [lemitApiKey, setLemitApiKey] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(10);
 
   const validateWithLemit = async () => {
     if (!lemitApiKey.trim()) {
@@ -87,11 +94,54 @@ export default function Hygiene() {
     }
   };
 
+  // Função para exportar telefones com erro
+  const exportErrorPhones = () => {
+    const errorPhones = messagesSent.filter(m => m.telefoneValido === false);
+    
+    if (errorPhones.length === 0) {
+      toast({
+        title: "Nenhum erro encontrado",
+        description: "Não há telefones com erro para exportar.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const csvContent = [
+      "CNPJ/CPF,Nome,Telefone com erro",
+      ...errorPhones.map(phone => 
+        `"${formatCpfCnpj(phone.cpfCnpjDisparo)}","${phone.cliente}","${phone.telefone}"`
+      )
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `telefones_com_erro_${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+    
+    toast({
+      title: "Exportação concluída!",
+      description: `${errorPhones.length} telefones com erro foram exportados.`,
+    });
+  };
+
   const validatedCount = messagesSent.filter(m => m.telefoneValido !== undefined).length;
   const validPhones = messagesSent.filter(m => m.telefoneValido === true).length;
   const invalidPhones = messagesSent.filter(m => m.telefoneValido === false).length;
   const withWhatsapp = messagesSent.filter(m => m.possuiWhatsapp === true).length;
   const mobileLines = messagesSent.filter(m => m.tipoLinha === 'móvel').length;
+
+  // Paginação
+  const validatedMessages = messagesSent.filter(m => m.telefoneValido !== undefined);
+  const totalPages = Math.ceil(validatedMessages.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentMessages = validatedMessages.slice(startIndex, endIndex);
+
+  const goToPage = (page: number) => {
+    setCurrentPage(Math.max(1, Math.min(totalPages, page)));
+  };
 
   const stats = [
     {
@@ -229,13 +279,23 @@ export default function Hygiene() {
       {validatedCount > 0 && (
         <Card className="bg-gradient-card border-0 shadow-custom-sm">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <CheckCircle className="h-5 w-5 text-success" />
-              Resultados da Validação
-            </CardTitle>
-            <CardDescription>
-              Resumo detalhado da higienização dos telefones
-            </CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <CheckCircle className="h-5 w-5 text-success" />
+                  Resultados da Validação
+                </CardTitle>
+                <CardDescription>
+                  Resumo detalhado da higienização dos telefones
+                </CardDescription>
+              </div>
+              {invalidPhones > 0 && (
+                <Button onClick={exportErrorPhones} variant="outline" size="sm">
+                  <FileDown className="h-4 w-4 mr-2" />
+                  Exportar Erros ({invalidPhones})
+                </Button>
+              )}
+            </div>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -293,63 +353,124 @@ export default function Hygiene() {
         </Card>
       )}
 
-      {/* Sample Results */}
+      {/* All Results with Pagination */}
       {validatedCount > 0 && (
         <Card className="bg-gradient-card border-0 shadow-custom-sm">
           <CardHeader>
-            <CardTitle>Amostra dos Resultados</CardTitle>
-            <CardDescription>
-              Primeiros 5 telefones validados
-            </CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Todos os Resultados</CardTitle>
+                <CardDescription>
+                  {validatedMessages.length} telefones validados ({startIndex + 1}-{Math.min(endIndex, validatedMessages.length)} de {validatedMessages.length})
+                </CardDescription>
+              </div>
+            </div>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {messagesSent
-                .filter(m => m.telefoneValido !== undefined)
-                .slice(0, 5)
-                .map((message) => (
-                  <div key={message.id} className="flex items-center justify-between p-3 bg-background/30 rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                        message.telefoneValido ? 'bg-success/10' : 'bg-danger/10'
-                      }`}>
-                        {message.telefoneValido ? (
-                          <CheckCircle className="h-4 w-4 text-success" />
-                        ) : (
-                          <AlertTriangle className="h-4 w-4 text-danger" />
-                        )}
-                      </div>
-                      <div>
-                        <p className="font-medium text-sm">{message.cliente}</p>
-                        <p className="text-xs text-muted-foreground font-mono">
-                          {message.telefone}
-                        </p>
-                      </div>
+              {currentMessages.map((message) => (
+                <div key={message.id} className="flex items-center justify-between p-3 bg-background/30 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                      message.telefoneValido ? 'bg-success/10' : 'bg-danger/10'
+                    }`}>
+                      {message.telefoneValido ? (
+                        <CheckCircle className="h-4 w-4 text-success" />
+                      ) : (
+                        <AlertTriangle className="h-4 w-4 text-danger" />
+                      )}
                     </div>
-                    <div className="flex gap-2">
-                      <Badge 
-                        variant={message.telefoneValido ? "default" : "destructive"}
-                        className="text-xs"
-                      >
-                        {message.telefoneValido ? "Válido" : "Inválido"}
-                      </Badge>
-                      {message.possuiWhatsapp !== undefined && (
-                        <Badge 
-                          variant={message.possuiWhatsapp ? "default" : "secondary"}
-                          className="text-xs"
-                        >
-                          {message.possuiWhatsapp ? "WhatsApp" : "Sem WPP"}
-                        </Badge>
-                      )}
-                      {message.tipoLinha && (
-                        <Badge variant="outline" className="text-xs">
-                          {message.tipoLinha}
-                        </Badge>
-                      )}
+                    <div>
+                      <p className="font-medium text-sm">{message.cliente}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {formatCpfCnpj(message.cpfCnpjDisparo)}
+                      </p>
+                      <p className="text-xs text-muted-foreground font-mono">
+                        {message.telefone}
+                      </p>
                     </div>
                   </div>
-                ))}
+                  <div className="flex gap-2">
+                    <Badge 
+                      variant={message.telefoneValido ? "default" : "destructive"}
+                      className="text-xs"
+                    >
+                      {message.telefoneValido ? "Válido" : "Inválido"}
+                    </Badge>
+                    {message.possuiWhatsapp !== undefined && (
+                      <Badge 
+                        variant={message.possuiWhatsapp ? "default" : "secondary"}
+                        className="text-xs"
+                      >
+                        {message.possuiWhatsapp ? "WhatsApp" : "Sem WPP"}
+                      </Badge>
+                    )}
+                    {message.tipoLinha && (
+                      <Badge variant="outline" className="text-xs">
+                        {message.tipoLinha}
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between mt-6 pt-4 border-t">
+                <div className="text-sm text-muted-foreground">
+                  Página {currentPage} de {totalPages}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => goToPage(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    Anterior
+                  </Button>
+                  
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                      let pageNumber;
+                      if (totalPages <= 5) {
+                        pageNumber = i + 1;
+                      } else if (currentPage <= 3) {
+                        pageNumber = i + 1;
+                      } else if (currentPage >= totalPages - 2) {
+                        pageNumber = totalPages - 4 + i;
+                      } else {
+                        pageNumber = currentPage - 2 + i;
+                      }
+
+                      return (
+                        <Button
+                          key={pageNumber}
+                          variant={currentPage === pageNumber ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => goToPage(pageNumber)}
+                          className="w-8 h-8 p-0"
+                        >
+                          {pageNumber}
+                        </Button>
+                      );
+                    })}
+                  </div>
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => goToPage(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                  >
+                    Próxima
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
