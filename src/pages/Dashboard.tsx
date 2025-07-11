@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye, BarChart3, TrendingUp, Send, Smartphone } from "lucide-react";
+import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye, BarChart3, TrendingUp, Send, Smartphone, DollarSign } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LineChart, Line, Legend } from "recharts";
 import DateFilterButton from "@/components/DateFilterButton";
@@ -159,23 +159,33 @@ export default function Dashboard() {
   const hasReturnData = returnData.length > 0;
   const processedWithReturn = filteredMessages.filter(m => m.statusEntrega).length;
   
-  // Calcular clientes com WhatsApp verificado (scoreWhatsapp = 1)
-  const clientsWithValidWhatsApp = filteredMessages.filter(m => m.scoreWhatsapp === 1).length;
+  // Calcular clientes únicos e valores
+  const uniqueClients = new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size;
+  const totalValue = filteredMessages.reduce((sum, msg) => sum + (msg.valorAtualizado || 0), 0);
+  const ticketMedio = uniqueClients > 0 ? totalValue / uniqueClients : 0;
   
   const stats = [{
     title: "Clientes",
-    value: new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size.toLocaleString(),
+    value: uniqueClients.toLocaleString(),
     description: "CPFs/CNPJs distintos",
     icon: Users,
     color: "text-warning"
   }, {
     title: "Valor Total",
-    value: `R$ ${filteredMessages.reduce((sum, msg) => sum + (msg.valorAtualizado || 0), 0).toLocaleString('pt-BR', {
+    value: `R$ ${totalValue.toLocaleString('pt-BR', {
       minimumFractionDigits: 2
     })}`,
     description: "em cobrança",
     icon: TrendingUp,
     color: "text-info"
+  }, {
+    title: "Ticket Médio",
+    value: `R$ ${ticketMedio.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2
+    })}`,
+    description: "valor por cliente",
+    icon: DollarSign,
+    color: "text-primary"
   }, {
     title: "Taxa de Entrega",
     value: totalMessages > 0 ? `${(deliveredCount / totalMessages * 100).toFixed(1)}%` : "0%",
