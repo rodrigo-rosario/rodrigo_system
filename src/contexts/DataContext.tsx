@@ -105,13 +105,14 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   // Cruzamento entre base de envio e retorno
   const crossReferenceData = () => {
     if (messagesSent.length === 0 || returnData.length === 0) {
-      console.log('Cruzamento não realizado - messagesSent:', messagesSent.length, 'returnData:', returnData.length);
+      console.log('❌ Cruzamento não realizado - messagesSent:', messagesSent.length, 'returnData:', returnData.length);
       return;
     }
 
-    console.log('Iniciando cruzamento de dados...');
+    console.log('🔄 Iniciando cruzamento de dados...');
     console.log('Messages sent:', messagesSent.length);
     console.log('Return data:', returnData.length);
+    console.log('Sample return statuses:', returnData.slice(0, 5).map(r => r.status));
     
     let matchCount = 0;
     let failureCount = 0;

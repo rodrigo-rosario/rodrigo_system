@@ -443,13 +443,26 @@ export default function ImportData() {
       return;
     }
     
-    // Salvar dados no contexto global e fazer cruzamento
+    if (messagesSent.length === 0) {
+      toast({
+        title: "Atenção",
+        description: "Processe primeiro a base de disparos para poder cruzar os dados.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Salvar dados no contexto global e fazer cruzamento automaticamente
     setReturnData(localReturnData);
     
-    toast({
-      title: "Retorno processado!",
-      description: "Dados de retorno foram salvos. Use o botão 'Cruzar Dados' para atualizar os status.",
-    });
+    // Fazer cruzamento automático após salvar os dados
+    setTimeout(() => {
+      crossReferenceData();
+      toast({
+        title: "Cruzamento realizado!",
+        description: "Dados de retorno processados e status atualizados automaticamente.",
+      });
+    }, 100);
   };
 
   const handleClearData = () => {
