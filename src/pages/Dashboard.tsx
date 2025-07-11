@@ -15,6 +15,11 @@ export default function Dashboard() {
   
   const filteredMessages = getFilteredMessages();
 
+  // Debug para verificar dados
+  console.log('=== DEBUG DASHBOARD ===');
+  console.log('Filtered messages:', filteredMessages.length);
+  console.log('Sample message:', filteredMessages[0]);
+
   // Calcular estatísticas mais detalhadas
   const totalMessages = filteredMessages.length;
   const deliveredCount = filteredMessages.filter(m => m.statusEntrega === 'Entregue' || m.status === 'Entregue').length;
@@ -24,10 +29,10 @@ export default function Dashboard() {
 
   // Dados para gráfico de pizza
   const pieData = [
-    { name: 'Entregues', value: deliveredCount, color: 'hsl(var(--success))' },
-    { name: 'Lidas', value: readCount, color: 'hsl(var(--info))' },
-    { name: 'Enviadas', value: sentCount, color: 'hsl(var(--warning))' },
-    { name: 'Falhas', value: failedCount, color: 'hsl(var(--danger))' }
+    { name: 'Entregues', value: deliveredCount, color: 'hsl(155 60% 25%)' },
+    { name: 'Lidas', value: readCount, color: 'hsl(215 85% 20%)' },
+    { name: 'Enviadas', value: sentCount, color: 'hsl(40 90% 40%)' },
+    { name: 'Falhas', value: failedCount, color: 'hsl(0 75% 40%)' }
   ].filter(item => item.value > 0);
 
   // Calcular dados por faixa de atraso
@@ -55,7 +60,18 @@ export default function Dashboard() {
 
   // Dados para gráfico de linha temporal
   const timelineData = filteredMessages.reduce((acc, msg) => {
-    const date = new Date(msg.dataEnvio).toISOString().split('T')[0];
+    // Converter dataEnvio para data válida (se for número Excel)
+    let msgDate: Date;
+    if (typeof msg.dataEnvio === 'string' && /^\d+$/.test(msg.dataEnvio)) {
+      // É número Excel - converter
+      const excelEpoch = new Date(1900, 0, 1);
+      const daysOffset = parseInt(msg.dataEnvio) - 2; // Excel conta errado os primeiros dias
+      msgDate = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+    } else {
+      msgDate = new Date(msg.dataEnvio);
+    }
+    
+    const date = msgDate.toISOString().split('T')[0];
     if (!acc[date]) {
       acc[date] = { date, disparos: 0, valor: 0 };
     }
@@ -208,8 +224,8 @@ export default function Dashboard() {
                       ]}
                     />
                     <Legend />
-                    <Bar yAxisId="left" dataKey="quantidade" fill="hsl(var(--primary))" name="quantidade" />
-                    <Bar yAxisId="right" dataKey="valor" fill="hsl(var(--success))" name="valor" />
+                    <Bar yAxisId="left" dataKey="quantidade" fill="hsl(215 85% 20%)" name="quantidade" />
+                    <Bar yAxisId="right" dataKey="valor" fill="hsl(155 60% 25%)" name="valor" />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -253,7 +269,7 @@ export default function Dashboard() {
                     yAxisId="left" 
                     type="monotone" 
                     dataKey="disparos" 
-                    stroke="hsl(var(--primary))" 
+                    stroke="hsl(215 85% 20%)" 
                     strokeWidth={2}
                     name="disparos"
                   />
@@ -261,7 +277,7 @@ export default function Dashboard() {
                     yAxisId="right" 
                     type="monotone" 
                     dataKey="valor" 
-                    stroke="hsl(var(--success))" 
+                    stroke="hsl(155 60% 25%)" 
                     strokeWidth={2}
                     name="valor"
                   />

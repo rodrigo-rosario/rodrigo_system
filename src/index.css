@@ -36,6 +36,11 @@
     --danger-foreground: 0 0% 98%;
     --danger-light: 0 75% 95%;
 
+    /* Info blue */
+    --info: 215 85% 20%;
+    --info-foreground: 0 0% 98%;
+    --info-light: 215 85% 95%;
+
     --secondary: 215 15% 92%;
     --secondary-foreground: 215 25% 15%;
 
@@ -137,5 +142,84 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  /* Gradientes customizados */
+  .bg-gradient-card {
+    background: var(--gradient-card);
+  }
+
+  .bg-gradient-primary {
+    background: var(--gradient-primary);
+  }
+
+  .bg-gradient-success {
+    background: var(--gradient-success);
+  }
+
+  /* Sombras customizadas */
+  .shadow-custom-sm {
+    box-shadow: var(--shadow-sm);
+  }
+
+  .shadow-custom-md {
+    box-shadow: var(--shadow-md);
+  }
+
+  .shadow-custom-lg {
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* Classes de texto para cores customizadas */
+  .text-success {
+    color: hsl(var(--success));
+  }
+
+  .text-warning {
+    color: hsl(var(--warning));
+  }
+
+  .text-danger {
+    color: hsl(var(--danger));
+  }
+
+  .text-info {
+    color: hsl(var(--info));
+  }
+
+  /* Backgrounds com transparência para status */
+  .bg-success\/10 {
+    background-color: hsl(var(--success) / 0.1);
+  }
+
+  .bg-warning\/10 {
+    background-color: hsl(var(--warning) / 0.1);
+  }
+
+  .bg-danger\/10 {
+    background-color: hsl(var(--danger) / 0.1);
+  }
+
+  .bg-info\/10 {
+    background-color: hsl(var(--info) / 0.1);
+  }
+
+  /* Bordas com transparência */
+  .border-success\/20 {
+    border-color: hsl(var(--success) / 0.2);
+  }
+
+  .border-warning\/20 {
+    border-color: hsl(var(--warning) / 0.2);
+  }
+
+  .border-danger\/20 {
+    border-color: hsl(var(--danger) / 0.2);
+  }
+
+  .border-info\/20 {
+    border-color: hsl(var(--info) / 0.2);
   }
 }
