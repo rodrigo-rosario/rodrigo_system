@@ -94,14 +94,7 @@ export function AppSidebar() {
                         `}
                       >
                         <div className="relative z-10 flex items-center gap-4 w-full">
-                          <div className={`
-                            p-2 rounded-xl transition-all duration-300
-                            ${isItemActive ? 
-                              'bg-white/20 shadow-inner' : 
-                              'group-hover:bg-primary/10 group-hover:shadow-sm'}
-                          `}>
-                            <item.icon className="w-5 h-5 flex-shrink-0 transition-transform duration-300 group-hover:scale-110" />
-                          </div>
+                          <item.icon className="w-5 h-5 flex-shrink-0 transition-transform duration-300 group-hover:scale-110" />
                           {!collapsed && (
                             <div className="flex flex-col flex-1">
                               <span className={`text-sm font-semibold tracking-wide transition-colors duration-300 ${isItemActive ? 'text-white' : 'text-foreground group-hover:text-primary'}`}>
