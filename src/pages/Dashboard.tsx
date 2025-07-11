@@ -1,13 +1,20 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye, BarChart3, TrendingUp } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LineChart, Line, Legend } from "recharts";
 import DateFilterButton from "@/components/DateFilterButton";
+import ClientListModal from "@/components/ClientListModal";
 import { useState } from "react";
+import type { MessageSent } from "@/types/data";
 export default function Dashboard() {
   const [walletFilter, setWalletFilter] = useState<'all' | 'cayena' | 'versuo'>('all');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [selectedClients, setSelectedClients] = useState<MessageSent[]>([]);
+  const [modalTitle, setModalTitle] = useState('');
+  const [modalStatusType, setModalStatusType] = useState<'entregues' | 'enviadas' | 'falhas'>('entregues');
   
   const {
     importedData,
@@ -50,12 +57,11 @@ export default function Dashboard() {
   const readCount = filteredMessages.filter(m => m.statusEntrega === 'Lida' || m.status === 'Lida').length;
   const sentCount = filteredMessages.filter(m => (m.statusEntrega === 'Enviado' || m.status === 'Enviado') && (!m.statusEntrega || m.statusEntrega === 'Enviado')).length;
 
-  // Dados para gráfico de pizza
+  // Dados para gráfico de pizza (sem lidas)
   const pieData = [
     { name: 'Entregues', value: deliveredCount, color: '#4d7c9e' },
-    { name: 'Lidas', value: readCount, color: '#10344e' },
     { name: 'Enviadas', value: sentCount, color: '#10344e' },
-    { name: 'Falhas', value: failedCount, color: '#4d7c9e' }
+    { name: 'Falhas', value: failedCount, color: '#d97706' }
   ].filter(item => item.value > 0);
 
   // Calcular dados por faixa de atraso
@@ -513,75 +519,112 @@ export default function Dashboard() {
 
       {/* Status Distribution - Only show if there's return data */}
       {hasReturnData && totalMessages > 0 && (
-        <Card className="bg-gradient-card border-0 shadow-custom-sm">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5" />
-              Distribuição Detalhada de Status
-            </CardTitle>
-            <CardDescription>
-              Análise baseada na base de retorno ({processedWithReturn} de {totalMessages} processados)
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-4 bg-success/10 rounded-lg border border-success/20">
-                <div className="flex items-center gap-2 mb-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
-                  <span className="font-medium text-sm">Entregues</span>
-                </div>
-                <p className="text-2xl font-bold text-success">{deliveredCount}</p>
-                <p className="text-xs text-muted-foreground">
-                  {totalMessages > 0 ? (deliveredCount / totalMessages * 100).toFixed(1) : 0}% do total
-                </p>
+        <>
+          <Card className="bg-gradient-card border-0 shadow-custom-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5" />
+                Distribuição Detalhada de Status
+              </CardTitle>
+              <CardDescription>
+                Análise baseada na base de retorno ({processedWithReturn} de {totalMessages} processados)
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Button
+                  variant="outline"
+                  className="p-6 h-auto flex flex-col items-start bg-success/10 hover:bg-success/20 border-success/20 hover:border-success/30 transition-all"
+                  onClick={() => {
+                    const entregues = filteredMessages.filter(m => 
+                      m.statusEntrega === 'Entregue' || m.statusEntrega === 'Entregue ao cliente' || 
+                      (m.status === 'Entregue' && !m.statusEntrega)
+                    );
+                    setSelectedClients(entregues);
+                    setModalTitle('Clientes com Mensagens Entregues');
+                    setModalStatusType('entregues');
+                    setModalOpen(true);
+                  }}
+                >
+                  <div className="flex items-center gap-2 mb-2 w-full">
+                    <CheckCircle className="h-4 w-4 text-success" />
+                    <span className="font-medium text-sm text-success">Entregues</span>
+                  </div>
+                  <p className="text-2xl font-bold text-success mb-1">{deliveredCount}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {totalMessages > 0 ? (deliveredCount / totalMessages * 100).toFixed(1) : 0}% do total
+                  </p>
+                </Button>
+                
+                <Button
+                  variant="outline"
+                  className="p-6 h-auto flex flex-col items-start bg-warning/10 hover:bg-warning/20 border-warning/20 hover:border-warning/30 transition-all"
+                  onClick={() => {
+                    const enviadas = filteredMessages.filter(m => 
+                      (m.statusEntrega === 'Enviado' || m.status === 'Enviado') && 
+                      (!m.statusEntrega || m.statusEntrega === 'Enviado')
+                    );
+                    setSelectedClients(enviadas);
+                    setModalTitle('Clientes com Mensagens Enviadas');
+                    setModalStatusType('enviadas');
+                    setModalOpen(true);
+                  }}
+                >
+                  <div className="flex items-center gap-2 mb-2 w-full">
+                    <Clock className="h-4 w-4 text-warning" />
+                    <span className="font-medium text-sm text-warning">Enviadas</span>
+                  </div>
+                  <p className="text-2xl font-bold text-warning mb-1">{sentCount}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {totalMessages > 0 ? (sentCount / totalMessages * 100).toFixed(1) : 0}% do total
+                  </p>
+                </Button>
+                
+                <Button
+                  variant="outline"
+                  className="p-6 h-auto flex flex-col items-start bg-danger/10 hover:bg-danger/20 border-danger/20 hover:border-danger/30 transition-all"
+                  onClick={() => {
+                    const falhas = filteredMessages.filter(m => 
+                      m.statusEntrega === 'Falha' || m.status === 'Falha'
+                    );
+                    setSelectedClients(falhas);
+                    setModalTitle('Clientes com Falhas na Entrega');
+                    setModalStatusType('falhas');
+                    setModalOpen(true);
+                  }}
+                >
+                  <div className="flex items-center gap-2 mb-2 w-full">
+                    <AlertTriangle className="h-4 w-4 text-danger" />
+                    <span className="font-medium text-sm text-danger">Falhas</span>
+                  </div>
+                  <p className="text-2xl font-bold text-danger mb-1">{failedCount}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {totalMessages > 0 ? (failedCount / totalMessages * 100).toFixed(1) : 0}% do total
+                  </p>
+                </Button>
               </div>
               
-              <div className="p-4 bg-info/10 rounded-lg border border-info/20">
-                <div className="flex items-center gap-2 mb-2">
-                  <Eye className="h-4 w-4 text-info" />
-                  <span className="font-medium text-sm">Lidas</span>
+              {processedWithReturn < totalMessages && (
+                <div className="mt-4 p-3 bg-warning/10 rounded-lg border border-warning/20">
+                  <div className="flex items-center gap-2 text-warning">
+                    <AlertTriangle className="h-4 w-4" />
+                    <span className="text-sm font-medium">
+                      {totalMessages - processedWithReturn} mensagens ainda não foram cruzadas com a base de retorno
+                    </span>
+                  </div>
                 </div>
-                <p className="text-2xl font-bold text-info">{readCount}</p>
-                <p className="text-xs text-muted-foreground">
-                  {totalMessages > 0 ? (readCount / totalMessages * 100).toFixed(1) : 0}% do total
-                </p>
-              </div>
-              
-              <div className="p-4 bg-warning/10 rounded-lg border border-warning/20">
-                <div className="flex items-center gap-2 mb-2">
-                  <Clock className="h-4 w-4 text-warning" />
-                  <span className="font-medium text-sm">Enviadas</span>
-                </div>
-                <p className="text-2xl font-bold text-warning">{sentCount}</p>
-                <p className="text-xs text-muted-foreground">
-                  {totalMessages > 0 ? (sentCount / totalMessages * 100).toFixed(1) : 0}% do total
-                </p>
-              </div>
-              
-              <div className="p-4 bg-danger/10 rounded-lg border border-danger/20">
-                <div className="flex items-center gap-2 mb-2">
-                  <AlertTriangle className="h-4 w-4 text-danger" />
-                  <span className="font-medium text-sm">Falhas</span>
-                </div>
-                <p className="text-2xl font-bold text-danger">{failedCount}</p>
-                <p className="text-xs text-muted-foreground">
-                  {totalMessages > 0 ? (failedCount / totalMessages * 100).toFixed(1) : 0}% do total
-                </p>
-              </div>
-            </div>
-            
-            {processedWithReturn < totalMessages && (
-              <div className="mt-4 p-3 bg-warning/10 rounded-lg border border-warning/20">
-                <div className="flex items-center gap-2 text-warning">
-                  <AlertTriangle className="h-4 w-4" />
-                  <span className="text-sm font-medium">
-                    {totalMessages - processedWithReturn} mensagens ainda não foram cruzadas com a base de retorno
-                  </span>
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              )}
+            </CardContent>
+          </Card>
+
+          <ClientListModal
+            isOpen={modalOpen}
+            onClose={() => setModalOpen(false)}
+            clients={selectedClients}
+            title={modalTitle}
+            statusType={modalStatusType}
+          />
+        </>
       )}
     </div>;
 }
