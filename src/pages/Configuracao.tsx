@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Calendar, Upload, Database, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import * as XLSX from 'xlsx';
@@ -32,6 +33,22 @@ export default function Configuracao() {
   const [importRecords, setImportRecords] = useState<ImportRecord[]>(
     JSON.parse(localStorage.getItem('importRecords') || '[]')
   );
+  
+  // Paginação para Block List
+  const [blockListPage, setBlockListPage] = useState(1);
+  const blockListItemsPerPage = 10;
+  const blockListTotalPages = Math.ceil(blockedContacts.length / blockListItemsPerPage);
+  const blockListStartIndex = (blockListPage - 1) * blockListItemsPerPage;
+  const blockListEndIndex = blockListStartIndex + blockListItemsPerPage;
+  const paginatedBlockedContacts = blockedContacts.slice(blockListStartIndex, blockListEndIndex);
+
+  // Paginação para Registro de Dados
+  const [importRecordsPage, setImportRecordsPage] = useState(1);
+  const importRecordsItemsPerPage = 10;
+  const importRecordsTotalPages = Math.ceil(importRecords.length / importRecordsItemsPerPage);
+  const importRecordsStartIndex = (importRecordsPage - 1) * importRecordsItemsPerPage;
+  const importRecordsEndIndex = importRecordsStartIndex + importRecordsItemsPerPage;
+  const paginatedImportRecords = importRecords.slice(importRecordsStartIndex, importRecordsEndIndex);
 
   const handleUpdateDateTime = () => {
     localStorage.setItem('updateDate', updateDate);
@@ -64,6 +81,7 @@ export default function Configuracao() {
 
         setBlockedContacts(blocked);
         localStorage.setItem('blockedContacts', JSON.stringify(blocked));
+        setBlockListPage(1); // Reset para primeira página
         
         toast({
           title: "Block list importada",
@@ -198,20 +216,48 @@ export default function Configuracao() {
                       <div>Coordenador</div>
                       <div>Supervisor</div>
                     </div>
-                    {blockedContacts.slice(0, 10).map((contact, index) => (
-                      <div key={index} className="grid grid-cols-4 gap-2 p-2 text-sm border-t">
+                    {paginatedBlockedContacts.map((contact, index) => (
+                      <div key={blockListStartIndex + index} className="grid grid-cols-4 gap-2 p-2 text-sm border-t">
                         <div>{contact.telefone}</div>
                         <div>{contact.vendedor}</div>
                         <div>{contact.coordenador}</div>
                         <div>{contact.supervisor}</div>
                       </div>
                     ))}
-                    {blockedContacts.length > 10 && (
-                      <div className="p-2 text-sm text-muted-foreground text-center">
-                        ... e mais {blockedContacts.length - 10} contatos
-                      </div>
-                    )}
                   </div>
+
+                  {/* Paginação Block List */}
+                  {blockListTotalPages > 1 && (
+                    <Pagination>
+                      <PaginationContent>
+                        <PaginationItem>
+                          <PaginationPrevious 
+                            onClick={() => setBlockListPage(p => Math.max(1, p - 1))}
+                            className={blockListPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          />
+                        </PaginationItem>
+                        
+                        {Array.from({ length: blockListTotalPages }, (_, i) => i + 1).map((page) => (
+                          <PaginationItem key={page}>
+                            <PaginationLink
+                              onClick={() => setBlockListPage(page)}
+                              isActive={page === blockListPage}
+                              className="cursor-pointer"
+                            >
+                              {page}
+                            </PaginationLink>
+                          </PaginationItem>
+                        ))}
+                        
+                        <PaginationItem>
+                          <PaginationNext 
+                            onClick={() => setBlockListPage(p => Math.min(blockListTotalPages, p + 1))}
+                            className={blockListPage === blockListTotalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          />
+                        </PaginationItem>
+                      </PaginationContent>
+                    </Pagination>
+                  )}
                 </div>
               )}
             </CardContent>
@@ -241,8 +287,8 @@ export default function Configuracao() {
                       <div>Arquivo</div>
                       <div>Registros</div>
                     </div>
-                    {importRecords.map((record, index) => (
-                      <div key={index} className="grid grid-cols-4 gap-4 p-3 border-b">
+                    {paginatedImportRecords.map((record, index) => (
+                      <div key={importRecordsStartIndex + index} className="grid grid-cols-4 gap-4 p-3 border-b">
                         <div>{record.data}</div>
                         <div>{record.hora}</div>
                         <div>{record.arquivo}</div>
@@ -250,6 +296,39 @@ export default function Configuracao() {
                       </div>
                     ))}
                   </div>
+
+                  {/* Paginação Registro de Dados */}
+                  {importRecordsTotalPages > 1 && (
+                    <Pagination>
+                      <PaginationContent>
+                        <PaginationItem>
+                          <PaginationPrevious 
+                            onClick={() => setImportRecordsPage(p => Math.max(1, p - 1))}
+                            className={importRecordsPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          />
+                        </PaginationItem>
+                        
+                        {Array.from({ length: importRecordsTotalPages }, (_, i) => i + 1).map((page) => (
+                          <PaginationItem key={page}>
+                            <PaginationLink
+                              onClick={() => setImportRecordsPage(page)}
+                              isActive={page === importRecordsPage}
+                              className="cursor-pointer"
+                            >
+                              {page}
+                            </PaginationLink>
+                          </PaginationItem>
+                        ))}
+                        
+                        <PaginationItem>
+                          <PaginationNext 
+                            onClick={() => setImportRecordsPage(p => Math.min(importRecordsTotalPages, p + 1))}
+                            className={importRecordsPage === importRecordsTotalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          />
+                        </PaginationItem>
+                      </PaginationContent>
+                    </Pagination>
+                  )}
                 </div>
               )}
             </CardContent>
