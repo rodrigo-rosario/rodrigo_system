@@ -12,13 +12,17 @@ import {
   CheckCircle, 
   AlertTriangle,
   Download,
-  Trash2
+  Trash2,
+  ArrowLeft,
+  Home,
+  Undo2
 } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
 import type { ImportData as ImportDataType } from "@/types/data";
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
+import { useNavigate } from "react-router-dom";
 
 export default function ImportData() {
   const [isUploading, setIsUploading] = useState(false);
@@ -27,6 +31,7 @@ export default function ImportData() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { importedData, setImportedData, processData, clearData, messagesSent, setMessagesSent } = useData();
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   // Função para normalizar telefones (remove +55 do início)
   const normalizePhone = (phone: string): string => {
@@ -63,7 +68,7 @@ export default function ImportData() {
       };
       return mappings[normalizedHeader] || null;
     } else {
-      // Mapeamento para dados de retorno
+      // Mapeamento para dados de retorno (nova estrutura)
       const mappings: Record<string, string> = {
         'hsm nome do template': 'template',
         'número de telefone do solicitante': 'telefone',
@@ -71,10 +76,10 @@ export default function ImportData() {
         'telefone': 'telefone',
         'hsm status': 'status',
         'status': 'status',
-        'hsm data de envio': 'dataEnvio',
-        'data de envio': 'dataEnvio',
-        'hsm descrição do template': 'descricao',
-        'descricao do template': 'descricao',
+        'hsm data': 'data',
+        'data': 'data',
+        'hsm hora': 'hora',
+        'hora': 'hora',
         'tickets disparo ativo': 'tickets'
       };
       return mappings[normalizedHeader] || null;
@@ -251,9 +256,9 @@ export default function ImportData() {
         return {
           telefone: normalizePhone(String(rowData.telefone || '')),
           status: String(rowData.status || ''),
-          dataEnvio: String(rowData.dataEnvio || ''),
+          data: String(rowData.data || ''),
+          hora: String(rowData.hora || ''),
           template: String(rowData.template || ''),
-          descricao: String(rowData.descricao || ''),
           tickets: String(rowData.tickets || '')
         };
       });
@@ -280,9 +285,9 @@ export default function ImportData() {
         return {
           telefone: normalizePhone(String(rowData.telefone || '')),
           status: String(rowData.status || ''),
-          dataEnvio: String(rowData.dataEnvio || ''),
+          data: String(rowData.data || ''),
+          hora: String(rowData.hora || ''),
           template: String(rowData.template || ''),
-          descricao: String(rowData.descricao || ''),
           tickets: String(rowData.tickets || '')
         };
       });
@@ -326,7 +331,7 @@ export default function ImportData() {
         return {
           ...message,
           status: newStatus,
-          dataEnvio: returnRecord.dataEnvio || message.dataEnvio
+          dataEnvio: returnRecord.data + ' ' + returnRecord.hora || message.dataEnvio
         };
       }
       
@@ -443,6 +448,22 @@ export default function ImportData() {
     link.click();
   };
 
+  const handleReverseData = () => {
+    if (messagesSent.length > 0) {
+      setMessagesSent([]);
+      toast({
+        title: "Estorno realizado",
+        description: "Base de disparos foi estornada com sucesso.",
+      });
+    } else {
+      toast({
+        title: "Nenhuma base para estornar",
+        description: "Não há base de disparos processada para estornar.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const requiredFields = importType === "disparos" ? [
     "ATRASO", "CPF/CNPJ", "CLIENTE", "CONTRATO", "VENCIMENTO", 
     "VALOR", "RISCO TOTAL", "SCORE WHATSAPP", "TELEFONE", 
@@ -450,12 +471,47 @@ export default function ImportData() {
     "CPF/CNPJ DISPARO", "VALOR -30%", "RISCO TOTAL -30%"
   ] : [
     "HSM NOME DO TEMPLATE", "NÚMERO DE TELEFONE DO SOLICITANTE", 
-    "HSM STATUS", "HSM DATA DE ENVIO", "HSM DESCRIÇÃO DO TEMPLATE", 
-    "TICKETS DISPARO ATIVO"
+    "HSM STATUS", "HSM DATA", "HSM HORA", "TICKETS DISPARO ATIVO"
   ];
 
   return (
     <div className="space-y-6">
+      {/* Navigation Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Voltar
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate('/')}
+            className="flex items-center gap-2"
+          >
+            <Home className="h-4 w-4" />
+            Home
+          </Button>
+        </div>
+        
+        {messagesSent.length > 0 && (
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={handleReverseData}
+            className="flex items-center gap-2"
+          >
+            <Undo2 className="h-4 w-4" />
+            Estornar Base
+          </Button>
+        )}
+      </div>
+
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-foreground mb-2">
