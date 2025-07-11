@@ -121,7 +121,7 @@ export default function ClientListModal({ isOpen, onClose, clients, title, statu
                         className={`${getStatusColor(statusType)} font-medium`}
                         variant="outline"
                       >
-                        {statusType === 'entregues' ? 'Entregue' : 
+                        {statusType === 'entregues' ? 'Disparado' : 
                          statusType === 'enviadas' ? 'Enviado' : 'Falha'}
                       </Badge>
                     </div>
