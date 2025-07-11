@@ -228,35 +228,46 @@ export default function Configuracao() {
 
                   {/* Paginação Block List */}
                   {blockListTotalPages > 1 && (
-                    <Pagination>
-                      <PaginationContent>
-                        <PaginationItem>
-                          <PaginationPrevious 
-                            onClick={() => setBlockListPage(p => Math.max(1, p - 1))}
-                            className={blockListPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                          />
-                        </PaginationItem>
-                        
-                        {Array.from({ length: blockListTotalPages }, (_, i) => i + 1).map((page) => (
-                          <PaginationItem key={page}>
-                            <PaginationLink
-                              onClick={() => setBlockListPage(page)}
-                              isActive={page === blockListPage}
-                              className="cursor-pointer"
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm text-muted-foreground">
+                        Página {blockListPage} de {blockListTotalPages} ({blockedContacts.length} total)
+                      </p>
+                      <Pagination>
+                        <PaginationContent>
+                          <PaginationItem>
+                            <PaginationPrevious 
+                              onClick={() => setBlockListPage(1)}
+                              className={blockListPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
                             >
-                              {page}
-                            </PaginationLink>
+                              Início
+                            </PaginationPrevious>
                           </PaginationItem>
-                        ))}
-                        
-                        <PaginationItem>
-                          <PaginationNext 
-                            onClick={() => setBlockListPage(p => Math.min(blockListTotalPages, p + 1))}
-                            className={blockListPage === blockListTotalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                          />
-                        </PaginationItem>
-                      </PaginationContent>
-                    </Pagination>
+                          
+                          <PaginationItem>
+                            <PaginationPrevious 
+                              onClick={() => setBlockListPage(p => Math.max(1, p - 1))}
+                              className={blockListPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                            />
+                          </PaginationItem>
+                          
+                          <PaginationItem>
+                            <PaginationNext 
+                              onClick={() => setBlockListPage(p => Math.min(blockListTotalPages, p + 1))}
+                              className={blockListPage === blockListTotalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                            />
+                          </PaginationItem>
+                          
+                          <PaginationItem>
+                            <PaginationNext 
+                              onClick={() => setBlockListPage(blockListTotalPages)}
+                              className={blockListPage === blockListTotalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                            >
+                              Fim
+                            </PaginationNext>
+                          </PaginationItem>
+                        </PaginationContent>
+                      </Pagination>
+                    </div>
                   )}
                 </div>
               )}
@@ -299,35 +310,46 @@ export default function Configuracao() {
 
                   {/* Paginação Registro de Dados */}
                   {importRecordsTotalPages > 1 && (
-                    <Pagination>
-                      <PaginationContent>
-                        <PaginationItem>
-                          <PaginationPrevious 
-                            onClick={() => setImportRecordsPage(p => Math.max(1, p - 1))}
-                            className={importRecordsPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                          />
-                        </PaginationItem>
-                        
-                        {Array.from({ length: importRecordsTotalPages }, (_, i) => i + 1).map((page) => (
-                          <PaginationItem key={page}>
-                            <PaginationLink
-                              onClick={() => setImportRecordsPage(page)}
-                              isActive={page === importRecordsPage}
-                              className="cursor-pointer"
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm text-muted-foreground">
+                        Página {importRecordsPage} de {importRecordsTotalPages} ({importRecords.length} total)
+                      </p>
+                      <Pagination>
+                        <PaginationContent>
+                          <PaginationItem>
+                            <PaginationPrevious 
+                              onClick={() => setImportRecordsPage(1)}
+                              className={importRecordsPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
                             >
-                              {page}
-                            </PaginationLink>
+                              Início
+                            </PaginationPrevious>
                           </PaginationItem>
-                        ))}
-                        
-                        <PaginationItem>
-                          <PaginationNext 
-                            onClick={() => setImportRecordsPage(p => Math.min(importRecordsTotalPages, p + 1))}
-                            className={importRecordsPage === importRecordsTotalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                          />
-                        </PaginationItem>
-                      </PaginationContent>
-                    </Pagination>
+                          
+                          <PaginationItem>
+                            <PaginationPrevious 
+                              onClick={() => setImportRecordsPage(p => Math.max(1, p - 1))}
+                              className={importRecordsPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                            />
+                          </PaginationItem>
+                          
+                          <PaginationItem>
+                            <PaginationNext 
+                              onClick={() => setImportRecordsPage(p => Math.min(importRecordsTotalPages, p + 1))}
+                              className={importRecordsPage === importRecordsTotalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                            />
+                          </PaginationItem>
+                          
+                          <PaginationItem>
+                            <PaginationNext 
+                              onClick={() => setImportRecordsPage(importRecordsTotalPages)}
+                              className={importRecordsPage === importRecordsTotalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                            >
+                              Fim
+                            </PaginationNext>
+                          </PaginationItem>
+                        </PaginationContent>
+                      </Pagination>
+                    </div>
                   )}
                 </div>
               )}
