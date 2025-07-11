@@ -36,19 +36,32 @@ export default function Reports() {
     });
   };
 
-  // Relatório 2: Faixas de 8 a 350 dias
+  // Relatório 2: Faixas de 8 a 30 dias
   const generateReport2Data = () => {
+    const days = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 26, 28, 30];
+    return days.map(day => {
+      const messagesInDay = messagesSent.filter(msg => msg.atraso === day);
+      const valorTotal = messagesInDay.reduce((sum, msg) => sum + msg.valorAtualizado, 0);
+      const quantidade = messagesInDay.length;
+      const ticketMedio = quantidade > 0 ? valorTotal / quantidade : 0;
+
+      return {
+        faixa: `${day} dias`,
+        quantidade,
+        valorTotal,
+        ticketMedio
+      };
+    });
+  };
+
+  // Relatório 3: Faixas de 31-365+ dias
+  const generateReport3Data = () => {
     const ranges = [
-      { label: "8-20 dias", min: 8, max: 20 },
-      { label: "22 dias", min: 22, max: 22 },
-      { label: "24 dias", min: 24, max: 24 },
-      { label: "26 dias", min: 26, max: 26 },
-      { label: "28 dias", min: 28, max: 28 },
-      { label: "30 dias", min: 30, max: 30 },
       { label: "31-60 dias", min: 31, max: 60 },
       { label: "61-90 dias", min: 61, max: 90 },
       { label: "91-120 dias", min: 91, max: 120 },
-      { label: "121-350 dias", min: 121, max: 350 }
+      { label: "121-350 dias", min: 121, max: 350 },
+      { label: "351-9999+ dias", min: 351, max: 9999 }
     ];
 
     return ranges.map(range => {
@@ -138,6 +151,7 @@ export default function Reports() {
 
   const report1Data = generateReport1Data();
   const report2Data = generateReport2Data();
+  const report3Data = generateReport3Data();
 
   const ReportTable = ({ data, title }: { data: any[], title: string }) => (
     <div className="space-y-4">
@@ -212,7 +226,7 @@ export default function Reports() {
       </div>
 
       {/* Export Action Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card className="bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-200 cursor-pointer">
           <CardContent className="p-6">
             <div className="flex items-center gap-3 mb-3">
@@ -243,14 +257,14 @@ export default function Reports() {
                 <BarChart3 className="h-5 w-5 text-success" />
               </div>
               <div>
-                <h3 className="font-semibold">Relatório 8-350 dias</h3>
-                <p className="text-sm text-muted-foreground">Faixas estendidas</p>
+                <h3 className="font-semibold">Relatório 8-30 dias</h3>
+                <p className="text-sm text-muted-foreground">Faixas específicas</p>
               </div>
             </div>
             <Button 
               variant="outline" 
               size="sm" 
-              onClick={() => exportReport(report2Data, "relatorio_8_350_dias")}
+              onClick={() => exportReport(report2Data, "relatorio_8_30_dias")}
               className="w-full"
             >
               <Download className="h-4 w-4 mr-2" />
@@ -263,7 +277,30 @@ export default function Reports() {
           <CardContent className="p-6">
             <div className="flex items-center gap-3 mb-3">
               <div className="p-2 bg-warning/10 rounded-lg">
-                <FileText className="h-5 w-5 text-warning" />
+                <DollarSign className="h-5 w-5 text-warning" />
+              </div>
+              <div>
+                <h3 className="font-semibold">Relatório 31-365+ dias</h3>
+                <p className="text-sm text-muted-foreground">Faixas estendidas</p>
+              </div>
+            </div>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={() => exportReport(report3Data, "relatorio_31_365_dias")}
+              className="w-full"
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Exportar
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-200 cursor-pointer">
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="p-2 bg-destructive/10 rounded-lg">
+                <FileText className="h-5 w-5 text-destructive" />
               </div>
               <div>
                 <h3 className="font-semibold">Registro de Envio</h3>
@@ -296,9 +333,10 @@ export default function Reports() {
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="report1">Relatório 1-7 dias</TabsTrigger>
-              <TabsTrigger value="report2">Relatório 8-350 dias</TabsTrigger>
+              <TabsTrigger value="report2">Relatório 8-30 dias</TabsTrigger>
+              <TabsTrigger value="report3">Relatório 31-365+ dias</TabsTrigger>
             </TabsList>
             
             <TabsContent value="report1" className="mt-6">
@@ -306,7 +344,11 @@ export default function Reports() {
             </TabsContent>
             
             <TabsContent value="report2" className="mt-6">
-              <ReportTable data={report2Data} title="Faixas de 8 a 350 dias" />
+              <ReportTable data={report2Data} title="Faixas de 8 a 30 dias" />
+            </TabsContent>
+            
+            <TabsContent value="report3" className="mt-6">
+              <ReportTable data={report3Data} title="Faixas de 31 a 365+ dias" />
             </TabsContent>
           </Tabs>
         </CardContent>
