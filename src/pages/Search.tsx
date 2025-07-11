@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Search, Phone, User, Calendar, MessageSquare, ArrowLeft, Home } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Search, Phone, User, Calendar, MessageSquare, ArrowLeft, Home, Eye } from "lucide-react";
 import { useState } from "react";
 import { useData } from "@/contexts/DataContext";
 import { useNavigate } from "react-router-dom";
@@ -157,33 +158,58 @@ export default function SearchPage() {
                       </div>
                     </div>
 
-                    {/* Histórico de envios */}
-                    <div className="space-y-2">
+                    {/* Último disparo */}
+                    <div className="space-y-3">
                       <div className="flex items-center gap-2">
                         <Calendar className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm font-medium">Histórico de Envios:</span>
+                        <span className="text-sm font-medium">
+                          Último disparo: {result.ultimoEnvio ? formatDate(result.ultimoEnvio) : 'Não encontrado'}
+                        </span>
                       </div>
-                      <div className="space-y-2 max-h-32 overflow-y-auto">
-                        {result.datasEnvio.slice(0, 5).map((data, idx) => (
-                          <div key={idx} className="flex items-center justify-between p-2 bg-background/30 rounded">
-                            <span className="text-xs">{formatDate(data)}</span>
-                            <Badge 
-                              variant={
-                                result.statusEntrega[idx] === 'Entregue' ? 'default' :
-                                result.statusEntrega[idx] === 'Falha' ? 'destructive' : 'secondary'
-                              }
-                              className="text-xs"
-                            >
-                              {result.statusEntrega[idx]}
-                            </Badge>
+                      
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <Button variant="outline" size="sm" className="w-full">
+                            <Eye className="h-4 w-4 mr-2" />
+                            Detalhe
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+                          <DialogHeader>
+                            <DialogTitle>Histórico Completo de Disparos</DialogTitle>
+                            <DialogDescription>
+                              Cliente: {result.cliente} - CPF/CNPJ: {result.cpfCnpj}
+                            </DialogDescription>
+                          </DialogHeader>
+                          
+                          <div className="space-y-3">
+                            <div className="text-sm text-muted-foreground">
+                              Total de disparos: {result.totalDisparos}
+                            </div>
+                            
+                            <div className="space-y-2">
+                              {result.datasEnvio.map((data, idx) => (
+                                <div key={idx} className="flex items-center justify-between p-3 bg-background/50 rounded-lg border">
+                                  <div className="space-y-1">
+                                    <div className="font-medium">{formatDate(data)}</div>
+                                    <div className="text-sm text-muted-foreground">
+                                      Telefone: {result.telefone}
+                                    </div>
+                                  </div>
+                                  <Badge 
+                                    variant={
+                                      result.statusEntrega[idx] === 'Entregue' || result.statusEntrega[idx] === 'Entregue ao cliente' ? 'default' :
+                                      result.statusEntrega[idx] === 'Falha' ? 'destructive' : 'secondary'
+                                    }
+                                  >
+                                    {result.statusEntrega[idx]}
+                                  </Badge>
+                                </div>
+                              ))}
+                            </div>
                           </div>
-                        ))}
-                        {result.datasEnvio.length > 5 && (
-                          <p className="text-xs text-muted-foreground text-center">
-                            +{result.datasEnvio.length - 5} outros envios
-                          </p>
-                        )}
-                      </div>
+                        </DialogContent>
+                      </Dialog>
                     </div>
                   </div>
                 </CardContent>
