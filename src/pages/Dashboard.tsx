@@ -182,12 +182,6 @@ export default function Dashboard() {
     description: `${deliveredCount} entregues`,
     icon: CheckCircle,
     color: "text-success"
-  }, {
-    title: "Total de Disparos",
-    value: totalMessages.toLocaleString(),
-    description: "mensagens processadas",
-    icon: MessageSquare,
-    color: "text-primary"
   }];
   return <div className="space-y-6">
       {/* Header e Filtros */}
