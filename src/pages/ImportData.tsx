@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
+import { formatCpfCnpj } from "@/lib/utils";
 import type { ImportData as ImportDataType } from "@/types/data";
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
@@ -151,7 +152,7 @@ export default function ImportData() {
               return {
                 dataEnvio: String(rowData.dataEnvio || new Date().toISOString()),
                 atraso: Number(rowData.atraso) || 0,
-                cpfCnpj: String(rowData.cpfCnpj || ''),
+                cpfCnpj: formatCpfCnpj(rowData.cpfCnpj || ''),
                 cliente: String(rowData.cliente || ''),
                 contrato: String(rowData.contrato || ''),
                 vencimento: String(rowData.vencimento || ''),
@@ -161,7 +162,7 @@ export default function ImportData() {
                 telefone: normalizePhone(String(rowData.telefone || '')),
                 valorAtualizado: Number(String(rowData.valorAtualizado || '').replace(/[^0-9.-]/g, '')) || 0,
                 valorAtualizadoRiscoTotal: Number(String(rowData.valorAtualizadoRiscoTotal || '').replace(/[^0-9.-]/g, '')) || 0,
-                cpfCnpjDisparo: String(rowData.cpfCnpjDisparo || ''),
+                cpfCnpjDisparo: formatCpfCnpj(rowData.cpfCnpjDisparo || ''),
                 valorMenos30: Number(String(rowData.valorMenos30 || '').replace(/[^0-9.-]/g, '')) || 0,
                 riscoTotalMenos30: Number(String(rowData.riscoTotalMenos30 || '').replace(/[^0-9.-]/g, '')) || 0,
                 blocklist: String(rowData.blocklist || 'não').toLowerCase()
@@ -220,7 +221,7 @@ export default function ImportData() {
               return {
                 dataEnvio: String(getFieldValue(['data envio', 'data de envio'])) || new Date().toISOString(),
                 atraso: Number(getFieldValue(['atraso'])) || 0,
-                cpfCnpj: String(getFieldValue(['cpf', 'cnpj'])),
+                cpfCnpj: formatCpfCnpj(getFieldValue(['cpf', 'cnpj'])),
                 cliente: String(getFieldValue(['cliente'])),
                 contrato: String(getFieldValue(['contrato'])),
                 vencimento: String(getFieldValue(['vencimento'])),
@@ -230,7 +231,7 @@ export default function ImportData() {
                 telefone: normalizePhone(String(getFieldValue(['telefone']))),
                 valorAtualizado: Number(getFieldValue(['valor atualizado']).toString().replace(/[^0-9.-]/g, '')) || 0,
                 valorAtualizadoRiscoTotal: Number(getFieldValue(['valor atualizado risco']).toString().replace(/[^0-9.-]/g, '')) || 0,
-                cpfCnpjDisparo: String(getFieldValue(['disparo'])) || String(getFieldValue(['cpf', 'cnpj'])),
+                cpfCnpjDisparo: formatCpfCnpj(getFieldValue(['disparo'])) || formatCpfCnpj(getFieldValue(['cpf', 'cnpj'])),
                 valorMenos30: Number(getFieldValue(['valor -30', 'valor 30']).toString().replace(/[^0-9.-]/g, '')) || 0,
                 riscoTotalMenos30: Number(getFieldValue(['risco total -30', 'risco 30']).toString().replace(/[^0-9.-]/g, '')) || 0,
                 blocklist: String(getFieldValue(['blocklist', 'bloqueio'])).toLowerCase() || 'não'
