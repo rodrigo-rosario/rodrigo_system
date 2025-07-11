@@ -50,7 +50,7 @@ export default function Dashboard() {
     else if (atraso >= 8 && atraso <= 30) faixa = '8-30 dias';
     else if (atraso >= 31 && atraso <= 60) faixa = '31-60 dias';
     else if (atraso >= 61 && atraso <= 120) faixa = '61-120 dias';
-    else if (atraso >= 121) faixa = '121+ dias';
+    else if (atraso >= 121) faixa = '121-999+ dias';
     else return acc;
 
     if (!acc[faixa]) {
@@ -62,7 +62,11 @@ export default function Dashboard() {
     return acc;
   }, {} as Record<string, { faixa: string; quantidade: number; valor: number }>);
 
-  const agingChartData = Object.values(agingData);
+  // Ordenar os dados na sequência correta
+  const faixaOrder = ['1-7 dias', '8-30 dias', '31-60 dias', '61-120 dias', '121-999+ dias'];
+  const agingChartData = faixaOrder
+    .map(faixa => agingData[faixa])
+    .filter(Boolean); // Remove faixas sem dados
 
   // Dados para gráfico de linha temporal
   const timelineData = filteredMessages.reduce((acc, msg) => {
