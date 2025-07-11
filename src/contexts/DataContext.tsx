@@ -239,8 +239,13 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         msgDate = new Date(msg.dataEnvio);
       }
       
-      if (dateFilter.start && msgDate < dateFilter.start) return false;
-      if (dateFilter.end && msgDate > dateFilter.end) return false;
+      // Normalizar datas para comparação (apenas dia, sem horas)
+      const msgDateOnly = new Date(msgDate.getFullYear(), msgDate.getMonth(), msgDate.getDate());
+      const startDateOnly = dateFilter.start ? new Date(dateFilter.start.getFullYear(), dateFilter.start.getMonth(), dateFilter.start.getDate()) : null;
+      const endDateOnly = dateFilter.end ? new Date(dateFilter.end.getFullYear(), dateFilter.end.getMonth(), dateFilter.end.getDate()) : null;
+      
+      if (startDateOnly && msgDateOnly < startDateOnly) return false;
+      if (endDateOnly && msgDateOnly > endDateOnly) return false;
       return true;
     });
   };

@@ -24,10 +24,12 @@ export default function DateFilterButton({ onDateRangeChange, className }: DateF
       label: "Hoje",
       getValue: () => {
         const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const endOfDay = new Date(today);
-        endOfDay.setHours(23, 59, 59, 999);
-        return { start: today, end: endOfDay };
+        // Definir início do dia como 00:00:00
+        const start = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0, 0);
+        // Definir fim do dia como 23:59:59
+        const end = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999);
+        console.log('Filtro HOJE definido:', { start, end });
+        return { start, end };
       }
     },
     {
