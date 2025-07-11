@@ -1,18 +1,18 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, MessageSquare, TrendingUp, AlertTriangle, Upload, FileText, BarChart3, CheckCircle, Clock, Eye } from "lucide-react";
+import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye, BarChart3, TrendingUp } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
-import { useNavigate } from "react-router-dom";
-import DispatchChart from "@/components/DispatchChart";
+import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LineChart, Line, Legend } from "recharts";
+import DateFilterButton from "@/components/DateFilterButton";
 export default function Dashboard() {
   const {
     importedData,
     messagesSent,
     getFilteredMessages,
-    returnData
+    returnData,
+    setDateFilter
   } = useData();
-  const navigate = useNavigate();
+  
   const filteredMessages = getFilteredMessages();
 
   // Calcular estatísticas mais detalhadas
@@ -21,24 +21,60 @@ export default function Dashboard() {
   const failedCount = filteredMessages.filter(m => m.statusEntrega === 'Falha' || m.status === 'Falha').length;
   const readCount = filteredMessages.filter(m => m.statusEntrega === 'Lida' || m.status === 'Lida').length;
   const sentCount = filteredMessages.filter(m => (m.statusEntrega === 'Enviado' || m.status === 'Enviado') && (!m.statusEntrega || m.statusEntrega === 'Enviado')).length;
-  const totalValue = filteredMessages.reduce((sum, msg) => sum + msg.valorAtualizado, 0);
-  const uniqueClients = new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size;
 
-  // Verificar se há dados de retorno processados
+  // Dados para gráfico de pizza
+  const pieData = [
+    { name: 'Entregues', value: deliveredCount, color: 'hsl(var(--success))' },
+    { name: 'Lidas', value: readCount, color: 'hsl(var(--info))' },
+    { name: 'Enviadas', value: sentCount, color: 'hsl(var(--warning))' },
+    { name: 'Falhas', value: failedCount, color: 'hsl(var(--danger))' }
+  ].filter(item => item.value > 0);
+
+  // Calcular dados por faixa de atraso
+  const agingData = filteredMessages.reduce((acc, msg) => {
+    const atraso = msg.atraso || 0;
+    let faixa = '';
+    
+    if (atraso >= 1 && atraso <= 7) faixa = '1-7 dias';
+    else if (atraso >= 8 && atraso <= 30) faixa = '8-30 dias';
+    else if (atraso >= 31 && atraso <= 60) faixa = '31-60 dias';
+    else if (atraso >= 61 && atraso <= 120) faixa = '61-120 dias';
+    else if (atraso >= 121) faixa = '121+ dias';
+    else return acc;
+
+    if (!acc[faixa]) {
+      acc[faixa] = { faixa, quantidade: 0, valor: 0 };
+    }
+    acc[faixa].quantidade += 1;
+    acc[faixa].valor += msg.valorAtualizado || 0;
+    
+    return acc;
+  }, {} as Record<string, { faixa: string; quantidade: number; valor: number }>);
+
+  const agingChartData = Object.values(agingData);
+
+  // Dados para gráfico de linha temporal
+  const timelineData = filteredMessages.reduce((acc, msg) => {
+    const date = new Date(msg.dataEnvio).toISOString().split('T')[0];
+    if (!acc[date]) {
+      acc[date] = { date, disparos: 0, valor: 0 };
+    }
+    acc[date].disparos += 1;
+    acc[date].valor += msg.valorAtualizado || 0;
+    return acc;
+  }, {} as Record<string, { date: string; disparos: number; valor: number }>);
+
+  const timelineChartData = Object.values(timelineData)
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
   const hasReturnData = returnData.length > 0;
   const processedWithReturn = filteredMessages.filter(m => m.statusEntrega).length;
   const stats = [{
-    title: "Dados Importados",
-    value: importedData.length.toLocaleString(),
-    description: "registros na base",
-    icon: Users,
-    color: "text-primary"
-  }, {
-    title: "Mensagens Enviadas",
+    title: "Total de Disparos",
     value: totalMessages.toLocaleString(),
-    description: "disparos realizados",
+    description: "mensagens processadas",
     icon: MessageSquare,
-    color: "text-success"
+    color: "text-primary"
   }, {
     title: "Taxa de Entrega",
     value: totalMessages > 0 ? `${(deliveredCount / totalMessages * 100).toFixed(1)}%` : "0%",
@@ -46,48 +82,40 @@ export default function Dashboard() {
     icon: CheckCircle,
     color: "text-success"
   }, {
-    title: "Falhas Identificadas",
-    value: failedCount.toLocaleString(),
-    description: hasReturnData ? "com base de retorno" : "aguardando retorno",
-    icon: AlertTriangle,
-    color: "text-danger"
-  }];
-  const quickActions = [{
-    title: "Importar Nova Base",
-    description: "Faça upload de uma nova planilha",
-    icon: Upload,
-    action: () => navigate("/import"),
-    variant: "default" as const
+    title: "Valor Total",
+    value: `R$ ${filteredMessages.reduce((sum, msg) => sum + (msg.valorAtualizado || 0), 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+    description: "em cobrança",
+    icon: TrendingUp,
+    color: "text-info"
   }, {
-    title: "Ver Relatórios",
-    description: "Analise os resultados por faixa",
-    icon: FileText,
-    action: () => navigate("/reports"),
-    variant: "outline" as const
-  }, {
-    title: "Analytics Detalhado",
-    description: "Visualize métricas avançadas",
-    icon: BarChart3,
-    action: () => navigate("/analytics"),
-    variant: "secondary" as const
+    title: "Clientes Únicos",
+    value: new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size.toLocaleString(),
+    description: "CPFs/CNPJs distintos",
+    icon: Users,
+    color: "text-warning"
   }];
   return <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+      {/* Header e Filtros */}
+      <div className="space-y-4">
         <div>
           <h1 className="text-3xl font-bold text-foreground mb-2">
-            Dashboard de Cobrança
+            Dashboard Analítico
           </h1>
           <p className="text-muted-foreground">
-            Visão geral do seu sistema de recuperação via WhatsApp
+            Visões analíticas completas do sistema de cobrança
           </p>
         </div>
         
+        <DateFilterButton 
+          onDateRangeChange={(start, end) => setDateFilter({ start, end })}
+          className="flex-wrap"
+        />
       </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat, index) => <Card key={index} className="bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-200">
+        {stats.map((stat, index) => (
+          <Card key={index} className="bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-200">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -106,24 +134,154 @@ export default function Dashboard() {
                 </div>
               </div>
             </CardContent>
-          </Card>)}
+          </Card>
+        ))}
       </div>
 
-      {/* Quick Actions */}
-      <Card className="bg-gradient-card border-0 shadow-custom-sm">
-        
-        
-      </Card>
+      {/* Gráficos Analíticos */}
+      {totalMessages > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Gráfico de Pizza - Status */}
+          <Card className="bg-gradient-card border-0 shadow-custom-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="h-5 w-5" />
+                Distribuição por Status
+              </CardTitle>
+              <CardDescription>
+                Enviados x Entregues x Falhas ({totalMessages} total)
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="h-80">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={pieData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={120}
+                      paddingAngle={5}
+                      dataKey="value"
+                    >
+                      {pieData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip 
+                      formatter={(value, name) => [
+                        `${value} (${((value as number) / totalMessages * 100).toFixed(1)}%)`,
+                        name
+                      ]}
+                    />
+                    <Legend />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Gráfico de Barras - Aging */}
+          <Card className="bg-gradient-card border-0 shadow-custom-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="h-5 w-5" />
+                Faixa de Atraso (Aging)
+              </CardTitle>
+              <CardDescription>
+                Quantidade de clientes e valor por faixa de dias
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="h-80">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={agingChartData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="faixa" />
+                    <YAxis yAxisId="left" />
+                    <YAxis yAxisId="right" orientation="right" />
+                    <Tooltip 
+                      formatter={(value, name) => [
+                        name === 'quantidade' ? `${value} clientes` : `R$ ${(value as number).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+                        name === 'quantidade' ? 'Quantidade' : 'Valor Total'
+                      ]}
+                    />
+                    <Legend />
+                    <Bar yAxisId="left" dataKey="quantidade" fill="hsl(var(--primary))" name="quantidade" />
+                    <Bar yAxisId="right" dataKey="valor" fill="hsl(var(--success))" name="valor" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Gráfico de Linha Temporal */}
+      {timelineChartData.length > 0 && (
+        <Card className="bg-gradient-card border-0 shadow-custom-sm">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="h-5 w-5" />
+              Evolução Temporal
+            </CardTitle>
+            <CardDescription>
+              Disparos e valores ao longo do tempo
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={timelineChartData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis 
+                    dataKey="date" 
+                    tickFormatter={(value) => new Date(value).toLocaleDateString('pt-BR')}
+                  />
+                  <YAxis yAxisId="left" />
+                  <YAxis yAxisId="right" orientation="right" />
+                  <Tooltip 
+                    labelFormatter={(value) => new Date(value).toLocaleDateString('pt-BR')}
+                    formatter={(value, name) => [
+                      name === 'disparos' ? `${value} disparos` : `R$ ${(value as number).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+                      name === 'disparos' ? 'Disparos' : 'Valor Total'
+                    ]}
+                  />
+                  <Legend />
+                  <Line 
+                    yAxisId="left" 
+                    type="monotone" 
+                    dataKey="disparos" 
+                    stroke="hsl(var(--primary))" 
+                    strokeWidth={2}
+                    name="disparos"
+                  />
+                  <Line 
+                    yAxisId="right" 
+                    type="monotone" 
+                    dataKey="valor" 
+                    stroke="hsl(var(--success))" 
+                    strokeWidth={2}
+                    name="valor"
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Status Distribution - Only show if there's return data */}
-      {hasReturnData && totalMessages > 0 && <Card className="bg-gradient-card border-0 shadow-custom-sm">
+      {hasReturnData && totalMessages > 0 && (
+        <Card className="bg-gradient-card border-0 shadow-custom-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <FileText className="h-5 w-5" />
-              Distribuição de Status de Retorno
+              Distribuição Detalhada de Status
             </CardTitle>
             <CardDescription>
-              Análise detalhada dos status baseada na base de retorno ({processedWithReturn} de {totalMessages} processados)
+              Análise baseada na base de retorno ({processedWithReturn} de {totalMessages} processados)
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -136,17 +294,6 @@ export default function Dashboard() {
                 <p className="text-2xl font-bold text-success">{deliveredCount}</p>
                 <p className="text-xs text-muted-foreground">
                   {totalMessages > 0 ? (deliveredCount / totalMessages * 100).toFixed(1) : 0}% do total
-                </p>
-              </div>
-              
-              <div className="p-4 bg-danger/10 rounded-lg border border-danger/20">
-                <div className="flex items-center gap-2 mb-2">
-                  <AlertTriangle className="h-4 w-4 text-danger" />
-                  <span className="font-medium text-sm">Falhas</span>
-                </div>
-                <p className="text-2xl font-bold text-danger">{failedCount}</p>
-                <p className="text-xs text-muted-foreground">
-                  {totalMessages > 0 ? (failedCount / totalMessages * 100).toFixed(1) : 0}% do total
                 </p>
               </div>
               
@@ -171,50 +318,31 @@ export default function Dashboard() {
                   {totalMessages > 0 ? (sentCount / totalMessages * 100).toFixed(1) : 0}% do total
                 </p>
               </div>
+              
+              <div className="p-4 bg-danger/10 rounded-lg border border-danger/20">
+                <div className="flex items-center gap-2 mb-2">
+                  <AlertTriangle className="h-4 w-4 text-danger" />
+                  <span className="font-medium text-sm">Falhas</span>
+                </div>
+                <p className="text-2xl font-bold text-danger">{failedCount}</p>
+                <p className="text-xs text-muted-foreground">
+                  {totalMessages > 0 ? (failedCount / totalMessages * 100).toFixed(1) : 0}% do total
+                </p>
+              </div>
             </div>
             
-            {processedWithReturn < totalMessages && <div className="mt-4 p-3 bg-warning/10 rounded-lg border border-warning/20">
+            {processedWithReturn < totalMessages && (
+              <div className="mt-4 p-3 bg-warning/10 rounded-lg border border-warning/20">
                 <div className="flex items-center gap-2 text-warning">
                   <AlertTriangle className="h-4 w-4" />
                   <span className="text-sm font-medium">
                     {totalMessages - processedWithReturn} mensagens ainda não foram cruzadas com a base de retorno
                   </span>
                 </div>
-              </div>}
+              </div>
+            )}
           </CardContent>
-        </Card>}
-
-      {/* Gráfico de Disparos */}
-      {messagesSent.length > 0 && <DispatchChart />}
-
-      {/* Recent Activity */}
-      {messagesSent.length > 0 && <Card className="bg-gradient-card border-0 shadow-custom-sm">
-          <CardHeader>
-            <CardTitle className="text-xl">Atividade Recente</CardTitle>
-            <CardDescription>
-              Últimas mensagens processadas
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {messagesSent.slice(0, 5).map(message => <div key={message.id} className="flex items-center justify-between p-3 bg-background/50 rounded-lg">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
-                      <MessageSquare className="h-4 w-4 text-primary" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-sm">{message.cliente}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {message.telefone} • R$ {message.valorAtualizado.toLocaleString()}
-                      </p>
-                    </div>
-                  </div>
-                  <Badge variant={message.statusEntrega === 'Entregue' || message.status === 'Entregue' ? 'default' : message.statusEntrega === 'Falha' || message.status === 'Falha' ? 'destructive' : message.statusEntrega === 'Lida' || message.status === 'Lida' ? 'secondary' : 'outline'} className="text-xs">
-                    {message.statusEntrega || message.status}
-                  </Badge>
-                </div>)}
-            </div>
-          </CardContent>
-        </Card>}
+        </Card>
+      )}
     </div>;
 }

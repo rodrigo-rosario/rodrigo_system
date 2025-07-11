@@ -33,8 +33,6 @@ export const Layout = ({ children }: LayoutProps) => {
             </div>
             
             <div className="flex items-center gap-4">
-              <DateFilterButton />
-              
               <div className="flex items-center bg-white/10 rounded-full p-2 backdrop-blur-sm border border-white/20">
                 <img 
                   src="/lovable-uploads/fd172af6-f943-482c-83b6-31f71b116df9.png" 
