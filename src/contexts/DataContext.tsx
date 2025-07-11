@@ -178,7 +178,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       totalDisparos: messages.length,
       datasEnvio: messages.map(msg => msg.dataEnvio),
       statusEntrega: messages.map(msg => msg.statusEntrega || msg.status),
-      ultimoEnvio: Math.max(...messages.map(msg => new Date(msg.dataEnvio).getTime())).toString()
+      ultimoEnvio: messages.reduce((latest, msg) => {
+        const msgDate = new Date(msg.dataEnvio);
+        const latestDate = new Date(latest);
+        return msgDate > latestDate ? msg.dataEnvio : latest;
+      }, messages[0].dataEnvio)
     };
   };
 
@@ -205,7 +209,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         totalDisparos: messages.length,
         datasEnvio: messages.map(msg => msg.dataEnvio),
         statusEntrega: messages.map(msg => msg.statusEntrega || msg.status),
-        ultimoEnvio: Math.max(...messages.map(msg => new Date(msg.dataEnvio).getTime())).toString()
+        ultimoEnvio: messages.reduce((latest, msg) => {
+          const msgDate = new Date(msg.dataEnvio);
+          const latestDate = new Date(latest);
+          return msgDate > latestDate ? msg.dataEnvio : latest;
+        }, messages[0].dataEnvio)
       };
     });
   };

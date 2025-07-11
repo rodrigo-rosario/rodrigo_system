@@ -40,7 +40,25 @@ export default function SearchPage() {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('pt-BR', {
+    // Verificar se é um timestamp numérico
+    if (!isNaN(Number(dateString))) {
+      const timestamp = Number(dateString);
+      const date = new Date(timestamp);
+      return date.toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      });
+    }
+    
+    // Tentar como string de data normal
+    const date = new Date(dateString);
+    
+    if (isNaN(date.getTime())) {
+      return 'Data inválida';
+    }
+    
+    return date.toLocaleDateString('pt-BR', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric'
