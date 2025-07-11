@@ -7,6 +7,7 @@ import { DataProvider } from "./contexts/DataContext";
 import { Layout } from "./components/Layout";
 import Dashboard from "./pages/Dashboard";
 import ImportData from "./pages/ImportData";
+import Search from "./pages/Search";
 import DataView from "./pages/DataView";
 import Messages from "./pages/Messages";
 import Hygiene from "./pages/Hygiene";
@@ -27,6 +28,7 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Dashboard />} />
               <Route path="/import" element={<ImportData />} />
+              <Route path="/search" element={<Search />} />
               <Route path="/data" element={<DataView />} />
               <Route path="/messages" element={<Messages />} />
               <Route path="/hygiene" element={<Hygiene />} />

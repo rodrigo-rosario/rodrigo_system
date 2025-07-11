@@ -1,6 +1,7 @@
 // Tipos de dados para o sistema de cobrança
 
 export interface ImportData {
+  dataEnvio: string; // Nova primeira coluna
   atraso: number;
   cpfCnpj: string;
   cliente: string;

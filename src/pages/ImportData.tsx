@@ -49,6 +49,9 @@ export default function ImportData() {
     
     if (importType === "disparos") {
       const mappings: Record<string, string> = {
+        'data envio': 'dataEnvio',
+        'data de envio': 'dataEnvio',
+        'dataenvio': 'dataEnvio',
         'atraso': 'atraso',
         'cpf/cnpj': 'cpfCnpj',
         'cpf': 'cpfCnpj',
@@ -146,6 +149,7 @@ export default function ImportData() {
               });
               
               return {
+                dataEnvio: String(rowData.dataEnvio || new Date().toISOString()),
                 atraso: Number(rowData.atraso) || 0,
                 cpfCnpj: String(rowData.cpfCnpj || ''),
                 cliente: String(rowData.cliente || ''),
@@ -214,6 +218,7 @@ export default function ImportData() {
               };
 
               return {
+                dataEnvio: String(getFieldValue(['data envio', 'data de envio'])) || new Date().toISOString(),
                 atraso: Number(getFieldValue(['atraso'])) || 0,
                 cpfCnpj: String(getFieldValue(['cpf', 'cnpj'])),
                 cliente: String(getFieldValue(['cliente'])),
@@ -461,14 +466,14 @@ export default function ImportData() {
 
   const downloadTemplate = () => {
     const headers = [
-      "ATRASO", "CPF/CNPJ", "CLIENTE", "CONTRATO", "VENCIMENTO", 
+      "DATA ENVIO", "ATRASO", "CPF/CNPJ", "CLIENTE", "CONTRATO", "VENCIMENTO", 
       "VALOR", "RISCO TOTAL", "SCORE WHATSAPP", "TELEFONE", 
       "VALOR ATUALIZADO", "VALOR ATUALIZADO RISCO TOTAL", 
       "CPF/CNPJ DISPARO", "VALOR -30%", "RISCO TOTAL -30%", "BLOCKLIST"
     ];
     
     const csvContent = headers.join(",") + "\n" + 
-      "30,12345678901,João Silva,CNT001234,2024-01-15,1500.00,2000.00,3,11999887766,1650.00,2200.00,12345678901,1050.00,1400.00,não";
+      "2024-01-15,30,12345678901,João Silva,CNT001234,2024-01-15,1500.00,2000.00,3,11999887766,1650.00,2200.00,12345678901,1050.00,1400.00,não";
     
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
