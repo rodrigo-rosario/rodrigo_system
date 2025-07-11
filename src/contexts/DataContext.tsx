@@ -103,7 +103,17 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   // Cruzamento entre base de envio e retorno
   const crossReferenceData = () => {
-    if (messagesSent.length === 0 || returnData.length === 0) return;
+    if (messagesSent.length === 0 || returnData.length === 0) {
+      console.log('Cruzamento não realizado - messagesSent:', messagesSent.length, 'returnData:', returnData.length);
+      return;
+    }
+
+    console.log('Iniciando cruzamento de dados...');
+    console.log('Messages sent:', messagesSent.length);
+    console.log('Return data:', returnData.length);
+    
+    let matchCount = 0;
+    let failureCount = 0;
 
     const updatedMessages = messagesSent.map(message => {
       const returnRecord = returnData.find(ret => 
@@ -111,6 +121,9 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       );
       
       if (returnRecord) {
+        matchCount++;
+        console.log('Match encontrado:', message.telefone, '→', returnRecord.status);
+        
         const statusMap: Record<string, string> = {
           'delivered': 'Entregue',
           'entregue': 'Entregue',
@@ -118,17 +131,32 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
           'enviado': 'Enviado',
           'failed': 'Falha',
           'falha': 'Falha',
-          'error': 'Falha'
+          'error': 'Falha',
+          'read': 'Lida',
+          'lida': 'Lida'
         };
+        
+        const mappedStatus = statusMap[returnRecord.status.toLowerCase()] || returnRecord.status;
+        
+        if (mappedStatus === 'Falha') {
+          failureCount++;
+        }
         
         return {
           ...message,
-          statusEntrega: statusMap[returnRecord.status.toLowerCase()] || returnRecord.status
+          statusEntrega: mappedStatus,
+          dataRetorno: returnRecord.data,
+          horaRetorno: returnRecord.hora
         };
       }
       
       return message;
     });
+
+    console.log('Cruzamento concluído:');
+    console.log('- Matches encontrados:', matchCount);
+    console.log('- Falhas identificadas:', failureCount);
+    console.log('- Registros não cruzados:', messagesSent.length - matchCount);
 
     setMessagesSent(updatedMessages);
   };

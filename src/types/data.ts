@@ -29,8 +29,10 @@ export interface MessageSent {
   atraso: number;
   valorAtualizado: number;
   dataEnvio: string;
-  status: 'Enviado' | 'Entregue' | 'Falha';
-  statusEntrega?: string; // Nova coluna para status de entrega
+  status: 'Enviado' | 'Entregue' | 'Falha' | 'Lida';
+  statusEntrega?: string;
+  dataRetorno?: string;
+  horaRetorno?: string;
   telefoneValido?: boolean;
   possuiWhatsapp?: boolean;
   tipoLinha?: 'móvel' | 'fixo';

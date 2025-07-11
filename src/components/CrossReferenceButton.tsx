@@ -7,11 +7,25 @@ export default function CrossReferenceButton() {
   const { crossReferenceData, messagesSent, returnData } = useData();
   const { toast } = useToast();
 
+  // Função para normalizar telefones (mesma do contexto)
+  const normalizePhone = (phone: string): string => {
+    if (!phone) return '';
+    const cleaned = phone.replace(/\D/g, '');
+    if (cleaned.startsWith('55') && cleaned.length === 13) {
+      return cleaned.substring(2);
+    }
+    return cleaned;
+  };
+
   const handleCrossReference = () => {
+    console.log('=== INICIANDO DEBUG DO CRUZAMENTO ===');
+    console.log('Messages sent:', messagesSent.length);
+    console.log('Return data:', returnData.length);
+    
     if (messagesSent.length === 0) {
       toast({
         title: "Erro",
-        description: "Nenhuma base de disparos encontrada. Importe primeiro a base de disparos.",
+        description: "Nenhuma mensagem de envio encontrada. Processe primeiro a base de disparos.",
         variant: "destructive",
       });
       return;
@@ -20,17 +34,30 @@ export default function CrossReferenceButton() {
     if (returnData.length === 0) {
       toast({
         title: "Erro", 
-        description: "Nenhuma base de retorno encontrada. Importe a base de retorno primeiro.",
+        description: "Nenhum dado de retorno encontrado. Importe e processe primeiro a base de retorno.",
         variant: "destructive",
       });
       return;
     }
 
+    // Debug dos primeiros registros
+    console.log('=== AMOSTRAS DOS DADOS ===');
+    console.log('Primeira mensagem:', messagesSent[0]);
+    console.log('Primeiro retorno:', returnData[0]);
+    
+    // Verificar normalização de telefones
+    const samplePhone = messagesSent[0]?.telefone;
+    const sampleReturnPhone = returnData[0]?.telefone;
+    console.log('Telefone de envio:', samplePhone);
+    console.log('Telefone de retorno:', sampleReturnPhone);
+    console.log('Telefone normalizado (envio):', normalizePhone(samplePhone));
+    console.log('Telefone normalizado (retorno):', normalizePhone(sampleReturnPhone));
+
     crossReferenceData();
     
     toast({
       title: "Cruzamento realizado!",
-      description: "Os status de entrega foram atualizados com base no retorno de disparos.",
+      description: "Verifique o console para detalhes do processo e atualize a página para ver os gráficos.",
     });
   };
 

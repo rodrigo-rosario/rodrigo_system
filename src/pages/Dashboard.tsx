@@ -1,18 +1,48 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, MessageSquare, TrendingUp, AlertTriangle, Upload, FileText, BarChart3 } from "lucide-react";
+import { 
+  Users, 
+  MessageSquare, 
+  TrendingUp, 
+  AlertTriangle, 
+  Upload, 
+  FileText, 
+  BarChart3,
+  CheckCircle,
+  Clock,
+  Eye 
+} from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useNavigate } from "react-router-dom";
 import DispatchChart from "@/components/DispatchChart";
+
 export default function Dashboard() {
   const {
     importedData,
     messagesSent,
-    getFilteredMessages
+    getFilteredMessages,
+    returnData
   } = useData();
   const navigate = useNavigate();
   const filteredMessages = getFilteredMessages();
+  
+  // Calcular estatísticas mais detalhadas
+  const totalMessages = filteredMessages.length;
+  const deliveredCount = filteredMessages.filter(m => m.statusEntrega === 'Entregue' || m.status === 'Entregue').length;
+  const failedCount = filteredMessages.filter(m => m.statusEntrega === 'Falha' || m.status === 'Falha').length;
+  const readCount = filteredMessages.filter(m => m.statusEntrega === 'Lida' || m.status === 'Lida').length;
+  const sentCount = filteredMessages.filter(m => 
+    (m.statusEntrega === 'Enviado' || m.status === 'Enviado') && 
+    (!m.statusEntrega || m.statusEntrega === 'Enviado')
+  ).length;
+  
+  const totalValue = filteredMessages.reduce((sum, msg) => sum + msg.valorAtualizado, 0);
+  const uniqueClients = new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size;
+  
+  // Verificar se há dados de retorno processados
+  const hasReturnData = returnData.length > 0;
+  const processedWithReturn = filteredMessages.filter(m => m.statusEntrega).length;
   
   const stats = [{
     title: "Dados Importados",
@@ -22,20 +52,20 @@ export default function Dashboard() {
     color: "text-primary"
   }, {
     title: "Mensagens Enviadas",
-    value: filteredMessages.length.toLocaleString(),
+    value: totalMessages.toLocaleString(),
     description: "disparos realizados",
     icon: MessageSquare,
     color: "text-success"
   }, {
     title: "Taxa de Entrega",
-    value: filteredMessages.length > 0 ? `${(filteredMessages.filter(m => (m.statusEntrega === 'Entregue' || m.status === 'Entregue')).length / filteredMessages.length * 100).toFixed(1)}%` : "0%",
-    description: "mensagens entregues",
-    icon: TrendingUp,
+    value: totalMessages > 0 ? `${((deliveredCount / totalMessages) * 100).toFixed(1)}%` : "0%",
+    description: `${deliveredCount} entregues`,
+    icon: CheckCircle,
     color: "text-success"
   }, {
-    title: "Falhas",
-    value: filteredMessages.filter(m => (m.statusEntrega === 'Falha' || m.status === 'Falha')).length.toLocaleString(),
-    description: "mensagens com erro",
+    title: "Falhas Identificadas",
+    value: failedCount.toLocaleString(),
+    description: hasReturnData ? "com base de retorno" : "aguardando retorno",
     icon: AlertTriangle,
     color: "text-danger"
   }];
@@ -128,6 +158,79 @@ export default function Dashboard() {
         </CardContent>
       </Card>
 
+      {/* Status Distribution - Only show if there's return data */}
+      {hasReturnData && totalMessages > 0 && (
+        <Card className="bg-gradient-card border-0 shadow-custom-sm">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5" />
+              Distribuição de Status de Retorno
+            </CardTitle>
+            <CardDescription>
+              Análise detalhada dos status baseada na base de retorno ({processedWithReturn} de {totalMessages} processados)
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="p-4 bg-success/10 rounded-lg border border-success/20">
+                <div className="flex items-center gap-2 mb-2">
+                  <CheckCircle className="h-4 w-4 text-success" />
+                  <span className="font-medium text-sm">Entregues</span>
+                </div>
+                <p className="text-2xl font-bold text-success">{deliveredCount}</p>
+                <p className="text-xs text-muted-foreground">
+                  {totalMessages > 0 ? ((deliveredCount / totalMessages) * 100).toFixed(1) : 0}% do total
+                </p>
+              </div>
+              
+              <div className="p-4 bg-danger/10 rounded-lg border border-danger/20">
+                <div className="flex items-center gap-2 mb-2">
+                  <AlertTriangle className="h-4 w-4 text-danger" />
+                  <span className="font-medium text-sm">Falhas</span>
+                </div>
+                <p className="text-2xl font-bold text-danger">{failedCount}</p>
+                <p className="text-xs text-muted-foreground">
+                  {totalMessages > 0 ? ((failedCount / totalMessages) * 100).toFixed(1) : 0}% do total
+                </p>
+              </div>
+              
+              <div className="p-4 bg-info/10 rounded-lg border border-info/20">
+                <div className="flex items-center gap-2 mb-2">
+                  <Eye className="h-4 w-4 text-info" />
+                  <span className="font-medium text-sm">Lidas</span>
+                </div>
+                <p className="text-2xl font-bold text-info">{readCount}</p>
+                <p className="text-xs text-muted-foreground">
+                  {totalMessages > 0 ? ((readCount / totalMessages) * 100).toFixed(1) : 0}% do total
+                </p>
+              </div>
+              
+              <div className="p-4 bg-warning/10 rounded-lg border border-warning/20">
+                <div className="flex items-center gap-2 mb-2">
+                  <Clock className="h-4 w-4 text-warning" />
+                  <span className="font-medium text-sm">Enviadas</span>
+                </div>
+                <p className="text-2xl font-bold text-warning">{sentCount}</p>
+                <p className="text-xs text-muted-foreground">
+                  {totalMessages > 0 ? ((sentCount / totalMessages) * 100).toFixed(1) : 0}% do total
+                </p>
+              </div>
+            </div>
+            
+            {processedWithReturn < totalMessages && (
+              <div className="mt-4 p-3 bg-warning/10 rounded-lg border border-warning/20">
+                <div className="flex items-center gap-2 text-warning">
+                  <AlertTriangle className="h-4 w-4" />
+                  <span className="text-sm font-medium">
+                    {totalMessages - processedWithReturn} mensagens ainda não foram cruzadas com a base de retorno
+                  </span>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       {/* Gráfico de Disparos */}
       {messagesSent.length > 0 && <DispatchChart />}
 
@@ -153,8 +256,13 @@ export default function Dashboard() {
                       </p>
                     </div>
                   </div>
-                  <Badge variant={message.status === 'Entregue' ? 'default' : message.status === 'Falha' ? 'destructive' : 'secondary'} className="text-xs">
-                    {message.status}
+                  <Badge variant={
+                    message.statusEntrega === 'Entregue' || message.status === 'Entregue' ? 'default' : 
+                    message.statusEntrega === 'Falha' || message.status === 'Falha' ? 'destructive' : 
+                    message.statusEntrega === 'Lida' || message.status === 'Lida' ? 'secondary' :
+                    'outline'
+                  } className="text-xs">
+                    {message.statusEntrega || message.status}
                   </Badge>
                 </div>)}
             </div>
