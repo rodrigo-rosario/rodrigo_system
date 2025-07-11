@@ -227,7 +227,12 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const getFilteredMessages = (): MessageSent[] => {
     if (!dateFilter.start && !dateFilter.end) return messagesSent;
 
-    return messagesSent.filter(msg => {
+    console.log('=== DEBUG FILTRO DATA ===');
+    console.log('Filtro start:', dateFilter.start);
+    console.log('Filtro end:', dateFilter.end);
+    console.log('Total mensagens antes do filtro:', messagesSent.length);
+
+    const filtered = messagesSent.filter(msg => {
       let msgDate: Date;
       
       // Converter data Excel se necessário
@@ -235,8 +240,10 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         const excelEpoch = new Date(1900, 0, 1);
         const daysOffset = parseInt(msg.dataEnvio) - 1;
         msgDate = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+        console.log('Data Excel convertida:', msg.dataEnvio, '->', msgDate.toISOString().split('T')[0]);
       } else {
         msgDate = new Date(msg.dataEnvio);
+        console.log('Data normal:', msg.dataEnvio, '->', msgDate.toISOString().split('T')[0]);
       }
       
       // Normalizar datas para comparação (apenas dia, sem horas)
@@ -244,10 +251,17 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       const startDateOnly = dateFilter.start ? new Date(dateFilter.start.getFullYear(), dateFilter.start.getMonth(), dateFilter.start.getDate()) : null;
       const endDateOnly = dateFilter.end ? new Date(dateFilter.end.getFullYear(), dateFilter.end.getMonth(), dateFilter.end.getDate()) : null;
       
-      if (startDateOnly && msgDateOnly < startDateOnly) return false;
-      if (endDateOnly && msgDateOnly > endDateOnly) return false;
-      return true;
+      const isInRange = (!startDateOnly || msgDateOnly >= startDateOnly) && (!endDateOnly || msgDateOnly <= endDateOnly);
+      
+      if (!isInRange) {
+        console.log('Data fora do range:', msgDateOnly, 'start:', startDateOnly, 'end:', endDateOnly);
+      }
+      
+      return isInRange;
     });
+
+    console.log('Total mensagens após filtro:', filtered.length);
+    return filtered;
   };
 
   // Estatísticas de disparos por dia

@@ -43,7 +43,7 @@ export default function Dashboard() {
   console.log('All messagesSent:', messagesSent.length);
   console.log('Filtered messages:', filteredMessages.length);
   console.log('Return data:', returnData.length);
-  console.log('Sample messagesSent:', messagesSent[0]);
+  console.log('Sample messagesSent dataEnvio:', messagesSent[0]?.dataEnvio);
   console.log('Sample filtered:', filteredMessages[0]);
   console.log('Date filter:', JSON.stringify({
     start: dateFilter.start,
