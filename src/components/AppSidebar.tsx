@@ -45,7 +45,7 @@ export function AppSidebar() {
   };
 
   return (
-    <Sidebar className={collapsed ? "w-16" : "w-72"} collapsible="icon">
+    <Sidebar className={collapsed ? "w-0 overflow-hidden" : "w-72"} collapsible="icon">
       <SidebarContent className="bg-card/95 backdrop-blur-xl border-r border-border/50 shadow-glass">
         {/* Modern Header */}
         <div className="p-6 border-b border-border/20">
