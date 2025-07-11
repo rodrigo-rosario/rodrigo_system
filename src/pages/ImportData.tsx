@@ -258,6 +258,8 @@ export default function ImportData() {
         };
       });
 
+    console.log(`Dados de retorno processados (Excel): ${returnData.length} registros`);
+    console.log('Amostra dos dados:', returnData.slice(0, 3));
     updateMessageStatus(returnData);
   };
 
@@ -285,11 +287,24 @@ export default function ImportData() {
         };
       });
 
+    console.log(`Dados de retorno processados (CSV): ${returnData.length} registros`);
+    console.log('Amostra dos dados:', returnData.slice(0, 3));
     updateMessageStatus(returnData);
   };
 
   // Função para atualizar status das mensagens
   const updateMessageStatus = (returnData: any[]) => {
+    console.log('Tentando atualizar status para:', returnData.length, 'registros');
+    console.log('Messages sent disponíveis:', messagesSent.length);
+    
+    if (messagesSent.length === 0) {
+      toast({
+        title: "Erro",
+        description: "Nenhuma base de disparos foi encontrada. Importe primeiro a base de disparos.",
+        variant: "destructive",
+      });
+      return;
+    }
     const updatedMessages = messagesSent.map(message => {
       const returnRecord = returnData.find(ret => 
         normalizePhone(ret.telefone) === normalizePhone(message.telefone)
@@ -343,6 +358,15 @@ export default function ImportData() {
       return;
     }
 
+    if (importType === "retorno" && messagesSent.length === 0) {
+      toast({
+        title: "Erro de importação",
+        description: "Primeiro você deve importar a base de disparos e processá-la antes de importar o retorno.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsUploading(true);
     setFileName(file.name);
 
@@ -362,6 +386,7 @@ export default function ImportData() {
           description: `${parsedData.length} registros foram importados com sucesso.`,
         });
       } else {
+        // Para retorno, apenas exibir mensagem de sucesso pois o processamento já foi feito
         toast({
           title: "Retorno processado!",
           description: "Status das mensagens foram atualizados com sucesso.",
