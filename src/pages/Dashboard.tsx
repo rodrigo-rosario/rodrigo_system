@@ -1,10 +1,14 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye, BarChart3, TrendingUp } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LineChart, Line, Legend } from "recharts";
 import DateFilterButton from "@/components/DateFilterButton";
+import { useState } from "react";
 export default function Dashboard() {
+  const [walletFilter, setWalletFilter] = useState<'all' | 'cayena' | 'versuo'>('all');
+  
   const {
     importedData,
     messagesSent,
@@ -14,7 +18,20 @@ export default function Dashboard() {
     dateFilter
   } = useData();
   
-  const filteredMessages = getFilteredMessages();
+  // Filtrar mensagens primeiro por data, depois por carteira
+  const dateFilteredMessages = getFilteredMessages();
+  
+  const filteredMessages = dateFilteredMessages.filter(msg => {
+    const atraso = msg.atraso || 0;
+    
+    if (walletFilter === 'cayena') {
+      return atraso >= 1 && atraso <= 7;
+    } else if (walletFilter === 'versuo') {
+      return atraso >= 8;
+    }
+    
+    return true; // 'all' - sem filtro de carteira
+  });
 
   // Debug para verificar dados
   console.log('=== DEBUG DASHBOARD ===');
@@ -128,13 +145,32 @@ export default function Dashboard() {
   return <div className="space-y-6">
       {/* Header e Filtros */}
       <div className="space-y-4">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            Dashboard Analítico
-          </h1>
-          <p className="text-muted-foreground">
-            Visões analíticas completas do sistema de cobrança
-          </p>
+        <div className="flex justify-between items-start">
+          <div>
+            <h1 className="text-3xl font-bold text-foreground mb-2">
+              Dashboard Analítico
+            </h1>
+            <p className="text-muted-foreground">
+              Visões analíticas completas do sistema de cobrança
+            </p>
+          </div>
+          
+          {/* Filtro de Carteira */}
+          <div className="flex flex-col items-end gap-2">
+            <label className="text-sm font-medium text-muted-foreground">
+              Filtro por Carteira
+            </label>
+            <Select value={walletFilter} onValueChange={(value: 'all' | 'cayena' | 'versuo') => setWalletFilter(value)}>
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="Selecione a carteira" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas as Carteiras</SelectItem>
+                <SelectItem value="cayena">Cayena (1-7 dias)</SelectItem>
+                <SelectItem value="versuo">Versuo (8+ dias)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
         
         <DateFilterButton 
