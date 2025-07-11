@@ -1,0 +1,66 @@
+// Tipos de dados para o sistema de cobrança
+
+export interface ImportData {
+  atraso: number;
+  cpfCnpj: string;
+  cliente: string;
+  contrato: string;
+  vencimento: string;
+  valor: number;
+  riscoTotal: number;
+  scoreWhatsapp: number;
+  telefone: string;
+  valorAtualizado: number;
+  valorAtualizadoRiscoTotal: number;
+  cpfCnpjDisparo: string;
+  valorMenos30: number;
+  riscoTotalMenos30: number;
+  blocklist?: string;
+}
+
+export interface MessageSent {
+  id: string;
+  cliente: string;
+  cpfCnpjDisparo: string;
+  contrato: string;
+  telefone: string;
+  scoreWhatsapp: number;
+  atraso: number;
+  valorAtualizado: number;
+  dataEnvio: string;
+  status: 'Enviado' | 'Entregue' | 'Falha';
+  telefoneValido?: boolean;
+  possuiWhatsapp?: boolean;
+  tipoLinha?: 'móvel' | 'fixo';
+}
+
+export interface LemitValidation {
+  telefone: string;
+  telefoneValido: boolean;
+  possuiWhatsapp: boolean;
+  tipoLinha: 'móvel' | 'fixo';
+}
+
+export interface AnalyticsData {
+  totalMensagens: number;
+  percentualEntregues: number;
+  percentualFalhas: number;
+  clientesComErro: MessageSent[];
+}
+
+export interface DelayRange {
+  label: string;
+  range: string;
+  quantidade: number;
+  valorTotal: number;
+  ticketMedio: number;
+}
+
+export interface ExportRecord {
+  cpfCnpj: string;
+  contrato: string;
+  dataHora: string;
+  evento: string;
+  descricao: string;
+  operador: string;
+}
