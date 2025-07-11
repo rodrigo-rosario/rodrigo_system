@@ -3,17 +3,12 @@ import { AppSidebar } from "./AppSidebar";
 import { Toaster } from "@/components/ui/toaster";
 import { Menu } from "lucide-react";
 import DateFilterButton from "./DateFilterButton";
-import CrossReferenceButton from "./CrossReferenceButton";
-import { useLocation } from "react-router-dom";
 
 interface LayoutProps {
   children: React.ReactNode;
 }
 
 export const Layout = ({ children }: LayoutProps) => {
-  const location = useLocation();
-  const showCrossReference = !['/import', '/search'].includes(location.pathname);
-
   return (
     <SidebarProvider defaultOpen={false}>
       <div className="min-h-screen flex w-full bg-gradient-hero">
@@ -51,10 +46,7 @@ export const Layout = ({ children }: LayoutProps) => {
           </main>
         </div>
         
-        {/* Botão de cruzamento de dados */}
-        {showCrossReference && (
-          <CrossReferenceButton />
-        )}
+        {/* Botão de cruzamento de dados - moved to pages */}
       </div>
       <Toaster />
     </SidebarProvider>
