@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye, BarChart3, TrendingUp } from "lucide-react";
+import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye, BarChart3, TrendingUp, Send } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LineChart, Line, Legend } from "recharts";
 import DateFilterButton from "@/components/DateFilterButton";
@@ -245,6 +245,87 @@ export default function Dashboard() {
             </CardContent>
           </Card>)}
       </div>
+
+      {/* Status Distribution - Only show if there's return data */}
+      {hasReturnData && totalMessages > 0 && (
+        <Card className="bg-gradient-card border-0 shadow-custom-sm">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5" />
+              Distribuição Detalhada de Status
+            </CardTitle>
+            <CardDescription>
+              Análise baseada na base de retorno ({processedWithReturn} de {totalMessages} processados)
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Button 
+                variant="outline" 
+                className="p-6 h-auto flex flex-col items-start bg-success/10 hover:bg-success/20 border-success/20 hover:border-success/30 transition-all" 
+                onClick={() => {
+                  const entregues = filteredMessages.filter(m => m.statusEntrega === 'Entregue' || m.statusEntrega === 'Entregue ao cliente' || (m.status === 'Entregue' && !m.statusEntrega));
+                  setSelectedClients(entregues);
+                  setModalTitle('Clientes com Mensagens Entregues');
+                  setModalStatusType('entregues');
+                  setModalOpen(true);
+                }}
+              >
+                <div className="flex items-center gap-2 mb-2 w-full">
+                  <CheckCircle className="h-4 w-4 text-success" />
+                  <span className="font-medium text-sm text-success">Entregues</span>
+                </div>
+                <p className="text-2xl font-bold text-success mb-1">{deliveredCount}</p>
+                <p className="text-xs text-muted-foreground">
+                  {totalMessages > 0 ? (deliveredCount / totalMessages * 100).toFixed(1) : 0}% do total
+                </p>
+              </Button>
+              
+              <Button 
+                variant="outline" 
+                className="p-6 h-auto flex flex-col items-start bg-warning/10 hover:bg-warning/20 border-warning/20 hover:border-warning/30 transition-all" 
+                onClick={() => {
+                  const enviadas = filteredMessages.filter(m => (m.statusEntrega === 'Enviado' || m.status === 'Enviado') && (!m.statusEntrega || m.statusEntrega === 'Enviado'));
+                  setSelectedClients(enviadas);
+                  setModalTitle('Clientes com Mensagens Enviadas');
+                  setModalStatusType('enviadas');
+                  setModalOpen(true);
+                }}
+              >
+                <div className="flex items-center gap-2 mb-2 w-full">
+                  <Send className="h-4 w-4 text-warning" />
+                  <span className="font-medium text-sm text-warning">Enviadas</span>
+                </div>
+                <p className="text-2xl font-bold text-warning mb-1">{sentCount}</p>
+                <p className="text-xs text-muted-foreground">
+                  {totalMessages > 0 ? (sentCount / totalMessages * 100).toFixed(1) : 0}% do total
+                </p>
+              </Button>
+
+              <Button 
+                variant="outline" 
+                className="p-6 h-auto flex flex-col items-start bg-destructive/10 hover:bg-destructive/20 border-destructive/20 hover:border-destructive/30 transition-all" 
+                onClick={() => {
+                  const falhas = filteredMessages.filter(m => m.statusEntrega === 'Falha' || (m.status === 'Falha' && !m.statusEntrega));
+                  setSelectedClients(falhas);
+                  setModalTitle('Clientes com Mensagens Falhadas');
+                  setModalStatusType('falhas');
+                  setModalOpen(true);
+                }}
+              >
+                <div className="flex items-center gap-2 mb-2 w-full">
+                  <AlertTriangle className="h-4 w-4 text-destructive" />
+                  <span className="font-medium text-sm text-destructive">Falhas</span>
+                </div>
+                <p className="text-2xl font-bold text-destructive mb-1">{failedCount}</p>
+                <p className="text-xs text-muted-foreground">
+                  {totalMessages > 0 ? (failedCount / totalMessages * 100).toFixed(1) : 0}% do total
+                </p>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Gráficos Analíticos */}
       {totalMessages === 0 && <Card className="bg-gradient-card border-0 shadow-custom-sm">
@@ -539,78 +620,13 @@ export default function Dashboard() {
           </CardContent>
         </Card>}
 
-      {/* Status Distribution - Only show if there's return data */}
-      {hasReturnData && totalMessages > 0 && <>
-          <Card className="bg-gradient-card border-0 shadow-custom-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <FileText className="h-5 w-5" />
-                Distribuição Detalhada de Status
-              </CardTitle>
-              <CardDescription>
-                Análise baseada na base de retorno ({processedWithReturn} de {totalMessages} processados)
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Button variant="outline" className="p-6 h-auto flex flex-col items-start bg-success/10 hover:bg-success/20 border-success/20 hover:border-success/30 transition-all" onClick={() => {
-              const entregues = filteredMessages.filter(m => m.statusEntrega === 'Entregue' || m.statusEntrega === 'Entregue ao cliente' || m.status === 'Entregue' && !m.statusEntrega);
-              setSelectedClients(entregues);
-              setModalTitle('Clientes com Mensagens Entregues');
-              setModalStatusType('entregues');
-              setModalOpen(true);
-            }}>
-                  <div className="flex items-center gap-2 mb-2 w-full">
-                    <CheckCircle className="h-4 w-4 text-success" />
-                    <span className="font-medium text-sm text-success">Entregues</span>
-                  </div>
-                  <p className="text-2xl font-bold text-success mb-1">{deliveredCount}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {totalMessages > 0 ? (deliveredCount / totalMessages * 100).toFixed(1) : 0}% do total
-                  </p>
-                </Button>
-                
-                <Button variant="outline" className="p-6 h-auto flex flex-col items-start bg-warning/10 hover:bg-warning/20 border-warning/20 hover:border-warning/30 transition-all" onClick={() => {
-              const enviadas = filteredMessages.filter(m => (m.statusEntrega === 'Enviado' || m.status === 'Enviado') && (!m.statusEntrega || m.statusEntrega === 'Enviado'));
-              setSelectedClients(enviadas);
-              setModalTitle('Clientes com Mensagens Enviadas');
-              setModalStatusType('enviadas');
-              setModalOpen(true);
-            }}>
-                  <div className="flex items-center gap-2 mb-2 w-full">
-                    <Clock className="h-4 w-4 text-warning" />
-                    <span className="font-medium text-sm text-warning">Enviadas</span>
-                  </div>
-                  <p className="text-2xl font-bold text-warning mb-1">{sentCount}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {totalMessages > 0 ? (sentCount / totalMessages * 100).toFixed(1) : 0}% do total
-                  </p>
-                </Button>
-                
-                <Button variant="outline" className="p-6 h-auto flex flex-col items-start bg-danger/10 hover:bg-danger/20 border-danger/20 hover:border-danger/30 transition-all" onClick={() => {
-              const falhas = filteredMessages.filter(m => m.statusEntrega === 'Falha' || m.status === 'Falha');
-              setSelectedClients(falhas);
-              setModalTitle('Clientes com Falhas na Entrega');
-              setModalStatusType('falhas');
-              setModalOpen(true);
-            }}>
-                  <div className="flex items-center gap-2 mb-2 w-full">
-                    <AlertTriangle className="h-4 w-4 text-danger" />
-                    <span className="font-medium text-sm text-danger">Falhas</span>
-                  </div>
-                  <p className="text-2xl font-bold text-danger mb-1">{failedCount}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {totalMessages > 0 ? (failedCount / totalMessages * 100).toFixed(1) : 0}% do total
-                  </p>
-                </Button>
-              </div>
-              
-              {processedWithReturn < totalMessages}
-            </CardContent>
-          </Card>
-
-          <ClientListModal isOpen={modalOpen} onClose={() => setModalOpen(false)} clients={selectedClients} title={modalTitle} statusType={modalStatusType} />
-        </>}
+      <ClientListModal 
+        isOpen={modalOpen} 
+        onClose={() => setModalOpen(false)} 
+        clients={selectedClients} 
+        title={modalTitle} 
+        statusType={modalStatusType} 
+      />
 
       {/* Cross Reference Button */}
       <CrossReferenceButton />
