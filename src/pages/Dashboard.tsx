@@ -10,15 +10,21 @@ export default function Dashboard() {
     messagesSent,
     getFilteredMessages,
     returnData,
-    setDateFilter
+    setDateFilter,
+    dateFilter
   } = useData();
   
   const filteredMessages = getFilteredMessages();
 
   // Debug para verificar dados
   console.log('=== DEBUG DASHBOARD ===');
+  console.log('ImportedData:', importedData.length);
+  console.log('All messagesSent:', messagesSent.length);
   console.log('Filtered messages:', filteredMessages.length);
-  console.log('Sample message:', filteredMessages[0]);
+  console.log('Return data:', returnData.length);
+  console.log('Sample messagesSent:', messagesSent[0]);
+  console.log('Sample filtered:', filteredMessages[0]);
+  console.log('Date filter:', JSON.stringify({ start: dateFilter.start, end: dateFilter.end }));
 
   // Calcular estatísticas mais detalhadas
   const totalMessages = filteredMessages.length;
@@ -82,6 +88,11 @@ export default function Dashboard() {
 
   const timelineChartData = Object.values(timelineData)
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+  console.log('=== DADOS DOS GRÁFICOS ===');
+  console.log('pieData:', pieData);
+  console.log('agingChartData:', agingChartData);
+  console.log('timelineChartData:', timelineChartData);
 
   const hasReturnData = returnData.length > 0;
   const processedWithReturn = filteredMessages.filter(m => m.statusEntrega).length;
@@ -155,6 +166,37 @@ export default function Dashboard() {
       </div>
 
       {/* Gráficos Analíticos */}
+      {totalMessages === 0 && (
+        <Card className="bg-gradient-card border-0 shadow-custom-sm">
+          <CardContent className="p-8 text-center">
+            <div className="flex flex-col items-center gap-4">
+              <BarChart3 className="h-16 w-16 text-muted-foreground" />
+              <div>
+                <h3 className="text-lg font-semibold text-foreground mb-2">
+                  Nenhum dado para exibir
+                </h3>
+                <p className="text-muted-foreground mb-4">
+                  Para visualizar os gráficos analíticos, você precisa:
+                </p>
+                <div className="text-sm text-left max-w-md mx-auto space-y-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-primary rounded-full"></div>
+                    <span>1. Importar dados na página "Importar Dados"</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-primary rounded-full"></div>
+                    <span>2. Processar os dados clicando em "Processar Dados"</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-primary rounded-full"></div>
+                    <span>3. (Opcional) Importar base de retorno para mais detalhes</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
       {totalMessages > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Gráfico de Pizza - Status */}
