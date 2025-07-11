@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { 
   Upload, 
   FileSpreadsheet, 
@@ -22,34 +23,62 @@ import * as XLSX from 'xlsx';
 export default function ImportData() {
   const [isUploading, setIsUploading] = useState(false);
   const [fileName, setFileName] = useState("");
+  const [importType, setImportType] = useState<"disparos" | "retorno">("disparos");
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { importedData, setImportedData, processData, clearData } = useData();
+  const { importedData, setImportedData, processData, clearData, messagesSent, setMessagesSent } = useData();
   const { toast } = useToast();
+
+  // Função para normalizar telefones (remove +55 do início)
+  const normalizePhone = (phone: string): string => {
+    if (!phone) return '';
+    const cleaned = phone.replace(/\D/g, '');
+    if (cleaned.startsWith('55') && cleaned.length === 13) {
+      return cleaned.substring(2);
+    }
+    return cleaned;
+  };
 
   const mapHeaderToField = (header: string): string | null => {
     const normalizedHeader = header.toLowerCase().trim();
     
-    const mappings: Record<string, string> = {
-      'atraso': 'atraso',
-      'cpf/cnpj': 'cpfCnpj',
-      'cpf': 'cpfCnpj',
-      'cnpj': 'cpfCnpj',
-      'cliente': 'cliente',
-      'contrato': 'contrato',
-      'vencimento': 'vencimento',
-      'valor': 'valor',
-      'risco total': 'riscoTotal',
-      'score whatsapp': 'scoreWhatsapp',
-      'telefone': 'telefone',
-      'valor atualizado': 'valorAtualizado',
-      'valor atualizado risco total': 'valorAtualizadoRiscoTotal',
-      'cpf/cnpj disparo': 'cpfCnpjDisparo',
-      'valor -30%': 'valorMenos30',
-      'risco total -30%': 'riscoTotalMenos30',
-      'blocklist': 'blocklist'
-    };
-
-    return mappings[normalizedHeader] || null;
+    if (importType === "disparos") {
+      const mappings: Record<string, string> = {
+        'atraso': 'atraso',
+        'cpf/cnpj': 'cpfCnpj',
+        'cpf': 'cpfCnpj',
+        'cnpj': 'cpfCnpj',
+        'cliente': 'cliente',
+        'contrato': 'contrato',
+        'vencimento': 'vencimento',
+        'valor': 'valor',
+        'risco total': 'riscoTotal',
+        'score whatsapp': 'scoreWhatsapp',
+        'telefone': 'telefone',
+        'valor atualizado': 'valorAtualizado',
+        'valor atualizado risco total': 'valorAtualizadoRiscoTotal',
+        'cpf/cnpj disparo': 'cpfCnpjDisparo',
+        'valor -30%': 'valorMenos30',
+        'risco total -30%': 'riscoTotalMenos30',
+        'blocklist': 'blocklist'
+      };
+      return mappings[normalizedHeader] || null;
+    } else {
+      // Mapeamento para dados de retorno
+      const mappings: Record<string, string> = {
+        'hsm nome do template': 'template',
+        'número de telefone do solicitante': 'telefone',
+        'numero de telefone do solicitante': 'telefone',
+        'telefone': 'telefone',
+        'hsm status': 'status',
+        'status': 'status',
+        'hsm data de envio': 'dataEnvio',
+        'data de envio': 'dataEnvio',
+        'hsm descrição do template': 'descricao',
+        'descricao do template': 'descricao',
+        'tickets disparo ativo': 'tickets'
+      };
+      return mappings[normalizedHeader] || null;
+    }
   };
 
   const parseExcelFile = (file: File): Promise<ImportDataType[]> => {
@@ -87,6 +116,13 @@ export default function ImportData() {
           console.log(`Headers encontrados: ${headers.join(', ')}`);
           console.log(`Linhas de dados: ${rows.length}`);
           
+          if (importType === "retorno") {
+            // Processar dados de retorno para atualizar status
+            processReturnData(rows, headers);
+            resolve([]);
+            return;
+          }
+
           const parsedData: ImportDataType[] = rows
             .filter(row => {
               // Filtrar apenas linhas que não são completamente vazias
@@ -112,7 +148,7 @@ export default function ImportData() {
                 valor: Number(String(rowData.valor || '').replace(/[^0-9.-]/g, '')) || 0,
                 riscoTotal: Number(String(rowData.riscoTotal || '').replace(/[^0-9.-]/g, '')) || 0,
                 scoreWhatsapp: Number(rowData.scoreWhatsapp) || 0,
-                telefone: String(rowData.telefone || ''),
+                telefone: normalizePhone(String(rowData.telefone || '')),
                 valorAtualizado: Number(String(rowData.valorAtualizado || '').replace(/[^0-9.-]/g, '')) || 0,
                 valorAtualizadoRiscoTotal: Number(String(rowData.valorAtualizadoRiscoTotal || '').replace(/[^0-9.-]/g, '')) || 0,
                 cpfCnpjDisparo: String(rowData.cpfCnpjDisparo || ''),
@@ -149,6 +185,13 @@ export default function ImportData() {
           }
           
           try {
+            if (importType === "retorno") {
+              // Processar dados de retorno para atualizar status
+              processReturnDataCsv(results.data);
+              resolve([]);
+              return;
+            }
+
             const parsedData: ImportDataType[] = results.data
               .filter((row: any) => {
                 // Filtrar linhas que não são completamente vazias
@@ -173,7 +216,7 @@ export default function ImportData() {
                 valor: Number(getFieldValue(['valor']).toString().replace(/[^0-9.-]/g, '')) || 0,
                 riscoTotal: Number(getFieldValue(['risco total']).toString().replace(/[^0-9.-]/g, '')) || 0,
                 scoreWhatsapp: Number(getFieldValue(['score whatsapp'])) || 0,
-                telefone: String(getFieldValue(['telefone'])),
+                telefone: normalizePhone(String(getFieldValue(['telefone']))),
                 valorAtualizado: Number(getFieldValue(['valor atualizado']).toString().replace(/[^0-9.-]/g, '')) || 0,
                 valorAtualizadoRiscoTotal: Number(getFieldValue(['valor atualizado risco']).toString().replace(/[^0-9.-]/g, '')) || 0,
                 cpfCnpjDisparo: String(getFieldValue(['disparo'])) || String(getFieldValue(['cpf', 'cnpj'])),
@@ -190,6 +233,100 @@ export default function ImportData() {
         },
         error: (error) => reject(error)
       });
+    });
+  };
+
+  // Função para processar dados de retorno (Excel)
+  const processReturnData = (rows: any[][], headers: string[]) => {
+    const returnData = rows
+      .filter(row => row.some(cell => cell !== null && cell !== undefined && String(cell).trim() !== ''))
+      .map(row => {
+        const rowData: any = {};
+        headers.forEach((header, i) => {
+          const key = mapHeaderToField(header);
+          if (key) {
+            rowData[key] = row[i] || '';
+          }
+        });
+        return {
+          telefone: normalizePhone(String(rowData.telefone || '')),
+          status: String(rowData.status || ''),
+          dataEnvio: String(rowData.dataEnvio || ''),
+          template: String(rowData.template || ''),
+          descricao: String(rowData.descricao || ''),
+          tickets: String(rowData.tickets || '')
+        };
+      });
+
+    updateMessageStatus(returnData);
+  };
+
+  // Função para processar dados de retorno (CSV)
+  const processReturnDataCsv = (data: any[]) => {
+    const returnData = data
+      .filter((row: any) => Object.values(row).some(value => 
+        value !== null && value !== undefined && String(value).trim() !== ''
+      ))
+      .map((row: any) => {
+        const rowData: any = {};
+        Object.keys(row).forEach(header => {
+          const key = mapHeaderToField(header);
+          if (key) {
+            rowData[key] = row[header] || '';
+          }
+        });
+        return {
+          telefone: normalizePhone(String(rowData.telefone || '')),
+          status: String(rowData.status || ''),
+          dataEnvio: String(rowData.dataEnvio || ''),
+          template: String(rowData.template || ''),
+          descricao: String(rowData.descricao || ''),
+          tickets: String(rowData.tickets || '')
+        };
+      });
+
+    updateMessageStatus(returnData);
+  };
+
+  // Função para atualizar status das mensagens
+  const updateMessageStatus = (returnData: any[]) => {
+    const updatedMessages = messagesSent.map(message => {
+      const returnRecord = returnData.find(ret => 
+        normalizePhone(ret.telefone) === normalizePhone(message.telefone)
+      );
+      
+      if (returnRecord) {
+        const statusMap: Record<string, 'Enviado' | 'Entregue' | 'Falha'> = {
+          'delivered': 'Entregue',
+          'entregue': 'Entregue',
+          'sent': 'Enviado',
+          'enviado': 'Enviado',
+          'failed': 'Falha',
+          'falha': 'Falha',
+          'error': 'Falha'
+        };
+        
+        const newStatus = statusMap[returnRecord.status.toLowerCase()] || 'Enviado';
+        
+        return {
+          ...message,
+          status: newStatus,
+          dataEnvio: returnRecord.dataEnvio || message.dataEnvio
+        };
+      }
+      
+      return message;
+    });
+
+    setMessagesSent(updatedMessages);
+    
+    const totalUpdated = updatedMessages.filter((msg, index) => 
+      msg.status !== messagesSent[index]?.status
+    ).length;
+
+    toast({
+      title: "Status atualizado!",
+      description: `${totalUpdated} mensagens tiveram seu status atualizado com base no arquivo de retorno.`,
     });
   };
 
@@ -218,12 +355,18 @@ export default function ImportData() {
         parsedData = await parseExcelFile(file);
       }
 
-      setImportedData(parsedData);
-      
-      toast({
-        title: "Importação concluída!",
-        description: `${parsedData.length} registros foram importados com sucesso.`,
-      });
+      if (importType === "disparos") {
+        setImportedData(parsedData);
+        toast({
+          title: "Importação concluída!",
+          description: `${parsedData.length} registros foram importados com sucesso.`,
+        });
+      } else {
+        toast({
+          title: "Retorno processado!",
+          description: "Status das mensagens foram atualizados com sucesso.",
+        });
+      }
 
     } catch (error) {
       console.error('Erro na importação:', error);
@@ -330,6 +473,19 @@ export default function ImportData() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
+            <Label htmlFor="import-type">Tipo de importação</Label>
+            <Select value={importType} onValueChange={(value: "disparos" | "retorno") => setImportType(value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Selecione o tipo" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="disparos">Base de disparos</SelectItem>
+                <SelectItem value="retorno">Retorno de disparos (status)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div className="space-y-2">
             <Label htmlFor="file-upload">Arquivo de dados</Label>
             <Input
               id="file-upload"
@@ -362,7 +518,7 @@ export default function ImportData() {
       </Card>
 
       {/* Data Summary */}
-      {importedData.length > 0 && (
+      {importedData.length > 0 && importType === "disparos" && (
         <Card className="bg-gradient-card border-0 shadow-custom-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
