@@ -29,9 +29,29 @@ export interface MessageSent {
   valorAtualizado: number;
   dataEnvio: string;
   status: 'Enviado' | 'Entregue' | 'Falha';
+  statusEntrega?: string; // Nova coluna para status de entrega
   telefoneValido?: boolean;
   possuiWhatsapp?: boolean;
   tipoLinha?: 'móvel' | 'fixo';
+}
+
+export interface ReturnData {
+  telefone: string;
+  status: string;
+  data: string;
+  hora: string;
+  template: string;
+  tickets: string;
+}
+
+export interface SearchResult {
+  telefone: string;
+  cpfCnpj: string;
+  cliente: string;
+  totalDisparos: number;
+  datasEnvio: string[];
+  statusEntrega: string[];
+  ultimoEnvio: string;
 }
 
 export interface LemitValidation {

@@ -28,9 +28,9 @@ export default function ImportData() {
   const [isUploading, setIsUploading] = useState(false);
   const [fileName, setFileName] = useState("");
   const [importType, setImportType] = useState<"disparos" | "retorno">("disparos");
-  const [returnData, setReturnData] = useState<any[]>([]);
+  const [localReturnData, setLocalReturnData] = useState<any[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { importedData, setImportedData, processData, clearData, messagesSent, setMessagesSent } = useData();
+  const { importedData, setImportedData, processData, clearData, messagesSent, setMessagesSent, returnData, setReturnData, crossReferenceData } = useData();
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -265,7 +265,7 @@ export default function ImportData() {
       });
 
     console.log(`Dados de retorno carregados (Excel): ${returnDataProcessed.length} registros`);
-    setReturnData(returnDataProcessed);
+    setLocalReturnData(returnDataProcessed);
     
     toast({
       title: "Arquivo carregado!",
@@ -298,7 +298,7 @@ export default function ImportData() {
       });
 
     console.log(`Dados de retorno carregados (CSV): ${returnDataProcessed.length} registros`);
-    setReturnData(returnDataProcessed);
+    setLocalReturnData(returnDataProcessed);
     
     toast({
       title: "Arquivo carregado!",
@@ -428,7 +428,7 @@ export default function ImportData() {
   };
 
   const handleProcessReturn = () => {
-    if (returnData.length === 0) {
+    if (localReturnData.length === 0) {
       toast({
         title: "Erro",
         description: "Nenhum dado de retorno carregado para processar.",
@@ -437,13 +437,19 @@ export default function ImportData() {
       return;
     }
     
-    updateMessageStatus(returnData);
+    // Salvar dados no contexto global e fazer cruzamento
+    setReturnData(localReturnData);
+    
+    toast({
+      title: "Retorno processado!",
+      description: "Dados de retorno foram salvos. Use o botão 'Cruzar Dados' para atualizar os status.",
+    });
   };
 
   const handleClearData = () => {
     clearData();
     setFileName("");
-    setReturnData([]);
+    setLocalReturnData([]);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -610,9 +616,9 @@ export default function ImportData() {
             <div className="flex items-center gap-2 p-3 bg-success-light rounded-lg">
               <FileSpreadsheet className="h-4 w-4 text-success" />
               <span className="text-sm font-medium">{fileName}</span>
-              <Badge variant="secondary" className="ml-auto">
-                {importType === "disparos" ? importedData.length : returnData.length} registros
-              </Badge>
+               <Badge variant="secondary" className="ml-auto">
+                 {importType === "disparos" ? importedData.length : localReturnData.length} registros
+               </Badge>
             </div>
           )}
 
@@ -626,7 +632,7 @@ export default function ImportData() {
       </Card>
 
       {/* Data Summary */}
-      {(fileName || importedData.length > 0 || returnData.length > 0) && (
+      {(fileName || importedData.length > 0 || localReturnData.length > 0) && (
         <Card className="bg-gradient-card border-0 shadow-custom-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -669,7 +675,7 @@ export default function ImportData() {
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 <div className="text-center p-3 bg-background/50 rounded-lg">
-                  <p className="text-2xl font-bold text-primary">{returnData.length}</p>
+                  <p className="text-2xl font-bold text-primary">{localReturnData.length}</p>
                   <p className="text-sm text-muted-foreground">Registros carregados</p>
                 </div>
                 <div className="text-center p-3 bg-background/50 rounded-lg">
@@ -704,7 +710,7 @@ export default function ImportData() {
                 <Button 
                   onClick={handleProcessReturn}
                   className="flex-1"
-                  disabled={returnData.length === 0}
+                  disabled={localReturnData.length === 0}
                 >
                   <CheckCircle className="h-4 w-4 mr-2" />
                   Processar Retorno

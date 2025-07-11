@@ -2,12 +2,19 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
 import { Toaster } from "@/components/ui/toaster";
 import { Menu } from "lucide-react";
+import SearchSidebar from "./SearchSidebar";
+import DateFilter from "./DateFilter";
+import CrossReferenceButton from "./CrossReferenceButton";
+import { useLocation } from "react-router-dom";
 
 interface LayoutProps {
   children: React.ReactNode;
 }
 
 export const Layout = ({ children }: LayoutProps) => {
+  const location = useLocation();
+  const showSidePanels = !['/import'].includes(location.pathname);
+
   return (
     <SidebarProvider defaultOpen={true}>
       <div className="min-h-screen flex w-full bg-gradient-hero">
@@ -37,11 +44,27 @@ export const Layout = ({ children }: LayoutProps) => {
 
           {/* Main Content with Modern Layout */}
           <main className="flex-1 overflow-auto">
-            <div className="p-6 max-w-7xl mx-auto">
-              {children}
+            <div className="flex gap-6 p-6">
+              {/* Conteúdo principal */}
+              <div className="flex-1 max-w-5xl">
+                {children}
+              </div>
+              
+              {/* Painéis laterais */}
+              {showSidePanels && (
+                <div className="w-80 space-y-6 sticky top-6 h-fit">
+                  <SearchSidebar />
+                  <DateFilter />
+                </div>
+              )}
             </div>
           </main>
         </div>
+        
+        {/* Botão de cruzamento de dados */}
+        {showSidePanels && (
+          <CrossReferenceButton />
+        )}
       </div>
       <Toaster />
     </SidebarProvider>

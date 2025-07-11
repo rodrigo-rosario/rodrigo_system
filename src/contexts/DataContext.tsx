@@ -1,13 +1,22 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { ImportData, MessageSent } from '../types/data';
+import { ImportData, MessageSent, ReturnData, SearchResult } from '../types/data';
 
 interface DataContextType {
   importedData: ImportData[];
   setImportedData: (data: ImportData[]) => void;
   messagesSent: MessageSent[];
   setMessagesSent: (messages: MessageSent[]) => void;
+  returnData: ReturnData[];
+  setReturnData: (data: ReturnData[]) => void;
   processData: () => void;
   clearData: () => void;
+  crossReferenceData: () => void;
+  searchByPhone: (phone: string) => SearchResult | null;
+  searchByCpf: (cpf: string) => SearchResult[];
+  dateFilter: { start: Date | null; end: Date | null };
+  setDateFilter: (filter: { start: Date | null; end: Date | null }) => void;
+  getFilteredMessages: () => MessageSent[];
+  getDispatchStats: () => { date: string; count: number }[];
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -27,6 +36,8 @@ interface DataProviderProps {
 export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [importedData, setImportedData] = useState<ImportData[]>([]);
   const [messagesSent, setMessagesSent] = useState<MessageSent[]>([]);
+  const [returnData, setReturnData] = useState<ReturnData[]>([]);
+  const [dateFilter, setDateFilter] = useState<{ start: Date | null; end: Date | null }>({ start: null, end: null });
 
   const processData = () => {
     // Processar dados importados e gerar mensagens enviadas
@@ -80,9 +91,128 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     setMessagesSent(processed);
   };
 
+  // Função para normalizar telefones (remove +55 do início)
+  const normalizePhone = (phone: string): string => {
+    if (!phone) return '';
+    const cleaned = phone.replace(/\D/g, '');
+    if (cleaned.startsWith('55') && cleaned.length === 13) {
+      return cleaned.substring(2);
+    }
+    return cleaned;
+  };
+
+  // Cruzamento entre base de envio e retorno
+  const crossReferenceData = () => {
+    if (messagesSent.length === 0 || returnData.length === 0) return;
+
+    const updatedMessages = messagesSent.map(message => {
+      const returnRecord = returnData.find(ret => 
+        normalizePhone(ret.telefone) === normalizePhone(message.telefone)
+      );
+      
+      if (returnRecord) {
+        const statusMap: Record<string, string> = {
+          'delivered': 'Entregue',
+          'entregue': 'Entregue',
+          'sent': 'Enviado',
+          'enviado': 'Enviado',
+          'failed': 'Falha',
+          'falha': 'Falha',
+          'error': 'Falha'
+        };
+        
+        return {
+          ...message,
+          statusEntrega: statusMap[returnRecord.status.toLowerCase()] || returnRecord.status
+        };
+      }
+      
+      return message;
+    });
+
+    setMessagesSent(updatedMessages);
+  };
+
+  // Pesquisa por telefone
+  const searchByPhone = (phone: string): SearchResult | null => {
+    const normalizedPhone = normalizePhone(phone);
+    const messages = messagesSent.filter(msg => 
+      normalizePhone(msg.telefone) === normalizedPhone
+    );
+    
+    if (messages.length === 0) return null;
+
+    const firstMessage = messages[0];
+    return {
+      telefone: firstMessage.telefone,
+      cpfCnpj: firstMessage.cpfCnpjDisparo,
+      cliente: firstMessage.cliente,
+      totalDisparos: messages.length,
+      datasEnvio: messages.map(msg => msg.dataEnvio),
+      statusEntrega: messages.map(msg => msg.statusEntrega || msg.status),
+      ultimoEnvio: Math.max(...messages.map(msg => new Date(msg.dataEnvio).getTime())).toString()
+    };
+  };
+
+  // Pesquisa por CPF
+  const searchByCpf = (cpf: string): SearchResult[] => {
+    const cleanCpf = cpf.replace(/\D/g, '');
+    const groupedByPhone = messagesSent
+      .filter(msg => msg.cpfCnpjDisparo.replace(/\D/g, '') === cleanCpf)
+      .reduce((acc, msg) => {
+        const phone = normalizePhone(msg.telefone);
+        if (!acc[phone]) {
+          acc[phone] = [];
+        }
+        acc[phone].push(msg);
+        return acc;
+      }, {} as Record<string, MessageSent[]>);
+
+    return Object.entries(groupedByPhone).map(([phone, messages]) => {
+      const firstMessage = messages[0];
+      return {
+        telefone: phone,
+        cpfCnpj: firstMessage.cpfCnpjDisparo,
+        cliente: firstMessage.cliente,
+        totalDisparos: messages.length,
+        datasEnvio: messages.map(msg => msg.dataEnvio),
+        statusEntrega: messages.map(msg => msg.statusEntrega || msg.status),
+        ultimoEnvio: Math.max(...messages.map(msg => new Date(msg.dataEnvio).getTime())).toString()
+      };
+    });
+  };
+
+  // Filtrar mensagens por data
+  const getFilteredMessages = (): MessageSent[] => {
+    if (!dateFilter.start && !dateFilter.end) return messagesSent;
+
+    return messagesSent.filter(msg => {
+      const msgDate = new Date(msg.dataEnvio);
+      if (dateFilter.start && msgDate < dateFilter.start) return false;
+      if (dateFilter.end && msgDate > dateFilter.end) return false;
+      return true;
+    });
+  };
+
+  // Estatísticas de disparos por dia
+  const getDispatchStats = (): { date: string; count: number }[] => {
+    const filtered = getFilteredMessages();
+    const grouped = filtered.reduce((acc, msg) => {
+      const date = new Date(msg.dataEnvio).toISOString().split('T')[0];
+      acc[date] = (acc[date] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    return Object.entries(grouped)
+      .map(([date, count]) => ({ date, count }))
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  };
+
   const clearData = () => {
     setImportedData([]);
     setMessagesSent([]);
+    setReturnData([]);
+    setDateFilter({ start: null, end: null });
   };
 
   return (
@@ -92,8 +222,17 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         setImportedData,
         messagesSent,
         setMessagesSent,
+        returnData,
+        setReturnData,
         processData,
-        clearData
+        clearData,
+        crossReferenceData,
+        searchByPhone,
+        searchByCpf,
+        dateFilter,
+        setDateFilter,
+        getFilteredMessages,
+        getDispatchStats
       }}
     >
       {children}

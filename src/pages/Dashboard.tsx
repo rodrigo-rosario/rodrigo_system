@@ -4,12 +4,16 @@ import { Badge } from "@/components/ui/badge";
 import { Users, MessageSquare, TrendingUp, AlertTriangle, Upload, FileText, BarChart3 } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useNavigate } from "react-router-dom";
+import DispatchChart from "@/components/DispatchChart";
 export default function Dashboard() {
   const {
     importedData,
-    messagesSent
+    messagesSent,
+    getFilteredMessages
   } = useData();
   const navigate = useNavigate();
+  const filteredMessages = getFilteredMessages();
+  
   const stats = [{
     title: "Dados Importados",
     value: importedData.length.toLocaleString(),
@@ -18,19 +22,19 @@ export default function Dashboard() {
     color: "text-primary"
   }, {
     title: "Mensagens Enviadas",
-    value: messagesSent.length.toLocaleString(),
+    value: filteredMessages.length.toLocaleString(),
     description: "disparos realizados",
     icon: MessageSquare,
     color: "text-success"
   }, {
     title: "Taxa de Entrega",
-    value: messagesSent.length > 0 ? `${(messagesSent.filter(m => m.status === 'Entregue').length / messagesSent.length * 100).toFixed(1)}%` : "0%",
+    value: filteredMessages.length > 0 ? `${(filteredMessages.filter(m => (m.statusEntrega === 'Entregue' || m.status === 'Entregue')).length / filteredMessages.length * 100).toFixed(1)}%` : "0%",
     description: "mensagens entregues",
     icon: TrendingUp,
     color: "text-success"
   }, {
     title: "Falhas",
-    value: messagesSent.filter(m => m.status === 'Falha').length.toLocaleString(),
+    value: filteredMessages.filter(m => (m.statusEntrega === 'Falha' || m.status === 'Falha')).length.toLocaleString(),
     description: "mensagens com erro",
     icon: AlertTriangle,
     color: "text-danger"
@@ -123,6 +127,9 @@ export default function Dashboard() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Gráfico de Disparos */}
+      {messagesSent.length > 0 && <DispatchChart />}
 
       {/* Recent Activity */}
       {messagesSent.length > 0 && <Card className="bg-gradient-card border-0 shadow-custom-sm">
