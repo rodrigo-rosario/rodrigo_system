@@ -549,7 +549,7 @@ export default function ImportData() {
               </div>
               <div className="text-center p-3 bg-background/50 rounded-lg">
                 <p className="text-2xl font-bold text-foreground">
-                  R$ {importedData.reduce((sum, item) => sum + item.valorAtualizado, 0).toLocaleString()}
+                  R$ {importedData.reduce((sum, item) => sum + item.valor, 0).toLocaleString()}
                 </p>
                 <p className="text-sm text-muted-foreground">Valor total</p>
               </div>
