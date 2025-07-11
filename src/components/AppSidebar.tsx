@@ -45,44 +45,52 @@ export function AppSidebar() {
   };
 
   return (
-    <Sidebar className={collapsed ? "w-14" : "w-64"} collapsible="icon">
-      <SidebarContent className="bg-gradient-card border-r border-border">
-        <div className="p-4 border-b border-border">
+    <Sidebar className={collapsed ? "w-16" : "w-72"} collapsible="icon">
+      <SidebarContent className="bg-card/95 backdrop-blur-xl border-r border-border/50 shadow-glass">
+        {/* Modern Header */}
+        <div className="p-6 border-b border-border/30">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-gradient-primary rounded-md flex items-center justify-center">
-              <MessageSquare className="w-4 h-4 text-white" />
+            <div className="w-10 h-10 bg-gradient-primary rounded-2xl flex items-center justify-center shadow-custom-md">
+              <MessageSquare className="w-5 h-5 text-white" />
             </div>
             {!collapsed && (
               <div>
-                <h2 className="font-semibold text-sm text-foreground">Cobrança WhatsApp</h2>
-                <p className="text-xs text-muted-foreground">Sistema de Gestão</p>
+                <h2 className="font-semibold text-base text-foreground">WhatsApp</h2>
+                <p className="text-xs text-muted-foreground font-medium">Cobrança Sistema</p>
               </div>
             )}
           </div>
         </div>
 
-        <SidebarGroup>
-          <SidebarGroupLabel className="px-4 py-2 text-xs font-medium text-muted-foreground">
+        <SidebarGroup className="px-4 py-6">
+          <SidebarGroupLabel className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             {!collapsed && "Navegação"}
           </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
+          <SidebarGroupContent className="mt-4">
+            <SidebarMenu className="space-y-2">
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
                     <NavLink
                       to={item.url}
                       className={({ isActive: navIsActive }) =>
-                        `flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 ${
+                        `flex items-center gap-4 px-4 py-3 rounded-2xl transition-all duration-300 group relative overflow-hidden ${
                           navIsActive || isActive(item.url)
-                            ? "bg-primary text-primary-foreground shadow-custom-sm"
-                            : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
+                            ? "bg-gradient-primary text-white shadow-custom-md transform scale-[1.02]"
+                            : "text-muted-foreground hover:text-foreground hover:bg-accent/60 hover:scale-[1.01]"
                         }`
                       }
                     >
-                      <item.icon className="w-4 h-4 flex-shrink-0" />
+                      <item.icon className={`w-5 h-5 flex-shrink-0 transition-transform duration-300 ${
+                        !collapsed ? 'group-hover:scale-110' : ''
+                      }`} />
                       {!collapsed && (
-                        <span className="text-sm font-medium">{item.title}</span>
+                        <span className="text-sm font-medium tracking-wide">{item.title}</span>
+                      )}
+                      
+                      {/* Modern active indicator */}
+                      {(location.pathname === item.url || (item.url !== "/" && location.pathname.startsWith(item.url))) && (
+                        <div className="absolute right-2 w-2 h-2 bg-white rounded-full opacity-90" />
                       )}
                     </NavLink>
                   </SidebarMenuButton>
