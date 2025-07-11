@@ -6,9 +6,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { 
   Database,
   Search,
-  Filter
+  Filter,
+  AlertTriangle,
+  Download
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useData } from "@/contexts/DataContext";
+import * as XLSX from 'xlsx';
 
 export default function DataView() {
   const { importedData } = useData();
@@ -21,6 +26,34 @@ export default function DataView() {
     item.contrato.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const blockedData = importedData.filter(item => item.isBlocked);
+
+  const exportBlockedData = () => {
+    const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
+    
+    const dataToExport = blockedData.map(item => {
+      const blocked = blockedContacts.find((contact: any) => 
+        contact.telefone === item.telefoneCelular || 
+        contact.telefone === item.telefoneComercial ||
+        contact.telefone === item.telefone
+      );
+      
+      return {
+        'CNPJ': item.cpfCnpj,
+        'Nome': item.cliente,
+        'Atraso': `${item.atraso} dias`,
+        'Vendedor': blocked?.vendedor || '',
+        'Coordenador': blocked?.coordenador || '',
+        'Supervisor': blocked?.supervisor || ''
+      };
+    });
+
+    const ws = XLSX.utils.json_to_sheet(dataToExport);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Clientes Bloqueados");
+    XLSX.writeFile(wb, "clientes_bloqueados.xlsx");
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -32,6 +65,27 @@ export default function DataView() {
           Visualize todos os dados importados do arquivo
         </p>
       </div>
+
+      {/* Alerta de bloqueados */}
+      {blockedData.length > 0 && (
+        <Alert className="border-orange-200 bg-orange-50">
+          <AlertTriangle className="h-4 w-4 text-orange-600" />
+          <AlertDescription className="flex items-center justify-between">
+            <span className="text-orange-800">
+              {blockedData.length} cliente(s) encontrado(s) na block list
+            </span>
+            <Button 
+              onClick={exportBlockedData}
+              variant="outline" 
+              size="sm"
+              className="ml-4"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Exportar Bloqueados
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
 
       {/* Search */}
       <Card className="bg-gradient-card border-0 shadow-custom-sm">
@@ -81,14 +135,15 @@ export default function DataView() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Cliente</TableHead>
-                    <TableHead>CPF/CNPJ</TableHead>
-                    <TableHead>Contrato</TableHead>
-                    <TableHead>Atraso</TableHead>
-                    <TableHead>Valor</TableHead>
-                    <TableHead>Telefone</TableHead>
-                    <TableHead>Score</TableHead>
-                    <TableHead>Status</TableHead>
+                     <TableHead>Cliente</TableHead>
+                     <TableHead>CPF/CNPJ</TableHead>
+                     <TableHead>Contrato</TableHead>
+                     <TableHead>Atraso</TableHead>
+                     <TableHead>Valor</TableHead>
+                     <TableHead>Telefone</TableHead>
+                     <TableHead>Score</TableHead>
+                     <TableHead>Status</TableHead>
+                     <TableHead>Block List</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -121,13 +176,21 @@ export default function DataView() {
                           {item.scoreWhatsapp}
                         </Badge>
                       </TableCell>
-                      <TableCell>
-                        <Badge 
-                          variant={item.blocklist === "sim" ? "destructive" : "default"}
-                        >
-                          {item.blocklist === "sim" ? "Bloqueado" : "Ativo"}
-                        </Badge>
-                      </TableCell>
+                       <TableCell>
+                         <Badge 
+                           variant={item.blocklist === "sim" ? "destructive" : "default"}
+                         >
+                           {item.blocklist === "sim" ? "Bloqueado" : "Ativo"}
+                         </Badge>
+                       </TableCell>
+                       <TableCell>
+                         {item.isBlocked && (
+                           <Badge variant="destructive">
+                             <AlertTriangle className="w-3 h-3 mr-1" />
+                             Bloqueado
+                           </Badge>
+                         )}
+                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

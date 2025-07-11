@@ -17,6 +17,9 @@ export interface ImportData {
   valorMenos30: number; // Nova coluna
   riscoTotalMenos30: number; // Nova coluna
   blocklist?: string;
+  telefoneCelular?: string;
+  telefoneComercial?: string;
+  isBlocked?: boolean;
 }
 
 export interface MessageSent {

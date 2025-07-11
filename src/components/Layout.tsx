@@ -3,6 +3,7 @@ import { AppSidebar } from "./AppSidebar";
 import { Toaster } from "@/components/ui/toaster";
 import { Menu } from "lucide-react";
 import DateFilterButton from "./DateFilterButton";
+import UpdateDateTime from "./UpdateDateTime";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -28,6 +29,11 @@ export const Layout = ({ children }: LayoutProps) => {
             </div>
             
             <div className="flex items-center gap-4">
+              {/* Data de atualização */}
+              <div className="text-right">
+                <UpdateDateTime />
+              </div>
+              
               <div className="flex items-center bg-white/10 rounded-full p-2 backdrop-blur-sm border border-white/20">
                 <img 
                   src="/lovable-uploads/fd172af6-f943-482c-83b6-31f71b116df9.png" 

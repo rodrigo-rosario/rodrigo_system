@@ -16,6 +16,7 @@ import Dispatch from "./pages/Dispatch";
 import Strategies from "./pages/Strategies";
 import Reports from "./pages/Reports";
 import Analytics from "./pages/Analytics";
+import Configuracao from "./pages/Configuracao";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -40,6 +41,7 @@ const App = () => (
                 <Route path="/strategies" element={<Strategies />} />
                 <Route path="/reports" element={<Reports />} />
                 <Route path="/analytics" element={<Analytics />} />
+                <Route path="/configuracao" element={<Configuracao />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Layout>

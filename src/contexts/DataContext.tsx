@@ -40,6 +40,35 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [returnData, setReturnData] = useState<ReturnData[]>([]);
   const [dateFilter, setDateFilter] = useState<{ start: Date | null; end: Date | null }>({ start: null, end: null });
 
+  const setImportedDataWithLog = (data: ImportData[]) => {
+    // Registrar importação
+    const now = new Date();
+    const importRecord = {
+      data: now.toLocaleDateString('pt-BR'),
+      hora: now.toLocaleTimeString('pt-BR'),
+      arquivo: 'dados_importados.xlsx', // Você pode melhorar isso passando o nome do arquivo
+      registros: data.length
+    };
+
+    const existingRecords = JSON.parse(localStorage.getItem('importRecords') || '[]');
+    existingRecords.unshift(importRecord);
+    localStorage.setItem('importRecords', JSON.stringify(existingRecords.slice(0, 50))); // Manter apenas 50 registros
+
+    // Verificar block list
+    const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
+    const blockedNumbers = new Set(blockedContacts.map((contact: any) => contact.telefone));
+    
+    // Marcar dados bloqueados
+    const dataWithBlockCheck = data.map(item => ({
+      ...item,
+      isBlocked: blockedNumbers.has(item.telefoneCelular || '') || 
+                 blockedNumbers.has(item.telefoneComercial || '') || 
+                 blockedNumbers.has(item.telefone || '')
+    }));
+
+    setImportedData(dataWithBlockCheck);
+  };
+
   const processData = () => {
     // Processar dados importados e gerar mensagens enviadas
     const processed: MessageSent[] = [];
@@ -323,7 +352,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     <DataContext.Provider 
       value={{
         importedData,
-        setImportedData,
+        setImportedData: setImportedDataWithLog,
         messagesSent,
         setMessagesSent,
         returnData,

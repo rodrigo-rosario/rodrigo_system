@@ -41,6 +41,10 @@ const menuItems = [{
   title: "Analytics",
   url: "/analytics",
   icon: BarChart3
+}, {
+  title: "Configuração",
+  url: "/configuracao",
+  icon: Settings
 }];
 export function AppSidebar() {
   const {

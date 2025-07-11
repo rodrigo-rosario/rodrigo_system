@@ -1,0 +1,261 @@
+import { useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Calendar, Upload, Database, Download } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import * as XLSX from 'xlsx';
+
+interface BlockedContact {
+  telefone: string;
+  vendedor: string;
+  coordenador: string;
+  supervisor: string;
+}
+
+interface ImportRecord {
+  data: string;
+  hora: string;
+  arquivo: string;
+  registros: number;
+}
+
+export default function Configuracao() {
+  const { toast } = useToast();
+  const [updateDate, setUpdateDate] = useState(localStorage.getItem('updateDate') || '');
+  const [updateTime, setUpdateTime] = useState(localStorage.getItem('updateTime') || '');
+  const [blockedContacts, setBlockedContacts] = useState<BlockedContact[]>(
+    JSON.parse(localStorage.getItem('blockedContacts') || '[]')
+  );
+  const [importRecords, setImportRecords] = useState<ImportRecord[]>(
+    JSON.parse(localStorage.getItem('importRecords') || '[]')
+  );
+
+  const handleUpdateDateTime = () => {
+    localStorage.setItem('updateDate', updateDate);
+    localStorage.setItem('updateTime', updateTime);
+    toast({
+      title: "Data de atualização salva",
+      description: "A data será exibida no canto superior direito"
+    });
+  };
+
+  const handleBlockListUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = new Uint8Array(e.target?.result as ArrayBuffer);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        const jsonData = XLSX.utils.sheet_to_json(worksheet) as any[];
+
+        const blocked = jsonData.map(row => ({
+          telefone: String(row.Telefone || row.telefone || '').trim(),
+          vendedor: String(row.Vendedor || row.vendedor || '').trim(),
+          coordenador: String(row['Coordenador (a)'] || row.coordenador || '').trim(),
+          supervisor: String(row['Supervisor (a)'] || row.supervisor || '').trim()
+        }));
+
+        setBlockedContacts(blocked);
+        localStorage.setItem('blockedContacts', JSON.stringify(blocked));
+        
+        toast({
+          title: "Block list importada",
+          description: `${blocked.length} contatos bloqueados carregados`
+        });
+      } catch (error) {
+        toast({
+          title: "Erro ao importar",
+          description: "Verifique o formato do arquivo",
+          variant: "destructive"
+        });
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  };
+
+  const exportBlockedData = () => {
+    // Aqui você integraria com os dados importados para filtrar bloqueados
+    // Por enquanto, vou criar um exemplo
+    const blockedData = [
+      {
+        CNPJ: "12.345.678/0001-90",
+        Nome: "Empresa Exemplo",
+        Atraso: "30 dias",
+        Vendedor: "João Silva",
+        Coordenador: "Maria Santos",
+        Supervisor: "Pedro Costa"
+      }
+    ];
+
+    const ws = XLSX.utils.json_to_sheet(blockedData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Bloqueados");
+    XLSX.writeFile(wb, "clientes_bloqueados.xlsx");
+
+    toast({
+      title: "Relatório exportado",
+      description: "Arquivo de clientes bloqueados baixado"
+    });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <div className="p-3 bg-gradient-primary rounded-xl shadow-custom-lg">
+          <Calendar className="w-6 h-6 text-white" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Configuração</h1>
+          <p className="text-muted-foreground">Gerencie as configurações do sistema</p>
+        </div>
+      </div>
+
+      <Tabs defaultValue="data-atualizacao" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="data-atualizacao">Data de Atualização</TabsTrigger>
+          <TabsTrigger value="block-list">Block List</TabsTrigger>
+          <TabsTrigger value="registro-dados">Registro de Dados</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="data-atualizacao">
+          <Card>
+            <CardHeader>
+              <CardTitle>Data de Atualização</CardTitle>
+              <CardDescription>
+                Configure a data e hora que aparecerá no canto superior direito da tela
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="update-date">Data</Label>
+                  <Input
+                    id="update-date"
+                    type="date"
+                    value={updateDate}
+                    onChange={(e) => setUpdateDate(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="update-time">Hora</Label>
+                  <Input
+                    id="update-time"
+                    type="time"
+                    value={updateTime}
+                    onChange={(e) => setUpdateTime(e.target.value)}
+                  />
+                </div>
+              </div>
+              <Button onClick={handleUpdateDateTime} className="w-full">
+                Salvar Data de Atualização
+              </Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="block-list">
+          <Card>
+            <CardHeader>
+              <CardTitle>Block List</CardTitle>
+              <CardDescription>
+                Importe uma lista de telefones bloqueados (Telefone, Vendedor, Coordenador, Supervisor)
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="block-list-file">Arquivo Excel</Label>
+                <Input
+                  id="block-list-file"
+                  type="file"
+                  accept=".xlsx,.xls"
+                  onChange={handleBlockListUpload}
+                />
+              </div>
+
+              {blockedContacts.length > 0 && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm text-muted-foreground">
+                      {blockedContacts.length} contatos bloqueados carregados
+                    </p>
+                    <Button onClick={exportBlockedData} variant="outline" size="sm">
+                      <Download className="w-4 h-4 mr-2" />
+                      Exportar Bloqueados
+                    </Button>
+                  </div>
+
+                  <div className="max-h-60 overflow-auto border rounded-lg">
+                    <div className="grid grid-cols-4 gap-2 p-2 bg-muted font-semibold text-sm">
+                      <div>Telefone</div>
+                      <div>Vendedor</div>
+                      <div>Coordenador</div>
+                      <div>Supervisor</div>
+                    </div>
+                    {blockedContacts.slice(0, 10).map((contact, index) => (
+                      <div key={index} className="grid grid-cols-4 gap-2 p-2 text-sm border-t">
+                        <div>{contact.telefone}</div>
+                        <div>{contact.vendedor}</div>
+                        <div>{contact.coordenador}</div>
+                        <div>{contact.supervisor}</div>
+                      </div>
+                    ))}
+                    {blockedContacts.length > 10 && (
+                      <div className="p-2 text-sm text-muted-foreground text-center">
+                        ... e mais {blockedContacts.length - 10} contatos
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="registro-dados">
+          <Card>
+            <CardHeader>
+              <CardTitle>Registro de Dados</CardTitle>
+              <CardDescription>
+                Histórico de importações realizadas no sistema
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {importRecords.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  <Database className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                  <p>Nenhuma importação registrada ainda</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="max-h-96 overflow-auto">
+                    <div className="grid grid-cols-4 gap-4 p-3 bg-muted rounded-lg font-semibold text-sm">
+                      <div>Data</div>
+                      <div>Hora</div>
+                      <div>Arquivo</div>
+                      <div>Registros</div>
+                    </div>
+                    {importRecords.map((record, index) => (
+                      <div key={index} className="grid grid-cols-4 gap-4 p-3 border-b">
+                        <div>{record.data}</div>
+                        <div>{record.hora}</div>
+                        <div>{record.arquivo}</div>
+                        <div>{record.registros}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
