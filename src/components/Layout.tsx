@@ -23,7 +23,7 @@ export const Layout = ({ children }: LayoutProps) => {
           {/* Modern Header with Glass Effect */}
           <header className="h-16 border-b border-border/50 bg-card/80 backdrop-blur-xl flex items-center justify-between px-6 shadow-custom-sm">
             <div className="flex items-center gap-4">
-              <SidebarTrigger className="p-2 hover:bg-accent rounded-xl transition-all duration-300 hover:scale-105 bg-gradient-primary text-white shadow-custom-md lg:hidden">
+              <SidebarTrigger className="p-2 hover:bg-accent rounded-xl transition-all duration-300 hover:scale-105 bg-gradient-primary text-white shadow-custom-md">
                 <Menu className="w-5 h-5" />
               </SidebarTrigger>
               <div className="flex flex-col">
