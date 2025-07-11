@@ -6,63 +6,63 @@
 
 @layer base {
   :root {
-    /* Core colors - Financial theme */
-    --background: 248 250 252%;
-    --foreground: 226 43% 10%;
+    /* Core colors - Clean & Elegant theme */
+    --background: 0 0% 99%;
+    --foreground: 220 9% 15%;
 
     --card: 0 0% 100%;
-    --card-foreground: 226 43% 10%;
+    --card-foreground: 220 9% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 226 43% 10%;
+    --popover-foreground: 220 9% 15%;
 
-    /* Professional blue primary */
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 100%;
-    --primary-hover: 217 91% 55%;
+    /* Sophisticated slate primary */
+    --primary: 215 20% 25%;
+    --primary-foreground: 0 0% 98%;
+    --primary-hover: 215 20% 20%;
 
-    /* Success green */
-    --success: 142 76% 36%;
-    --success-foreground: 0 0% 100%;
-    --success-light: 142 76% 96%;
+    /* Muted sage green */
+    --success: 150 25% 35%;
+    --success-foreground: 0 0% 98%;
+    --success-light: 150 25% 96%;
 
-    /* Warning orange */
-    --warning: 32 95% 44%;
-    --warning-foreground: 0 0% 100%;
-    --warning-light: 32 95% 96%;
+    /* Subtle amber */
+    --warning: 45 85% 50%;
+    --warning-foreground: 0 0% 15%;
+    --warning-light: 45 85% 96%;
 
-    /* Danger red */
-    --danger: 0 84% 60%;
-    --danger-foreground: 0 0% 100%;
-    --danger-light: 0 84% 96%;
+    /* Refined crimson */
+    --danger: 355 60% 45%;
+    --danger-foreground: 0 0% 98%;
+    --danger-light: 355 60% 96%;
 
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 226 43% 10%;
+    --secondary: 220 8% 95%;
+    --secondary-foreground: 220 9% 15%;
 
-    --muted: 220 14% 96%;
-    --muted-foreground: 226 24% 50%;
+    --muted: 220 8% 96%;
+    --muted-foreground: 220 6% 50%;
 
-    --accent: 220 14% 96%;
-    --accent-foreground: 226 43% 10%;
+    --accent: 220 8% 94%;
+    --accent-foreground: 220 9% 15%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 355 60% 45%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 217 91% 60%;
+    --border: 220 6% 88%;
+    --input: 220 6% 92%;
+    --ring: 215 20% 25%;
 
     --radius: 0.75rem;
 
     /* Custom gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(217 91% 60%), hsl(217 91% 45%));
-    --gradient-success: linear-gradient(135deg, hsl(142 76% 36%), hsl(142 76% 25%));
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(220 14% 98%));
+    --gradient-primary: linear-gradient(135deg, hsl(215 20% 25%), hsl(215 20% 20%));
+    --gradient-success: linear-gradient(135deg, hsl(150 25% 35%), hsl(150 25% 25%));
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(220 6% 97%));
     
     /* Shadows */
-    --shadow-sm: 0 2px 4px -1px hsl(217 91% 60% / 0.1);
-    --shadow-md: 0 4px 12px -2px hsl(217 91% 60% / 0.15);
-    --shadow-lg: 0 8px 25px -5px hsl(217 91% 60% / 0.2);
+    --shadow-sm: 0 2px 4px -1px hsl(215 20% 25% / 0.08);
+    --shadow-md: 0 4px 12px -2px hsl(215 20% 25% / 0.12);
+    --shadow-lg: 0 8px 25px -5px hsl(215 20% 25% / 0.15);
 
     /* Animations */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
