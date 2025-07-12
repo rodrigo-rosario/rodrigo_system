@@ -35,7 +35,6 @@ interface Template {
   botoes: Array<{
     id: string;
     label: string;
-    url: string;
   }>;
   criadoEm: Date;
 }
@@ -56,7 +55,7 @@ const Templates = () => {
     mensagem: "",
     possuiImagem: false,
     imagemUrl: "",
-    botoes: [{ id: "1", label: "", url: "" }]
+    botoes: [{ id: "1", label: "" }]
   });
 
   const resetForm = () => {
@@ -67,7 +66,7 @@ const Templates = () => {
       mensagem: "",
       possuiImagem: false,
       imagemUrl: "",
-      botoes: [{ id: "1", label: "", url: "" }]
+      botoes: [{ id: "1", label: "" }]
     });
     setEditingTemplate(null);
   };
@@ -98,7 +97,7 @@ const Templates = () => {
       const newId = (formData.botoes.length + 1).toString();
       setFormData(prev => ({
         ...prev,
-        botoes: [...prev.botoes, { id: newId, label: "", url: "" }]
+        botoes: [...prev.botoes, { id: newId, label: "" }]
       }));
     }
   };
@@ -110,11 +109,11 @@ const Templates = () => {
     }));
   };
 
-  const updateBotao = (id: string, field: "label" | "url", value: string) => {
+  const updateBotao = (id: string, value: string) => {
     setFormData(prev => ({
       ...prev,
       botoes: prev.botoes.map(botao => 
-        botao.id === id ? { ...botao, [field]: value } : botao
+        botao.id === id ? { ...botao, label: value } : botao
       )
     }));
   };
@@ -148,7 +147,7 @@ const Templates = () => {
       mensagem: formData.mensagem,
       possuiImagem: formData.possuiImagem,
       imagemUrl: formData.possuiImagem ? formData.imagemUrl : undefined,
-      botoes: formData.botoes.filter(botao => botao.label.trim() && botao.url.trim()),
+      botoes: formData.botoes.filter(botao => botao.label.trim()),
       criadoEm: editingTemplate?.criadoEm || new Date()
     };
 
@@ -178,7 +177,7 @@ const Templates = () => {
       mensagem: template.mensagem,
       possuiImagem: template.possuiImagem,
       imagemUrl: template.imagemUrl || "",
-      botoes: template.botoes.length > 0 ? template.botoes : [{ id: "1", label: "", url: "" }]
+      botoes: template.botoes.length > 0 ? template.botoes : [{ id: "1", label: "" }]
     });
     setEditingTemplate(template);
     setActiveTab("criar");
@@ -496,6 +495,17 @@ const Templates = () => {
                           ref={fileInputRef}
                           className="mt-1"
                         />
+                      </div>
+
+                      <div>
+                        <Label htmlFor="url-imagem">Ou URL da Imagem</Label>
+                        <Input
+                          id="url-imagem"
+                          value={formData.imagemUrl}
+                          onChange={(e) => setFormData(prev => ({ ...prev, imagemUrl: e.target.value }))}
+                          placeholder="https://exemplo.com/imagem.jpg"
+                          className="mt-1"
+                        />
                         <p className="text-xs text-muted-foreground mt-1">
                           Tamanho recomendado: 1520 x 800 pixels (máximo 5MB)
                         </p>
@@ -517,18 +527,8 @@ const Templates = () => {
                         <Input
                           id={`botao-label-${botao.id}`}
                           value={botao.label}
-                          onChange={(e) => updateBotao(botao.id, "label", e.target.value)}
+                          onChange={(e) => updateBotao(botao.id, e.target.value)}
                           placeholder="Negociar"
-                          className="mt-1"
-                        />
-                      </div>
-                      <div className="flex-1">
-                        <Label htmlFor={`botao-url-${botao.id}`}>URL/Link</Label>
-                        <Input
-                          id={`botao-url-${botao.id}`}
-                          value={botao.url}
-                          onChange={(e) => updateBotao(botao.id, "url", e.target.value)}
-                          placeholder="https://site.com/negociacao"
                           className="mt-1"
                         />
                       </div>
