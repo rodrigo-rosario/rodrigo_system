@@ -50,6 +50,43 @@ export default function ImportData() {
     }
     return cleaned;
   };
+
+  // Função para converter data do Excel
+  const convertExcelDate = (value: any): string => {
+    if (!value) return new Date().toISOString();
+    
+    // Se for um número (serial do Excel)
+    if (typeof value === 'number') {
+      // Converter serial do Excel para data
+      const excelEpoch = new Date(1900, 0, 1);
+      // Ajustar para o bug do Excel (1900 não é bissexto mas o Excel considera)
+      const adjustedValue = value > 59 ? value - 1 : value;
+      const date = new Date(excelEpoch.getTime() + (adjustedValue - 1) * 24 * 60 * 60 * 1000);
+      return date.toISOString();
+    }
+    
+    // Se for string, tentar converter
+    if (typeof value === 'string') {
+      // Se parece com um número serial
+      if (/^\d+(\.\d+)?$/.test(value.trim())) {
+        const excelSerial = parseFloat(value);
+        const excelEpoch = new Date(1900, 0, 1);
+        const adjustedValue = excelSerial > 59 ? excelSerial - 1 : excelSerial;
+        const date = new Date(excelEpoch.getTime() + (adjustedValue - 1) * 24 * 60 * 60 * 1000);
+        return date.toISOString();
+      }
+      
+      // Tentar parsear como data normal
+      const parsedDate = new Date(value);
+      if (!isNaN(parsedDate.getTime())) {
+        return parsedDate.toISOString();
+      }
+    }
+    
+    // Fallback para data atual
+    return new Date().toISOString();
+  };
+
   const mapHeaderToField = (header: string): string | null => {
     const normalizedHeader = header.toLowerCase().trim();
     if (importType === "disparos") {
@@ -142,7 +179,7 @@ export default function ImportData() {
               }
             });
             return {
-              dataEnvio: String(rowData.dataEnvio || new Date().toISOString()),
+              dataEnvio: convertExcelDate(rowData.dataEnvio),
               atraso: Number(rowData.atraso) || 0,
               cpfCnpj: formatCpfCnpj(rowData.cpfCnpj || ''),
               cliente: String(rowData.cliente || ''),
@@ -200,7 +237,7 @@ export default function ImportData() {
                 return row[key] || '';
               };
               return {
-                dataEnvio: String(getFieldValue(['data envio', 'data de envio'])) || new Date().toISOString(),
+                dataEnvio: convertExcelDate(getFieldValue(['data envio', 'data de envio'])),
                 atraso: Number(getFieldValue(['atraso'])) || 0,
                 cpfCnpj: formatCpfCnpj(getFieldValue(['cpf', 'cnpj'])),
                 cliente: String(getFieldValue(['cliente'])),

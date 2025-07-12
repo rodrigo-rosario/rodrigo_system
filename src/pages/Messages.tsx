@@ -82,7 +82,8 @@ export default function Messages() {
         msg.scoreWhatsapp,
         msg.atraso,
         msg.valorAtualizado,
-        new Date(msg.dataEnvio).toLocaleString('pt-BR'),
+        new Date(msg.dataEnvio).toLocaleDateString('pt-BR') + ' ' + 
+        new Date(msg.dataEnvio).toLocaleTimeString('pt-BR'),
         msg.status,
         msg.telefoneValido ? 'Sim' : 'Não',
         msg.possuiWhatsapp ? 'Sim' : 'Não',
@@ -273,7 +274,16 @@ export default function Messages() {
                         R$ {message.valorAtualizado.toLocaleString()}
                       </TableCell>
                       <TableCell className="text-sm">
-                        {new Date(message.dataEnvio).toLocaleString('pt-BR')}
+                        {(() => {
+                          const date = new Date(message.dataEnvio);
+                          if (isNaN(date.getTime())) {
+                            return 'Data inválida';
+                          }
+                          return date.toLocaleDateString('pt-BR') + ' ' + date.toLocaleTimeString('pt-BR', { 
+                            hour: '2-digit', 
+                            minute: '2-digit' 
+                          });
+                        })()}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
