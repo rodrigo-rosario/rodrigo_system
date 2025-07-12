@@ -299,22 +299,68 @@ export default function Reports() {
         <Card className="bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-200 cursor-pointer">
           <CardContent className="p-6">
             <div className="flex items-center gap-3 mb-3">
-              <div className="p-2 bg-destructive/10 rounded-lg">
-                <FileText className="h-5 w-5 text-destructive" />
+              <div className="p-2 bg-warning/10 rounded-lg">
+                <FileText className="h-5 w-5 text-warning" />
               </div>
               <div>
-                <h3 className="font-semibold">Registro de Envio</h3>
-                <p className="text-sm text-muted-foreground">Log completo</p>
+                <h3 className="font-semibold">
+                  {(() => {
+                    const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
+                    const blockedNumbers = new Set(blockedContacts.map((contact: any) => contact.telefone || ''));
+                    const blockedInImported = messagesSent.filter(msg => 
+                      blockedNumbers.has(msg.telefone)
+                    ).length;
+                    return `${blockedInImported} cliente(s) encontrado(s) na block list`;
+                  })()}
+                </h3>
+                <p className="text-sm text-muted-foreground">Contatos bloqueados</p>
               </div>
             </div>
             <Button 
               variant="outline" 
               size="sm" 
-              onClick={exportRegistroEnvio}
+              onClick={() => {
+                const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
+                const blockedNumbers = new Set(blockedContacts.map((contact: any) => contact.telefone || ''));
+                const blockedMessages = messagesSent.filter(msg => 
+                  blockedNumbers.has(msg.telefone)
+                );
+                
+                if (blockedMessages.length === 0) {
+                  toast({
+                    title: "Nenhum cliente bloqueado",
+                    description: "Não há clientes bloqueados para exportar.",
+                    variant: "destructive",
+                  });
+                  return;
+                }
+
+                const headers = ["CPF/CNPJ", "Cliente", "Telefone", "Contrato"];
+                const csvContent = [
+                  headers.join(","),
+                  ...blockedMessages.map(msg => [
+                    msg.cpfCnpjDisparo,
+                    msg.cliente,
+                    msg.telefone,
+                    msg.contrato
+                  ].join(","))
+                ].join("\n");
+
+                const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = `clientes_bloqueados_${new Date().toISOString().split('T')[0]}.csv`;
+                link.click();
+
+                toast({
+                  title: "Bloqueados exportados",
+                  description: `${blockedMessages.length} clientes bloqueados foram exportados.`,
+                });
+              }}
               className="w-full"
             >
               <Download className="h-4 w-4 mr-2" />
-              Exportar
+              Exportar Bloqueados
             </Button>
           </CardContent>
         </Card>
