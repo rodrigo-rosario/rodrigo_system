@@ -34,7 +34,7 @@ export default function ImportData() {
   const [localReturnData, setLocalReturnData] = useState<any[]>([]);
   const [filterValue, setFilterValue] = useState("");
   const [filterClient, setFilterClient] = useState("");
-  const [filterStatus, setFilterStatus] = useState("");
+  const [filterStatus, setFilterStatus] = useState("todos");
   const [dateFrom, setDateFrom] = useState<Date | null>(null);
   const [dateTo, setDateTo] = useState<Date | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -607,7 +607,7 @@ export default function ImportData() {
                   <SelectValue placeholder="Todos os status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Todos</SelectItem>
+                  <SelectItem value="todos">Todos</SelectItem>
                   <SelectItem value="bloqueado">Bloqueados</SelectItem>
                   <SelectItem value="ativo">Ativos</SelectItem>
                   <SelectItem value="sem-telefone">Sem telefone</SelectItem>
@@ -641,7 +641,7 @@ export default function ImportData() {
               onClick={() => {
                 setFilterValue("");
                 setFilterClient("");
-                setFilterStatus("");
+                setFilterStatus("todos");
                 setDateFrom(null);
                 setDateTo(null);
               }}
