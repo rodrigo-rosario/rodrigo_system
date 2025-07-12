@@ -24,18 +24,10 @@ export default function DateFilterButton({ onDateRangeChange, className }: DateF
       label: "Hoje",
       getValue: () => {
         const today = new Date();
-        console.log('=== FILTRO HOJE DEFINIDO ===');
-        console.log('Data de hoje:', today);
-        
-        // Definir início do dia como 00:00:00
-        const start = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0, 0);
-        // Definir fim do dia como 23:59:59
-        const end = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999);
-        
-        console.log('Start definido:', start);
-        console.log('End definido:', end);
-        console.log('Start ISO:', start.toISOString());
-        console.log('End ISO:', end.toISOString());
+        // Para "Hoje", usar a mesma data para início e fim 
+        // (o filtro no contexto já normaliza para dia completo)
+        const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const end = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         
         return { start, end };
       }
