@@ -285,6 +285,47 @@ export default function Hygiene() {
     }
   };
 
+  // Função para exportar validação em lote
+  const exportBulkValidation = () => {
+    const validatedData = messagesSent.filter(m => m.telefoneValido !== undefined);
+    
+    if (validatedData.length === 0) {
+      toast({
+        title: "Nenhum dado para exportar",
+        description: "Execute a validação em lote primeiro.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const csvContent = [
+      "CPF/CNPJ\tTELEFONE\tTIPO\tOBSERVAÇÃO\tSTATUS\tRETORNO URA\tWHATSAPP\tAUTORIZADO",
+      ...validatedData.map(item => {
+        const cpfCnpj = formatCpfCnpj(item.cpfCnpjDisparo);
+        const telefone = item.telefone;
+        const tipo = item.tipoLinha === 'móvel' ? 'movel' : 'residencial';
+        const observacao = '';
+        const status = item.telefoneValido ? 'VÁLIDO' : 'INVÁLIDO';
+        const retornoUra = '';
+        const whatsapp = item.possuiWhatsapp ? '1' : '0';
+        const autorizado = '1';
+        
+        return `"${cpfCnpj}"\t"${telefone}"\t"${tipo}"\t"${observacao}"\t"${status}"\t"${retornoUra}"\t"${whatsapp}"\t"${autorizado}"`;
+      })
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/plain;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `validacao_lote_${new Date().toISOString().split('T')[0]}.txt`;
+    link.click();
+    
+    toast({
+      title: "Exportação concluída!",
+      description: `${validatedData.length} registros exportados.`,
+    });
+  };
+
   // Função para exportar telefones com erro
   const exportErrorPhones = () => {
     const errorPhones = messagesSent.filter(m => m.telefoneValido === false);
@@ -414,6 +455,18 @@ export default function Hygiene() {
                   </>
                 )}
               </Button>
+
+              {/* Export Button - appears after validation */}
+              {validatedCount > 0 && (
+                <Button 
+                  onClick={exportBulkValidation}
+                  variant="outline"
+                  className="w-full"
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Exportar Validação ({validatedCount} registros)
+                </Button>
+              )}
 
               {isValidating && (
                 <div className="space-y-2">
