@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Filter, Download, Play, Phone, Settings, DollarSign, MessageCircle, Clock } from "lucide-react";
+import { Filter, Download, Play, Phone, Settings, DollarSign, MessageCircle, Clock, RotateCcw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useData } from "@/contexts/DataContext";
 
@@ -143,6 +143,21 @@ const Strategies = () => {
     }
   };
 
+  const clearAllFilters = () => {
+    setSelectedFilters(["telefone"]); // Manter apenas o telefone que é obrigatório
+    setValorMinimo("");
+    setValorMaximo("");
+    setAtrasoMinimo("");
+    setAtrasoMaximo("");
+    setApenasComWhatsapp(false);
+    setStrategyName("");
+    
+    toast({
+      title: "Filtros limpos",
+      description: "Todos os filtros foram removidos"
+    });
+  };
+
   const getSelectedFilterData = () => {
     // Usar dados importados se disponíveis, senão usar mensagens processadas
     let sourceData: any[] = importedData.length > 0 ? importedData : messagesSent;
@@ -254,6 +269,10 @@ const Strategies = () => {
           </p>
         </div>
         <div className="flex gap-2">
+          <Button variant="outline" onClick={clearAllFilters} className="text-muted-foreground hover:text-foreground">
+            <RotateCcw className="w-4 h-4 mr-2" />
+            Limpar Filtros
+          </Button>
           <Button variant="outline" onClick={exportReport}>
             <Download className="w-4 h-4 mr-2" />
             Exportar
