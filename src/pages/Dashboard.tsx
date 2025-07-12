@@ -158,32 +158,40 @@ export default function Dashboard() {
   console.log('timelineChartData:', timelineChartData);
   const hasReturnData = returnData.length > 0;
   const processedWithReturn = filteredMessages.filter(m => m.statusEntrega).length;
+  
+  // Calcular clientes únicos e ticket médio
+  const uniqueClients = new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size;
+  const totalValue = filteredMessages.reduce((sum, msg) => sum + (msg.valorAtualizado || 0), 0);
+  const avgTicket = uniqueClients > 0 ? totalValue / uniqueClients : 0;
+  
   const stats = [{
-    title: "Total de Disparos",
-    value: totalMessages.toLocaleString(),
-    description: "mensagens processadas",
-    icon: MessageSquare,
+    title: "Clientes",
+    value: uniqueClients.toLocaleString(),
+    description: "CPFs/CNPJs distintos",
+    icon: Users,
     color: "text-primary"
   }, {
-    title: "Taxa de Entrega",
-    value: totalMessages > 0 ? `${(deliveredCount / totalMessages * 100).toFixed(1)}%` : "0%",
-    description: `${deliveredCount} entregues`,
-    icon: CheckCircle,
-    color: "text-success"
-  }, {
-    title: "Valor Total",
-    value: `R$ ${filteredMessages.reduce((sum, msg) => sum + (msg.valorAtualizado || 0), 0).toLocaleString('pt-BR', {
+    title: "Valor Total", 
+    value: `R$ ${totalValue.toLocaleString('pt-BR', {
       minimumFractionDigits: 2
     })}`,
     description: "em cobrança",
     icon: TrendingUp,
     color: "text-info"
   }, {
-    title: "Clientes Únicos",
-    value: new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size.toLocaleString(),
-    description: "CPFs/CNPJs distintos",
-    icon: Users,
+    title: "Ticket Médio",
+    value: `R$ ${avgTicket.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2
+    })}`,
+    description: "valor por cliente",
+    icon: FileText,
     color: "text-warning"
+  }, {
+    title: "Taxa de Entrega",
+    value: totalMessages > 0 ? `${(deliveredCount / totalMessages * 100).toFixed(1)}%` : "0%",
+    description: `${deliveredCount} entregues`,
+    icon: CheckCircle,
+    color: "text-success"
   }];
   return <div className="space-y-6">
       {/* Header e Filtros */}
