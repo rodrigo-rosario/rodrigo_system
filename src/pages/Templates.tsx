@@ -218,11 +218,11 @@ const Templates = () => {
       <Card className="p-4 bg-muted/20">
         <div className="space-y-3">
           {formData.possuiImagem && formData.imagemUrl && (
-            <div className="relative w-full h-40 bg-muted rounded-lg overflow-hidden">
+            <div className="relative w-full bg-muted rounded-lg overflow-hidden" style={{ aspectRatio: '1520/800' }}>
               <img 
                 src={formData.imagemUrl} 
                 alt="Preview" 
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain bg-white"
               />
             </div>
           )}
@@ -338,11 +338,11 @@ const Templates = () => {
                     </div>
 
                     {template.possuiImagem && template.imagemUrl && (
-                      <div className="w-full h-20 bg-muted rounded overflow-hidden">
+                      <div className="w-full bg-muted rounded overflow-hidden" style={{ aspectRatio: '1520/800' }}>
                         <img 
                           src={template.imagemUrl} 
                           alt="Template" 
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-contain bg-white"
                         />
                       </div>
                     )}
