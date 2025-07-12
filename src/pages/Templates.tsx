@@ -16,7 +16,9 @@ import {
   Image as ImageIcon, 
   Eye,
   FileText,
-  Calendar
+  Calendar,
+  Link2,
+  Check
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -42,6 +44,7 @@ const Templates = () => {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [activeTab, setActiveTab] = useState("lista");
   const [editingTemplate, setEditingTemplate] = useState<Template | null>(null);
+  const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -203,6 +206,24 @@ const Templates = () => {
     });
   };
 
+  const copyToClipboard = async (url: string, templateName: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedUrl(url);
+      setTimeout(() => setCopiedUrl(null), 2000);
+      toast({
+        title: "URL copiada!",
+        description: `URL do template "${templateName}" copiada para a área de transferência`
+      });
+    } catch (error) {
+      toast({
+        title: "Erro ao copiar",
+        description: "Não foi possível copiar a URL",
+        variant: "destructive"
+      });
+    }
+  };
+
   const renderPreview = () => {
     const mensagemPreview = formData.mensagem.replace(/{{(\w+)}}/g, (match, variable) => {
       const variables: Record<string, string> = {
@@ -338,12 +359,32 @@ const Templates = () => {
                     </div>
 
                     {template.possuiImagem && template.imagemUrl && (
-                      <div className="w-full bg-muted rounded overflow-hidden" style={{ aspectRatio: '1520/800' }}>
-                        <img 
-                          src={template.imagemUrl} 
-                          alt="Template" 
-                          className="w-full h-full object-contain bg-white"
-                        />
+                      <div className="space-y-2">
+                        <div className="w-full bg-muted rounded overflow-hidden" style={{ aspectRatio: '1520/800' }}>
+                          <img 
+                            src={template.imagemUrl} 
+                            alt="Template" 
+                            className="w-full h-full object-contain bg-white"
+                          />
+                        </div>
+                        <div className="flex items-center gap-2 p-2 bg-muted/30 rounded text-xs">
+                          <Link2 className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+                          <span className="truncate text-muted-foreground flex-1" title={template.imagemUrl}>
+                            {template.imagemUrl}
+                          </span>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => copyToClipboard(template.imagemUrl!, template.nome)}
+                            className="h-6 w-6 hover:bg-background"
+                          >
+                            {copiedUrl === template.imagemUrl ? (
+                              <Check className="w-3 h-3 text-green-600" />
+                            ) : (
+                              <Copy className="w-3 h-3" />
+                            )}
+                          </Button>
+                        </div>
                       </div>
                     )}
 
@@ -455,17 +496,9 @@ const Templates = () => {
                           ref={fileInputRef}
                           className="mt-1"
                         />
-                      </div>
-
-                      <div>
-                        <Label htmlFor="url-imagem">Ou URL da Imagem</Label>
-                        <Input
-                          id="url-imagem"
-                          value={formData.imagemUrl}
-                          onChange={(e) => setFormData(prev => ({ ...prev, imagemUrl: e.target.value }))}
-                          placeholder="https://exemplo.com/imagem.jpg"
-                          className="mt-1"
-                        />
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Tamanho recomendado: 1520 x 800 pixels (máximo 5MB)
+                        </p>
                       </div>
                     </div>
                   )}
