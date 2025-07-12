@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Filter, Download, Play, Phone, Settings } from "lucide-react";
+import { Filter, Download, Play, Phone, Settings, DollarSign } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const availableFilters = [
@@ -31,6 +31,8 @@ const Strategies = () => {
   const [selectedFilters, setSelectedFilters] = useState<string[]>(["telefone"]);
   const [filterValues, setFilterValues] = useState<Record<string, string>>({});
   const [strategyName, setStrategyName] = useState("");
+  const [valorMinimo, setValorMinimo] = useState("");
+  const [valorMaximo, setValorMaximo] = useState("");
   const { toast } = useToast();
 
   // Dados de exemplo para o relatório
@@ -105,7 +107,19 @@ const Strategies = () => {
   };
 
   const getSelectedFilterData = () => {
-    return reportData.map(row => {
+    let filteredData = reportData;
+
+    // Aplicar filtro de valor se definido
+    if (valorMinimo || valorMaximo) {
+      filteredData = filteredData.filter(row => {
+        const valor = row.valor;
+        const minimo = valorMinimo ? parseFloat(valorMinimo) : 0;
+        const maximo = valorMaximo ? parseFloat(valorMaximo) : Infinity;
+        return valor >= minimo && valor <= maximo;
+      });
+    }
+
+    return filteredData.map(row => {
       const filteredRow: Record<string, any> = {};
       selectedFilters.forEach(filterId => {
         const filter = availableFilters.find(f => f.id === filterId);
@@ -212,6 +226,50 @@ const Strategies = () => {
                       </Label>
                     </div>
                   ))}
+                </div>
+              </div>
+
+              <Separator />
+
+              <div>
+                <h3 className="font-semibold mb-3 flex items-center gap-2">
+                  <DollarSign className="w-4 h-4" />
+                  Valor Desejado
+                </h3>
+                <div className="space-y-3">
+                  <div>
+                    <Label htmlFor="valor-minimo" className="text-sm">Valor Mínimo</Label>
+                    <Input
+                      id="valor-minimo"
+                      type="number"
+                      placeholder="Ex: 1000"
+                      value={valorMinimo}
+                      onChange={(e) => setValorMinimo(e.target.value)}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="valor-maximo" className="text-sm">Valor Máximo</Label>
+                    <Input
+                      id="valor-maximo"
+                      type="number"
+                      placeholder="Ex: 5000"
+                      value={valorMaximo}
+                      onChange={(e) => setValorMaximo(e.target.value)}
+                      className="mt-1"
+                    />
+                  </div>
+                  {(valorMinimo || valorMaximo) && (
+                    <Badge variant="outline" className="flex items-center gap-1 w-fit">
+                      <DollarSign className="w-3 h-3" />
+                      {valorMinimo && valorMaximo 
+                        ? `R$ ${valorMinimo} - R$ ${valorMaximo}`
+                        : valorMinimo 
+                          ? `Acima de R$ ${valorMinimo}`
+                          : `Até R$ ${valorMaximo}`
+                      }
+                    </Badge>
+                  )}
                 </div>
               </div>
 
