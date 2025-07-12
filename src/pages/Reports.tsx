@@ -124,28 +124,31 @@ export default function Reports() {
       return;
     }
 
-    const headers = ["CPF/CNPJ", "CONTRATO", "DATA E HORA", "EVENTO", "DESCRIÇÃO", "OPERADOR"];
-    const csvContent = [
-      headers.join(","),
-      ...messagesSent.map(msg => [
-        msg.cpfCnpjDisparo,
-        msg.contrato,
-        new Date().toLocaleString('pt-BR'),
-        "Envio em massa de WhatsApp",
-        "",
-        ""
-      ].join(","))
-    ].join("\n");
+    // Importar XLSX dinamicamente
+    import('xlsx').then((XLSX) => {
+      const headers = ["CPF/CNPJ", "CONTRATO", "DATA E HORA", "EVENTO", "DESCRIÇÃO", "OPERADOR"];
+      const data = [
+        headers,
+        ...messagesSent.map(msg => [
+          msg.cpfCnpjDisparo,
+          msg.contrato,
+          new Date().toLocaleString('pt-BR'),
+          "Envio em massa de WhatsApp",
+          "",
+          ""
+        ])
+      ];
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `registro_envio_${new Date().toISOString().split('T')[0]}.csv`;
-    link.click();
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Registro de Envio");
+      
+      XLSX.writeFile(wb, `registro_envio_${new Date().toISOString().split('T')[0]}.xlsx`);
 
-    toast({
-      title: "Registro de envio exportado",
-      description: `Arquivo com ${messagesSent.length} registros foi exportado.`,
+      toast({
+        title: "Registro de envio exportado",
+        description: `Arquivo Excel com ${messagesSent.length} registros foi exportado.`,
+      });
     });
   };
 
