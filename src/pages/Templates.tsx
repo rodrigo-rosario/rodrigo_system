@@ -252,7 +252,7 @@ const Templates = () => {
             </div>
           )}
           
-          <div className="text-sm whitespace-pre-wrap">
+          <div className="text-sm whitespace-pre-wrap leading-relaxed">
             {mensagemPreview || "Digite uma mensagem para ver a pré-visualização..."}
           </div>
 
@@ -413,9 +413,9 @@ const Templates = () => {
                       </div>
                     )}
 
-                    <p className="text-sm text-muted-foreground line-clamp-3">
+                    <div className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed">
                       {template.mensagem}
-                    </p>
+                    </div>
 
                     {template.linkUrl && (
                       <div className="flex items-center gap-2 p-2 bg-muted/30 rounded text-xs">
