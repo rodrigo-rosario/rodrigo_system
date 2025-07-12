@@ -78,10 +78,69 @@ const Strategies = () => {
   };
 
   const exportReport = () => {
-    toast({
-      title: "Exportando...",
-      description: "Relatório será baixado em breve"
-    });
+    const filteredData = getSelectedFilterData();
+    
+    if (filteredData.length === 0) {
+      toast({
+        title: "Erro na exportação",
+        description: "Nenhum dado disponível para exportar. Configure os filtros primeiro.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (!strategyName.trim()) {
+      toast({
+        title: "Erro na exportação",
+        description: "Digite um nome para a estratégia antes de exportar.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      // Converter dados para CSV
+      const headers = Object.keys(filteredData[0]);
+      const csvContent = [
+        headers.join(','), // Cabeçalho
+        ...filteredData.map(row => 
+          headers.map(header => {
+            const value = row[header];
+            // Adicionar aspas se o valor contém vírgula ou quebra de linha
+            if (typeof value === 'string' && (value.includes(',') || value.includes('\n'))) {
+              return `"${value.replace(/"/g, '""')}"`;
+            }
+            return value;
+          }).join(',')
+        )
+      ].join('\n');
+
+      // Criar e baixar arquivo
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      
+      if (link.download !== undefined) {
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', `${strategyName.replace(/[^a-zA-Z0-9]/g, '_')}_estrategia.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        toast({
+          title: "Arquivo exportado!",
+          description: `${filteredData.length} registros exportados para "${strategyName}_estrategia.csv"`
+        });
+      }
+    } catch (error) {
+      console.error('Erro na exportação:', error);
+      toast({
+        title: "Erro na exportação",
+        description: "Ocorreu um erro ao gerar o arquivo. Tente novamente.",
+        variant: "destructive"
+      });
+    }
   };
 
   const getSelectedFilterData = () => {
