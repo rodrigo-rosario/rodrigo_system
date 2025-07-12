@@ -10,38 +10,92 @@ import { Search, Filter, Download, Send } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 
 // Configuração detalhada por dia individual
-const dispatchConfigByDay = [
-  { day: "d1", parameters: ["Telefone", "Nome", "Vencimento"] },
-  { day: "d2", parameters: ["Telefone", "Nome", "Vencimento"] },
-  { day: "d3", parameters: ["Telefone", "Nome"] },
-  { day: "d4", parameters: ["Telefone", "Nome", "Risco Total"] },
-  { day: "d5", parameters: ["Telefone", "Nome"] },
-  { day: "d6", parameters: ["Telefone", "Nome", "Risco Total"] },
-  { day: "d7", parameters: ["Telefone", "Nome", "Vencimento"] },
-  { day: "d8", parameters: ["Telefone", "Risco Total", "Nome"] },
-  { day: "d9", parameters: ["Telefone", "Nome"] },
-  { day: "d10", parameters: ["Telefone", "Nome"] },
-  { day: "d11", parameters: ["Telefone", "Nome"] },
-  { day: "d12", parameters: ["Telefone", "Nome"] },
-  { day: "d13", parameters: ["Telefone", "CPF/CNPJ DISPARO", "Nome"] },
-  { day: "d14", parameters: ["Telefone", "Nome"] },
-  { day: "d15", parameters: ["Telefone", "Nome"] },
-  { day: "d16", parameters: ["Telefone", "Nome"] },
-  { day: "d17", parameters: ["Telefone", "Nome"] },
-  { day: "d18", parameters: ["Telefone", "Nome"] },
-  { day: "d19", parameters: ["Telefone", "Nome"] },
-  { day: "d20", parameters: ["Telefone", "Nome"] },
-  { day: "d22", parameters: ["Telefone", "Nome"] },
-  { day: "d24", parameters: ["Telefone", "Nome", "CPF/CNPJ DISPARO"] },
-  { day: "d26", parameters: ["Telefone", "Nome"] },
-  { day: "d28", parameters: ["Telefone", "Nome"] },
-  { day: "d30", parameters: ["Telefone", "Nome", "CPF/CNPJ DISPARO", "Valor"] },
-  { day: "d31-60", parameters: ["Telefone", "Nome"] },
-  { day: "d61-120", parameters: ["Telefone", "Nome", "CPF/CNPJ DISPARO", "Valor"] },
-];
-
+const dispatchConfigByDay = [{
+  day: "d1",
+  parameters: ["Telefone", "Nome", "Vencimento"]
+}, {
+  day: "d2",
+  parameters: ["Telefone", "Nome", "Vencimento"]
+}, {
+  day: "d3",
+  parameters: ["Telefone", "Nome"]
+}, {
+  day: "d4",
+  parameters: ["Telefone", "Nome", "Risco Total"]
+}, {
+  day: "d5",
+  parameters: ["Telefone", "Nome"]
+}, {
+  day: "d6",
+  parameters: ["Telefone", "Nome", "Risco Total"]
+}, {
+  day: "d7",
+  parameters: ["Telefone", "Nome", "Vencimento"]
+}, {
+  day: "d8",
+  parameters: ["Telefone", "Risco Total", "Nome"]
+}, {
+  day: "d9",
+  parameters: ["Telefone", "Nome"]
+}, {
+  day: "d10",
+  parameters: ["Telefone", "Nome"]
+}, {
+  day: "d11",
+  parameters: ["Telefone", "Nome"]
+}, {
+  day: "d12",
+  parameters: ["Telefone", "Nome"]
+}, {
+  day: "d13",
+  parameters: ["Telefone", "CPF/CNPJ DISPARO", "Nome"]
+}, {
+  day: "d14",
+  parameters: ["Telefone", "Nome"]
+}, {
+  day: "d15",
+  parameters: ["Telefone", "Nome"]
+}, {
+  day: "d16",
+  parameters: ["Telefone", "Nome"]
+}, {
+  day: "d17",
+  parameters: ["Telefone", "Nome"]
+}, {
+  day: "d18",
+  parameters: ["Telefone", "Nome"]
+}, {
+  day: "d19",
+  parameters: ["Telefone", "Nome"]
+}, {
+  day: "d20",
+  parameters: ["Telefone", "Nome"]
+}, {
+  day: "d22",
+  parameters: ["Telefone", "Nome"]
+}, {
+  day: "d24",
+  parameters: ["Telefone", "Nome", "CPF/CNPJ DISPARO"]
+}, {
+  day: "d26",
+  parameters: ["Telefone", "Nome"]
+}, {
+  day: "d28",
+  parameters: ["Telefone", "Nome"]
+}, {
+  day: "d30",
+  parameters: ["Telefone", "Nome", "CPF/CNPJ DISPARO", "Valor"]
+}, {
+  day: "d31-60",
+  parameters: ["Telefone", "Nome"]
+}, {
+  day: "d61-120",
+  parameters: ["Telefone", "Nome", "CPF/CNPJ DISPARO", "Valor"]
+}];
 const Dispatch = () => {
-  const { messagesSent } = useData();
+  const {
+    messagesSent
+  } = useData();
   const [searchTerm, setSearchTerm] = useState("");
 
   // Função para contar disparos por dia de atraso
@@ -56,47 +110,60 @@ const Dispatch = () => {
     } else {
       // Para dias individuais como d1, d2, etc.
       const dayNumber = parseInt(day.replace("d", ""));
-      return messagesSent.filter(msg => 
-        parseInt(msg.atraso?.toString() || "0") === dayNumber
-      ).length;
+      return messagesSent.filter(msg => parseInt(msg.atraso?.toString() || "0") === dayNumber).length;
     }
   };
 
   // Função para exportar todos os D's com dados
   const exportAllRangesWithData = () => {
-    const rangesWithData = [
-      { range: "d1-30", start: 1, end: 30 },
-      { range: "d31-60", start: 31, end: 60 },
-      { range: "d61-120", start: 61, end: 120 }
-    ];
-
-    rangesWithData.forEach(({ range, start, end }) => {
+    const rangesWithData = [{
+      range: "d1-30",
+      start: 1,
+      end: 30
+    }, {
+      range: "d31-60",
+      start: 31,
+      end: 60
+    }, {
+      range: "d61-120",
+      start: 61,
+      end: 120
+    }];
+    rangesWithData.forEach(({
+      range,
+      start,
+      end
+    }) => {
       const filteredData = messagesSent.filter(msg => {
         const atraso = parseInt(msg.atraso?.toString() || "0");
         return atraso >= start && atraso <= end;
       });
-
       if (filteredData.length > 0) {
         const parameters = ["Telefone", "Nome", "Vencimento", "CPF/CNPJ DISPARO", "Valor"];
         const headers = parameters;
-        const csvContent = [
-          headers.join(","),
-          ...filteredData.map(msg => {
-            return parameters.map(param => {
-              switch (param) {
-                case "Telefone": return msg.telefone || "";
-                case "Nome": return msg.cliente || "";
-                case "Vencimento": return "";
-                case "Risco Total": return "";
-                case "CPF/CNPJ DISPARO": return msg.cpfCnpjDisparo || "";
-                case "Valor": return msg.valorAtualizado || "";
-                default: return "";
-              }
-            }).join(",");
-          })
-        ].join("\n");
-
-        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const csvContent = [headers.join(","), ...filteredData.map(msg => {
+          return parameters.map(param => {
+            switch (param) {
+              case "Telefone":
+                return msg.telefone || "";
+              case "Nome":
+                return msg.cliente || "";
+              case "Vencimento":
+                return "";
+              case "Risco Total":
+                return "";
+              case "CPF/CNPJ DISPARO":
+                return msg.cpfCnpjDisparo || "";
+              case "Valor":
+                return msg.valorAtualizado || "";
+              default:
+                return "";
+            }
+          }).join(",");
+        })].join("\n");
+        const blob = new Blob([csvContent], {
+          type: "text/csv;charset=utf-8;"
+        });
         const link = document.createElement("a");
         const url = URL.createObjectURL(blob);
         link.setAttribute("href", url);
@@ -112,7 +179,6 @@ const Dispatch = () => {
   // Função para exportar CSV por dia
   const exportCSVByDay = (day: string, parameters: string[]) => {
     let filteredData;
-    
     if (day.includes("-")) {
       const [start, end] = day.replace("d", "").split("-").map(Number);
       filteredData = messagesSent.filter(msg => {
@@ -121,11 +187,8 @@ const Dispatch = () => {
       });
     } else {
       const dayNumber = parseInt(day.replace("d", ""));
-      filteredData = messagesSent.filter(msg => 
-        parseInt(msg.atraso?.toString() || "0") === dayNumber
-      );
+      filteredData = messagesSent.filter(msg => parseInt(msg.atraso?.toString() || "0") === dayNumber);
     }
-
     if (filteredData.length === 0) {
       alert(`Nenhum dado encontrado para ${day}`);
       return;
@@ -133,25 +196,33 @@ const Dispatch = () => {
 
     // Criar CSV com base nos parâmetros solicitados
     const headers = parameters;
-    const csvContent = [
-      headers.join(","),
-      ...filteredData.map(msg => {
-        return parameters.map(param => {
-          switch (param) {
-            case "Telefone": return msg.telefone || "";
-            case "Nome": return msg.cliente || "";
-            case "Vencimento": return ""; // Adicionar campo vencimento quando disponível
-            case "Risco Total": return ""; // Adicionar campo risco total quando disponível
-            case "CPF/CNPJ DISPARO": return msg.cpfCnpjDisparo || "";
-            case "Valor": return msg.valorAtualizado || "";
-            default: return "";
-          }
-        }).join(",");
-      })
-    ].join("\n");
+    const csvContent = [headers.join(","), ...filteredData.map(msg => {
+      return parameters.map(param => {
+        switch (param) {
+          case "Telefone":
+            return msg.telefone || "";
+          case "Nome":
+            return msg.cliente || "";
+          case "Vencimento":
+            return "";
+          // Adicionar campo vencimento quando disponível
+          case "Risco Total":
+            return "";
+          // Adicionar campo risco total quando disponível
+          case "CPF/CNPJ DISPARO":
+            return msg.cpfCnpjDisparo || "";
+          case "Valor":
+            return msg.valorAtualizado || "";
+          default:
+            return "";
+        }
+      }).join(",");
+    })].join("\n");
 
     // Download do arquivo
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob([csvContent], {
+      type: "text/csv;charset=utf-8;"
+    });
     const link = document.createElement("a");
     const url = URL.createObjectURL(blob);
     link.setAttribute("href", url);
@@ -163,10 +234,7 @@ const Dispatch = () => {
   };
 
   // Filtrar dados de acordo com a busca
-  const filteredDispatchData = dispatchConfigByDay.filter(item =>
-    searchTerm === "" || item.day.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
+  const filteredDispatchData = dispatchConfigByDay.filter(item => searchTerm === "" || item.day.toLowerCase().includes(searchTerm.toLowerCase()));
   const getParameterColor = (param: string) => {
     const colors = {
       "Telefone": "bg-blue-100 text-blue-800 border-blue-200",
@@ -178,9 +246,7 @@ const Dispatch = () => {
     };
     return colors[param as keyof typeof colors] || "bg-gray-100 text-gray-800 border-gray-200";
   };
-
-  return (
-    <div className="p-6 space-y-6">
+  return <div className="p-6 space-y-6">
       <div className="flex justify-between items-start">
         <div>
           <h1 className="text-3xl font-bold text-foreground mb-2">Configuração de Disparo</h1>
@@ -189,17 +255,11 @@ const Dispatch = () => {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button 
-            className="bg-gradient-primary text-white shadow-custom-md hover:scale-105 transition-all duration-300"
-            onClick={() => exportAllRangesWithData()}
-          >
+          <Button className="bg-gradient-primary text-white shadow-custom-md hover:scale-105 transition-all duration-300" onClick={() => exportAllRangesWithData()}>
             <Download className="w-4 h-4 mr-2" />
             Baixar todos os D's com dados
           </Button>
-          <Button className="bg-gradient-primary text-white shadow-custom-md hover:scale-105 transition-all duration-300">
-            <Send className="w-4 h-4 mr-2" />
-            Executar Disparo
-          </Button>
+          
         </div>
       </div>
 
@@ -217,13 +277,7 @@ const Dispatch = () => {
               <Label htmlFor="search">Buscar por dia</Label>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                <Input
-                  id="search"
-                  placeholder="Ex: d1, d30, d61-120..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
+                <Input id="search" placeholder="Ex: d1, d30, d61-120..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="pl-10" />
               </div>
             </div>
           </div>
@@ -250,10 +304,8 @@ const Dispatch = () => {
             </TableHeader>
             <TableBody>
               {filteredDispatchData.map((config, index) => {
-                const dispatchCount = getDispatchCountByDay(config.day);
-                
-                return (
-                  <TableRow key={index}>
+              const dispatchCount = getDispatchCountByDay(config.day);
+              return <TableRow key={index}>
                     <TableCell>
                       <Badge variant="outline" className="font-mono">
                         {config.day}
@@ -261,15 +313,9 @@ const Dispatch = () => {
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
-                        {config.parameters.map((param, paramIndex) => (
-                          <Badge
-                            key={paramIndex}
-                            variant="secondary"
-                            className={getParameterColor(param)}
-                          >
+                        {config.parameters.map((param, paramIndex) => <Badge key={paramIndex} variant="secondary" className={getParameterColor(param)}>
                             {param}
-                          </Badge>
-                        ))}
+                          </Badge>)}
                       </div>
                     </TableCell>
                     <TableCell>
@@ -278,25 +324,17 @@ const Dispatch = () => {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => exportCSVByDay(config.day, config.parameters)}
-                        disabled={dispatchCount === 0}
-                      >
+                      <Button size="sm" variant="outline" onClick={() => exportCSVByDay(config.day, config.parameters)} disabled={dispatchCount === 0}>
                         <Download className="w-3 h-3 mr-1" />
                         CSV
                       </Button>
                     </TableCell>
-                  </TableRow>
-                );
-              })}
+                  </TableRow>;
+            })}
             </TableBody>
           </Table>
         </CardContent>
       </Card>
-    </div>
-  );
+    </div>;
 };
-
 export default Dispatch;
