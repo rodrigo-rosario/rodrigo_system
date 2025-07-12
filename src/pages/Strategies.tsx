@@ -42,6 +42,9 @@ const Strategies = () => {
   const { toast } = useToast();
   const { importedData, messagesSent } = useData();
 
+  // Debug log para verificar renderização
+  console.log("Strategies page rendered, templatesModalOpen:", templatesModalOpen);
+
 
   const handleFilterToggle = (filterId: string) => {
     const filter = availableFilters.find(f => f.id === filterId);
@@ -271,7 +274,14 @@ const Strategies = () => {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setTemplatesModalOpen(true)} className="text-muted-foreground hover:text-foreground">
+          <Button 
+            variant="outline" 
+            onClick={() => {
+              console.log("Templates button clicked!");
+              setTemplatesModalOpen(true);
+            }} 
+            className="text-muted-foreground hover:text-foreground"
+          >
             <MessageSquare className="w-4 h-4 mr-2" />
             Templates
           </Button>
