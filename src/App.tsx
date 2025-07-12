@@ -12,6 +12,7 @@ import Search from "./pages/Search";
 import DataView from "./pages/DataView";
 import Hygiene from "./pages/Hygiene";
 import Dispatch from "./pages/Dispatch";
+import Messages from "./pages/Messages";
 import Strategies from "./pages/Strategies";
 import Reports from "./pages/Reports";
 import Analytics from "./pages/Analytics";
@@ -37,6 +38,7 @@ const App = () => (
                 <Route path="/data" element={<DataView />} />
                 <Route path="/hygiene" element={<Hygiene />} />
                 <Route path="/dispatch" element={<Dispatch />} />
+                <Route path="/messages" element={<Messages />} />
                 <Route path="/strategies" element={<Strategies />} />
                 <Route path="/reports" element={<Reports />} />
                 <Route path="/analytics" element={<Analytics />} />
