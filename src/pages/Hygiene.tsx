@@ -26,6 +26,8 @@ import { useToast } from "@/hooks/use-toast";
 import { formatCpfCnpj } from "@/lib/utils";
 import * as XLSX from 'xlsx';
 
+import { useEffect } from "react";
+
 export default function Hygiene() {
   const { messagesSent, setMessagesSent, importedData } = useData();
   const { toast } = useToast();
@@ -41,13 +43,79 @@ export default function Hygiene() {
   const [searchCpfCnpj, setSearchCpfCnpj] = useState("");
   const [searchIsLoading, setSearchIsLoading] = useState(false);
   const [searchResult, setSearchResult] = useState<any>(null);
+  
+  // Estados para credenciais da API Lemit
+  const [lemitApiKey, setLemitApiKey] = useState("");
+  const [lemitUserId, setLemitUserId] = useState("");
 
-  const validateWithLemit = async () => {
-    const lemitApiKey = localStorage.getItem('lemitApiKey');
-    if (!lemitApiKey?.trim()) {
+  // Carregar credenciais do localStorage
+  useEffect(() => {
+    const savedApiKey = localStorage.getItem('lemit_api_key');
+    const savedUserId = localStorage.getItem('lemit_user_id');
+    if (savedApiKey) setLemitApiKey(savedApiKey);
+    if (savedUserId) setLemitUserId(savedUserId);
+  }, []);
+
+  // Salvar credenciais no localStorage
+  const saveCredentials = () => {
+    if (lemitApiKey && lemitUserId) {
+      localStorage.setItem('lemit_api_key', lemitApiKey);
+      localStorage.setItem('lemit_user_id', lemitUserId);
       toast({
-        title: "API Key não configurada",
-        description: "Configure a API Key nas Configurações do Sistema primeiro.",
+        title: "Credenciais salvas!",
+        description: "As credenciais da API Lemit foram salvas localmente.",
+      });
+    } else {
+      toast({
+        title: "Erro",
+        description: "Preencha a API Key e o User ID.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Função para validar telefone via API Lemit
+  const validatePhoneLemit = async (phone: string) => {
+    if (!lemitApiKey || !lemitUserId) {
+      throw new Error('Credenciais da API Lemit não configuradas');
+    }
+
+    try {
+      const response = await fetch('https://api.lemit.com.br/v1/validacao/telefone', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${lemitApiKey}`,
+        },
+        body: JSON.stringify({
+          user_id: lemitUserId,
+          telefone: phone
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`Erro na API: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return {
+        valido: data.valido || false,
+        tipoLinha: data.tipo_linha || 'desconhecido',
+        possuiWhatsapp: data.possui_whatsapp || false,
+        operadora: data.operadora || 'desconhecida'
+      };
+    } catch (error) {
+      console.error('Erro na validação Lemit:', error);
+      throw error;
+    }
+  };
+
+  // Validação em lote usando API Lemit
+  const validateWithLemit = async () => {
+    if (!lemitApiKey || !lemitUserId) {
+      toast({
+        title: "Credenciais não configuradas",
+        description: "Configure a API Key e User ID da Lemit primeiro.",
         variant: "destructive",
       });
       return;
@@ -66,37 +134,52 @@ export default function Hygiene() {
     setProgress(0);
 
     try {
-      // Simulação da validação com Lemit
+      const updatedMessages = [...messagesSent];
+      let validated = 0;
+      let errors = 0;
+
       for (let i = 0; i < messagesSent.length; i++) {
         const message = messagesSent[i];
         
-        // Simular chamada à API da Lemit
-        await new Promise(resolve => setTimeout(resolve, 100));
-        
-        // Simular resposta da API
-        const isValid = Math.random() > 0.2; // 80% de telefones válidos
-        const hasWhatsapp = Math.random() > 0.3; // 70% com WhatsApp
-        const lineType = Math.random() > 0.5 ? 'móvel' : 'fixo';
-
-        // Atualizar dados da mensagem
-        message.telefoneValido = isValid;
-        message.possuiWhatsapp = hasWhatsapp;
-        message.tipoLinha = lineType;
+        try {
+          const validation = await validatePhoneLemit(message.telefone);
+          
+          const messageIndex = updatedMessages.findIndex(m => m.id === message.id);
+          if (messageIndex !== -1) {
+            updatedMessages[messageIndex] = {
+              ...updatedMessages[messageIndex],
+              telefoneValido: validation.valido,
+              tipoLinha: validation.tipoLinha,
+              possuiWhatsapp: validation.possuiWhatsapp,
+              operadora: validation.operadora
+            };
+          }
+          
+          validated++;
+        } catch (error) {
+          errors++;
+          console.error(`Erro ao validar ${message.telefone}:`, error);
+        }
 
         setProgress(((i + 1) / messagesSent.length) * 100);
+        
+        // Delay entre requisições para evitar rate limit
+        if (i < messagesSent.length - 1) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
       }
 
-      setMessagesSent([...messagesSent]);
+      setMessagesSent(updatedMessages);
 
       toast({
         title: "Validação concluída!",
-        description: `${messagesSent.length} telefones foram validados com sucesso.`,
+        description: `${validated} telefones validados, ${errors} erros.`,
       });
 
     } catch (error) {
       toast({
         title: "Erro na validação",
-        description: "Ocorreu um erro ao validar os telefones. Verifique sua API Key.",
+        description: "Ocorreu um erro durante a validação. Verifique suas credenciais.",
         variant: "destructive",
       });
     } finally {
@@ -139,6 +222,7 @@ export default function Hygiene() {
     }
   };
 
+  // Validação unitária usando API Lemit
   const validateUnitaryPhone = async () => {
     if (!unitaryCpfCnpj.trim() || !unitaryPhone.trim()) {
       toast({
@@ -149,11 +233,10 @@ export default function Hygiene() {
       return;
     }
 
-    const lemitApiKey = localStorage.getItem('lemitApiKey');
-    if (!lemitApiKey?.trim()) {
+    if (!lemitApiKey || !lemitUserId) {
       toast({
-        title: "API Key não configurada",
-        description: "Configure a API Key nas Configurações do Sistema primeiro.",
+        title: "Credenciais não configuradas",
+        description: "Configure a API Key e User ID da Lemit primeiro.",
         variant: "destructive",
       });
       return;
@@ -162,20 +245,15 @@ export default function Hygiene() {
     setUnitaryIsValidating(true);
 
     try {
-      // Simular chamada à API da Lemit
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // Simular resposta da API
-      const isValid = Math.random() > 0.2;
-      const hasWhatsapp = Math.random() > 0.3;
-      const lineType = Math.random() > 0.5 ? 'móvel' : 'fixo';
+      const validation = await validatePhoneLemit(unitaryPhone);
 
       const result = {
         cpfCnpj: unitaryCpfCnpj,
         telefone: unitaryPhone,
-        telefoneValido: isValid,
-        possuiWhatsapp: hasWhatsapp,
-        tipoLinha: lineType,
+        telefoneValido: validation.valido,
+        possuiWhatsapp: validation.possuiWhatsapp,
+        tipoLinha: validation.tipoLinha,
+        operadora: validation.operadora,
         validatedAt: new Date().toLocaleString(),
         clientData: foundClientData
       };
@@ -184,13 +262,13 @@ export default function Hygiene() {
 
       toast({
         title: "Validação concluída!",
-        description: `Telefone ${isValid ? 'válido' : 'inválido'} ${hasWhatsapp ? 'com WhatsApp' : 'sem WhatsApp'}.`,
+        description: `Telefone ${validation.valido ? 'válido' : 'inválido'} ${validation.possuiWhatsapp ? 'com WhatsApp' : 'sem WhatsApp'}.`,
       });
 
     } catch (error) {
       toast({
         title: "Erro na validação",
-        description: "Ocorreu um erro ao validar o telefone. Verifique sua API Key.",
+        description: "Ocorreu um erro ao validar o telefone. Verifique suas credenciais.",
         variant: "destructive",
       });
     } finally {
@@ -436,12 +514,53 @@ export default function Hygiene() {
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-foreground mb-2">
-          Higienização de Telefones
+          Higienização de Dados
         </h1>
         <p className="text-muted-foreground">
-          Valide telefones e verifique disponibilidade do WhatsApp com a API Lemit
+          Valide telefones e limpe sua base de dados usando a API Lemit
         </p>
       </div>
+
+      {/* Configuração da API Lemit */}
+      <Card className="bg-gradient-card border-0 shadow-custom-sm border-orange-200">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-orange-700">
+            <AlertTriangle className="h-5 w-5" />
+            Configuração da API Lemit
+          </CardTitle>
+          <CardDescription className="text-orange-600">
+            ⚠️ <strong>Aviso de Segurança:</strong> Suas credenciais serão armazenadas localmente no navegador. 
+            Para produção, recomendamos usar Supabase para armazenar credenciais de forma segura.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="api-key">API Key Lemit</Label>
+              <Input
+                id="api-key"
+                type="password"
+                placeholder="Sua API Key da Lemit"
+                value={lemitApiKey}
+                onChange={(e) => setLemitApiKey(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="user-id">User ID</Label>
+              <Input
+                id="user-id"
+                placeholder="Seu User ID da Lemit"
+                value={lemitUserId}
+                onChange={(e) => setLemitUserId(e.target.value)}
+              />
+            </div>
+          </div>
+          <Button onClick={saveCredentials} className="w-full md:w-auto">
+            <CheckCircle className="h-4 w-4 mr-2" />
+            Salvar Credenciais
+          </Button>
+        </CardContent>
+      </Card>
 
       <Tabs defaultValue="bulk" className="space-y-6">
         <TabsList className="grid w-full grid-cols-3">
@@ -465,7 +584,7 @@ export default function Hygiene() {
             <CardContent className="space-y-4">
               <Button 
                 onClick={validateWithLemit}
-                disabled={isValidating || messagesSent.length === 0}
+                disabled={isValidating || messagesSent.length === 0 || !lemitApiKey || !lemitUserId}
                 className="w-full"
               >
                 {isValidating ? (
@@ -592,7 +711,7 @@ export default function Hygiene() {
 
               <Button 
                 onClick={validateUnitaryPhone}
-                disabled={unitaryIsValidating || !unitaryCpfCnpj.trim() || !unitaryPhone.trim()}
+                disabled={unitaryIsValidating || !unitaryCpfCnpj.trim() || !unitaryPhone.trim() || !lemitApiKey || !lemitUserId}
                 className="w-full"
               >
                 {unitaryIsValidating ? (

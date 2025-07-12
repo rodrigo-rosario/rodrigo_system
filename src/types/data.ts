@@ -39,6 +39,7 @@ export interface MessageSent {
   telefoneValido?: boolean;
   possuiWhatsapp?: boolean;
   tipoLinha?: 'móvel' | 'fixo';
+  operadora?: string;
 }
 
 export interface ReturnData {
