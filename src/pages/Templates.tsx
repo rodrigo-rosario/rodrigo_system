@@ -495,21 +495,34 @@ const Templates = () => {
                           ref={fileInputRef}
                           className="mt-1"
                         />
-                      </div>
-
-                      <div>
-                        <Label htmlFor="url-imagem">Ou URL da Imagem</Label>
-                        <Input
-                          id="url-imagem"
-                          value={formData.imagemUrl}
-                          onChange={(e) => setFormData(prev => ({ ...prev, imagemUrl: e.target.value }))}
-                          placeholder="https://exemplo.com/imagem.jpg"
-                          className="mt-1"
-                        />
                         <p className="text-xs text-muted-foreground mt-1">
                           Tamanho recomendado: 1520 x 800 pixels (máximo 5MB)
                         </p>
                       </div>
+
+                      {formData.imagemUrl && (
+                        <div>
+                          <Label className="text-sm text-muted-foreground">URL da Imagem (informativo)</Label>
+                          <div className="flex items-center gap-2 p-2 bg-muted/30 rounded text-xs mt-1">
+                            <Link2 className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+                            <span className="truncate text-muted-foreground flex-1" title={formData.imagemUrl}>
+                              {formData.imagemUrl}
+                            </span>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => copyToClipboard(formData.imagemUrl, "template atual")}
+                              className="h-6 w-6 hover:bg-background"
+                            >
+                              {copiedUrl === formData.imagemUrl ? (
+                                <Check className="w-3 h-3 text-green-600" />
+                              ) : (
+                                <Copy className="w-3 h-3" />
+                              )}
+                            </Button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
                 </CardContent>
