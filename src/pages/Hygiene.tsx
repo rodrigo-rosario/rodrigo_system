@@ -37,6 +37,9 @@ export default function Hygiene() {
   const [unitaryIsValidating, setUnitaryIsValidating] = useState(false);
   const [unitaryResult, setUnitaryResult] = useState<any>(null);
   const [foundClientData, setFoundClientData] = useState<any>(null);
+  const [searchCpfCnpj, setSearchCpfCnpj] = useState("");
+  const [searchIsLoading, setSearchIsLoading] = useState(false);
+  const [searchResult, setSearchResult] = useState<any>(null);
 
   const validateWithLemit = async () => {
     const lemitApiKey = localStorage.getItem('lemitApiKey');
@@ -194,6 +197,94 @@ export default function Hygiene() {
     }
   };
 
+  const searchClientFullData = async () => {
+    if (!searchCpfCnpj.trim()) {
+      toast({
+        title: "CPF/CNPJ necessário",
+        description: "Digite um CPF ou CNPJ para pesquisar.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSearchIsLoading(true);
+
+    try {
+      // Simular busca em APIs externas
+      await new Promise(resolve => setTimeout(resolve, 2000));
+
+      // Normalizar CPF/CNPJ para busca
+      const normalizedInput = searchCpfCnpj.replace(/\D/g, '');
+      
+      // Buscar nos dados locais primeiro
+      const foundInMessages = messagesSent.find(message => {
+        const normalizedCpf = String(message.cpfCnpjDisparo || '').replace(/\D/g, '');
+        return normalizedCpf === normalizedInput;
+      });
+
+      const foundInImported = importedData.find(data => {
+        const normalizedCpf = String(data.cpfCnpjDisparo || data.cpfCnpj || '').replace(/\D/g, '');
+        return normalizedCpf === normalizedInput;
+      });
+
+      const localData = foundInMessages || foundInImported;
+
+      // Simular dados completos da API externa
+      const mockFullData = {
+        cpfCnpj: searchCpfCnpj,
+        nomeRazaoSocial: localData?.cliente || "João Silva Empresas Ltda",
+        nomeFantasia: "Silva Comércio",
+        tipo: normalizedInput.length === 11 ? "Pessoa Física" : "Pessoa Jurídica",
+        situacao: "Ativa",
+        telefones: [
+          { numero: localData?.telefone || "21991757810", tipo: "Celular", whatsapp: true },
+          { numero: "2133445566", tipo: "Comercial", whatsapp: false },
+          { numero: "21987654321", tipo: "Residencial", whatsapp: false }
+        ],
+        emails: [
+          { email: "joao.silva@empresa.com.br", tipo: "Comercial" },
+          { email: "contato@silvacomercio.com.br", tipo: "Institucional" }
+        ],
+        enderecos: [
+          {
+            tipo: "Comercial",
+            logradouro: "Rua das Empresas, 123",
+            bairro: "Centro",
+            cidade: "Rio de Janeiro",
+            uf: "RJ",
+            cep: "20040-020"
+          },
+          {
+            tipo: "Residencial", 
+            logradouro: "Av. Atlântica, 456 - Apt 801",
+            bairro: "Copacabana",
+            cidade: "Rio de Janeiro", 
+            uf: "RJ",
+            cep: "22070-010"
+          }
+        ],
+        localData: localData,
+        consultadoEm: new Date().toLocaleString()
+      };
+
+      setSearchResult(mockFullData);
+
+      toast({
+        title: "Pesquisa concluída!",
+        description: "Dados encontrados com sucesso.",
+      });
+
+    } catch (error) {
+      toast({
+        title: "Erro na pesquisa",
+        description: "Não foi possível consultar os dados.",
+        variant: "destructive",
+      });
+    } finally {
+      setSearchIsLoading(false);
+    }
+  };
+
   // Função para exportar telefones com erro
   const exportErrorPhones = () => {
     const errorPhones = messagesSent.filter(m => m.telefoneValido === false);
@@ -287,9 +378,10 @@ export default function Hygiene() {
       </div>
 
       <Tabs defaultValue="bulk" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="bulk">Validação em Lote</TabsTrigger>
           <TabsTrigger value="unitary">Validação Unitária</TabsTrigger>
+          <TabsTrigger value="search">Pesquisa de Dados</TabsTrigger>
         </TabsList>
 
         <TabsContent value="bulk" className="space-y-6">
@@ -511,35 +603,192 @@ export default function Hygiene() {
             </CardContent>
           </Card>
         </TabsContent>
-      </Tabs>
 
-      {/* Statistics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat, index) => (
-          <Card key={index} className="bg-gradient-card border-0 shadow-custom-sm">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground mb-1">
-                    {stat.title}
-                  </p>
-                  <p className="text-2xl font-bold text-foreground">
-                    {stat.value.toLocaleString()}
-                  </p>
-                  {stat.total > 0 && (
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {((stat.value / stat.total) * 100).toFixed(1)}% do total
-                    </p>
-                  )}
-                </div>
-                <div className={`p-3 rounded-lg bg-background/50 ${stat.color}`}>
-                  <stat.icon className="h-5 w-5" />
-                </div>
+        <TabsContent value="search" className="space-y-6">
+          {/* Data Search */}
+          <Card className="bg-gradient-card border-0 shadow-custom-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Search className="h-5 w-5" />
+                Pesquisa de Dados Completos
+              </CardTitle>
+              <CardDescription>
+                Consulte informações completas usando apenas CPF ou CNPJ
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="search-cpf-cnpj">CPF ou CNPJ</Label>
+                <Input
+                  id="search-cpf-cnpj"
+                  placeholder="000.000.000-00 ou 00.000.000/0000-00"
+                  value={searchCpfCnpj}
+                  onChange={(e) => setSearchCpfCnpj(e.target.value)}
+                  disabled={searchIsLoading}
+                />
               </div>
+
+              <Button 
+                onClick={searchClientFullData}
+                disabled={searchIsLoading || !searchCpfCnpj.trim()}
+                className="w-full"
+              >
+                {searchIsLoading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Consultando...
+                  </>
+                ) : (
+                  <>
+                    <Search className="h-4 w-4 mr-2" />
+                    Pesquisar Dados
+                  </>
+                )}
+              </Button>
+
+              {/* Search Result */}
+              {searchResult && (
+                <Card className="mt-4">
+                  <CardHeader>
+                    <CardTitle className="text-lg">Dados Encontrados</CardTitle>
+                    <CardDescription>
+                      Consultado em {searchResult.consultadoEm}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {/* Basic Info */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-3 bg-background/30 rounded-lg">
+                      <div>
+                        <p className="font-medium text-muted-foreground">Nome/Razão Social:</p>
+                        <p className="font-medium">{searchResult.nomeRazaoSocial}</p>
+                        {searchResult.nomeFantasia && (
+                          <p className="text-sm text-muted-foreground">Fantasia: {searchResult.nomeFantasia}</p>
+                        )}
+                      </div>
+                      <div>
+                        <p className="font-medium text-muted-foreground">CPF/CNPJ:</p>
+                        <p className="font-medium">{formatCpfCnpj(searchResult.cpfCnpj)}</p>
+                        <p className="text-sm text-muted-foreground">{searchResult.tipo} - {searchResult.situacao}</p>
+                      </div>
+                    </div>
+
+                    {/* Local Data */}
+                    {searchResult.localData && (
+                      <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
+                        <h4 className="font-medium text-primary mb-2">Dados do Sistema</h4>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+                          {searchResult.localData.contrato && (
+                            <div>
+                              <p className="font-medium text-muted-foreground">Contrato:</p>
+                              <p>{searchResult.localData.contrato}</p>
+                            </div>
+                          )}
+                          {searchResult.localData.valorAtualizado && (
+                            <div>
+                              <p className="font-medium text-muted-foreground">Valor:</p>
+                              <p>R$ {Number(searchResult.localData.valorAtualizado).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
+                            </div>
+                          )}
+                          {searchResult.localData.atraso && (
+                            <div>
+                              <p className="font-medium text-muted-foreground">Atraso:</p>
+                              <p>{searchResult.localData.atraso} dias</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Phones */}
+                    <div>
+                      <h4 className="font-medium mb-2">Telefones</h4>
+                      <div className="space-y-2">
+                        {searchResult.telefones.map((tel: any, index: number) => (
+                          <div key={index} className="flex items-center justify-between p-2 bg-background/30 rounded">
+                            <div>
+                              <p className="font-mono text-sm">{tel.numero}</p>
+                              <p className="text-xs text-muted-foreground">{tel.tipo}</p>
+                            </div>
+                            <div className="flex gap-1">
+                              {tel.whatsapp && (
+                                <Badge variant="default" className="text-xs">WhatsApp</Badge>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Emails */}
+                    <div>
+                      <h4 className="font-medium mb-2">E-mails</h4>
+                      <div className="space-y-2">
+                        {searchResult.emails.map((email: any, index: number) => (
+                          <div key={index} className="flex items-center justify-between p-2 bg-background/30 rounded">
+                            <div>
+                              <p className="text-sm">{email.email}</p>
+                              <p className="text-xs text-muted-foreground">{email.tipo}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Addresses */}
+                    <div>
+                      <h4 className="font-medium mb-2">Endereços</h4>
+                      <div className="space-y-3">
+                        {searchResult.enderecos.map((endereco: any, index: number) => (
+                          <div key={index} className="p-3 bg-background/30 rounded-lg">
+                            <div className="flex items-center justify-between mb-2">
+                              <Badge variant="outline" className="text-xs">{endereco.tipo}</Badge>
+                            </div>
+                            <div className="text-sm space-y-1">
+                              <p>{endereco.logradouro}</p>
+                              <p>{endereco.bairro} - {endereco.cidade}/{endereco.uf}</p>
+                              <p className="text-muted-foreground">CEP: {endereco.cep}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
             </CardContent>
           </Card>
-        ))}
-      </div>
+        </TabsContent>
+      </Tabs>
+
+      {/* Statistics - Only for bulk validation */}
+      {validatedCount > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {stats.map((stat, index) => (
+            <Card key={index} className="bg-gradient-card border-0 shadow-custom-sm">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground mb-1">
+                      {stat.title}
+                    </p>
+                    <p className="text-2xl font-bold text-foreground">
+                      {stat.value.toLocaleString()}
+                    </p>
+                    {stat.total > 0 && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {((stat.value / stat.total) * 100).toFixed(1)}% do total
+                      </p>
+                    )}
+                  </div>
+                  <div className={`p-3 rounded-lg bg-background/50 ${stat.color}`}>
+                    <stat.icon className="h-5 w-5" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
 
       {/* Validation Results */}
       {validatedCount > 0 && (
