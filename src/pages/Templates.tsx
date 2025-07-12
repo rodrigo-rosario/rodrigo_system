@@ -255,6 +255,27 @@ const Templates = () => {
           <div className="text-sm whitespace-pre-wrap">
             {mensagemPreview || "Digite uma mensagem para ver a pré-visualização..."}
           </div>
+
+          {formData.linkUrl && (
+            <div className="flex items-center gap-2 p-2 bg-muted/30 rounded text-xs">
+              <Link2 className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+              <span className="truncate text-muted-foreground flex-1" title={formData.linkUrl}>
+                {formData.linkUrl}
+              </span>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => copyToClipboard(formData.linkUrl, "pré-visualização")}
+                className="h-6 w-6 hover:bg-background"
+              >
+                {copiedUrl === formData.linkUrl ? (
+                  <Check className="w-3 h-3 text-green-600" />
+                ) : (
+                  <Copy className="w-3 h-3" />
+                )}
+              </Button>
+            </div>
+          )}
           
           {formData.botoes.filter(b => b.label.trim()).length > 0 && (
             <div className="space-y-2">
