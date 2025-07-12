@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Upload, FileSpreadsheet, CheckCircle, AlertTriangle, Download, Trash2, ArrowLeft, Home, Undo2, Filter, Calendar } from "lucide-react";
+import { Upload, FileSpreadsheet, CheckCircle, AlertTriangle, Download, Trash2, ArrowLeft, Home, Undo2, Filter, Calendar, GitMerge } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
 import { formatCpfCnpj } from "@/lib/utils";
@@ -603,6 +603,23 @@ export default function ImportData() {
                   <CheckCircle className="h-4 w-4 mr-2" />
                   Processar Retorno
                 </Button>}
+              
+              {/* Botão Cruzar Dados */}
+              <Button 
+                onClick={() => {
+                  crossReferenceData();
+                  toast({
+                    title: "Cruzamento realizado!",
+                    description: "Dados processados com sucesso. Navegue para o Dashboard para ver os resultados.",
+                  });
+                }}
+                disabled={messagesSent.length === 0 || returnData.length === 0}
+                className="flex-1 bg-gradient-primary hover:scale-105 transition-all duration-300"
+              >
+                <GitMerge className="h-4 w-4 mr-2" />
+                Cruzar Dados
+              </Button>
+              
               <Button variant="outline" onClick={handleClearData} className={importType === "disparos" ? "flex-1 sm:flex-initial" : "flex-1"}>
                 <Trash2 className="h-4 w-4 mr-2" />
                 Limpar Dados

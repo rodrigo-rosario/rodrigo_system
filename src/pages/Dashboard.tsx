@@ -6,7 +6,7 @@ import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye,
 import { useData } from "@/contexts/DataContext";
 import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LineChart, Line, Legend } from "recharts";
 import DateFilterButton from "@/components/DateFilterButton";
-import CrossReferenceButton from "@/components/CrossReferenceButton";
+
 import ClientListModal from "@/components/ClientListModal";
 import { useState } from "react";
 import type { MessageSent } from "@/types/data";
@@ -629,8 +629,5 @@ export default function Dashboard() {
         </Card>}
 
       <ClientListModal isOpen={modalOpen} onClose={() => setModalOpen(false)} clients={selectedClients} title={modalTitle} statusType={modalStatusType} />
-
-      {/* Cross Reference Button */}
-      <CrossReferenceButton />
     </div>;
 }
