@@ -24,6 +24,7 @@ import {
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
 import { formatCpfCnpj } from "@/lib/utils";
+import * as XLSX from 'xlsx';
 
 export default function Hygiene() {
   const { messagesSent, setMessagesSent, importedData } = useData();
@@ -298,8 +299,11 @@ export default function Hygiene() {
       return;
     }
 
-    const csvContent = [
-      "CPF/CNPJ\tTELEFONE\tTIPO\tOBSERVAÇÃO\tSTATUS\tRETORNO URA\tWHATSAPP\tAUTORIZADO",
+    // Preparar dados para Excel
+    const excelData = [
+      // Cabeçalho
+      ['CPF/CNPJ', 'TELEFONE', 'TIPO', 'OBSERVAÇÃO', 'STATUS', 'RETORNO URA', 'WHATSAPP', 'AUTORIZADO'],
+      // Dados
       ...validatedData.map(item => {
         const cpfCnpj = formatCpfCnpj(item.cpfCnpjDisparo);
         const telefone = item.telefone;
@@ -310,19 +314,27 @@ export default function Hygiene() {
         const whatsapp = item.possuiWhatsapp ? '1' : '0';
         const autorizado = '1';
         
-        return `"${cpfCnpj}"\t"${telefone}"\t"${tipo}"\t"${observacao}"\t"${status}"\t"${retornoUra}"\t"${whatsapp}"\t"${autorizado}"`;
+        return [cpfCnpj, telefone, tipo, observacao, status, retornoUra, whatsapp, autorizado];
       })
-    ].join('\n');
+    ];
 
-    const blob = new Blob([csvContent], { type: 'text/plain;charset=utf-8;' });
+    // Criar workbook e worksheet
+    const ws = XLSX.utils.aoa_to_sheet(excelData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Validação Lote');
+
+    // Gerar arquivo Excel
+    const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `validacao_lote_${new Date().toISOString().split('T')[0]}.txt`;
+    link.download = `validacao_lote_${new Date().toISOString().split('T')[0]}.xlsx`;
     link.click();
     
     toast({
       title: "Exportação concluída!",
-      description: `${validatedData.length} registros exportados.`,
+      description: `${validatedData.length} registros exportados em Excel.`,
     });
   };
 
