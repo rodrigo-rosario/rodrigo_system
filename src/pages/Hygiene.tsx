@@ -26,7 +26,7 @@ import { useToast } from "@/hooks/use-toast";
 import { formatCpfCnpj } from "@/lib/utils";
 
 export default function Hygiene() {
-  const { messagesSent, setMessagesSent } = useData();
+  const { messagesSent, setMessagesSent, importedData } = useData();
   const { toast } = useToast();
   const [isValidating, setIsValidating] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -36,6 +36,7 @@ export default function Hygiene() {
   const [unitaryPhone, setUnitaryPhone] = useState("");
   const [unitaryIsValidating, setUnitaryIsValidating] = useState(false);
   const [unitaryResult, setUnitaryResult] = useState<any>(null);
+  const [foundClientData, setFoundClientData] = useState<any>(null);
 
   const validateWithLemit = async () => {
     const lemitApiKey = localStorage.getItem('lemitApiKey');
@@ -100,6 +101,40 @@ export default function Hygiene() {
     }
   };
 
+  const searchClientData = (cpfCnpj: string) => {
+    if (!cpfCnpj.trim()) {
+      setFoundClientData(null);
+      return;
+    }
+
+    // Normalizar CPF/CNPJ para busca (remover formatação)
+    const normalizedInput = cpfCnpj.replace(/\D/g, '');
+    
+    // Buscar nos dados de mensagens enviadas
+    const foundInMessages = messagesSent.find(message => {
+      const normalizedCpf = String(message.cpfCnpjDisparo || '').replace(/\D/g, '');
+      return normalizedCpf === normalizedInput;
+    });
+
+    // Buscar nos dados importados
+    const foundInImported = importedData.find(data => {
+      const normalizedCpf = String(data.cpfCnpjDisparo || data.cpfCnpj || '').replace(/\D/g, '');
+      return normalizedCpf === normalizedInput;
+    });
+
+    const foundData = foundInMessages || foundInImported;
+    
+    if (foundData) {
+      setFoundClientData(foundData);
+      // Auto-preencher telefone se encontrado
+      if (foundData.telefone && !unitaryPhone) {
+        setUnitaryPhone(String(foundData.telefone));
+      }
+    } else {
+      setFoundClientData(null);
+    }
+  };
+
   const validateUnitaryPhone = async () => {
     if (!unitaryCpfCnpj.trim() || !unitaryPhone.trim()) {
       toast({
@@ -137,7 +172,8 @@ export default function Hygiene() {
         telefoneValido: isValid,
         possuiWhatsapp: hasWhatsapp,
         tipoLinha: lineType,
-        validatedAt: new Date().toLocaleString()
+        validatedAt: new Date().toLocaleString(),
+        clientData: foundClientData
       };
 
       setUnitaryResult(result);
@@ -320,7 +356,10 @@ export default function Hygiene() {
                     id="unitary-cpf-cnpj"
                     placeholder="000.000.000-00 ou 00.000.000/0000-00"
                     value={unitaryCpfCnpj}
-                    onChange={(e) => setUnitaryCpfCnpj(e.target.value)}
+                    onChange={(e) => {
+                      setUnitaryCpfCnpj(e.target.value);
+                      searchClientData(e.target.value);
+                    }}
                     disabled={unitaryIsValidating}
                   />
                 </div>
@@ -335,6 +374,51 @@ export default function Hygiene() {
                   />
                 </div>
               </div>
+
+              {/* Client Data Found */}
+              {foundClientData && (
+                <Card className="bg-primary/5 border-primary/20">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm text-primary">Cliente Encontrado</CardTitle>
+                  </CardHeader>
+                  <CardContent className="pt-0">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <p className="font-medium text-muted-foreground">Nome:</p>
+                        <p className="font-medium">{foundClientData.cliente || 'N/A'}</p>
+                      </div>
+                      <div>
+                        <p className="font-medium text-muted-foreground">CPF/CNPJ:</p>
+                        <p className="font-medium">{formatCpfCnpj(foundClientData.cpfCnpjDisparo || foundClientData.cpfCnpj)}</p>
+                      </div>
+                      {foundClientData.contrato && (
+                        <div>
+                          <p className="font-medium text-muted-foreground">Contrato:</p>
+                          <p className="font-medium">{foundClientData.contrato}</p>
+                        </div>
+                      )}
+                      {foundClientData.valorAtualizado && (
+                        <div>
+                          <p className="font-medium text-muted-foreground">Valor:</p>
+                          <p className="font-medium">R$ {Number(foundClientData.valorAtualizado).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
+                        </div>
+                      )}
+                      {foundClientData.atraso && (
+                        <div>
+                          <p className="font-medium text-muted-foreground">Atraso:</p>
+                          <p className="font-medium">{foundClientData.atraso} dias</p>
+                        </div>
+                      )}
+                      {foundClientData.telefone && (
+                        <div>
+                          <p className="font-medium text-muted-foreground">Telefone Cadastrado:</p>
+                          <p className="font-medium font-mono">{foundClientData.telefone}</p>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
               <Button 
                 onClick={validateUnitaryPhone}
@@ -365,6 +449,31 @@ export default function Hygiene() {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
+                      {/* Client Info */}
+                      {unitaryResult.clientData && (
+                        <div className="flex items-center justify-between p-3 bg-background/30 rounded-lg">
+                          <div>
+                            <p className="font-medium">Cliente</p>
+                            <p className="text-sm text-muted-foreground">
+                              {unitaryResult.clientData.cliente}
+                            </p>
+                            {unitaryResult.clientData.contrato && (
+                              <p className="text-xs text-muted-foreground">Contrato: {unitaryResult.clientData.contrato}</p>
+                            )}
+                          </div>
+                          {unitaryResult.clientData.valorAtualizado && (
+                            <div className="text-right">
+                              <p className="text-sm font-medium">
+                                R$ {Number(unitaryResult.clientData.valorAtualizado).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                              </p>
+                              {unitaryResult.clientData.atraso && (
+                                <p className="text-xs text-muted-foreground">{unitaryResult.clientData.atraso} dias atraso</p>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       <div className="flex items-center justify-between p-3 bg-background/30 rounded-lg">
                         <div>
                           <p className="font-medium">CPF/CNPJ</p>
@@ -374,7 +483,7 @@ export default function Hygiene() {
                       
                       <div className="flex items-center justify-between p-3 bg-background/30 rounded-lg">
                         <div>
-                          <p className="font-medium">Telefone</p>
+                          <p className="font-medium">Telefone Validado</p>
                           <p className="text-sm text-muted-foreground font-mono">{unitaryResult.telefone}</p>
                         </div>
                         <div className="flex gap-2">
