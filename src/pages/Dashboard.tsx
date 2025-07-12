@@ -224,10 +224,99 @@ export default function Dashboard() {
           </div>
         </div>
         
-        <DateFilterButton onDateRangeChange={(start, end) => setDateFilter({
-        start,
-        end
-      })} className="flex-wrap" />
+        {/* Filtros Globais */}
+        <div className="flex items-center gap-4 p-4 bg-gradient-card rounded-lg border shadow-custom-sm">
+          <span className="text-sm font-medium text-muted-foreground">Período:</span>
+          
+          {/* Botões de Filtro Rápido */}
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant={!dateFilter.start && !dateFilter.end ? "default" : "outline"}
+              size="sm"
+              onClick={() => setDateFilter({ start: null, end: null })}
+              className="h-8"
+            >
+              Todos
+            </Button>
+            
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                setDateFilter({ start: today, end: tomorrow });
+              }}
+              className="h-8"
+            >
+              Hoje
+            </Button>
+            
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const end = new Date();
+                const start = new Date();
+                start.setDate(start.getDate() - 7);
+                setDateFilter({ start, end });
+              }}
+              className="h-8"
+            >
+              Últimos 7 dias
+            </Button>
+            
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const end = new Date();
+                const start = new Date();
+                start.setDate(start.getDate() - 14);
+                setDateFilter({ start, end });
+              }}
+              className="h-8"
+            >
+              Últimos 14 dias
+            </Button>
+            
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const end = new Date();
+                const start = new Date();
+                start.setDate(start.getDate() - 30);
+                setDateFilter({ start, end });
+              }}
+              className="h-8"
+            >
+              Últimos 30 dias
+            </Button>
+            
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const end = new Date();
+                const start = new Date();
+                start.setDate(start.getDate() - 90);
+                setDateFilter({ start, end });
+              }}
+              className="h-8"
+            >
+              Últimos 90 dias
+            </Button>
+          </div>
+          
+          {/* Período Personalizado */}
+          <DateFilterButton 
+            onDateRangeChange={(start, end) => setDateFilter({ start, end })} 
+            className="ml-auto"
+          />
+        </div>
       </div>
 
       {/* Stats Cards */}
