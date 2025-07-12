@@ -351,22 +351,35 @@ export default function Hygiene() {
       return;
     }
 
-    const csvContent = [
-      "CNPJ/CPF,Nome,Telefone com erro",
-      ...errorPhones.map(phone => 
-        `"${formatCpfCnpj(phone.cpfCnpjDisparo)}","${phone.cliente}","${phone.telefone}"`
-      )
-    ].join('\n');
+    // Preparar dados para Excel
+    const excelData = [
+      // Cabeçalho
+      ['CNPJ/CPF', 'Nome', 'Telefone com erro'],
+      // Dados
+      ...errorPhones.map(phone => [
+        formatCpfCnpj(phone.cpfCnpjDisparo),
+        phone.cliente,
+        phone.telefone
+      ])
+    ];
 
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    // Criar workbook e worksheet
+    const ws = XLSX.utils.aoa_to_sheet(excelData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Telefones com Erro');
+
+    // Gerar arquivo Excel
+    const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `telefones_com_erro_${new Date().toISOString().split('T')[0]}.csv`;
+    link.download = `telefones_com_erro_${new Date().toISOString().split('T')[0]}.xlsx`;
     link.click();
     
     toast({
       title: "Exportação concluída!",
-      description: `${errorPhones.length} telefones com erro foram exportados.`,
+      description: `${errorPhones.length} telefones com erro foram exportados em Excel.`,
     });
   };
 
