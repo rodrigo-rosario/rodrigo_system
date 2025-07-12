@@ -255,6 +255,25 @@ const Templates = () => {
           <div className="text-sm whitespace-pre-wrap leading-relaxed">
             {mensagemPreview || "Digite uma mensagem para ver a pré-visualização..."}
           </div>
+          
+          {formData.botoes.filter(b => b.label.trim()).length > 0 && (
+            <div className="space-y-2">
+              {formData.botoes
+                .filter(botao => botao.label.trim())
+                .map(botao => (
+                  <Button
+                    key={botao.id}
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                    disabled
+                  >
+                    {botao.label}
+                  </Button>
+                ))
+              }
+            </div>
+          )}
 
           {formData.linkUrl && (
             <div className="flex items-center gap-2 p-2 bg-muted/30 rounded text-xs">
@@ -274,25 +293,6 @@ const Templates = () => {
                   <Copy className="w-3 h-3" />
                 )}
               </Button>
-            </div>
-          )}
-          
-          {formData.botoes.filter(b => b.label.trim()).length > 0 && (
-            <div className="space-y-2">
-              {formData.botoes
-                .filter(botao => botao.label.trim())
-                .map(botao => (
-                  <Button
-                    key={botao.id}
-                    variant="outline"
-                    size="sm"
-                    className="w-full"
-                    disabled
-                  >
-                    {botao.label}
-                  </Button>
-                ))
-              }
             </div>
           )}
         </div>
