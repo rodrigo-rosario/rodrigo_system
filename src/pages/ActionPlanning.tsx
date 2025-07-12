@@ -36,10 +36,33 @@ export default function ActionPlanning() {
   const [monthData, setMonthData] = useState<Record<string, DayData>>({});
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
-  // Gerar dias do mês
-  const getDaysInMonth = (date: Date) => {
+  // Gerar dados para visualização
+  const getViewData = (date: Date, mode: 'day' | 'week' | 'month') => {
     const year = date.getFullYear();
     const month = date.getMonth();
+    
+    if (mode === 'day') {
+      return [{ date: new Date(date), isCurrentMonth: true }];
+    }
+    
+    if (mode === 'week') {
+      const startOfWeek = new Date(date);
+      const dayOfWeek = date.getDay();
+      startOfWeek.setDate(date.getDate() - dayOfWeek);
+      
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const currentDate = new Date(startOfWeek);
+        currentDate.setDate(startOfWeek.getDate() + i);
+        days.push({ 
+          date: currentDate, 
+          isCurrentMonth: currentDate.getMonth() === month 
+        });
+      }
+      return days;
+    }
+    
+    // Month view
     const firstDay = new Date(year, month, 1);
     const lastDay = new Date(year, month + 1, 0);
     const daysInMonth = lastDay.getDate();
@@ -127,18 +150,41 @@ export default function ActionPlanning() {
     });
   };
 
-  const navigateMonth = (direction: 'prev' | 'next') => {
+  const navigate = (direction: 'prev' | 'next') => {
     const newDate = new Date(currentDate);
-    if (direction === 'prev') {
-      newDate.setMonth(newDate.getMonth() - 1);
+    if (viewMode === 'day') {
+      newDate.setDate(newDate.getDate() + (direction === 'prev' ? -1 : 1));
+    } else if (viewMode === 'week') {
+      newDate.setDate(newDate.getDate() + (direction === 'prev' ? -7 : 7));
     } else {
-      newDate.setMonth(newDate.getMonth() + 1);
+      newDate.setMonth(newDate.getMonth() + (direction === 'prev' ? -1 : 1));
     }
     setCurrentDate(newDate);
   };
 
-  const monthDays = getDaysInMonth(currentDate);
+  const viewData = getViewData(currentDate, viewMode);
   const today = new Date().toDateString();
+  
+  const getViewTitle = () => {
+    if (viewMode === 'day') {
+      return currentDate.toLocaleDateString('pt-BR', { 
+        weekday: 'long', 
+        day: 'numeric', 
+        month: 'long', 
+        year: 'numeric' 
+      });
+    }
+    if (viewMode === 'week') {
+      const startOfWeek = new Date(currentDate);
+      const dayOfWeek = currentDate.getDay();
+      startOfWeek.setDate(currentDate.getDate() - dayOfWeek);
+      const endOfWeek = new Date(startOfWeek);
+      endOfWeek.setDate(startOfWeek.getDate() + 6);
+      
+      return `${startOfWeek.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })} - ${endOfWeek.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    }
+    return currentDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  };
 
   return (
     <div className="p-6 space-y-6">
@@ -222,34 +268,36 @@ export default function ActionPlanning() {
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2">
                   <Calendar className="h-5 w-5" />
-                  {currentDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
+                  {getViewTitle()}
                 </CardTitle>
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" onClick={() => navigateMonth('prev')}>
+                  <Button variant="outline" size="sm" onClick={() => navigate('prev')}>
                     <ChevronLeft className="w-4 h-4" />
                   </Button>
                   <Button variant="outline" size="sm" onClick={() => setCurrentDate(new Date())}>
                     Hoje
                   </Button>
-                  <Button variant="outline" size="sm" onClick={() => navigateMonth('next')}>
+                  <Button variant="outline" size="sm" onClick={() => navigate('next')}>
                     <ChevronRight className="w-4 h-4" />
                   </Button>
                 </div>
               </div>
             </CardHeader>
             <CardContent>
-              {/* Cabeçalho dos dias da semana */}
-              <div className="grid grid-cols-7 gap-2 mb-2">
-                {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => (
-                  <div key={day} className="text-center text-sm font-medium text-muted-foreground p-2">
-                    {day}
-                  </div>
-                ))}
-              </div>
+              {/* Cabeçalho dos dias da semana - apenas para visualização semanal e mensal */}
+              {viewMode !== 'day' && (
+                <div className="grid grid-cols-7 gap-2 mb-2">
+                  {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => (
+                    <div key={day} className="text-center text-sm font-medium text-muted-foreground p-2">
+                      {day}
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {/* Grade do calendário */}
-              <div className="grid grid-cols-7 gap-2">
-                {monthDays.map((dayInfo, index) => {
+              <div className={`grid gap-2 ${viewMode === 'day' ? 'grid-cols-1' : 'grid-cols-7'}`}>
+                {viewData.map((dayInfo, index) => {
                   const dateKey = formatDateKey(dayInfo.date);
                   const dayData = monthData[dateKey];
                   const isToday = dayInfo.date.toDateString() === today;
