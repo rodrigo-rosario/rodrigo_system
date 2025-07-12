@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Filter, Download, Play, Phone, Settings, DollarSign, MessageCircle } from "lucide-react";
+import { Filter, Download, Play, Phone, Settings, DollarSign, MessageCircle, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useData } from "@/contexts/DataContext";
 
@@ -34,6 +34,8 @@ const Strategies = () => {
   const [strategyName, setStrategyName] = useState("");
   const [valorMinimo, setValorMinimo] = useState("");
   const [valorMaximo, setValorMaximo] = useState("");
+  const [atrasoMinimo, setAtrasoMinimo] = useState("");
+  const [atrasoMaximo, setAtrasoMaximo] = useState("");
   const [apenasComWhatsapp, setApenasComWhatsapp] = useState(false);
   const { toast } = useToast();
   const { importedData, messagesSent } = useData();
@@ -97,6 +99,16 @@ const Strategies = () => {
         const minimo = valorMinimo ? parseFloat(valorMinimo) : 0;
         const maximo = valorMaximo ? parseFloat(valorMaximo) : Infinity;
         return valor >= minimo && valor <= maximo;
+      });
+    }
+
+    // Aplicar filtro de atraso se definido
+    if (atrasoMinimo || atrasoMaximo) {
+      sourceData = sourceData.filter(row => {
+        const atraso = row.atraso || 0;
+        const minimo = atrasoMinimo ? parseInt(atrasoMinimo) : 0;
+        const maximo = atrasoMaximo ? parseInt(atrasoMaximo) : Infinity;
+        return atraso >= minimo && atraso <= maximo;
       });
     }
 
@@ -274,49 +286,93 @@ const Strategies = () => {
               </div>
             </div>
 
-              <Separator />
+            <Separator />
 
-              <div>
-                <h3 className="font-semibold mb-3 flex items-center gap-2">
-                  <DollarSign className="w-4 h-4" />
-                  Valor Desejado
-                </h3>
-                <div className="space-y-3">
-                  <div>
-                    <Label htmlFor="valor-minimo" className="text-sm">Valor Mínimo</Label>
-                    <Input
-                      id="valor-minimo"
-                      type="number"
-                      placeholder="Ex: 1000"
-                      value={valorMinimo}
-                      onChange={(e) => setValorMinimo(e.target.value)}
-                      className="mt-1"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="valor-maximo" className="text-sm">Valor Máximo</Label>
-                    <Input
-                      id="valor-maximo"
-                      type="number"
-                      placeholder="Ex: 5000"
-                      value={valorMaximo}
-                      onChange={(e) => setValorMaximo(e.target.value)}
-                      className="mt-1"
-                    />
-                  </div>
-                  {(valorMinimo || valorMaximo) && (
-                    <Badge variant="outline" className="flex items-center gap-1 w-fit">
-                      <DollarSign className="w-3 h-3" />
-                      {valorMinimo && valorMaximo 
-                        ? `R$ ${valorMinimo} - R$ ${valorMaximo}`
-                        : valorMinimo 
-                          ? `Acima de R$ ${valorMinimo}`
-                          : `Até R$ ${valorMaximo}`
-                      }
-                    </Badge>
-                  )}
+            <div>
+              <h3 className="font-semibold mb-3 flex items-center gap-2">
+                <Clock className="w-4 h-4" />
+                Dias de Atraso
+              </h3>
+              <div className="space-y-3">
+                <div>
+                  <Label htmlFor="atraso-minimo" className="text-sm">Atraso Mínimo (dias)</Label>
+                  <Input
+                    id="atraso-minimo"
+                    type="number"
+                    placeholder="Ex: 30"
+                    value={atrasoMinimo}
+                    onChange={(e) => setAtrasoMinimo(e.target.value)}
+                    className="mt-1"
+                  />
                 </div>
+                <div>
+                  <Label htmlFor="atraso-maximo" className="text-sm">Atraso Máximo (dias)</Label>
+                  <Input
+                    id="atraso-maximo"
+                    type="number"
+                    placeholder="Ex: 90"
+                    value={atrasoMaximo}
+                    onChange={(e) => setAtrasoMaximo(e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+                {(atrasoMinimo || atrasoMaximo) && (
+                  <Badge variant="outline" className="flex items-center gap-1 w-fit">
+                    <Clock className="w-3 h-3" />
+                    {atrasoMinimo && atrasoMaximo 
+                      ? `${atrasoMinimo} - ${atrasoMaximo} dias`
+                      : atrasoMinimo 
+                        ? `Acima de ${atrasoMinimo} dias`
+                        : `Até ${atrasoMaximo} dias`
+                    }
+                  </Badge>
+                )}
               </div>
+            </div>
+
+            <Separator />
+
+            <div>
+              <h3 className="font-semibold mb-3 flex items-center gap-2">
+                <DollarSign className="w-4 h-4" />
+                Valor Desejado
+              </h3>
+              <div className="space-y-3">
+                <div>
+                  <Label htmlFor="valor-minimo" className="text-sm">Valor Mínimo</Label>
+                  <Input
+                    id="valor-minimo"
+                    type="number"
+                    placeholder="Ex: 1000"
+                    value={valorMinimo}
+                    onChange={(e) => setValorMinimo(e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="valor-maximo" className="text-sm">Valor Máximo</Label>
+                  <Input
+                    id="valor-maximo"
+                    type="number"
+                    placeholder="Ex: 5000"
+                    value={valorMaximo}
+                    onChange={(e) => setValorMaximo(e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+                {(valorMinimo || valorMaximo) && (
+                  <Badge variant="outline" className="flex items-center gap-1 w-fit">
+                    <DollarSign className="w-3 h-3" />
+                    {valorMinimo && valorMaximo 
+                      ? `R$ ${valorMinimo} - R$ ${valorMaximo}`
+                      : valorMinimo 
+                        ? `Acima de R$ ${valorMinimo}`
+                        : `Até R$ ${valorMaximo}`
+                    }
+                  </Badge>
+                )}
+              </div>
+            </div>
 
               <Separator />
 
@@ -369,6 +425,17 @@ const Strategies = () => {
                           <Badge variant="outline" className="flex items-center gap-1">
                             <MessageCircle className="w-3 h-3" />
                             WhatsApp
+                          </Badge>
+                        )}
+                        {(atrasoMinimo || atrasoMaximo) && (
+                          <Badge variant="outline" className="flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            {atrasoMinimo && atrasoMaximo 
+                              ? `${atrasoMinimo}-${atrasoMaximo} dias`
+                              : atrasoMinimo 
+                                ? `>${atrasoMinimo} dias`
+                                : `<${atrasoMaximo} dias`
+                            }
                           </Badge>
                         )}
                         {(valorMinimo || valorMaximo) && (
