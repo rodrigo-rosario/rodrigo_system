@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye, BarChart3, TrendingUp, Send, Smartphone, DollarSign } from "lucide-react";
+import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye, BarChart3, TrendingUp, Send } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LineChart, Line, Legend } from "recharts";
 import DateFilterButton from "@/components/DateFilterButton";
@@ -43,7 +43,7 @@ export default function Dashboard() {
   console.log('All messagesSent:', messagesSent.length);
   console.log('Filtered messages:', filteredMessages.length);
   console.log('Return data:', returnData.length);
-  console.log('Sample messagesSent dataEnvio:', messagesSent[0]?.dataEnvio);
+  console.log('Sample messagesSent:', messagesSent[0]);
   console.log('Sample filtered:', filteredMessages[0]);
   console.log('Date filter:', JSON.stringify({
     start: dateFilter.start,
@@ -158,33 +158,11 @@ export default function Dashboard() {
   console.log('timelineChartData:', timelineChartData);
   const hasReturnData = returnData.length > 0;
   const processedWithReturn = filteredMessages.filter(m => m.statusEntrega).length;
-  
-  // Calcular clientes únicos e valores
-  const uniqueClients = new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size;
-  const totalValue = filteredMessages.reduce((sum, msg) => sum + (msg.valorAtualizado || 0), 0);
-  const ticketMedio = uniqueClients > 0 ? totalValue / uniqueClients : 0;
-  
   const stats = [{
-    title: "Clientes",
-    value: uniqueClients.toLocaleString(),
-    description: "CPFs/CNPJs distintos",
-    icon: Users,
-    color: "text-warning"
-  }, {
-    title: "Valor Total",
-    value: `R$ ${totalValue.toLocaleString('pt-BR', {
-      minimumFractionDigits: 2
-    })}`,
-    description: "em cobrança",
-    icon: TrendingUp,
-    color: "text-info"
-  }, {
-    title: "Ticket Médio",
-    value: `R$ ${ticketMedio.toLocaleString('pt-BR', {
-      minimumFractionDigits: 2
-    })}`,
-    description: "valor por cliente",
-    icon: DollarSign,
+    title: "Total de Disparos",
+    value: totalMessages.toLocaleString(),
+    description: "mensagens processadas",
+    icon: MessageSquare,
     color: "text-primary"
   }, {
     title: "Taxa de Entrega",
@@ -192,6 +170,20 @@ export default function Dashboard() {
     description: `${deliveredCount} entregues`,
     icon: CheckCircle,
     color: "text-success"
+  }, {
+    title: "Valor Total",
+    value: `R$ ${filteredMessages.reduce((sum, msg) => sum + (msg.valorAtualizado || 0), 0).toLocaleString('pt-BR', {
+      minimumFractionDigits: 2
+    })}`,
+    description: "em cobrança",
+    icon: TrendingUp,
+    color: "text-info"
+  }, {
+    title: "Clientes Únicos",
+    value: new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size.toLocaleString(),
+    description: "CPFs/CNPJs distintos",
+    icon: Users,
+    color: "text-warning"
   }];
   return <div className="space-y-6">
       {/* Header e Filtros */}
@@ -224,128 +216,23 @@ export default function Dashboard() {
           </div>
         </div>
         
-        {/* Filtros Globais */}
-        <div className="flex items-center gap-4 p-4 bg-gradient-card rounded-lg border shadow-custom-sm">
-          <span className="text-sm font-medium text-muted-foreground">Período:</span>
-          
-          {/* Botões de Filtro Rápido */}
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant={!dateFilter.start && !dateFilter.end ? "default" : "outline"}
-              size="sm"
-              onClick={() => setDateFilter({ start: null, end: null })}
-              className="h-8"
-            >
-              Todos
-            </Button>
-            
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                const today = new Date();
-                today.setHours(0, 0, 0, 0);
-                const tomorrow = new Date(today);
-                tomorrow.setDate(tomorrow.getDate() + 1);
-                setDateFilter({ start: today, end: tomorrow });
-              }}
-              className="h-8"
-            >
-              Hoje
-            </Button>
-            
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                const end = new Date();
-                const start = new Date();
-                start.setDate(start.getDate() - 7);
-                setDateFilter({ start, end });
-              }}
-              className="h-8"
-            >
-              Últimos 7 dias
-            </Button>
-            
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                const end = new Date();
-                const start = new Date();
-                start.setDate(start.getDate() - 14);
-                setDateFilter({ start, end });
-              }}
-              className="h-8"
-            >
-              Últimos 14 dias
-            </Button>
-            
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                const end = new Date();
-                const start = new Date();
-                start.setDate(start.getDate() - 30);
-                setDateFilter({ start, end });
-              }}
-              className="h-8"
-            >
-              Últimos 30 dias
-            </Button>
-            
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                const end = new Date();
-                const start = new Date();
-                start.setDate(start.getDate() - 90);
-                setDateFilter({ start, end });
-              }}
-              className="h-8"
-            >
-              Últimos 90 dias
-            </Button>
-          </div>
-          
-          {/* Período Personalizado */}
-          <DateFilterButton 
-            onDateRangeChange={(start, end) => setDateFilter({ start, end })} 
-            className="ml-auto"
-          />
-        </div>
+        <DateFilterButton onDateRangeChange={(start, end) => setDateFilter({
+        start,
+        end
+      })} className="flex-wrap" />
       </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((stat, index) => <Card key={index} className="bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-200">
             <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground mb-1">
-                    {stat.title}
-                  </p>
-                  <p className="text-2xl font-bold text-foreground">
-                    {stat.value}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {stat.description}
-                  </p>
-                </div>
-                <div className={`p-3 rounded-lg bg-background/50 ${stat.color}`}>
-                  <stat.icon className="h-5 w-5" />
-                </div>
-              </div>
+              
             </CardContent>
           </Card>)}
       </div>
 
       {/* Status Distribution - Only show if there's return data */}
-      {hasReturnData && totalMessages > 0 && (
-        <Card className="bg-gradient-card border-0 shadow-custom-sm">
+      {hasReturnData && totalMessages > 0 && <Card className="bg-gradient-card border-0 shadow-custom-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <FileText className="h-5 w-5" />
@@ -358,16 +245,12 @@ export default function Dashboard() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               {/* Disparos Realizados */}
-              <Button 
-                variant="outline" 
-                className="p-6 h-auto flex flex-col items-start bg-primary/10 hover:bg-primary/20 border-primary/20 hover:border-primary/30 transition-all" 
-                onClick={() => {
-                  setSelectedClients(filteredMessages);
-                  setModalTitle('Todos os Disparos Realizados');
-                  setModalStatusType('entregues');
-                  setModalOpen(true);
-                }}
-              >
+              <Button variant="outline" className="p-6 h-auto flex flex-col items-start bg-primary/10 hover:bg-primary/20 border-primary/20 hover:border-primary/30 transition-all" onClick={() => {
+            setSelectedClients(filteredMessages);
+            setModalTitle('Todos os Disparos Realizados');
+            setModalStatusType('entregues');
+            setModalOpen(true);
+          }}>
                 <div className="flex items-center gap-2 mb-2 w-full">
                   <MessageSquare className="h-4 w-4 text-primary" />
                   <span className="font-medium text-sm text-primary">Disparos Realizados</span>
@@ -379,17 +262,13 @@ export default function Dashboard() {
               </Button>
 
               {/* Enviadas */}
-              <Button 
-                variant="outline" 
-                className="p-6 h-auto flex flex-col items-start bg-warning/10 hover:bg-warning/20 border-warning/20 hover:border-warning/30 transition-all" 
-                onClick={() => {
-                  const enviadas = filteredMessages.filter(m => (m.statusEntrega === 'Enviado' || m.status === 'Enviado') && (!m.statusEntrega || m.statusEntrega === 'Enviado'));
-                  setSelectedClients(enviadas);
-                  setModalTitle('Clientes com Mensagens Enviadas');
-                  setModalStatusType('enviadas');
-                  setModalOpen(true);
-                }}
-              >
+              <Button variant="outline" className="p-6 h-auto flex flex-col items-start bg-warning/10 hover:bg-warning/20 border-warning/20 hover:border-warning/30 transition-all" onClick={() => {
+            const enviadas = filteredMessages.filter(m => (m.statusEntrega === 'Enviado' || m.status === 'Enviado') && (!m.statusEntrega || m.statusEntrega === 'Enviado'));
+            setSelectedClients(enviadas);
+            setModalTitle('Clientes com Mensagens Enviadas');
+            setModalStatusType('enviadas');
+            setModalOpen(true);
+          }}>
                 <div className="flex items-center gap-2 mb-2 w-full">
                   <Send className="h-4 w-4 text-warning" />
                   <span className="font-medium text-sm text-warning">Enviadas</span>
@@ -401,17 +280,13 @@ export default function Dashboard() {
               </Button>
 
               {/* Entregues */}
-              <Button 
-                variant="outline" 
-                className="p-6 h-auto flex flex-col items-start bg-success/10 hover:bg-success/20 border-success/20 hover:border-success/30 transition-all" 
-                onClick={() => {
-                  const entregues = filteredMessages.filter(m => m.statusEntrega === 'Entregue' || m.statusEntrega === 'Entregue ao cliente' || (m.status === 'Entregue' && !m.statusEntrega));
-                  setSelectedClients(entregues);
-                  setModalTitle('Clientes com Mensagens Entregues');
-                  setModalStatusType('entregues');
-                  setModalOpen(true);
-                }}
-              >
+              <Button variant="outline" className="p-6 h-auto flex flex-col items-start bg-success/10 hover:bg-success/20 border-success/20 hover:border-success/30 transition-all" onClick={() => {
+            const entregues = filteredMessages.filter(m => m.statusEntrega === 'Entregue' || m.statusEntrega === 'Entregue ao cliente' || m.status === 'Entregue' && !m.statusEntrega);
+            setSelectedClients(entregues);
+            setModalTitle('Clientes com Mensagens Entregues');
+            setModalStatusType('entregues');
+            setModalOpen(true);
+          }}>
                 <div className="flex items-center gap-2 mb-2 w-full">
                   <CheckCircle className="h-4 w-4 text-success" />
                   <span className="font-medium text-sm text-success">Entregues</span>
@@ -423,17 +298,13 @@ export default function Dashboard() {
               </Button>
 
               {/* Falhas */}
-              <Button 
-                variant="outline" 
-                className="p-6 h-auto flex flex-col items-start bg-destructive/10 hover:bg-destructive/20 border-destructive/20 hover:border-destructive/30 transition-all" 
-                onClick={() => {
-                  const falhas = filteredMessages.filter(m => m.statusEntrega === 'Falha' || (m.status === 'Falha' && !m.statusEntrega));
-                  setSelectedClients(falhas);
-                  setModalTitle('Clientes com Mensagens Falhadas');
-                  setModalStatusType('falhas');
-                  setModalOpen(true);
-                }}
-              >
+              <Button variant="outline" className="p-6 h-auto flex flex-col items-start bg-destructive/10 hover:bg-destructive/20 border-destructive/20 hover:border-destructive/30 transition-all" onClick={() => {
+            const falhas = filteredMessages.filter(m => m.statusEntrega === 'Falha' || m.status === 'Falha' && !m.statusEntrega);
+            setSelectedClients(falhas);
+            setModalTitle('Clientes com Mensagens Falhadas');
+            setModalStatusType('falhas');
+            setModalOpen(true);
+          }}>
                 <div className="flex items-center gap-2 mb-2 w-full">
                   <AlertTriangle className="h-4 w-4 text-destructive" />
                   <span className="font-medium text-sm text-destructive">Falhas</span>
@@ -445,8 +316,7 @@ export default function Dashboard() {
               </Button>
             </div>
           </CardContent>
-        </Card>
-      )}
+        </Card>}
 
       {/* Gráficos Analíticos */}
       {totalMessages === 0 && <Card className="bg-gradient-card border-0 shadow-custom-sm">
@@ -741,13 +611,7 @@ export default function Dashboard() {
           </CardContent>
         </Card>}
 
-      <ClientListModal 
-        isOpen={modalOpen} 
-        onClose={() => setModalOpen(false)} 
-        clients={selectedClients} 
-        title={modalTitle} 
-        statusType={modalStatusType} 
-      />
+      <ClientListModal isOpen={modalOpen} onClose={() => setModalOpen(false)} clients={selectedClients} title={modalTitle} statusType={modalStatusType} />
 
       {/* Cross Reference Button */}
       <CrossReferenceButton />
