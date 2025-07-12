@@ -56,24 +56,6 @@ export default function Hygiene() {
     if (savedUserId) setLemitUserId(savedUserId);
   }, []);
 
-  // Salvar credenciais no localStorage
-  const saveCredentials = () => {
-    if (lemitApiKey && lemitUserId) {
-      localStorage.setItem('lemit_api_key', lemitApiKey);
-      localStorage.setItem('lemit_user_id', lemitUserId);
-      toast({
-        title: "Credenciais salvas!",
-        description: "As credenciais da API Lemit foram salvas localmente.",
-      });
-    } else {
-      toast({
-        title: "Erro",
-        description: "Preencha a API Key e o User ID.",
-        variant: "destructive",
-      });
-    }
-  };
-
   // Função para validar telefone via API Lemit
   const validatePhoneLemit = async (phone: string) => {
     if (!lemitApiKey || !lemitUserId) {
@@ -519,48 +501,18 @@ export default function Hygiene() {
         <p className="text-muted-foreground">
           Valide telefones e limpe sua base de dados usando a API Lemit
         </p>
-      </div>
-
-      {/* Configuração da API Lemit */}
-      <Card className="bg-gradient-card border-0 shadow-custom-sm border-orange-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-orange-700">
-            <AlertTriangle className="h-5 w-5" />
-            Configuração da API Lemit
-          </CardTitle>
-          <CardDescription className="text-orange-600">
-            ⚠️ <strong>Aviso de Segurança:</strong> Suas credenciais serão armazenadas localmente no navegador. 
-            Para produção, recomendamos usar Supabase para armazenar credenciais de forma segura.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="api-key">API Key Lemit</Label>
-              <Input
-                id="api-key"
-                type="password"
-                placeholder="Sua API Key da Lemit"
-                value={lemitApiKey}
-                onChange={(e) => setLemitApiKey(e.target.value)}
-              />
+        {(!lemitApiKey || !lemitUserId) && (
+          <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 mt-4">
+            <div className="flex items-center gap-2 text-orange-700">
+              <AlertTriangle className="h-5 w-5" />
+              <span className="font-medium">Configuração necessária</span>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="user-id">User ID</Label>
-              <Input
-                id="user-id"
-                placeholder="Seu User ID da Lemit"
-                value={lemitUserId}
-                onChange={(e) => setLemitUserId(e.target.value)}
-              />
-            </div>
+            <p className="text-orange-600 mt-1">
+              Configure suas credenciais da API Lemit na página de <strong>Configurações</strong> para usar as funcionalidades de validação.
+            </p>
           </div>
-          <Button onClick={saveCredentials} className="w-full md:w-auto">
-            <CheckCircle className="h-4 w-4 mr-2" />
-            Salvar Credenciais
-          </Button>
-        </CardContent>
-      </Card>
+        )}
+      </div>
 
       <Tabs defaultValue="bulk" className="space-y-6">
         <TabsList className="grid w-full grid-cols-3">

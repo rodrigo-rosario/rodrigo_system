@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
-import { Calendar, Upload, Database, Download } from "lucide-react";
+import { Calendar, Upload, Database, Download, AlertTriangle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import * as XLSX from 'xlsx';
 
@@ -28,7 +28,8 @@ export default function Configuracao() {
   const { toast } = useToast();
   const [updateDate, setUpdateDate] = useState(localStorage.getItem('updateDate') || '');
   const [updateTime, setUpdateTime] = useState(localStorage.getItem('updateTime') || '');
-  const [lemitApiKey, setLemitApiKey] = useState(localStorage.getItem('lemitApiKey') || '');
+  const [lemitApiKey, setLemitApiKey] = useState(localStorage.getItem('lemit_api_key') || '');
+  const [lemitUserId, setLemitUserId] = useState(localStorage.getItem('lemit_user_id') || '');
   const [blockedContacts, setBlockedContacts] = useState<BlockedContact[]>(
     JSON.parse(localStorage.getItem('blockedContacts') || '[]')
   );
@@ -62,11 +63,20 @@ export default function Configuracao() {
   };
 
   const handleSaveLemitApi = () => {
-    localStorage.setItem('lemitApiKey', lemitApiKey);
-    toast({
-      title: "API Key salva",
-      description: "Configuração da API Lemit foi salva com sucesso"
-    });
+    if (lemitApiKey && lemitUserId) {
+      localStorage.setItem('lemit_api_key', lemitApiKey);
+      localStorage.setItem('lemit_user_id', lemitUserId);
+      toast({
+        title: "Credenciais salvas!",
+        description: "Configuração da API Lemit foi salva com sucesso"
+      });
+    } else {
+      toast({
+        title: "Erro",
+        description: "Preencha tanto a API Key quanto o User ID",
+        variant: "destructive"
+      });
+    }
   };
 
   const handleBlockListUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -190,27 +200,54 @@ export default function Configuracao() {
         </TabsContent>
 
         <TabsContent value="api-lemit">
-          <Card>
+          <Card className="border-orange-200">
             <CardHeader>
-              <CardTitle>Configuração da API Lemit</CardTitle>
-              <CardDescription>
-                Configure a chave de acesso para o serviço de higienização de telefones
+              <CardTitle className="flex items-center gap-2 text-orange-700">
+                <AlertTriangle className="h-5 w-5" />
+                Configuração da API Lemit
+              </CardTitle>
+              <CardDescription className="text-orange-600">
+                ⚠️ <strong>Aviso de Segurança:</strong> Configure suas credenciais para validação de telefones. 
+                As credenciais são armazenadas localmente no navegador. Para produção, recomende usar Supabase.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="lemit-api-key">Chave da API Lemit</Label>
-                <Input
-                  id="lemit-api-key"
-                  type="password"
-                  placeholder="Insira sua API key..."
-                  value={lemitApiKey}
-                  onChange={(e) => setLemitApiKey(e.target.value)}
-                />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="lemit-api-key">API Key Lemit</Label>
+                  <Input
+                    id="lemit-api-key"
+                    type="password"
+                    placeholder="Sua API Key da Lemit"
+                    value={lemitApiKey}
+                    onChange={(e) => setLemitApiKey(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="lemit-user-id">User ID</Label>
+                  <Input
+                    id="lemit-user-id"
+                    placeholder="Seu User ID da Lemit"
+                    value={lemitUserId}
+                    onChange={(e) => setLemitUserId(e.target.value)}
+                  />
+                </div>
               </div>
-              <Button onClick={handleSaveLemitApi} className="w-full">
-                Salvar Configuração da API
+              <Button onClick={handleSaveLemitApi} className="w-full md:w-auto">
+                Salvar Credenciais da API
               </Button>
+              
+              {(lemitApiKey && lemitUserId) && (
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                  <div className="flex items-center gap-2 text-green-700">
+                    <Database className="h-4 w-4" />
+                    <span className="font-medium">Credenciais configuradas</span>
+                  </div>
+                  <p className="text-green-600 text-sm mt-1">
+                    As credenciais da API Lemit estão configuradas e prontas para uso na higienização.
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
