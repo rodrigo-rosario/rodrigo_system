@@ -647,13 +647,25 @@ export default function ImportData() {
                 </div>
                 <div className="text-center p-3 bg-background/50 rounded-lg">
                   <p className="text-2xl font-bold text-warning">
-                    {importedData.filter(d => d.blocklist === "sim").length}
+                    {(() => {
+                      // Buscar contacts bloqueados do localStorage
+                      const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
+                      const blockedNumbers = new Set(blockedContacts.map((contact: any) => normalizePhone(contact.telefone || '')));
+                      
+                      // Contar registros bloqueados (por blocklist=sim OU telefone na block list)
+                      return importedData.filter(d => 
+                        d.blocklist === "sim" || 
+                        blockedNumbers.has(normalizePhone(d.telefone || ''))
+                      ).length;
+                    })()}
                   </p>
                   <p className="text-sm text-muted-foreground">Bloqueados</p>
                 </div>
                 <div className="text-center p-3 bg-background/50 rounded-lg">
                   <p className="text-2xl font-bold text-foreground">
-                    R$ {importedData.reduce((sum, item) => sum + item.valor, 0).toLocaleString()}
+                    R$ {importedData.reduce((sum, item) => sum + item.valor, 0).toLocaleString('pt-BR', {
+                      minimumFractionDigits: 2
+                    })}
                   </p>
                   <p className="text-sm text-muted-foreground">Valor total</p>
                 </div>
