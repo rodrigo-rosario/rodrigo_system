@@ -770,13 +770,19 @@ export default function ImportData() {
                 </div>
                 <div className="text-center p-3 bg-background/50 rounded-lg">
                   <p className="text-2xl font-bold text-success">
-                    {messagesSent.filter(m => m.status === 'Entregue').length}
+                    {localReturnData.filter(r => {
+                      const status = r.status.toLowerCase();
+                      return status === 'delivered' || status === 'entregue';
+                    }).length}
                   </p>
                   <p className="text-sm text-muted-foreground">Entregues</p>
                 </div>
                 <div className="text-center p-3 bg-background/50 rounded-lg">
                   <p className="text-2xl font-bold text-destructive">
-                    {messagesSent.filter(m => m.status === 'Falha').length}
+                    {localReturnData.filter(r => {
+                      const status = r.status.toLowerCase();
+                      return status === 'failed' || status === 'falha' || status === 'error';
+                    }).length}
                   </p>
                   <p className="text-sm text-muted-foreground">Falhas</p>
                 </div>
