@@ -7,9 +7,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Filter, Download, Play, Phone, Settings, DollarSign, MessageCircle, Clock, RotateCcw } from "lucide-react";
+import { Filter, Download, Play, Phone, Settings, DollarSign, MessageCircle, Clock, RotateCcw, MessageSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useData } from "@/contexts/DataContext";
+import { TemplatesModal } from "@/components/TemplatesModal";
 
 const availableFilters = [
   { id: "atraso", label: "Atraso", required: false },
@@ -37,6 +38,7 @@ const Strategies = () => {
   const [atrasoMinimo, setAtrasoMinimo] = useState("");
   const [atrasoMaximo, setAtrasoMaximo] = useState("");
   const [apenasComWhatsapp, setApenasComWhatsapp] = useState(false);
+  const [templatesModalOpen, setTemplatesModalOpen] = useState(false);
   const { toast } = useToast();
   const { importedData, messagesSent } = useData();
 
@@ -269,6 +271,10 @@ const Strategies = () => {
           </p>
         </div>
         <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setTemplatesModalOpen(true)} className="text-muted-foreground hover:text-foreground">
+            <MessageSquare className="w-4 h-4 mr-2" />
+            Templates
+          </Button>
           <Button variant="outline" onClick={clearAllFilters} className="text-muted-foreground hover:text-foreground">
             <RotateCcw className="w-4 h-4 mr-2" />
             Limpar Filtros
@@ -620,6 +626,12 @@ const Strategies = () => {
           </Card>
         </div>
       </div>
+
+      {/* Modal de Templates */}
+      <TemplatesModal 
+        isOpen={templatesModalOpen} 
+        onClose={() => setTemplatesModalOpen(false)} 
+      />
     </div>
   );
 };
