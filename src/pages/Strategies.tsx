@@ -233,135 +233,42 @@ const Strategies = () => {
 
             <Separator />
 
-            <div>
-              <h3 className="font-semibold mb-3 flex items-center gap-2">
-                <MessageCircle className="w-4 h-4" />
-                Filtro WhatsApp
-              </h3>
-              <div className="flex items-center space-x-3">
-                <Checkbox
-                  id="apenas-whatsapp"
-                  checked={apenasComWhatsapp}
-                  onCheckedChange={(checked) => setApenasComWhatsapp(checked === true)}
-                />
-                <Label htmlFor="apenas-whatsapp" className="text-sm">
-                  Apenas clientes com WhatsApp
-                </Label>
-              </div>
-              {apenasComWhatsapp && (
-                <Badge variant="outline" className="flex items-center gap-1 w-fit mt-2">
-                  <MessageCircle className="w-3 h-3" />
-                  WhatsApp ativo
-                </Badge>
-              )}
-            </div>
-
-            <Separator />
-
-            <div>
-              <h3 className="font-semibold mb-3">Campos Disponíveis</h3>
-              <div className="space-y-3">
-                {availableFilters.map((filter) => (
-                  <div key={filter.id} className="flex items-center space-x-3">
-                    <Checkbox
-                      id={filter.id}
-                      checked={selectedFilters.includes(filter.id)}
-                      onCheckedChange={() => handleFilterToggle(filter.id)}
-                      disabled={filter.required}
+            {/* Filtros Numéricos */}
+            <div className="space-y-4">
+              <h3 className="font-semibold text-lg">Filtros de Valores</h3>
+              
+              {/* Filtro de Valor */}
+              <Card className="p-4 bg-muted/20">
+                <div className="flex items-center gap-2 mb-3">
+                  <DollarSign className="w-4 h-4 text-green-600" />
+                  <h4 className="font-medium">Valor do Débito</h4>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label htmlFor="valor-minimo" className="text-xs">Mínimo (R$)</Label>
+                    <Input
+                      id="valor-minimo"
+                      type="number"
+                      placeholder="1000"
+                      value={valorMinimo}
+                      onChange={(e) => setValorMinimo(e.target.value)}
+                      className="mt-1"
                     />
-                    <Label
-                      htmlFor={filter.id}
-                      className={`text-sm ${filter.required ? 'font-semibold text-primary' : ''}`}
-                    >
-                      {filter.label}
-                      {filter.required && (
-                        <Badge variant="destructive" className="ml-2 text-xs">
-                          <Phone className="w-3 h-3 mr-1" />
-                          Obrigatório
-                        </Badge>
-                      )}
-                    </Label>
                   </div>
-                ))}
-              </div>
-            </div>
-
-            <Separator />
-
-            <div>
-              <h3 className="font-semibold mb-3 flex items-center gap-2">
-                <Clock className="w-4 h-4" />
-                Dias de Atraso
-              </h3>
-              <div className="space-y-3">
-                <div>
-                  <Label htmlFor="atraso-minimo" className="text-sm">Atraso Mínimo (dias)</Label>
-                  <Input
-                    id="atraso-minimo"
-                    type="number"
-                    placeholder="Ex: 30"
-                    value={atrasoMinimo}
-                    onChange={(e) => setAtrasoMinimo(e.target.value)}
-                    className="mt-1"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="atraso-maximo" className="text-sm">Atraso Máximo (dias)</Label>
-                  <Input
-                    id="atraso-maximo"
-                    type="number"
-                    placeholder="Ex: 90"
-                    value={atrasoMaximo}
-                    onChange={(e) => setAtrasoMaximo(e.target.value)}
-                    className="mt-1"
-                  />
-                </div>
-                {(atrasoMinimo || atrasoMaximo) && (
-                  <Badge variant="outline" className="flex items-center gap-1 w-fit">
-                    <Clock className="w-3 h-3" />
-                    {atrasoMinimo && atrasoMaximo 
-                      ? `${atrasoMinimo} - ${atrasoMaximo} dias`
-                      : atrasoMinimo 
-                        ? `Acima de ${atrasoMinimo} dias`
-                        : `Até ${atrasoMaximo} dias`
-                    }
-                  </Badge>
-                )}
-              </div>
-            </div>
-
-            <Separator />
-
-            <div>
-              <h3 className="font-semibold mb-3 flex items-center gap-2">
-                <DollarSign className="w-4 h-4" />
-                Valor Desejado
-              </h3>
-              <div className="space-y-3">
-                <div>
-                  <Label htmlFor="valor-minimo" className="text-sm">Valor Mínimo</Label>
-                  <Input
-                    id="valor-minimo"
-                    type="number"
-                    placeholder="Ex: 1000"
-                    value={valorMinimo}
-                    onChange={(e) => setValorMinimo(e.target.value)}
-                    className="mt-1"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="valor-maximo" className="text-sm">Valor Máximo</Label>
-                  <Input
-                    id="valor-maximo"
-                    type="number"
-                    placeholder="Ex: 5000"
-                    value={valorMaximo}
-                    onChange={(e) => setValorMaximo(e.target.value)}
-                    className="mt-1"
-                  />
+                  <div>
+                    <Label htmlFor="valor-maximo" className="text-xs">Máximo (R$)</Label>
+                    <Input
+                      id="valor-maximo"
+                      type="number"
+                      placeholder="5000"
+                      value={valorMaximo}
+                      onChange={(e) => setValorMaximo(e.target.value)}
+                      className="mt-1"
+                    />
+                  </div>
                 </div>
                 {(valorMinimo || valorMaximo) && (
-                  <Badge variant="outline" className="flex items-center gap-1 w-fit">
+                  <Badge variant="secondary" className="flex items-center gap-1 w-fit mt-2">
                     <DollarSign className="w-3 h-3" />
                     {valorMinimo && valorMaximo 
                       ? `R$ ${valorMinimo} - R$ ${valorMaximo}`
@@ -371,21 +278,127 @@ const Strategies = () => {
                     }
                   </Badge>
                 )}
+              </Card>
+
+              {/* Filtro de Atraso */}
+              <Card className="p-4 bg-muted/20">
+                <div className="flex items-center gap-2 mb-3">
+                  <Clock className="w-4 h-4 text-orange-600" />
+                  <h4 className="font-medium">Dias de Atraso</h4>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label htmlFor="atraso-minimo" className="text-xs">Mínimo (dias)</Label>
+                    <Input
+                      id="atraso-minimo"
+                      type="number"
+                      placeholder="30"
+                      value={atrasoMinimo}
+                      onChange={(e) => setAtrasoMinimo(e.target.value)}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="atraso-maximo" className="text-xs">Máximo (dias)</Label>
+                    <Input
+                      id="atraso-maximo"
+                      type="number"
+                      placeholder="90"
+                      value={atrasoMaximo}
+                      onChange={(e) => setAtrasoMaximo(e.target.value)}
+                      className="mt-1"
+                    />
+                  </div>
+                </div>
+                {(atrasoMinimo || atrasoMaximo) && (
+                  <Badge variant="secondary" className="flex items-center gap-1 w-fit mt-2">
+                    <Clock className="w-3 h-3" />
+                    {atrasoMinimo && atrasoMaximo 
+                      ? `${atrasoMinimo} - ${atrasoMaximo} dias`
+                      : atrasoMinimo 
+                        ? `Acima de ${atrasoMinimo} dias`
+                        : `Até ${atrasoMaximo} dias`
+                    }
+                  </Badge>
+                )}
+              </Card>
+            </div>
+
+            <Separator />
+
+            {/* Filtro WhatsApp */}
+            <div>
+              <h3 className="font-semibold text-lg mb-3">Filtros de Contato</h3>
+              <Card className="p-4 bg-muted/20">
+                <div className="flex items-center space-x-3">
+                  <Checkbox
+                    id="apenas-whatsapp"
+                    checked={apenasComWhatsapp}
+                    onCheckedChange={(checked) => setApenasComWhatsapp(checked === true)}
+                  />
+                  <div className="flex items-center gap-2">
+                    <MessageCircle className="w-4 h-4 text-green-600" />
+                    <Label htmlFor="apenas-whatsapp" className="text-sm font-medium">
+                      Apenas clientes com WhatsApp ativo
+                    </Label>
+                  </div>
+                </div>
+                {apenasComWhatsapp && (
+                  <Badge variant="secondary" className="flex items-center gap-1 w-fit mt-3">
+                    <MessageCircle className="w-3 h-3" />
+                    WhatsApp ativo
+                  </Badge>
+                )}
+              </Card>
+            </div>
+
+            <Separator />
+
+            {/* Campos da Planilha */}
+            <div>
+              <h3 className="font-semibold text-lg mb-3">Campos do Relatório</h3>
+              <div className="space-y-2 max-h-48 overflow-y-auto">
+                {availableFilters.map((filter) => (
+                  <Card key={filter.id} className="p-3 bg-muted/10">
+                    <div className="flex items-center space-x-3">
+                      <Checkbox
+                        id={filter.id}
+                        checked={selectedFilters.includes(filter.id)}
+                        onCheckedChange={() => handleFilterToggle(filter.id)}
+                        disabled={filter.required}
+                      />
+                      <Label
+                        htmlFor={filter.id}
+                        className={`text-sm flex-1 ${filter.required ? 'font-semibold text-primary' : ''}`}
+                      >
+                        {filter.label}
+                      </Label>
+                      {filter.required && (
+                        <Badge variant="destructive" className="text-xs">
+                          <Phone className="w-3 h-3 mr-1" />
+                          Obrigatório
+                        </Badge>
+                      )}
+                    </div>
+                  </Card>
+                ))}
               </div>
             </div>
 
-              <Separator />
+            <Separator />
 
-              <div>
-                <h3 className="font-semibold mb-3">Filtros Ativos</h3>
+            {/* Resumo dos Filtros Ativos */}
+            <div>
+              <h3 className="font-semibold text-lg mb-3">Resumo dos Filtros</h3>
+              <div className="space-y-2">
                 <div className="flex flex-wrap gap-2">
                   {selectedFilters.map((filterId) => {
                     const filter = availableFilters.find(f => f.id === filterId);
                     return filter ? (
                       <Badge
                         key={filterId}
-                        variant={filter.required ? "default" : "secondary"}
-                        className={filter.required ? "bg-primary text-primary-foreground" : ""}
+                        variant={filter.required ? "default" : "outline"}
+                        className={`text-xs ${filter.required ? "bg-primary text-primary-foreground" : ""}`}
                       >
                         {filter.label}
                         {filter.required && <Phone className="w-3 h-3 ml-1" />}
@@ -393,7 +406,40 @@ const Strategies = () => {
                     ) : null;
                   })}
                 </div>
+                
+                {/* Filtros de Valor e Atraso */}
+                <div className="flex flex-wrap gap-2">
+                  {(valorMinimo || valorMaximo) && (
+                    <Badge variant="secondary" className="text-xs">
+                      <DollarSign className="w-3 h-3 mr-1" />
+                      {valorMinimo && valorMaximo 
+                        ? `R$ ${valorMinimo} - R$ ${valorMaximo}`
+                        : valorMinimo 
+                          ? `> R$ ${valorMinimo}`
+                          : `< R$ ${valorMaximo}`
+                      }
+                    </Badge>
+                  )}
+                  {(atrasoMinimo || atrasoMaximo) && (
+                    <Badge variant="secondary" className="text-xs">
+                      <Clock className="w-3 h-3 mr-1" />
+                      {atrasoMinimo && atrasoMaximo 
+                        ? `${atrasoMinimo}-${atrasoMaximo} dias`
+                        : atrasoMinimo 
+                          ? `>${atrasoMinimo} dias`
+                          : `<${atrasoMaximo} dias`
+                      }
+                    </Badge>
+                  )}
+                  {apenasComWhatsapp && (
+                    <Badge variant="secondary" className="text-xs">
+                      <MessageCircle className="w-3 h-3 mr-1" />
+                      WhatsApp ativo
+                    </Badge>
+                  )}
+                </div>
               </div>
+            </div>
             </CardContent>
           </Card>
         </div>
