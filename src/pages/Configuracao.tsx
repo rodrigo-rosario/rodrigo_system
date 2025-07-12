@@ -28,6 +28,7 @@ export default function Configuracao() {
   const { toast } = useToast();
   const [updateDate, setUpdateDate] = useState(localStorage.getItem('updateDate') || '');
   const [updateTime, setUpdateTime] = useState(localStorage.getItem('updateTime') || '');
+  const [lemitApiKey, setLemitApiKey] = useState(localStorage.getItem('lemitApiKey') || '');
   const [blockedContacts, setBlockedContacts] = useState<BlockedContact[]>(
     JSON.parse(localStorage.getItem('blockedContacts') || '[]')
   );
@@ -57,6 +58,14 @@ export default function Configuracao() {
     toast({
       title: "Data de atualização salva",
       description: "A data será exibida no canto superior direito"
+    });
+  };
+
+  const handleSaveLemitApi = () => {
+    localStorage.setItem('lemitApiKey', lemitApiKey);
+    toast({
+      title: "API Key salva",
+      description: "Configuração da API Lemit foi salva com sucesso"
     });
   };
 
@@ -137,8 +146,9 @@ export default function Configuracao() {
       </div>
 
       <Tabs defaultValue="data-atualizacao" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="data-atualizacao">Data de Atualização</TabsTrigger>
+          <TabsTrigger value="api-lemit">API Lemit</TabsTrigger>
           <TabsTrigger value="block-list">Block List</TabsTrigger>
           <TabsTrigger value="registro-dados">Registro de Dados</TabsTrigger>
         </TabsList>
@@ -174,6 +184,32 @@ export default function Configuracao() {
               </div>
               <Button onClick={handleUpdateDateTime} className="w-full">
                 Salvar Data de Atualização
+              </Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="api-lemit">
+          <Card>
+            <CardHeader>
+              <CardTitle>Configuração da API Lemit</CardTitle>
+              <CardDescription>
+                Configure a chave de acesso para o serviço de higienização de telefones
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="lemit-api-key">Chave da API Lemit</Label>
+                <Input
+                  id="lemit-api-key"
+                  type="password"
+                  placeholder="Insira sua API key..."
+                  value={lemitApiKey}
+                  onChange={(e) => setLemitApiKey(e.target.value)}
+                />
+              </div>
+              <Button onClick={handleSaveLemitApi} className="w-full">
+                Salvar Configuração da API
               </Button>
             </CardContent>
           </Card>

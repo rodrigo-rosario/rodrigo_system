@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Phone,
   CheckCircle,
@@ -13,11 +14,12 @@ import {
   Loader2,
   MessageSquare,
   Smartphone,
-  Settings,
   Download,
   ChevronLeft,
   ChevronRight,
-  FileDown
+  FileDown,
+  User,
+  Search
 } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
@@ -28,15 +30,19 @@ export default function Hygiene() {
   const { toast } = useToast();
   const [isValidating, setIsValidating] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [lemitApiKey, setLemitApiKey] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
+  const [unitaryCpfCnpj, setUnitaryCpfCnpj] = useState("");
+  const [unitaryPhone, setUnitaryPhone] = useState("");
+  const [unitaryIsValidating, setUnitaryIsValidating] = useState(false);
+  const [unitaryResult, setUnitaryResult] = useState<any>(null);
 
   const validateWithLemit = async () => {
-    if (!lemitApiKey.trim()) {
+    const lemitApiKey = localStorage.getItem('lemitApiKey');
+    if (!lemitApiKey?.trim()) {
       toast({
-        title: "API Key necessária",
-        description: "Por favor, insira sua chave da API Lemit para continuar.",
+        title: "API Key não configurada",
+        description: "Configure a API Key nas Configurações do Sistema primeiro.",
         variant: "destructive",
       });
       return;
@@ -91,6 +97,64 @@ export default function Hygiene() {
     } finally {
       setIsValidating(false);
       setProgress(0);
+    }
+  };
+
+  const validateUnitaryPhone = async () => {
+    if (!unitaryCpfCnpj.trim() || !unitaryPhone.trim()) {
+      toast({
+        title: "Dados necessários",
+        description: "Preencha tanto o CPF/CNPJ quanto o telefone.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const lemitApiKey = localStorage.getItem('lemitApiKey');
+    if (!lemitApiKey?.trim()) {
+      toast({
+        title: "API Key não configurada",
+        description: "Configure a API Key nas Configurações do Sistema primeiro.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setUnitaryIsValidating(true);
+
+    try {
+      // Simular chamada à API da Lemit
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      // Simular resposta da API
+      const isValid = Math.random() > 0.2;
+      const hasWhatsapp = Math.random() > 0.3;
+      const lineType = Math.random() > 0.5 ? 'móvel' : 'fixo';
+
+      const result = {
+        cpfCnpj: unitaryCpfCnpj,
+        telefone: unitaryPhone,
+        telefoneValido: isValid,
+        possuiWhatsapp: hasWhatsapp,
+        tipoLinha: lineType,
+        validatedAt: new Date().toLocaleString()
+      };
+
+      setUnitaryResult(result);
+
+      toast({
+        title: "Validação concluída!",
+        description: `Telefone ${isValid ? 'válido' : 'inválido'} ${hasWhatsapp ? 'com WhatsApp' : 'sem WhatsApp'}.`,
+      });
+
+    } catch (error) {
+      toast({
+        title: "Erro na validação",
+        description: "Ocorreu um erro ao validar o telefone. Verifique sua API Key.",
+        variant: "destructive",
+      });
+    } finally {
+      setUnitaryIsValidating(false);
     }
   };
 
@@ -186,66 +250,159 @@ export default function Hygiene() {
         </p>
       </div>
 
-      {/* API Configuration */}
-      <Card className="bg-gradient-card border-0 shadow-custom-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Settings className="h-5 w-5" />
-            Configuração da API Lemit
-          </CardTitle>
-          <CardDescription>
-            Insira sua chave de API para validar os telefones
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="lemit-api">Chave da API Lemit</Label>
-            <Input
-              id="lemit-api"
-              type="password"
-              placeholder="Insira sua API key..."
-              value={lemitApiKey}
-              onChange={(e) => setLemitApiKey(e.target.value)}
-              disabled={isValidating}
-            />
-          </div>
-          
-          <Alert>
-            <AlertTriangle className="h-4 w-4" />
-            <AlertDescription>
-              Esta é uma demonstração. Em produção, a API Key deve ser armazenada de forma segura nas configurações do sistema.
-            </AlertDescription>
-          </Alert>
+      <Tabs defaultValue="bulk" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="bulk">Validação em Lote</TabsTrigger>
+          <TabsTrigger value="unitary">Validação Unitária</TabsTrigger>
+        </TabsList>
 
-          <Button 
-            onClick={validateWithLemit}
-            disabled={isValidating || messagesSent.length === 0}
-            className="w-full"
-          >
-            {isValidating ? (
-              <>
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Validando...
-              </>
-            ) : (
-              <>
-                <Phone className="h-4 w-4 mr-2" />
-                Validar com Lemit
-              </>
-            )}
-          </Button>
+        <TabsContent value="bulk" className="space-y-6">
+          {/* Bulk Validation */}
+          <Card className="bg-gradient-card border-0 shadow-custom-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Phone className="h-5 w-5" />
+                Validação em Lote
+              </CardTitle>
+              <CardDescription>
+                Valide todos os telefones importados de uma vez
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Button 
+                onClick={validateWithLemit}
+                disabled={isValidating || messagesSent.length === 0}
+                className="w-full"
+              >
+                {isValidating ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Validando...
+                  </>
+                ) : (
+                  <>
+                    <Phone className="h-4 w-4 mr-2" />
+                    Validar {messagesSent.length} Telefones
+                  </>
+                )}
+              </Button>
 
-          {isValidating && (
-            <div className="space-y-2">
-              <div className="flex justify-between text-sm">
-                <span>Progresso da validação</span>
-                <span>{Math.round(progress)}%</span>
+              {isValidating && (
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span>Progresso da validação</span>
+                    <span>{Math.round(progress)}%</span>
+                  </div>
+                  <Progress value={progress} className="w-full" />
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="unitary" className="space-y-6">
+          {/* Unitary Validation */}
+          <Card className="bg-gradient-card border-0 shadow-custom-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <User className="h-5 w-5" />
+                Validação Unitária
+              </CardTitle>
+              <CardDescription>
+                Valide um telefone específico usando CPF ou CNPJ
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="unitary-cpf-cnpj">CPF ou CNPJ</Label>
+                  <Input
+                    id="unitary-cpf-cnpj"
+                    placeholder="000.000.000-00 ou 00.000.000/0000-00"
+                    value={unitaryCpfCnpj}
+                    onChange={(e) => setUnitaryCpfCnpj(e.target.value)}
+                    disabled={unitaryIsValidating}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="unitary-phone">Telefone</Label>
+                  <Input
+                    id="unitary-phone"
+                    placeholder="(11) 99999-9999"
+                    value={unitaryPhone}
+                    onChange={(e) => setUnitaryPhone(e.target.value)}
+                    disabled={unitaryIsValidating}
+                  />
+                </div>
               </div>
-              <Progress value={progress} className="w-full" />
-            </div>
-          )}
-        </CardContent>
-      </Card>
+
+              <Button 
+                onClick={validateUnitaryPhone}
+                disabled={unitaryIsValidating || !unitaryCpfCnpj.trim() || !unitaryPhone.trim()}
+                className="w-full"
+              >
+                {unitaryIsValidating ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Validando...
+                  </>
+                ) : (
+                  <>
+                    <Search className="h-4 w-4 mr-2" />
+                    Validar Telefone
+                  </>
+                )}
+              </Button>
+
+              {/* Unitary Result */}
+              {unitaryResult && (
+                <Card className="mt-4">
+                  <CardHeader>
+                    <CardTitle className="text-lg">Resultado da Validação</CardTitle>
+                    <CardDescription>
+                      Validado em {unitaryResult.validatedAt}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between p-3 bg-background/30 rounded-lg">
+                        <div>
+                          <p className="font-medium">CPF/CNPJ</p>
+                          <p className="text-sm text-muted-foreground">{formatCpfCnpj(unitaryResult.cpfCnpj)}</p>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-3 bg-background/30 rounded-lg">
+                        <div>
+                          <p className="font-medium">Telefone</p>
+                          <p className="text-sm text-muted-foreground font-mono">{unitaryResult.telefone}</p>
+                        </div>
+                        <div className="flex gap-2">
+                          <Badge 
+                            variant={unitaryResult.telefoneValido ? "default" : "destructive"}
+                            className="text-xs"
+                          >
+                            {unitaryResult.telefoneValido ? "Válido" : "Inválido"}
+                          </Badge>
+                          <Badge 
+                            variant={unitaryResult.possuiWhatsapp ? "default" : "secondary"}
+                            className="text-xs"
+                          >
+                            {unitaryResult.possuiWhatsapp ? "WhatsApp" : "Sem WPP"}
+                          </Badge>
+                          <Badge variant="outline" className="text-xs">
+                            {unitaryResult.tipoLinha}
+                          </Badge>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
       {/* Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
