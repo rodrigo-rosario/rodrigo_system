@@ -14,7 +14,7 @@ import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Reports() {
-  const { messagesSent } = useData();
+  const { messagesSent, importedData } = useData();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("report1");
 
@@ -222,7 +222,7 @@ export default function Reports() {
             Gere relatórios detalhados por faixa de atraso e registros de envio
           </p>
         </div>
-        <Button onClick={exportRegistroEnvio} disabled={messagesSent.length === 0}>
+        <Button onClick={exportRegistroEnvio} disabled={messagesSent.length === 0 && importedData.length === 0}>
           <Download className="h-4 w-4 mr-2" />
           Registro de Envio
         </Button>
