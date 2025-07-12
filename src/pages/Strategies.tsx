@@ -7,8 +7,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Filter, Download, Play, Phone, Settings, DollarSign } from "lucide-react";
+import { Filter, Download, Play, Phone, Settings, DollarSign, MessageCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useData } from "@/contexts/DataContext";
 
 const availableFilters = [
   { id: "atraso", label: "Atraso", required: false },
@@ -33,35 +34,10 @@ const Strategies = () => {
   const [strategyName, setStrategyName] = useState("");
   const [valorMinimo, setValorMinimo] = useState("");
   const [valorMaximo, setValorMaximo] = useState("");
+  const [apenasComWhatsapp, setApenasComWhatsapp] = useState(false);
   const { toast } = useToast();
+  const { importedData, messagesSent } = useData();
 
-  // Dados de exemplo para o relatório
-  const reportData = [
-    {
-      telefone: "+5511999999999",
-      cliente: "João Silva",
-      cpfCnpj: "123.456.789-00",
-      atraso: 15,
-      valor: 1500.00,
-      scoreWhatsapp: 95
-    },
-    {
-      telefone: "+5511888888888",
-      cliente: "Maria Santos",
-      cpfCnpj: "987.654.321-00",
-      atraso: 30,
-      valor: 2500.00,
-      scoreWhatsapp: 88
-    },
-    {
-      telefone: "+5511777777777",
-      cliente: "Pedro Oliveira",
-      cpfCnpj: "456.789.123-00",
-      atraso: 7,
-      valor: 800.00,
-      scoreWhatsapp: 92
-    }
-  ];
 
   const handleFilterToggle = (filterId: string) => {
     const filter = availableFilters.find(f => f.id === filterId);
@@ -107,19 +83,39 @@ const Strategies = () => {
   };
 
   const getSelectedFilterData = () => {
-    let filteredData = reportData;
+    // Usar dados importados se disponíveis, senão usar mensagens processadas
+    let sourceData: any[] = importedData.length > 0 ? importedData : messagesSent;
+
+    if (sourceData.length === 0) {
+      return [];
+    }
 
     // Aplicar filtro de valor se definido
     if (valorMinimo || valorMaximo) {
-      filteredData = filteredData.filter(row => {
-        const valor = row.valor;
+      sourceData = sourceData.filter(row => {
+        const valor = 'valor' in row ? row.valor : ('valorAtualizado' in row ? row.valorAtualizado : 0);
         const minimo = valorMinimo ? parseFloat(valorMinimo) : 0;
         const maximo = valorMaximo ? parseFloat(valorMaximo) : Infinity;
         return valor >= minimo && valor <= maximo;
       });
     }
 
-    return filteredData.map(row => {
+    // Aplicar filtro de WhatsApp se selecionado
+    if (apenasComWhatsapp) {
+      sourceData = sourceData.filter(row => {
+        // Para dados importados, verificar se tem WhatsApp baseado no scoreWhatsapp
+        if ('scoreWhatsapp' in row && row.scoreWhatsapp > 0) {
+          return true;
+        }
+        // Para mensagens processadas, verificar possuiWhatsapp
+        if ('possuiWhatsapp' in row && row.possuiWhatsapp === true) {
+          return true;
+        }
+        return false;
+      });
+    }
+
+    return sourceData.map(row => {
       const filteredRow: Record<string, any> = {};
       selectedFilters.forEach(filterId => {
         const filter = availableFilters.find(f => f.id === filterId);
@@ -133,16 +129,40 @@ const Strategies = () => {
               filteredRow[filter.label] = row.cliente;
               break;
             case "cpfCnpj":
-              filteredRow[filter.label] = row.cpfCnpj;
+              filteredRow[filter.label] = 'cpfCnpj' in row ? row.cpfCnpj : ('cpfCnpjDisparo' in row ? row.cpfCnpjDisparo : '');
               break;
             case "atraso":
-              filteredRow[filter.label] = row.atraso;
+              filteredRow[filter.label] = row.atraso || 0;
               break;
             case "valor":
-              filteredRow[filter.label] = row.valor;
+              filteredRow[filter.label] = 'valor' in row ? row.valor : ('valorAtualizado' in row ? row.valorAtualizado : 0);
               break;
             case "scoreWhatsapp":
-              filteredRow[filter.label] = row.scoreWhatsapp;
+              filteredRow[filter.label] = row.scoreWhatsapp || 0;
+              break;
+            case "contrato":
+              filteredRow[filter.label] = row.contrato || '';
+              break;
+            case "vencimento":
+              filteredRow[filter.label] = 'vencimento' in row ? row.vencimento : '';
+              break;
+            case "riscoTotal":
+              filteredRow[filter.label] = 'riscoTotal' in row ? row.riscoTotal : 0;
+              break;
+            case "valorAtualizado":
+              filteredRow[filter.label] = 'valorAtualizado' in row ? row.valorAtualizado : 0;
+              break;
+            case "valorAtualizadoRiscoTotal":
+              filteredRow[filter.label] = 'valorAtualizadoRiscoTotal' in row ? row.valorAtualizadoRiscoTotal : 0;
+              break;
+            case "cpfCnpjDisparo":
+              filteredRow[filter.label] = 'cpfCnpjDisparo' in row ? row.cpfCnpjDisparo : '';
+              break;
+            case "valorMenos30":
+              filteredRow[filter.label] = 'valorMenos30' in row ? row.valorMenos30 : 0;
+              break;
+            case "riscoTotalMenos30":
+              filteredRow[filter.label] = 'riscoTotalMenos30' in row ? row.riscoTotalMenos30 : 0;
               break;
             default:
               filteredRow[filter.label] = "-";
@@ -188,46 +208,71 @@ const Strategies = () => {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div>
-                <Label htmlFor="strategy-name">Nome da Estratégia</Label>
-                <Input
-                  id="strategy-name"
-                  placeholder="Ex: Estratégia Atraso Alto"
-                  value={strategyName}
-                  onChange={(e) => setStrategyName(e.target.value)}
-                  className="mt-1"
+            <div>
+              <Label htmlFor="strategy-name">Nome da Estratégia</Label>
+              <Input
+                id="strategy-name"
+                placeholder="Ex: Estratégia Atraso Alto"
+                value={strategyName}
+                onChange={(e) => setStrategyName(e.target.value)}
+                className="mt-1"
+              />
+            </div>
+
+            <Separator />
+
+            <div>
+              <h3 className="font-semibold mb-3 flex items-center gap-2">
+                <MessageCircle className="w-4 h-4" />
+                Filtro WhatsApp
+              </h3>
+              <div className="flex items-center space-x-3">
+                <Checkbox
+                  id="apenas-whatsapp"
+                  checked={apenasComWhatsapp}
+                  onCheckedChange={(checked) => setApenasComWhatsapp(checked === true)}
                 />
+                <Label htmlFor="apenas-whatsapp" className="text-sm">
+                  Apenas clientes com WhatsApp
+                </Label>
               </div>
+              {apenasComWhatsapp && (
+                <Badge variant="outline" className="flex items-center gap-1 w-fit mt-2">
+                  <MessageCircle className="w-3 h-3" />
+                  WhatsApp ativo
+                </Badge>
+              )}
+            </div>
 
-              <Separator />
+            <Separator />
 
-              <div>
-                <h3 className="font-semibold mb-3">Campos Disponíveis</h3>
-                <div className="space-y-3">
-                  {availableFilters.map((filter) => (
-                    <div key={filter.id} className="flex items-center space-x-3">
-                      <Checkbox
-                        id={filter.id}
-                        checked={selectedFilters.includes(filter.id)}
-                        onCheckedChange={() => handleFilterToggle(filter.id)}
-                        disabled={filter.required}
-                      />
-                      <Label
-                        htmlFor={filter.id}
-                        className={`text-sm ${filter.required ? 'font-semibold text-primary' : ''}`}
-                      >
-                        {filter.label}
-                        {filter.required && (
-                          <Badge variant="destructive" className="ml-2 text-xs">
-                            <Phone className="w-3 h-3 mr-1" />
-                            Obrigatório
-                          </Badge>
-                        )}
-                      </Label>
-                    </div>
-                  ))}
-                </div>
+            <div>
+              <h3 className="font-semibold mb-3">Campos Disponíveis</h3>
+              <div className="space-y-3">
+                {availableFilters.map((filter) => (
+                  <div key={filter.id} className="flex items-center space-x-3">
+                    <Checkbox
+                      id={filter.id}
+                      checked={selectedFilters.includes(filter.id)}
+                      onCheckedChange={() => handleFilterToggle(filter.id)}
+                      disabled={filter.required}
+                    />
+                    <Label
+                      htmlFor={filter.id}
+                      className={`text-sm ${filter.required ? 'font-semibold text-primary' : ''}`}
+                    >
+                      {filter.label}
+                      {filter.required && (
+                        <Badge variant="destructive" className="ml-2 text-xs">
+                          <Phone className="w-3 h-3 mr-1" />
+                          Obrigatório
+                        </Badge>
+                      )}
+                    </Label>
+                  </div>
+                ))}
               </div>
+            </div>
 
               <Separator />
 
@@ -310,16 +355,35 @@ const Strategies = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {selectedFilters.length > 0 ? (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <Badge variant="outline">
-                      {getSelectedFilterData().length} registros encontrados
-                    </Badge>
-                    <Badge variant="secondary">
-                      {selectedFilters.length} campos selecionados
-                    </Badge>
-                  </div>
+                {getSelectedFilterData().length > 0 ? (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <Badge variant="outline">
+                        {getSelectedFilterData().length} registros encontrados
+                      </Badge>
+                      <div className="flex gap-2">
+                        <Badge variant="secondary">
+                          {selectedFilters.length} campos selecionados
+                        </Badge>
+                        {apenasComWhatsapp && (
+                          <Badge variant="outline" className="flex items-center gap-1">
+                            <MessageCircle className="w-3 h-3" />
+                            WhatsApp
+                          </Badge>
+                        )}
+                        {(valorMinimo || valorMaximo) && (
+                          <Badge variant="outline" className="flex items-center gap-1">
+                            <DollarSign className="w-3 h-3" />
+                            {valorMinimo && valorMaximo 
+                              ? `R$ ${valorMinimo} - R$ ${valorMaximo}`
+                              : valorMinimo 
+                                ? `> R$ ${valorMinimo}`
+                                : `< R$ ${valorMaximo}`
+                            }
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
 
                   <div className="overflow-x-auto">
                     <Table>
@@ -355,7 +419,10 @@ const Strategies = () => {
                 </div>
               ) : (
                 <div className="text-center py-8 text-muted-foreground">
-                  Selecione pelo menos um filtro para gerar o relatório
+                  {importedData.length === 0 && messagesSent.length === 0 
+                    ? "Nenhuma base de dados foi importada. Importe uma base primeiro para criar estratégias."
+                    : "Selecione pelo menos um filtro para gerar o relatório"
+                  }
                 </div>
               )}
             </CardContent>
