@@ -16,6 +16,7 @@ import Strategies from "./pages/Strategies";
 import Reports from "./pages/Reports";
 import Analytics from "./pages/Analytics";
 import Configuracao from "./pages/Configuracao";
+import ActionPlanning from "./pages/ActionPlanning";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -40,6 +41,7 @@ const App = () => (
                 <Route path="/reports" element={<Reports />} />
                 <Route path="/analytics" element={<Analytics />} />
                 <Route path="/configuracao" element={<Configuracao />} />
+                <Route path="/planning" element={<ActionPlanning />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Layout>

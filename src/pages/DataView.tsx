@@ -87,7 +87,7 @@ export default function DataView() {
         </Alert>
       )}
 
-      {/* Search */}
+      {/* Search and Cross Reference */}
       <Card className="bg-gradient-card border-0 shadow-custom-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -95,7 +95,7 @@ export default function DataView() {
             Buscar Dados
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
           <div className="relative">
             <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
             <Input
@@ -105,6 +105,11 @@ export default function DataView() {
               className="pl-10"
             />
           </div>
+          <Button 
+            className="w-full bg-gradient-primary text-white shadow-custom-md hover:scale-105 transition-all duration-300"
+          >
+            Cruzamento com Retorno
+          </Button>
         </CardContent>
       </Card>
 
@@ -143,7 +148,7 @@ export default function DataView() {
                      <TableHead>Telefone</TableHead>
                      <TableHead>Score</TableHead>
                      <TableHead>Status</TableHead>
-                     <TableHead>Block List</TableHead>
+                     <TableHead>Bloqueado</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -184,12 +189,16 @@ export default function DataView() {
                          </Badge>
                        </TableCell>
                        <TableCell>
-                         {item.isBlocked && (
-                           <Badge variant="destructive">
-                             <AlertTriangle className="w-3 h-3 mr-1" />
-                             Bloqueado
-                           </Badge>
-                         )}
+                         <Badge 
+                           variant={item.blocklist === "sim" || item.isBlocked ? "destructive" : "default"}
+                         >
+                           {item.blocklist === "sim" || item.isBlocked ? (
+                             <>
+                               <AlertTriangle className="w-3 h-3 mr-1" />
+                               Sim
+                             </>
+                           ) : "Não"}
+                         </Badge>
                        </TableCell>
                     </TableRow>
                   ))}

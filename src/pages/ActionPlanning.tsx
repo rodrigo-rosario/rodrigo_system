@@ -1,0 +1,325 @@
+import { useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Calendar, ChevronLeft, ChevronRight, Clock, MessageSquare, Target } from "lucide-react";
+
+interface ScheduledTag {
+  id: string;
+  label: string;
+  type: 'delay' | 'campaign';
+  color: string;
+}
+
+interface DayData {
+  date: Date;
+  scheduledTags: ScheduledTag[];
+  comments: string;
+}
+
+const defaultTags: ScheduledTag[] = [
+  { id: 'd1-7', label: 'D1-7', type: 'delay', color: 'bg-blue-100 text-blue-800 border-blue-200' },
+  { id: 'd8-30', label: 'D8-30', type: 'delay', color: 'bg-green-100 text-green-800 border-green-200' },
+  { id: 'd31-60', label: 'D31-60', type: 'delay', color: 'bg-orange-100 text-orange-800 border-orange-200' },
+  { id: 'd61-120', label: 'D61-120', type: 'delay', color: 'bg-red-100 text-red-800 border-red-200' },
+  { id: 'd121-999', label: 'D121+', type: 'delay', color: 'bg-purple-100 text-purple-800 border-purple-200' },
+  { id: 'campanha-a', label: 'Campanha A', type: 'campaign', color: 'bg-yellow-100 text-yellow-800 border-yellow-200' },
+  { id: 'campanha-b', label: 'Campanha B', type: 'campaign', color: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
+];
+
+export default function ActionPlanning() {
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [viewMode, setViewMode] = useState<'day' | 'week' | 'month'>('month');
+  const [draggedTag, setDraggedTag] = useState<ScheduledTag | null>(null);
+  const [monthData, setMonthData] = useState<Record<string, DayData>>({});
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+
+  // Gerar dias do mês
+  const getDaysInMonth = (date: Date) => {
+    const year = date.getFullYear();
+    const month = date.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const daysInMonth = lastDay.getDate();
+    const startWeekday = firstDay.getDay();
+
+    const days = [];
+    
+    // Dias do mês anterior para completar a primeira semana
+    for (let i = startWeekday - 1; i >= 0; i--) {
+      const prevDate = new Date(year, month, -i);
+      days.push({ date: prevDate, isCurrentMonth: false });
+    }
+
+    // Dias do mês atual
+    for (let day = 1; day <= daysInMonth; day++) {
+      const date = new Date(year, month, day);
+      days.push({ date, isCurrentMonth: true });
+    }
+
+    // Dias do próximo mês para completar a última semana
+    const totalCells = 42; // 6 semanas × 7 dias
+    const remainingCells = totalCells - days.length;
+    for (let day = 1; day <= remainingCells; day++) {
+      const nextDate = new Date(year, month + 1, day);
+      days.push({ date: nextDate, isCurrentMonth: false });
+    }
+
+    return days;
+  };
+
+  const formatDateKey = (date: Date) => {
+    return date.toISOString().split('T')[0];
+  };
+
+  const handleDragStart = (tag: ScheduledTag) => {
+    setDraggedTag(tag);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = (e: React.DragEvent, date: Date) => {
+    e.preventDefault();
+    if (!draggedTag) return;
+
+    const dateKey = formatDateKey(date);
+    const existingData = monthData[dateKey] || { date, scheduledTags: [], comments: '' };
+    
+    // Verificar se a tag já existe para evitar duplicatas
+    if (!existingData.scheduledTags.find(tag => tag.id === draggedTag.id)) {
+      setMonthData({
+        ...monthData,
+        [dateKey]: {
+          ...existingData,
+          scheduledTags: [...existingData.scheduledTags, draggedTag]
+        }
+      });
+    }
+
+    setDraggedTag(null);
+  };
+
+  const removeTagFromDay = (dateKey: string, tagId: string) => {
+    const dayData = monthData[dateKey];
+    if (dayData) {
+      setMonthData({
+        ...monthData,
+        [dateKey]: {
+          ...dayData,
+          scheduledTags: dayData.scheduledTags.filter(tag => tag.id !== tagId)
+        }
+      });
+    }
+  };
+
+  const updateComments = (dateKey: string, comments: string) => {
+    const existingData = monthData[dateKey] || { date: new Date(dateKey), scheduledTags: [], comments: '' };
+    setMonthData({
+      ...monthData,
+      [dateKey]: {
+        ...existingData,
+        comments
+      }
+    });
+  };
+
+  const navigateMonth = (direction: 'prev' | 'next') => {
+    const newDate = new Date(currentDate);
+    if (direction === 'prev') {
+      newDate.setMonth(newDate.getMonth() - 1);
+    } else {
+      newDate.setMonth(newDate.getMonth() + 1);
+    }
+    setCurrentDate(newDate);
+  };
+
+  const monthDays = getDaysInMonth(currentDate);
+  const today = new Date().toDateString();
+
+  return (
+    <div className="p-6 space-y-6">
+      {/* Header */}
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-foreground mb-2">Planejamento de Ações</h1>
+          <p className="text-muted-foreground">
+            Organize suas campanhas e faixas de atraso por dia
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Select value={viewMode} onValueChange={(value: 'day' | 'week' | 'month') => setViewMode(value)}>
+            <SelectTrigger className="w-32">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="day">Por Dia</SelectItem>
+              <SelectItem value="week">Por Semana</SelectItem>
+              <SelectItem value="month">Por Mês</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        {/* Tags Arrastáveis */}
+        <div className="lg:col-span-1">
+          <Card className="bg-gradient-card border-0 shadow-custom-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Target className="h-5 w-5" />
+                Tags Disponíveis
+              </CardTitle>
+              <CardDescription>
+                Arraste as tags para os dias do calendário
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <h4 className="font-medium text-sm mb-2">Faixas de Atraso</h4>
+                <div className="space-y-2">
+                  {defaultTags.filter(tag => tag.type === 'delay').map((tag) => (
+                    <Badge
+                      key={tag.id}
+                      className={`${tag.color} cursor-grab hover:scale-105 transition-transform w-full justify-center py-2`}
+                      draggable
+                      onDragStart={() => handleDragStart(tag)}
+                    >
+                      <Clock className="w-3 h-3 mr-1" />
+                      {tag.label}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+              
+              <div>
+                <h4 className="font-medium text-sm mb-2">Campanhas</h4>
+                <div className="space-y-2">
+                  {defaultTags.filter(tag => tag.type === 'campaign').map((tag) => (
+                    <Badge
+                      key={tag.id}
+                      className={`${tag.color} cursor-grab hover:scale-105 transition-transform w-full justify-center py-2`}
+                      draggable
+                      onDragStart={() => handleDragStart(tag)}
+                    >
+                      <MessageSquare className="w-3 h-3 mr-1" />
+                      {tag.label}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Calendário */}
+        <div className="lg:col-span-3">
+          <Card className="bg-gradient-card border-0 shadow-custom-sm">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center gap-2">
+                  <Calendar className="h-5 w-5" />
+                  {currentDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
+                </CardTitle>
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" size="sm" onClick={() => navigateMonth('prev')}>
+                    <ChevronLeft className="w-4 h-4" />
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => setCurrentDate(new Date())}>
+                    Hoje
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => navigateMonth('next')}>
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {/* Cabeçalho dos dias da semana */}
+              <div className="grid grid-cols-7 gap-2 mb-2">
+                {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => (
+                  <div key={day} className="text-center text-sm font-medium text-muted-foreground p-2">
+                    {day}
+                  </div>
+                ))}
+              </div>
+
+              {/* Grade do calendário */}
+              <div className="grid grid-cols-7 gap-2">
+                {monthDays.map((dayInfo, index) => {
+                  const dateKey = formatDateKey(dayInfo.date);
+                  const dayData = monthData[dateKey];
+                  const isToday = dayInfo.date.toDateString() === today;
+                  const isSelected = selectedDay === dateKey;
+
+                  return (
+                    <div
+                      key={index}
+                      className={`
+                        min-h-[100px] p-2 border rounded-lg cursor-pointer transition-all duration-200
+                        ${dayInfo.isCurrentMonth ? 'bg-background hover:bg-muted/50' : 'bg-muted/20 text-muted-foreground'}
+                        ${isToday ? 'ring-2 ring-primary' : ''}
+                        ${isSelected ? 'bg-primary/10 border-primary' : 'border-border'}
+                        ${draggedTag ? 'hover:bg-primary/5 hover:border-primary/50' : ''}
+                      `}
+                      onDragOver={handleDragOver}
+                      onDrop={(e) => handleDrop(e, dayInfo.date)}
+                      onClick={() => setSelectedDay(isSelected ? null : dateKey)}
+                    >
+                      <div className="text-sm font-medium mb-1">
+                        {dayInfo.date.getDate()}
+                      </div>
+                      
+                      {/* Tags agendadas */}
+                      <div className="space-y-1">
+                        {dayData?.scheduledTags.map((tag, tagIndex) => (
+                          <Badge
+                            key={tagIndex}
+                            variant="secondary"
+                            className={`${tag.color} text-xs cursor-pointer`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              removeTagFromDay(dateKey, tag.id);
+                            }}
+                          >
+                            {tag.label}
+                          </Badge>
+                        ))}
+                      </div>
+                      
+                      {/* Indicador de comentários */}
+                      {dayData?.comments && (
+                        <div className="mt-1">
+                          <MessageSquare className="w-3 h-3 text-primary" />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Painel de comentários para o dia selecionado */}
+              {selectedDay && (
+                <div className="mt-6 p-4 border rounded-lg bg-muted/20">
+                  <h4 className="font-medium mb-2">
+                    Comentários para {new Date(selectedDay).toLocaleDateString('pt-BR')}
+                  </h4>
+                  <Textarea
+                    placeholder="Adicione observações para este dia..."
+                    value={monthData[selectedDay]?.comments || ''}
+                    onChange={(e) => updateComments(selectedDay, e.target.value)}
+                    className="resize-none"
+                    rows={3}
+                  />
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

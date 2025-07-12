@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { BarChart3, Database, FileText, Home, Phone, Settings, Upload, Search, Send, Target } from "lucide-react";
+import { BarChart3, Database, FileText, Home, Phone, Settings, Upload, Search, Send, Target, Calendar } from "lucide-react";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
 const menuItems = [{
   title: "Dashboard",
@@ -37,6 +37,10 @@ const menuItems = [{
   title: "Analytics",
   url: "/analytics",
   icon: BarChart3
+}, {
+  title: "Planejamento de Ações",
+  url: "/planning",
+  icon: Calendar
 }, {
   title: "Configuração",
   url: "/configuracao",

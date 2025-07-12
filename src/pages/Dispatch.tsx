@@ -62,6 +62,53 @@ const Dispatch = () => {
     }
   };
 
+  // Função para exportar todos os D's com dados
+  const exportAllRangesWithData = () => {
+    const rangesWithData = [
+      { range: "d1-30", start: 1, end: 30 },
+      { range: "d31-60", start: 31, end: 60 },
+      { range: "d61-120", start: 61, end: 120 }
+    ];
+
+    rangesWithData.forEach(({ range, start, end }) => {
+      const filteredData = messagesSent.filter(msg => {
+        const atraso = parseInt(msg.atraso?.toString() || "0");
+        return atraso >= start && atraso <= end;
+      });
+
+      if (filteredData.length > 0) {
+        const parameters = ["Telefone", "Nome", "Vencimento", "CPF/CNPJ DISPARO", "Valor"];
+        const headers = parameters;
+        const csvContent = [
+          headers.join(","),
+          ...filteredData.map(msg => {
+            return parameters.map(param => {
+              switch (param) {
+                case "Telefone": return msg.telefone || "";
+                case "Nome": return msg.cliente || "";
+                case "Vencimento": return "";
+                case "Risco Total": return "";
+                case "CPF/CNPJ DISPARO": return msg.cpfCnpjDisparo || "";
+                case "Valor": return msg.valorAtualizado || "";
+                default: return "";
+              }
+            }).join(",");
+          })
+        ].join("\n");
+
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", `disparo_${range}.csv`);
+        link.style.visibility = "hidden";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+    });
+  };
+
   // Função para exportar CSV por dia
   const exportCSVByDay = (day: string, parameters: string[]) => {
     let filteredData;
@@ -141,10 +188,19 @@ const Dispatch = () => {
             Configure parâmetros de mensagem por dia de atraso (d1 a d120)
           </p>
         </div>
-        <Button className="bg-gradient-primary text-white shadow-custom-md hover:scale-105 transition-all duration-300">
-          <Send className="w-4 h-4 mr-2" />
-          Executar Disparo
-        </Button>
+        <div className="flex gap-2">
+          <Button 
+            className="bg-gradient-primary text-white shadow-custom-md hover:scale-105 transition-all duration-300"
+            onClick={() => exportAllRangesWithData()}
+          >
+            <Download className="w-4 h-4 mr-2" />
+            Baixar todos os D's com dados
+          </Button>
+          <Button className="bg-gradient-primary text-white shadow-custom-md hover:scale-105 transition-all duration-300">
+            <Send className="w-4 h-4 mr-2" />
+            Executar Disparo
+          </Button>
+        </div>
       </div>
 
       {/* Filtros */}

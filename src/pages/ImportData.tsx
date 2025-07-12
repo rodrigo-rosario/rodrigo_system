@@ -547,17 +547,6 @@ export default function ImportData() {
           </Button>
         </div>
         
-        {messagesSent.length > 0 && (
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={handleReverseData}
-            className="flex items-center gap-2"
-          >
-            <Undo2 className="h-4 w-4" />
-            Estornar Base
-          </Button>
-        )}
       </div>
 
       {/* Header */}
@@ -570,28 +559,6 @@ export default function ImportData() {
         </p>
       </div>
 
-      {/* Template Download */}
-      <Card className="bg-gradient-card border-0 shadow-custom-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Download className="h-5 w-5" />
-            Template de Importação
-          </CardTitle>
-          <CardDescription>
-            Baixe o modelo de planilha com a estrutura correta
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button 
-            variant="outline" 
-            onClick={downloadTemplate}
-            className="w-full sm:w-auto"
-          >
-            <Download className="h-4 w-4 mr-2" />
-            Baixar Template CSV
-          </Button>
-        </CardContent>
-      </Card>
 
       {/* Upload Area */}
       <Card className="bg-gradient-card border-0 shadow-custom-sm">
