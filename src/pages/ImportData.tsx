@@ -575,8 +575,8 @@ export default function ImportData() {
                 <div className="text-center p-3 bg-background/50 rounded-lg">
                   <p className="text-2xl font-bold text-success">
                     {localReturnData.filter(r => {
-                const status = r.status.toLowerCase();
-                return status === 'delivered' || status === 'entregue';
+                const status = (r.status || '').toLowerCase().trim();
+                return status.includes('delivered') || status.includes('entregue') || status === 'ok';
               }).length}
                   </p>
                   <p className="text-sm text-muted-foreground">Entregues</p>
