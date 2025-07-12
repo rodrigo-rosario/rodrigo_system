@@ -32,6 +32,7 @@ interface Template {
   mensagem: string;
   possuiImagem: boolean;
   imagemUrl?: string;
+  linkUrl?: string; // Campo adicional para link/URL
   botoes: Array<{
     id: string;
     label: string;
@@ -55,6 +56,7 @@ const Templates = () => {
     mensagem: "",
     possuiImagem: false,
     imagemUrl: "",
+    linkUrl: "", // Novo campo para URL/link
     botoes: [{ id: "1", label: "" }]
   });
 
@@ -66,6 +68,7 @@ const Templates = () => {
       mensagem: "",
       possuiImagem: false,
       imagemUrl: "",
+      linkUrl: "", // Reset do novo campo
       botoes: [{ id: "1", label: "" }]
     });
     setEditingTemplate(null);
@@ -147,6 +150,7 @@ const Templates = () => {
       mensagem: formData.mensagem,
       possuiImagem: formData.possuiImagem,
       imagemUrl: formData.possuiImagem ? formData.imagemUrl : undefined,
+      linkUrl: formData.linkUrl,
       botoes: formData.botoes.filter(botao => botao.label.trim()),
       criadoEm: editingTemplate?.criadoEm || new Date()
     };
@@ -177,6 +181,7 @@ const Templates = () => {
       mensagem: template.mensagem,
       possuiImagem: template.possuiImagem,
       imagemUrl: template.imagemUrl || "",
+      linkUrl: template.linkUrl || "", // Carregar o campo link
       botoes: template.botoes.length > 0 ? template.botoes : [{ id: "1", label: "" }]
     });
     setEditingTemplate(template);
@@ -391,6 +396,27 @@ const Templates = () => {
                       {template.mensagem}
                     </p>
 
+                    {template.linkUrl && (
+                      <div className="flex items-center gap-2 p-2 bg-muted/30 rounded text-xs">
+                        <Link2 className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+                        <span className="truncate text-muted-foreground flex-1" title={template.linkUrl}>
+                          {template.linkUrl}
+                        </span>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => copyToClipboard(template.linkUrl!, template.nome)}
+                          className="h-6 w-6 hover:bg-background"
+                        >
+                          {copiedUrl === template.linkUrl ? (
+                            <Check className="w-3 h-3 text-green-600" />
+                          ) : (
+                            <Copy className="w-3 h-3" />
+                          )}
+                        </Button>
+                      </div>
+                    )}
+
                     {template.botoes.length > 0 && (
                       <div className="flex flex-wrap gap-1">
                         {template.botoes.map((botao) => (
@@ -452,28 +478,42 @@ const Templates = () => {
                     </div>
                   </div>
 
-                  <div>
-                    <Label htmlFor="template-mensagem">Mensagem *</Label>
-                    <Textarea
-                      id="template-mensagem"
-                      value={formData.mensagem}
-                      onChange={(e) => setFormData(prev => ({ ...prev, mensagem: e.target.value }))}
-                      placeholder="Olá {{Nome}}, você possui um débito de {{Valor}} em atraso há {{Atraso}}..."
-                      rows={4}
-                      className="mt-1"
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Use variáveis como: {"{{Nome}}, {{Valor}}, {{Atraso}}, {{Contrato}}"}
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
+                    <div>
+                      <Label htmlFor="template-mensagem">Mensagem *</Label>
+                      <Textarea
+                        id="template-mensagem"
+                        value={formData.mensagem}
+                        onChange={(e) => setFormData(prev => ({ ...prev, mensagem: e.target.value }))}
+                        placeholder="Olá {{Nome}}, você possui um débito de {{Valor}} em atraso há {{Atraso}}..."
+                        rows={4}
+                        className="mt-1"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Use variáveis como: {"{{Nome}}, {{Valor}}, {{Atraso}}, {{Contrato}}"}
+                      </p>
+                    </div>
 
-              <Card className="p-4">
-                <CardHeader className="p-0 pb-4">
-                  <CardTitle className="text-lg">Imagem (Opcional)</CardTitle>
-                </CardHeader>
-                <CardContent className="p-0 space-y-4">
+                    <div>
+                      <Label htmlFor="template-link">URL/Link (opcional)</Label>
+                      <Input
+                        id="template-link"
+                        value={formData.linkUrl}
+                        onChange={(e) => setFormData(prev => ({ ...prev, linkUrl: e.target.value }))}
+                        placeholder="https://site.com/negociacao"
+                        className="mt-1"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Link complementar para este template
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="p-4">
+                  <CardHeader className="p-0 pb-4">
+                    <CardTitle className="text-lg">Imagem (Opcional)</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-0 space-y-4">
                   <div className="flex items-center space-x-2">
                     <Switch
                       id="possui-imagem"
