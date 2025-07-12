@@ -15,7 +15,9 @@ import {
   Trash2,
   ArrowLeft,
   Home,
-  Undo2
+  Undo2,
+  Filter,
+  Calendar
 } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
@@ -30,6 +32,11 @@ export default function ImportData() {
   const [fileName, setFileName] = useState("");
   const [importType, setImportType] = useState<"disparos" | "retorno">("disparos");
   const [localReturnData, setLocalReturnData] = useState<any[]>([]);
+  const [filterValue, setFilterValue] = useState("");
+  const [filterClient, setFilterClient] = useState("");
+  const [filterStatus, setFilterStatus] = useState("");
+  const [dateFrom, setDateFrom] = useState<Date | null>(null);
+  const [dateTo, setDateTo] = useState<Date | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { importedData, setImportedData, processData, clearData, messagesSent, setMessagesSent, returnData, setReturnData, crossReferenceData } = useData();
   const { toast } = useToast();
@@ -559,6 +566,91 @@ export default function ImportData() {
         </p>
       </div>
 
+      {/* Filtros */}
+      <Card className="bg-gradient-card border-0 shadow-custom-sm">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Filter className="h-5 w-5" />
+            Filtros
+          </CardTitle>
+          <CardDescription>
+            Filtre os dados importados conforme necessário
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="filter-value">Valor mínimo</Label>
+              <Input
+                id="filter-value"
+                type="number"
+                placeholder="R$ 0,00"
+                value={filterValue}
+                onChange={(e) => setFilterValue(e.target.value)}
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="filter-client">Cliente</Label>
+              <Input
+                id="filter-client"
+                placeholder="Nome do cliente"
+                value={filterClient}
+                onChange={(e) => setFilterClient(e.target.value)}
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="filter-status">Status</Label>
+              <Select value={filterStatus} onValueChange={setFilterStatus}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Todos os status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Todos</SelectItem>
+                  <SelectItem value="bloqueado">Bloqueados</SelectItem>
+                  <SelectItem value="ativo">Ativos</SelectItem>
+                  <SelectItem value="sem-telefone">Sem telefone</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="space-y-2">
+              <Label>Período</Label>
+              <div className="flex gap-2">
+                <Input
+                  type="date"
+                  value={dateFrom ? dateFrom.toISOString().split('T')[0] : ''}
+                  onChange={(e) => setDateFrom(e.target.value ? new Date(e.target.value) : null)}
+                  placeholder="De"
+                />
+                <Input
+                  type="date"
+                  value={dateTo ? dateTo.toISOString().split('T')[0] : ''}
+                  onChange={(e) => setDateTo(e.target.value ? new Date(e.target.value) : null)}
+                  placeholder="Até"
+                />
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setFilterValue("");
+                setFilterClient("");
+                setFilterStatus("");
+                setDateFrom(null);
+                setDateTo(null);
+              }}
+            >
+              Limpar filtros
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Upload Area */}
       <Card className="bg-gradient-card border-0 shadow-custom-sm">
