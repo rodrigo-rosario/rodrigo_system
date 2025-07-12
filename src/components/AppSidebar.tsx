@@ -62,6 +62,11 @@ const menuGroups = [
         icon: Target
       },
       {
+        title: "Templates",
+        url: "/templates",
+        icon: MessageSquare
+      },
+      {
         title: "Planejamento de Ações",
         url: "/planning",
         icon: Calendar

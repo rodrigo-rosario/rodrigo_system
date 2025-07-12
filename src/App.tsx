@@ -19,6 +19,7 @@ import Analytics from "./pages/Analytics";
 import Configuracao from "./pages/Configuracao";
 import ActionPlanning from "./pages/ActionPlanning";
 import NotFound from "./pages/NotFound";
+import Templates from "./pages/Templates";
 
 const queryClient = new QueryClient();
 
@@ -40,6 +41,7 @@ const App = () => (
                 <Route path="/dispatch" element={<Dispatch />} />
                 <Route path="/messages" element={<Messages />} />
                 <Route path="/strategies" element={<Strategies />} />
+                <Route path="/templates" element={<Templates />} />
                 <Route path="/reports" element={<Reports />} />
                 <Route path="/analytics" element={<Analytics />} />
                 <Route path="/configuracao" element={<Configuracao />} />
