@@ -8,7 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Users, Shield, UserCheck, UserX, Crown, AlertTriangle, Star } from "lucide-react";
+import { Users, Shield, UserCheck, UserX, AlertTriangle, Building2 } from "lucide-react";
 
 interface UserWithRoles {
   user_id: string;
@@ -38,33 +38,25 @@ export default function GestaoAcesso() {
   const [users, setUsers] = useState<UserWithRoles[]>([]);
   const [userStats, setUserStats] = useState<UserStats>({ total_users: 0, admin_count: 0, manager_count: 0, user_count: 0, master_count: 0 });
   const [userAccess, setUserAccess] = useState<UserAccess[]>([]);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [canEditPermissions, setCanEditPermissions] = useState(false);
+  const [isCayenaUser, setIsCayenaUser] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (user) {
-      checkAdminStatus();
+      checkCayenaStatus();
       fetchData();
     }
   }, [user]);
 
-  const checkAdminStatus = async () => {
+  const checkCayenaStatus = async () => {
     if (!user) return;
 
     try {
-      const { data: adminData } = await supabase.rpc('current_user_has_role', { _role: 'admin' });
-      const { data: masterData } = await supabase.rpc('current_user_has_role', { _role: 'master' });
-      
-      const hasAdminAccess = adminData || masterData || false;
-      const canEdit = masterData || adminData || false;
-      
-      setIsAdmin(hasAdminAccess);
-      setCanEditPermissions(canEdit);
+      const { data } = await supabase.rpc('current_user_is_cayena');
+      setIsCayenaUser(data || false);
     } catch (error) {
-      console.error('Erro ao verificar status de admin:', error);
-      setIsAdmin(false);
-      setCanEditPermissions(false);
+      console.error('Erro ao verificar status Cayena:', error);
+      setIsCayenaUser(false);
     }
   };
 
@@ -126,7 +118,7 @@ export default function GestaoAcesso() {
   };
 
   const toggleUserPermission = async (userId: string, currentAccess: boolean) => {
-    if (!canEditPermissions) return;
+    if (!isCayenaUser) return;
 
     try {
       if (currentAccess) {
@@ -180,6 +172,38 @@ export default function GestaoAcesso() {
     }
   };
 
+  const makeUserCayena = async (userId: string) => {
+    if (!isCayenaUser) return;
+
+    try {
+      const { error } = await supabase
+        .from('user_roles')
+        .insert({
+          user_id: userId,
+          role: 'cayena_user',
+          assigned_by: user?.id
+        });
+
+      if (error && error.code !== '23505') { // Ignorar erro de duplicata
+        throw error;
+      }
+
+      toast({
+        title: "Usuário promovido",
+        description: "Usuário agora é um Usuário Cayena"
+      });
+
+      fetchData(); // Recarregar dados
+    } catch (error) {
+      console.error('Erro ao promover usuário:', error);
+      toast({
+        title: "Erro ao promover usuário",
+        description: "Não foi possível promover o usuário",
+        variant: "destructive"
+      });
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center p-8">
@@ -188,7 +212,7 @@ export default function GestaoAcesso() {
     );
   }
 
-  if (!isAdmin) {
+  if (!isCayenaUser) {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-3">
@@ -204,7 +228,7 @@ export default function GestaoAcesso() {
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" />
           <AlertDescription>
-            Esta página é restrita a administradores do sistema. Entre em contato com um administrador para obter acesso.
+            Esta página é restrita a Usuários Cayena. Entre em contato com um Usuário Cayena para obter acesso.
           </AlertDescription>
         </Alert>
       </div>
@@ -216,16 +240,16 @@ export default function GestaoAcesso() {
       {/* Header */}
       <div className="flex items-center gap-3">
         <div className="p-3 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl shadow-lg">
-          <Users className="w-6 h-6 text-white" />
+          <Building2 className="w-6 h-6 text-white" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Gestão de Acesso</h1>
+          <h1 className="text-2xl font-bold text-foreground">Gestão de Acesso Cayena</h1>
           <p className="text-muted-foreground">Controle de acesso aos dados de maiores valores</p>
         </div>
       </div>
 
       {/* Estatísticas */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
@@ -240,10 +264,10 @@ export default function GestaoAcesso() {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <Star className="h-8 w-8 text-purple-500" />
+              <Building2 className="h-8 w-8 text-blue-500" />
               <div>
-                <p className="text-2xl font-bold">{userStats.master_count}</p>
-                <p className="text-xs text-muted-foreground">Super Administradores</p>
+                <p className="text-2xl font-bold">{users.filter(u => u.roles.includes('cayena_user')).length}</p>
+                <p className="text-xs text-muted-foreground">Usuários Cayena</p>
               </div>
             </div>
           </CardContent>
@@ -251,21 +275,10 @@ export default function GestaoAcesso() {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <Crown className="h-8 w-8 text-red-500" />
+              <Shield className="h-8 w-8 text-green-500" />
               <div>
-                <p className="text-2xl font-bold">{userStats.admin_count}</p>
-                <p className="text-xs text-muted-foreground">Administradores</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-3">
-              <Shield className="h-8 w-8 text-yellow-500" />
-              <div>
-                <p className="text-2xl font-bold">{userStats.manager_count}</p>
-                <p className="text-xs text-muted-foreground">Gerentes</p>
+                <p className="text-2xl font-bold">{userAccess.filter(u => u.hasAccess).length}</p>
+                <p className="text-xs text-muted-foreground">Com Acesso aos Maiores Valores</p>
               </div>
             </div>
           </CardContent>
@@ -277,7 +290,7 @@ export default function GestaoAcesso() {
         <CardHeader>
           <CardTitle>Controle de Acesso aos Maiores Valores</CardTitle>
           <CardDescription>
-            Gerencie quem pode visualizar os dados de maiores valores - única restrição do sistema
+            Apenas Usuários Cayena podem gerenciar estas permissões
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -287,6 +300,7 @@ export default function GestaoAcesso() {
                 <TableRow>
                   <TableHead>Usuário</TableHead>
                   <TableHead>E-mail</TableHead>
+                  <TableHead>Tipo</TableHead>
                   <TableHead>Acesso aos Maiores Valores</TableHead>
                   <TableHead>Ações</TableHead>
                 </TableRow>
@@ -295,6 +309,7 @@ export default function GestaoAcesso() {
                 {users.map((userData) => {
                   const access = userAccess.find(a => a.user_id === userData.user_id);
                   const hasAccess = access?.hasAccess || false;
+                  const isCayenaUser = userData.roles.includes('cayena_user');
                   
                   return (
                     <TableRow key={userData.user_id} className={userData.user_id === user?.id ? "bg-muted/50" : ""}>
@@ -325,6 +340,15 @@ export default function GestaoAcesso() {
                       </TableCell>
                       <TableCell>
                         <Badge 
+                          variant={isCayenaUser ? "default" : "outline"}
+                          className={isCayenaUser ? "bg-blue-100 text-blue-800 border-blue-200" : ""}
+                        >
+                          <Building2 className="w-3 h-3 mr-1" />
+                          {isCayenaUser ? "Usuário Cayena" : "Usuário Comum"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge 
                           variant={hasAccess ? "default" : "outline"}
                           className={hasAccess ? "bg-green-100 text-green-800 border-green-200" : ""}
                         >
@@ -333,26 +357,38 @@ export default function GestaoAcesso() {
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
-                          {canEditPermissions && (
+                          {/* Botão para tornar Usuário Cayena */}
+                          {!isCayenaUser && (
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => toggleUserPermission(userData.user_id, hasAccess)}
-                              className={`h-7 px-2 ${hasAccess ? 'text-red-500 hover:text-red-700 hover:bg-red-50' : 'text-green-500 hover:text-green-700 hover:bg-green-50'}`}
+                              onClick={() => makeUserCayena(userData.user_id)}
+                              className="h-7 px-2 text-blue-500 hover:text-blue-700 hover:bg-blue-50"
                             >
-                              {hasAccess ? (
-                                <>
-                                  <UserX className="h-3 w-3 mr-1" />
-                                  Bloquear
-                                </>
-                              ) : (
-                                <>
-                                  <UserCheck className="h-3 w-3 mr-1" />
-                                  Permitir
-                                </>
-                              )}
+                              <Building2 className="h-3 w-3 mr-1" />
+                              Tornar Cayena
                             </Button>
                           )}
+                          
+                          {/* Botão para gerenciar acesso aos Maiores Valores */}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => toggleUserPermission(userData.user_id, hasAccess)}
+                            className={`h-7 px-2 ${hasAccess ? 'text-red-500 hover:text-red-700 hover:bg-red-50' : 'text-green-500 hover:text-green-700 hover:bg-green-50'}`}
+                          >
+                            {hasAccess ? (
+                              <>
+                                <UserX className="h-3 w-3 mr-1" />
+                                Bloquear Maiores Valores
+                              </>
+                            ) : (
+                              <>
+                                <UserCheck className="h-3 w-3 mr-1" />
+                                Permitir Maiores Valores
+                              </>
+                            )}
+                          </Button>
                         </div>
                       </TableCell>
                     </TableRow>

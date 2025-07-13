@@ -387,6 +387,10 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
       }
+      current_user_is_cayena: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       current_user_is_master: {
         Args: Record<PropertyKey, never>
         Returns: boolean

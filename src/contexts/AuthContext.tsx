@@ -20,8 +20,8 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
   updateProfile: (fullName: string, avatarFile?: File) => Promise<{ error: any }>;
-  hasRole: (role: 'admin' | 'manager' | 'user' | 'master') => Promise<boolean>;
-  getUserRoles: () => Promise<('admin' | 'manager' | 'user' | 'master')[]>;
+  hasRole: (role: 'admin' | 'manager' | 'user' | 'master' | 'cayena_user') => Promise<boolean>;
+  getUserRoles: () => Promise<('admin' | 'manager' | 'user' | 'master' | 'cayena_user')[]>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -205,7 +205,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const hasRole = async (role: 'admin' | 'manager' | 'user' | 'master'): Promise<boolean> => {
+  const hasRole = async (role: 'admin' | 'manager' | 'user' | 'master' | 'cayena_user'): Promise<boolean> => {
     if (!user) return false;
     
     try {
@@ -220,7 +220,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const getUserRoles = async (): Promise<('admin' | 'manager' | 'user' | 'master')[]> => {
+  const getUserRoles = async (): Promise<('admin' | 'manager' | 'user' | 'master' | 'cayena_user')[]> => {
     if (!user) return [];
     
     try {
