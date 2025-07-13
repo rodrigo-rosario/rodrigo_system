@@ -46,24 +46,24 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 flex items-center justify-center p-6">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 flex flex-col items-center justify-center p-6">
+      {/* Logo Cayena - Fora da moldura principal */}
+      <div className="flex justify-center mb-12">
+        <div className="relative group">
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-400 to-green-400 rounded-full blur-lg opacity-20 group-hover:opacity-30 transition-opacity duration-300"></div>
+          <div className="relative bg-white/80 backdrop-blur-sm p-8 rounded-full shadow-2xl border border-white/50">
+            <img 
+              src="/lovable-uploads/fd172af6-f943-482c-83b6-31f71b116df9.png" 
+              alt="Cayena" 
+              className="h-24 w-auto object-contain" 
+            />
+          </div>
+        </div>
+      </div>
+
       <div className="max-w-6xl w-full space-y-12">
         {/* Header Elegante */}
         <div className="text-center space-y-8">
-          {/* Logo Cayena */}
-          <div className="flex justify-center mb-8">
-            <div className="relative group">
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-400 to-green-400 rounded-full blur-lg opacity-20 group-hover:opacity-30 transition-opacity duration-300"></div>
-              <div className="relative bg-white/80 backdrop-blur-sm p-8 rounded-full shadow-2xl border border-white/50">
-                <img 
-                  src="/lovable-uploads/fd172af6-f943-482c-83b6-31f71b116df9.png" 
-                  alt="Cayena" 
-                  className="h-24 w-auto object-contain" 
-                />
-              </div>
-            </div>
-          </div>
-
           <div className="space-y-4">
             <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-green-600 bg-clip-text text-transparent">
               Sistema Cayena
