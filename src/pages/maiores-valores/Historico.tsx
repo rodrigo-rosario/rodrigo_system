@@ -20,7 +20,8 @@ import {
   FileText,
   Eye,
   Edit3,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Zap
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -64,6 +65,7 @@ export default function MaioresValoresHistorico() {
     historico, 
     consolidado, 
     addHistoricoItem, 
+    generateHistoricoFromImports,
     fetchHistorico, 
     fetchConsolidado,
     loading: contextLoading 
@@ -129,6 +131,27 @@ export default function MaioresValoresHistorico() {
       toast({
         title: "Erro",
         description: "Não foi possível salvar o item",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const gerarHistoricoAutomatico = async () => {
+    try {
+      setLoading(true);
+      const quantidadeGerada = await generateHistoricoFromImports();
+      
+      toast({
+        title: "Histórico gerado com sucesso",
+        description: `${quantidadeGerada} registros foram gerados automaticamente a partir das importações`
+      });
+    } catch (error: any) {
+      console.error('Erro ao gerar histórico:', error);
+      toast({
+        title: "Erro",
+        description: error.message || "Não foi possível gerar o histórico automaticamente",
         variant: "destructive"
       });
     } finally {
@@ -261,6 +284,10 @@ export default function MaioresValoresHistorico() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button onClick={gerarHistoricoAutomatico} variant="secondary" disabled={loading}>
+            <Zap className="h-4 w-4 mr-2" />
+            Gerar da Importação
+          </Button>
           <Button onClick={exportarImagem} variant="outline">
             <ImageIcon className="h-4 w-4 mr-2" />
             Exportar Imagem

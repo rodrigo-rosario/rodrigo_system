@@ -72,6 +72,7 @@ interface MaioresValoresContextType {
   
   // CRUD operations
   addHistoricoItem: (item: Omit<MaioresValoresHistorico, 'id' | 'created_at' | 'created_by'>) => Promise<void>;
+  generateHistoricoFromImports: () => Promise<number>;
   addConsolidadoItem: (item: Omit<MaioresValoresConsolidado, 'id' | 'created_at' | 'created_by'>) => Promise<void>;
   updateHistoricoItem: (id: string, item: Partial<MaioresValoresHistorico>) => Promise<void>;
   updateConsolidadoItem: (id: string, item: Partial<MaioresValoresConsolidado>) => Promise<void>;
@@ -171,6 +172,116 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
 
     if (error) throw error;
     await fetchHistorico();
+  };
+
+  const generateHistoricoFromImports = async () => {
+    if (!user) throw new Error('Usuário não autenticado');
+
+    try {
+      // Buscar dados importados que ainda não foram processados
+      const { data: importedData, error: dataError } = await supabase
+        .from('maiores_valores_data')
+        .select('*')
+        .order('vencimento', { ascending: true });
+
+      if (dataError) throw dataError;
+
+      if (!importedData || importedData.length === 0) {
+        throw new Error('Nenhum dado importado encontrado');
+      }
+
+      // Agrupar por cliente e calcular informações
+      const clientesMap = new Map();
+
+      importedData.forEach((item: any) => {
+        const key = `${item.cpf_cnpj}_${item.cliente}`;
+        if (!clientesMap.has(key)) {
+          clientesMap.set(key, {
+            cpf_cnpj: item.cpf_cnpj,
+            cliente: item.cliente,
+            valores: [],
+            vencimentos: []
+          });
+        }
+        
+        const clienteData = clientesMap.get(key);
+        clienteData.valores.push(item.valor);
+        clienteData.vencimentos.push(new Date(item.vencimento));
+      });
+
+      // Gerar histórico para cada cliente
+      const historicoItems = [];
+      const hoje = new Date();
+
+      for (const [key, clienteData] of clientesMap.entries()) {
+        const valorTotal = clienteData.valores.reduce((sum: number, valor: number) => sum + valor, 0);
+        const vencimentoMaisAntigo = new Date(Math.min(...clienteData.vencimentos.map((d: Date) => d.getTime())));
+        
+        // Calcular dias de atraso
+        const diasAtraso = Math.max(0, Math.floor((hoje.getTime() - vencimentoMaisAntigo.getTime()) / (1000 * 60 * 60 * 24)));
+        
+        // Determinar faixa de atraso
+        let faixaAtraso = '';
+        if (diasAtraso <= 7) {
+          faixaAtraso = '1-7';
+        } else if (diasAtraso <= 14) {
+          faixaAtraso = '8-14';
+        } else if (diasAtraso <= 21) {
+          faixaAtraso = '15-21';
+        } else {
+          faixaAtraso = '22-30';
+        }
+
+        // Gerar parecer automático baseado no perfil
+        let parecer = '';
+        if (diasAtraso <= 7) {
+          if (valorTotal >= 50000) {
+            parecer = 'Cliente com histórico positivo, autorizar negociação com desconto máximo de 10%';
+          } else {
+            parecer = 'Cliente em dia, autorizar desconto especial';
+          }
+        } else if (diasAtraso <= 14) {
+          parecer = 'Situação regular, oferecer parcelamento em até 6x';
+        } else if (diasAtraso <= 21) {
+          if (valorTotal >= 25000) {
+            parecer = 'Alto valor, necessária aprovação gerencial para negociação';
+          } else {
+            parecer = 'Atraso moderado, negociar com desconto de até 5%';
+          }
+        } else {
+          parecer = 'Situação crítica, contato urgente necessário';
+        }
+
+        historicoItems.push({
+          data_inclusao: hoje.toISOString().split('T')[0],
+          cliente: clienteData.cliente,
+          cpf_cnpj: clienteData.cpf_cnpj,
+          valor_total: valorTotal,
+          faixa_atraso: faixaAtraso,
+          dias_atraso: diasAtraso,
+          parecer: parecer,
+          observacoes: `Gerado automaticamente a partir dos dados importados. ${clienteData.valores.length} nota(s) fiscal(is).`,
+          created_by: user.id
+        });
+      }
+
+      // Inserir no histórico
+      if (historicoItems.length > 0) {
+        const { error: insertError } = await supabase
+          .from('maiores_valores_historico')
+          .insert(historicoItems);
+
+        if (insertError) throw insertError;
+        
+        await fetchHistorico();
+        return historicoItems.length;
+      }
+
+      return 0;
+    } catch (error) {
+      console.error('Erro ao gerar histórico a partir das importações:', error);
+      throw error;
+    }
   };
 
   const addConsolidadoItem = async (item: Omit<MaioresValoresConsolidado, 'id' | 'created_at' | 'created_by'>) => {
@@ -309,6 +420,7 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
     fetchHistorico,
     fetchConsolidado,
     addHistoricoItem,
+    generateHistoricoFromImports,
     addConsolidadoItem,
     updateHistoricoItem,
     updateConsolidadoItem,
