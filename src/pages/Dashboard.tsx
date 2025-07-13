@@ -198,10 +198,52 @@ export default function Dashboard() {
 
   // Dados para gráfico pizza - distribuição de status
   const pieData = [
-    { name: 'Entregues', value: manualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0), color: '#10b981' },
-    { name: 'Lidas', value: manualIndicators.reduce((sum, item) => sum + item.messages_read, 0), color: '#8b5cf6' },
-    { name: 'Falhas', value: manualIndicators.reduce((sum, item) => sum + item.messages_error, 0), color: '#ef4444' }
+    { name: 'Mensagens Enviadas', value: manualIndicators.reduce((sum, item) => sum + item.messages_sent, 0), color: '#10344e' },
+    { name: 'Mensagens Entregues', value: manualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0), color: '#4d7c9e' },
+    { name: 'Mensagens Lidas', value: manualIndicators.reduce((sum, item) => sum + item.messages_read, 0), color: '#2d8bba' },
+    { name: 'Mensagens com Falha', value: manualIndicators.reduce((sum, item) => sum + item.messages_error, 0), color: '#506e9a' }
   ];
+
+  // Dados para gráfico de barras - análise de aging por faixas
+  const agingData = [
+    { range: '1-7', count: 0, value: 0 },
+    { range: '8-30', count: 0, value: 0 },
+    { range: '31-60', count: 0, value: 0 },
+    { range: '61-120', count: 0, value: 0 },
+    { range: '121-999', count: 0, value: 0 }
+  ];
+
+  // Calcular dados de aging baseado nos dados importados
+  filteredMessages.forEach(msg => {
+    const atraso = msg.atraso || 0;
+    const valor = msg.valorAtualizado || 0;
+    
+    if (atraso >= 1 && atraso <= 7) {
+      agingData[0].count++;
+      agingData[0].value += valor;
+    } else if (atraso >= 8 && atraso <= 30) {
+      agingData[1].count++;
+      agingData[1].value += valor;
+    } else if (atraso >= 31 && atraso <= 60) {
+      agingData[2].count++;
+      agingData[2].value += valor;
+    } else if (atraso >= 61 && atraso <= 120) {
+      agingData[3].count++;
+      agingData[3].value += valor;
+    } else if (atraso >= 121 && atraso <= 999) {
+      agingData[4].count++;
+      agingData[4].value += valor;
+    }
+  });
+
+  // Dados para gráfico de linhas - performance ao longo do tempo
+  const lineChartData = manualIndicators.map(item => ({
+    date: new Date(item.date).toLocaleDateString('pt-BR'),
+    'Mensagens Enviadas': item.messages_sent,
+    'Mensagens Entregues': item.messages_delivered,
+    'Mensagens Lidas': item.messages_read,
+    'Respostas': totalButtonClicks // Usando total de cliques como proxy para respostas
+  }));
 
   // Dados para o funil
   const funnelData = [
@@ -330,16 +372,16 @@ export default function Dashboard() {
       </Card>
 
       {/* Gráficos */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
         {/* Gráfico de Pizza */}
         <Card className="bg-gradient-card border-0 shadow-custom-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <BarChart3 className="h-5 w-5" />
-              Distribuição de Status
+              📊 Gráfico de Pizza
             </CardTitle>
             <CardDescription>
-              Status das mensagens
+              Categorias de mensagens
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -364,34 +406,94 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* Gráfico de Barras - Análise de Disparo por Dia */}
+        {/* Gráfico de Barras - Análise de Aging */}
         <Card className="bg-gradient-card border-0 shadow-custom-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <BarChart3 className="h-5 w-5" />
-              Análise de Disparo por Dia
+              📊 Análise de Faixa de Atraso (Aging)
             </CardTitle>
             <CardDescription>
-              Evolução dos disparos ao longo do tempo
+              Quantidade x Valor por faixa
             </CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={dispatchByDay}>
+              <BarChart data={agingData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="range" />
+                <YAxis yAxisId="left" orientation="left" />
+                <YAxis yAxisId="right" orientation="right" />
+                <Tooltip 
+                  formatter={(value, name) => [
+                    name === 'count' ? value : `R$ ${Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+                    name === 'count' ? 'Quantidade' : 'Valor'
+                  ]}
+                />
+                <Legend />
+                <Bar yAxisId="left" dataKey="count" fill="#10344e" name="Quantidade" />
+                <Bar yAxisId="right" dataKey="value" fill="#4d7c9e" name="Valor" />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        {/* Gráfico de Linhas - Performance */}
+        <Card className="bg-gradient-card border-0 shadow-custom-sm xl:col-span-1">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <BarChart3 className="h-5 w-5" />
+              📈 Gráfico de Desempenho
+            </CardTitle>
+            <CardDescription>
+              Performance ao longo do tempo
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart data={lineChartData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="date" />
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="enviadas" fill="#3b82f6" name="Enviadas" />
-                <Bar dataKey="entregues" fill="#10b981" name="Entregues" />
-                <Bar dataKey="lidas" fill="#8b5cf6" name="Lidas" />
-                <Bar dataKey="falhas" fill="#ef4444" name="Falhas" />
-              </BarChart>
+                <Line type="monotone" dataKey="Mensagens Enviadas" stroke="#10344e" strokeWidth={2} />
+                <Line type="monotone" dataKey="Mensagens Entregues" stroke="#4d7c9e" strokeWidth={2} />
+                <Line type="monotone" dataKey="Mensagens Lidas" stroke="#2d8bba" strokeWidth={2} />
+                <Line type="monotone" dataKey="Respostas" stroke="#506e9a" strokeWidth={2} />
+              </LineChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
       </div>
+
+      {/* Gráfico de Barras - Análise de Disparo por Dia */}
+      <Card className="bg-gradient-card border-0 shadow-custom-sm">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BarChart3 className="h-5 w-5" />
+            Análise de Disparo por Dia
+          </CardTitle>
+          <CardDescription>
+            Evolução dos disparos ao longo do tempo
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={dispatchByDay}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="date" />
+              <YAxis />
+              <Tooltip />
+              <Legend />
+              <Bar dataKey="enviadas" fill="#10344e" name="Enviadas" />
+              <Bar dataKey="entregues" fill="#4d7c9e" name="Entregues" />
+              <Bar dataKey="lidas" fill="#2d8bba" name="Lidas" />
+              <Bar dataKey="falhas" fill="#506e9a" name="Falhas" />
+            </BarChart>
+          </ResponsiveContainer>
+        </CardContent>
+      </Card>
 
       {/* Top 10 Maiores Clientes */}
       <Card className="bg-gradient-card border-0 shadow-custom-sm">
