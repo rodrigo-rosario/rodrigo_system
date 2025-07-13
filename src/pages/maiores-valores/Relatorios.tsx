@@ -48,6 +48,8 @@ export default function MaioresValoresRelatorios() {
   const [editingStatus, setEditingStatus] = useState<string | null>(null);
   const [tempParecer, setTempParecer] = useState<string>("");
   const [tempStatus, setTempStatus] = useState<string>("");
+  const [editingWhatsAppMessage, setEditingWhatsAppMessage] = useState<boolean>(false);
+  const [customWhatsAppMessage, setCustomWhatsAppMessage] = useState<string>("");
   const [showNewStatusInput, setShowNewStatusInput] = useState<string | null>(null);
   const [newStatusName, setNewStatusName] = useState<string>("");
   const [statusConfigs, setStatusConfigs] = useState<StatusConfig[]>([
@@ -579,10 +581,43 @@ export default function MaioresValoresRelatorios() {
                   <DialogHeader>
                     <DialogTitle>Compartilhar no WhatsApp</DialogTitle>
                   </DialogHeader>
-                  <div className="space-y-4">
-                    <Textarea 
-                      readOnly
-                      value={`📈 Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
+                   <div className="space-y-4">
+                    {!editingWhatsAppMessage ? (
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <label className="text-sm font-medium">Mensagem do WhatsApp</label>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => {
+                              setEditingWhatsAppMessage(true);
+                              setCustomWhatsAppMessage(`📈 Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
+Total geral: ${dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+Distribuição por faixa de atraso:
+
+1 a 7 dias: ${dados.reduce((acc, curr) => acc + curr.faixa1a7, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+8 a 14 dias: ${dados.reduce((acc, curr) => acc + curr.faixa8a14, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+15 a 21 dias: ${dados.reduce((acc, curr) => acc + curr.faixa15a21, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+22 a 30 dias: ${dados.reduce((acc, curr) => acc + curr.faixa22a30, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+📤 Foram enviadas mensagens para todos os clientes com saldo acima de R$ 30 mil, e foi solicitado suporte comercial para os clientes com saldo acima de R$ 10 mil.
+
+⚠️ Casos com suspeita de fraude foram excluídos da análise.`);
+                            }}
+                          >
+                            <Edit2 className="w-4 h-4 mr-2" />
+                            Editar
+                          </Button>
+                        </div>
+                        <Textarea 
+                          readOnly
+                          value={`📈 Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
 Total geral: ${dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
 
 Distribuição por faixa de atraso:
@@ -600,11 +635,53 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
 📤 Foram enviadas mensagens para todos os clientes com saldo acima de R$ 30 mil, e foi solicitado suporte comercial para os clientes com saldo acima de R$ 10 mil.
 
 ⚠️ Casos com suspeita de fraude foram excluídos da análise.`}
-                      className="min-h-[200px]"
-                    />
+                          className="min-h-[200px]"
+                        />
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <label className="text-sm font-medium">Editar Mensagem do WhatsApp</label>
+                          <div className="flex gap-2">
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => {
+                                setEditingWhatsAppMessage(false);
+                                setCustomWhatsAppMessage("");
+                              }}
+                            >
+                              <X className="w-4 h-4 mr-2" />
+                              Cancelar
+                            </Button>
+                            <Button 
+                              size="sm"
+                              onClick={() => {
+                                setEditingWhatsAppMessage(false);
+                                toast({
+                                  title: "Mensagem salva",
+                                  description: "A mensagem personalizada foi salva com sucesso!"
+                                });
+                              }}
+                            >
+                              <Save className="w-4 h-4 mr-2" />
+                              Salvar
+                            </Button>
+                          </div>
+                        </div>
+                        <Textarea 
+                          value={customWhatsAppMessage}
+                          onChange={(e) => setCustomWhatsAppMessage(e.target.value)}
+                          className="min-h-[200px]"
+                          placeholder="Digite sua mensagem personalizada..."
+                        />
+                      </div>
+                    )}
                     <Button 
                       onClick={() => {
-                        const texto = `📈 Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
+                        const texto = editingWhatsAppMessage && customWhatsAppMessage 
+                          ? customWhatsAppMessage 
+                          : `📈 Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
 Total geral: ${dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
 
 Distribuição por faixa de atraso:
