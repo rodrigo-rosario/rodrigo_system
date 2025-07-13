@@ -514,7 +514,7 @@ export default function ActionPlanning() {
                     <div
                       key={index}
                       className={`
-                        ${viewMode === 'year' ? 'min-h-[140px]' : 'min-h-[120px]'} 
+                        ${viewMode === 'year' ? 'min-h-[180px]' : 'min-h-[160px]'}
                         p-4 rounded-xl cursor-pointer transition-all duration-300 
                         border-0 shadow-sm hover:shadow-md group relative overflow-hidden
                         ${dayInfo.isCurrentMonth 
