@@ -90,7 +90,6 @@ export default function Home() {
               </p>
               <Button 
                 onClick={handleMaioresValores} 
-                variant="success" 
                 className="w-full" 
                 size="lg"
                 disabled={!canAccessMaioresValores}
