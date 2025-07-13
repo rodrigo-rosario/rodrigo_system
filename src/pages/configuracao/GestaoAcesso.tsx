@@ -183,6 +183,8 @@ export default function GestaoAcesso() {
     if (!isCayenaUser) return;
 
     try {
+      console.log('Adicionando role cayena_user ao usuário:', userId);
+      
       const { error } = await supabase
         .from('user_roles')
         .insert({
@@ -192,15 +194,29 @@ export default function GestaoAcesso() {
         });
 
       if (error && error.code !== '23505') { // Ignorar erro de duplicata
+        console.error('Erro ao inserir role:', error);
         throw error;
       }
+
+      console.log('Role adicionada com sucesso, recarregando dados...');
 
       toast({
         title: "Tipo alterado",
         description: "Usuário agora é um Usuário Cayena"
       });
 
-      fetchData(); // Recarregar dados
+      // Primeiro atualizar o estado local imediatamente
+      setUsers(prevUsers => 
+        prevUsers.map(user => 
+          user.user_id === userId 
+            ? { ...user, roles: [...user.roles.filter(role => role !== 'cayena_user'), 'cayena_user'] }
+            : user
+        )
+      );
+
+      // Depois recarregar todos os dados para garantir consistência
+      await fetchData();
+      
     } catch (error) {
       console.error('Erro ao alterar tipo de usuário:', error);
       toast({
@@ -215,20 +231,38 @@ export default function GestaoAcesso() {
     if (!isCayenaUser) return;
 
     try {
+      console.log('Removendo role cayena_user do usuário:', userId);
+      
       const { error } = await supabase
         .from('user_roles')
         .delete()
         .eq('user_id', userId)
         .eq('role', 'cayena_user');
 
-      if (error) throw error;
+      if (error) {
+        console.error('Erro ao deletar role:', error);
+        throw error;
+      }
+
+      console.log('Role removida com sucesso, recarregando dados...');
 
       toast({
         title: "Tipo alterado",
         description: "Usuário agora é um Usuário Externo"
       });
 
-      fetchData(); // Recarregar dados
+      // Primeiro atualizar o estado local imediatamente
+      setUsers(prevUsers => 
+        prevUsers.map(user => 
+          user.user_id === userId 
+            ? { ...user, roles: user.roles.filter(role => role !== 'cayena_user') }
+            : user
+        )
+      );
+
+      // Depois recarregar todos os dados para garantir consistência
+      await fetchData();
+      
     } catch (error) {
       console.error('Erro ao alterar tipo de usuário:', error);
       toast({
