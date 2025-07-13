@@ -1,6 +1,10 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { BarChart3, Database, FileText, Home, Phone, Settings, Upload, Search, Send, Target, Calendar, MessageSquare, ClipboardList } from "lucide-react";
+import { BarChart3, Database, FileText, Home, Phone, Settings, Upload, Search, Send, Target, Calendar, MessageSquare, ClipboardList, Clock } from "lucide-react";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useUpdateDateTime } from "@/contexts/UpdateDateTimeContext";
+import { useState } from "react";
 const menuGroups = [{
   label: "Início",
   items: [{
@@ -71,6 +75,8 @@ export function AppSidebar() {
   } = useSidebar();
   const location = useLocation();
   const collapsed = state === "collapsed";
+  const { setLastUpdateDateTime } = useUpdateDateTime();
+  const [dialogOpen, setDialogOpen] = useState(false);
   const isActive = (path: string) => {
     if (path === "/") {
       return location.pathname === "/";
@@ -141,7 +147,36 @@ export function AppSidebar() {
           </SidebarGroup>)}
         
         {/* Modern Footer */}
-        {!collapsed && <div className="mt-auto p-6 border-t border-border/20">
+        {!collapsed && <div className="mt-auto p-6 border-t border-border/20 space-y-3">
+            {/* Botão de Atualização de Data/Hora */}
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="w-full justify-start" size="sm">
+                  <Clock className="w-4 h-4 mr-2" />
+                  Atualizar Data/Hora
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Atualizar Data e Hora do Sistema</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    Esta data e hora será exibida no módulo Maiores Valores para indicar quando os dados foram atualizados.
+                  </p>
+                  <Button 
+                    onClick={() => {
+                      setLastUpdateDateTime(new Date());
+                      setDialogOpen(false);
+                    }}
+                    className="w-full"
+                  >
+                    Definir para Agora
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+
             <div className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-muted/50 to-muted/30 backdrop-blur-sm">
               <div className="w-8 h-8 bg-gradient-primary rounded-xl flex items-center justify-center">
                 <Settings className="w-4 h-4 text-white" />

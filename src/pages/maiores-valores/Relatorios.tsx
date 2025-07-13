@@ -288,7 +288,7 @@ export default function MaioresValoresRelatorios() {
   };
 
   const exportToPDF = () => {
-    const doc = new jsPDF();
+    const doc = new jsPDF('landscape');
     
     // Título
     doc.setFontSize(18);
@@ -296,27 +296,49 @@ export default function MaioresValoresRelatorios() {
     doc.setFontSize(12);
     doc.text(`Gerado em: ${new Date().toLocaleDateString('pt-BR')}`, 14, 30);
 
-    // Tabela principal
+    // Tabela principal - formatada como planilha Excel
     const tableData = dados.map(item => [
-      item.status,
-      item.cliente,
-      item.faixa1a7 > 0 ? item.faixa1a7.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-',
-      item.faixa8a14 > 0 ? item.faixa8a14.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-',
-      item.faixa15a21 > 0 ? item.faixa15a21.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-',
-      item.faixa22a30 > 0 ? item.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-',
-      item.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
+      item.status || '',
+      item.cliente || '',
+      item.cpf_cnpj || '',
+      item.faixa1a7 > 0 ? `R$ ${item.faixa1a7.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : 'R$ 0,00',
+      item.faixa8a14 > 0 ? `R$ ${item.faixa8a14.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : 'R$ 0,00',
+      item.faixa15a21 > 0 ? `R$ ${item.faixa15a21.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : 'R$ 0,00',
+      item.faixa22a30 > 0 ? `R$ ${item.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : 'R$ 0,00',
+      `R$ ${item.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
       `${item.percentual}%`,
-      item.parecerCayena
+      item.parecerCayena || ''
     ]);
 
     autoTable(doc, {
       startY: 40,
-      head: [['Status', 'Cliente', '1 a 7', '8 a 14', '15 a 21', '22 a 30', 'Total Geral', '%TT', 'Parecer Cayena']],
+      head: [['Status', 'Cliente', 'CPF/CNPJ', '1 a 7 dias', '8 a 14 dias', '15 a 21 dias', '22 a 30 dias', 'Total Geral', '%TT', 'Parecer Cayena']],
       body: tableData,
-      styles: { fontSize: 8, cellPadding: 2 },
+      styles: { 
+        fontSize: 7, 
+        cellPadding: 3,
+        halign: 'center',
+        valign: 'middle'
+      },
       columnStyles: {
-        1: { cellWidth: 40 },
-        8: { cellWidth: 30 }
+        0: { cellWidth: 25, halign: 'center' },
+        1: { cellWidth: 35, halign: 'left' },
+        2: { cellWidth: 25, halign: 'center' },
+        3: { cellWidth: 25, halign: 'right' },
+        4: { cellWidth: 25, halign: 'right' },
+        5: { cellWidth: 25, halign: 'right' },
+        6: { cellWidth: 25, halign: 'right' },
+        7: { cellWidth: 30, halign: 'right' },
+        8: { cellWidth: 15, halign: 'center' },
+        9: { cellWidth: 40, halign: 'left' }
+      },
+      headStyles: {
+        fillColor: [41, 128, 185],
+        textColor: 255,
+        fontStyle: 'bold'
+      },
+      alternateRowStyles: {
+        fillColor: [245, 245, 245]
       }
     });
 
@@ -358,17 +380,21 @@ export default function MaioresValoresRelatorios() {
       try {
         const canvas = await html2canvas(tableRef.current, {
           backgroundColor: 'white',
-          scale: 2
+          scale: 3,
+          useCORS: true,
+          allowTaint: true,
+          width: tableRef.current.scrollWidth,
+          height: tableRef.current.scrollHeight
         });
         
         const link = document.createElement('a');
         link.download = `relatorio-maiores-valores-${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.png`;
-        link.href = canvas.toDataURL();
+        link.href = canvas.toDataURL('image/png', 1.0);
         link.click();
         
         toast({
           title: "PNG exportado",
-          description: "Imagem exportada com sucesso!"
+          description: "Imagem exportada com sucesso como planilha organizada!"
         });
       } catch (error) {
         toast({

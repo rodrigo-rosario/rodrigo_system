@@ -23,7 +23,8 @@ import {
   Image as ImageIcon,
   Building2,
   Receipt,
-  FileCheck
+  FileCheck,
+  Trash2
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -68,11 +69,13 @@ export default function FichaCliente() {
   const [filtroDataInicio, setFiltroDataInicio] = useState<Date | undefined>();
   const [filtroDataFim, setFiltroDataFim] = useState<Date | undefined>();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [novoRelatorio, setNovoRelatorio] = useState({
     data_inclusao: new Date(),
     parecer: "",
     observacoes: ""
   });
+  const [relatorioEditando, setRelatorioEditando] = useState<any>(null);
   
   const { toast } = useToast();
   const { user } = useAuth();
@@ -291,6 +294,89 @@ export default function FichaCliente() {
     }
   };
 
+  // Função para editar relatório
+  const editarRelatorio = (relatorio: any) => {
+    setRelatorioEditando(relatorio);
+    setEditDialogOpen(true);
+  };
+
+  // Função para salvar edição do relatório
+  const salvarEdicaoRelatorio = async () => {
+    if (!relatorioEditando || !clienteSelecionado) return;
+
+    try {
+      setLoading(true);
+      
+      const { error } = await supabase
+        .from('maiores_valores_historico')
+        .update({
+          parecer: relatorioEditando.parecer,
+          observacoes: relatorioEditando.observacoes,
+          data_inclusao: relatorioEditando.data_inclusao
+        })
+        .eq('id', relatorioEditando.id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Sucesso",
+        description: "Relatório atualizado com sucesso"
+      });
+
+      setEditDialogOpen(false);
+      setRelatorioEditando(null);
+      carregarFichasClientes();
+      
+    } catch (error) {
+      console.error('Erro ao atualizar:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível atualizar o relatório",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Função para deletar relatório
+  const deletarRelatorio = async (relatorioId: string) => {
+    if (!confirm("Tem certeza que deseja deletar este relatório?")) return;
+
+    try {
+      setLoading(true);
+      
+      const { error } = await supabase
+        .from('maiores_valores_historico')
+        .delete()
+        .eq('id', relatorioId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Sucesso",
+        description: "Relatório deletado com sucesso"
+      });
+
+      carregarFichasClientes();
+      
+    } catch (error) {
+      console.error('Erro ao deletar:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível deletar o relatório",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Função para visualizar relatório
+  const visualizarRelatorio = (relatorio: any) => {
+    alert(`Data: ${format(new Date(relatorio.data_inclusao), "dd/MM/yyyy", { locale: ptBR })}\n\nParecer: ${relatorio.parecer}\n\nObservações: ${relatorio.observacoes}`);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-muted/20 p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
@@ -487,6 +573,64 @@ export default function FichaCliente() {
                         </div>
                       </DialogContent>
                     </Dialog>
+
+                    {/* Dialog para editar relatório */}
+                    <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Editar Relatório</DialogTitle>
+                        </DialogHeader>
+                        {relatorioEditando && (
+                          <div className="grid gap-4 py-4">
+                            <div>
+                              <Label>Data</Label>
+                              <Popover>
+                                <PopoverTrigger asChild>
+                                  <Button variant="outline" className="w-full justify-start">
+                                    <CalendarIcon className="h-4 w-4 mr-2" />
+                                    {format(new Date(relatorioEditando.data_inclusao), "dd/MM/yyyy", { locale: ptBR })}
+                                  </Button>
+                                </PopoverTrigger>
+                                <PopoverContent>
+                                  <Calendar
+                                    mode="single"
+                                    selected={new Date(relatorioEditando.data_inclusao)}
+                                    onSelect={(date) => date && setRelatorioEditando({...relatorioEditando, data_inclusao: format(date, 'yyyy-MM-dd')})}
+                                    className="pointer-events-auto"
+                                  />
+                                </PopoverContent>
+                              </Popover>
+                            </div>
+                            <div>
+                              <Label>Parecer</Label>
+                              <Textarea
+                                value={relatorioEditando.parecer}
+                                onChange={(e) => setRelatorioEditando({...relatorioEditando, parecer: e.target.value})}
+                                placeholder="Descrição do parecer..."
+                                rows={3}
+                              />
+                            </div>
+                            <div>
+                              <Label>Observações</Label>
+                              <Textarea
+                                value={relatorioEditando.observacoes}
+                                onChange={(e) => setRelatorioEditando({...relatorioEditando, observacoes: e.target.value})}
+                                placeholder="Observações adicionais..."
+                                rows={3}
+                              />
+                            </div>
+                            <div className="flex justify-end gap-2">
+                              <Button variant="outline" onClick={() => setEditDialogOpen(false)}>
+                                Cancelar
+                              </Button>
+                              <Button onClick={salvarEdicaoRelatorio} disabled={loading}>
+                                Salvar Alterações
+                              </Button>
+                            </div>
+                          </div>
+                        )}
+                      </DialogContent>
+                    </Dialog>
                   </div>
                 )}
               </div>
@@ -545,19 +689,30 @@ export default function FichaCliente() {
                       <p className="text-sm text-muted-foreground text-center py-4">Nenhum relatório encontrado</p>
                     ) : (
                       <div className="space-y-3 max-h-64 overflow-y-auto">
-                        {clienteSelecionado.relatorios.map((relatorio) => (
-                          <div key={relatorio.id} className="p-3 border rounded-lg">
-                            <div className="flex justify-between items-start mb-2">
-                              <span className="text-sm font-medium">
-                                {format(new Date(relatorio.data_inclusao), "dd/MM/yyyy", { locale: ptBR })}
-                              </span>
-                            </div>
-                            <p className="text-sm text-muted-foreground mb-1">{relatorio.parecer}</p>
-                            {relatorio.observacoes && (
-                              <p className="text-xs text-muted-foreground">{relatorio.observacoes}</p>
-                            )}
-                          </div>
-                        ))}
+                         {clienteSelecionado.relatorios.map((relatorio) => (
+                           <div key={relatorio.id} className="p-3 border rounded-lg">
+                             <div className="flex justify-between items-start mb-2">
+                               <span className="text-sm font-medium">
+                                 {format(new Date(relatorio.data_inclusao), "dd/MM/yyyy", { locale: ptBR })}
+                               </span>
+                               <div className="flex gap-1">
+                                 <Button size="sm" variant="ghost" onClick={() => visualizarRelatorio(relatorio)}>
+                                   <Eye className="h-3 w-3" />
+                                 </Button>
+                                 <Button size="sm" variant="ghost" onClick={() => editarRelatorio(relatorio)}>
+                                   <Edit3 className="h-3 w-3" />
+                                 </Button>
+                                 <Button size="sm" variant="ghost" onClick={() => deletarRelatorio(relatorio.id)}>
+                                   <Trash2 className="h-3 w-3" />
+                                 </Button>
+                               </div>
+                             </div>
+                             <p className="text-sm text-muted-foreground mb-1">{relatorio.parecer}</p>
+                             {relatorio.observacoes && (
+                               <p className="text-xs text-muted-foreground">{relatorio.observacoes}</p>
+                             )}
+                           </div>
+                         ))}
                       </div>
                     )}
                   </div>

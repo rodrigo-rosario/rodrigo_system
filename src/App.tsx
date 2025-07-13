@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { DataProvider } from "./contexts/DataContext";
 import { AuthProvider } from "./contexts/AuthContext";
 import { MaioresValoresProvider } from "./contexts/MaioresValoresContext";
+import { UpdateDateTimeProvider } from "./contexts/UpdateDateTimeContext";
 import { Layout } from "./components/Layout";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Home from "./pages/Home";
@@ -46,9 +47,10 @@ const App = () => (
         <AuthProvider>
           <DataProvider>
             <MaioresValoresProvider>
-              <Toaster />
-              <Sonner />
-              <BrowserRouter>
+              <UpdateDateTimeProvider>
+                <Toaster />
+                <Sonner />
+                <BrowserRouter>
               <Layout>
                 <Routes>
                   <Route path="/auth" element={<Auth />} />
@@ -87,6 +89,7 @@ const App = () => (
                 </Routes>
               </Layout>
               </BrowserRouter>
+              </UpdateDateTimeProvider>
             </MaioresValoresProvider>
           </DataProvider>
         </AuthProvider>

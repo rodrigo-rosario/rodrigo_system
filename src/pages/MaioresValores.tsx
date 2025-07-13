@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMaioresValores } from "@/contexts/MaioresValoresContext";
+import UpdateDateTime from "@/components/UpdateDateTime";
 import { 
   FileUp, 
   FileText, 
@@ -207,7 +208,7 @@ export default function MaioresValores() {
         
         <main className="flex-1 p-6">
           <NavigationButtons customBack={() => navigate('/')} />
-          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <SidebarTrigger className="p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm" />
@@ -222,8 +223,8 @@ export default function MaioresValores() {
               </div>
             </div>
             
-            {/* Botão de Atualização */}
-            {isMainPage && <UpdateButton />}
+            {/* Data/Hora de Atualização */}
+            <UpdateDateTime />
           </div>
 
           {/* Conteúdo principal - Dashboard direto na página inicial */}
@@ -236,45 +237,6 @@ export default function MaioresValores() {
   );
 }
 
-// Componente de botão de atualização
-function UpdateButton() {
-  const { fetchData, fetchHistorico, fetchConsolidado, loading } = useMaioresValores();
-  const { toast } = useToast();
-
-  const handleUpdate = async () => {
-    try {
-      // Executar todas as atualizações em paralelo
-      await Promise.all([
-        fetchData(),
-        fetchHistorico(), 
-        fetchConsolidado()
-      ]);
-      
-      toast({
-        title: "Dados atualizados",
-        description: "Todos os dados do módulo foram atualizados com sucesso",
-      });
-    } catch (error) {
-      toast({
-        title: "Erro na atualização",
-        description: "Não foi possível atualizar os dados. Tente novamente.",
-        variant: "destructive"
-      });
-    }
-  };
-
-  return (
-    <Button
-      onClick={handleUpdate}
-      disabled={loading}
-      variant="outline"
-      className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border-white/20 text-foreground backdrop-blur-sm"
-    >
-      <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-      {loading ? 'Atualizando...' : 'Atualizar Dados'}
-    </Button>
-  );
-}
 
 // Componente do Dashboard usando dados reais do contexto
 function MaioresValoresDashboardContent() {

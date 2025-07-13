@@ -95,7 +95,7 @@ export default function MaioresValoresDashboard() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/20 p-4 sm:p-6">
+    <div className="min-h-screen bg-white p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
       {/* Header com botão voltar */}
       <div className="flex flex-col lg:flex-row items-start lg:items-center gap-4">
