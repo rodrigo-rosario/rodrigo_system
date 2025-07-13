@@ -403,28 +403,76 @@ export default function Dashboard() {
         <Card className="bg-gradient-card border-0 shadow-custom-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5" />
+              <Clock className="h-5 w-5" />
               Análise de Faixa de Atraso
             </CardTitle>
             <CardDescription>
-              Quantidade e valor por faixa de dias
+              Distribuição por quantidade e valor de acordo com dias de atraso
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={350}>
-              <BarChart data={agingData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="range" />
-                <YAxis yAxisId="left" orientation="left" />
-                <YAxis yAxisId="right" orientation="right" />
-                <Tooltip formatter={(value, name) => [name === 'count' ? value : `R$ ${Number(value).toLocaleString('pt-BR', {
-                minimumFractionDigits: 2
-              })}`, name === 'count' ? 'Quantidade' : 'Valor']} />
-                <Legend />
-                <Bar yAxisId="left" dataKey="count" fill="#10344e" name="Quantidade" />
-                <Bar yAxisId="right" dataKey="value" fill="#4d7c9e" name="Valor" />
-              </BarChart>
-            </ResponsiveContainer>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Gráfico de Quantidade */}
+              <div>
+                <h4 className="text-sm font-medium mb-4 text-center">Quantidade por Faixa</h4>
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={agingData} layout="horizontal">
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis type="number" />
+                    <YAxis type="category" dataKey="range" width={60} />
+                    <Tooltip formatter={(value) => [value.toLocaleString(), 'Quantidade']} />
+                    <Bar dataKey="count" fill="#10344e" radius={[0, 4, 4, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Gráfico de Valor */}
+              <div>
+                <h4 className="text-sm font-medium mb-4 text-center">Valor por Faixa</h4>
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={agingData} layout="horizontal">
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis type="number" />
+                    <YAxis type="category" dataKey="range" width={60} />
+                    <Tooltip formatter={(value) => [`R$ ${Number(value).toLocaleString('pt-BR', {
+                      minimumFractionDigits: 2
+                    })}`, 'Valor']} />
+                    <Bar dataKey="value" fill="#4d7c9e" radius={[0, 4, 4, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Resumo em Tabela */}
+            <div className="mt-6">
+              <h4 className="text-sm font-medium mb-3">Resumo por Faixa</h4>
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Faixa (dias)</TableHead>
+                      <TableHead className="text-right">Quantidade</TableHead>
+                      <TableHead className="text-right">Valor Total</TableHead>
+                      <TableHead className="text-right">Valor Médio</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {agingData.map((item, index) => (
+                      <TableRow key={index}>
+                        <TableCell className="font-medium">{item.range}</TableCell>
+                        <TableCell className="text-right">{item.count.toLocaleString()}</TableCell>
+                        <TableCell className="text-right">
+                          R$ {item.value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          R$ {item.count > 0 ? (item.value / item.count).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '0,00'}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>
