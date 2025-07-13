@@ -500,9 +500,9 @@ export default function ActionPlanning() {
 
               {/* Grade do calendário */}
               <div className={`grid ${
-                viewMode === 'day' ? 'grid-cols-1 gap-6' : 
-                viewMode === 'year' ? 'grid-cols-3 gap-6' : 
-                'grid-cols-7 gap-4'
+                viewMode === 'day' ? 'grid-cols-1 gap-8' : 
+                viewMode === 'year' ? 'grid-cols-2 xl:grid-cols-3 gap-8' : 
+                'grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 gap-6'
               }`}>
                 {viewData.map((dayInfo, index) => {
                   const dateKey = formatDateKey(dayInfo.date);
@@ -514,8 +514,8 @@ export default function ActionPlanning() {
                     <div
                       key={index}
                       className={`
-                        ${viewMode === 'year' ? 'min-h-[180px]' : 'min-h-[160px]'}
-                        p-4 rounded-xl cursor-pointer transition-all duration-300 
+                        ${viewMode === 'year' ? 'min-h-[220px] min-w-[200px]' : 'min-h-[200px] min-w-[180px]'}
+                        p-6 rounded-xl cursor-pointer transition-all duration-300 
                         border-0 shadow-sm hover:shadow-md group relative overflow-hidden
                         ${dayInfo.isCurrentMonth 
                           ? 'bg-gradient-to-br from-white to-gray-50/50 hover:from-primary/5 hover:to-primary/10 dark:from-gray-900 dark:to-gray-800/50 dark:hover:from-primary/10 dark:hover:to-primary/5' 
