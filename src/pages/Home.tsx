@@ -49,15 +49,12 @@ export default function Home() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 flex flex-col items-center justify-center p-6">
       {/* Logo Cayena - Fora da moldura principal */}
       <div className="flex justify-center mb-12">
-        <div className="relative group">
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-400 to-green-400 rounded-full blur-lg opacity-20 group-hover:opacity-30 transition-opacity duration-300"></div>
-          <div className="relative bg-white/80 backdrop-blur-sm p-8 rounded-full shadow-2xl border border-white/50">
-            <img 
-              src="/lovable-uploads/fd172af6-f943-482c-83b6-31f71b116df9.png" 
-              alt="Cayena" 
-              className="h-24 w-auto object-contain" 
-            />
-          </div>
+        <div className="p-8">
+          <img 
+            src="/lovable-uploads/fd172af6-f943-482c-83b6-31f71b116df9.png" 
+            alt="Cayena" 
+            className="h-24 w-auto object-contain" 
+          />
         </div>
       </div>
 
