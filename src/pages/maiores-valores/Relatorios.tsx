@@ -378,15 +378,29 @@ export default function MaioresValoresRelatorios() {
   const exportToPNG = async () => {
     if (tableRef.current) {
       try {
+        // Ocultar botões de ação antes da captura
+        const actionButtons = tableRef.current.querySelectorAll('[data-export-hide]');
+        actionButtons.forEach(button => {
+          (button as HTMLElement).style.display = 'none';
+        });
+
         const canvas = await html2canvas(tableRef.current, {
           backgroundColor: 'white',
-          scale: 3,
+          scale: 4, // Aumentado para melhor qualidade
           useCORS: true,
           allowTaint: true,
           width: tableRef.current.scrollWidth,
-          height: tableRef.current.scrollHeight
+          height: tableRef.current.scrollHeight,
+          logging: false,
+          imageTimeout: 0,
+          removeContainer: true
         });
         
+        // Restaurar botões após captura
+        actionButtons.forEach(button => {
+          (button as HTMLElement).style.display = '';
+        });
+
         const link = document.createElement('a');
         link.download = `relatorio-maiores-valores-${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.png`;
         link.href = canvas.toDataURL('image/png', 1.0);
@@ -394,9 +408,15 @@ export default function MaioresValoresRelatorios() {
         
         toast({
           title: "PNG exportado",
-          description: "Imagem exportada com sucesso como planilha organizada!"
+          description: "Imagem de alta qualidade exportada com sucesso!"
         });
       } catch (error) {
+        // Restaurar botões em caso de erro
+        const actionButtons = tableRef.current?.querySelectorAll('[data-export-hide]');
+        actionButtons?.forEach(button => {
+          (button as HTMLElement).style.display = '';
+        });
+        
         toast({
           title: "Erro na exportação",
           description: "Não foi possível exportar a imagem.",
@@ -899,13 +919,14 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="text-center">
+                   <TableCell className="text-center">
                     <Button 
                       size="sm" 
                       variant="destructive"
                       onClick={() => handleDeleteCliente(cliente.id)}
                       className="h-8 w-8 p-0"
                       title="Excluir cliente do relatório"
+                      data-export-hide
                     >
                       <Trash2 className="w-3 h-3" />
                     </Button>
