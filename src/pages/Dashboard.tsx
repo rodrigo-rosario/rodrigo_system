@@ -401,7 +401,7 @@ export default function Dashboard() {
                 Dados alimentados via formulário manual
               </CardDescription>
             </div>
-            <Button variant="outline" size="sm" onClick={() => setFunnelModalOpen(true)} className="flex items-center gap-2">
+            <Button variant="outline" size="default" onClick={() => setFunnelModalOpen(true)} className="flex items-center gap-2 px-4 py-2">
               <Filter className="h-4 w-4" />
               Visualizar Funil
             </Button>
