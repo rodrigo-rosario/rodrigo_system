@@ -30,7 +30,8 @@ export default function Dashboard() {
     setDateFilter,
     dateFilter,
     getCombinedStats,
-    getManualIndicators
+    getManualIndicators,
+    manualIndicators
   } = useData();
 
   // Carregar indicadores manuais ao montar o componente
@@ -84,6 +85,24 @@ export default function Dashboard() {
     })
     .slice(0, 10);
 
+  // Calcular total de cliques dos dados manuais
+  const totalButtonClicks = manualIndicators.reduce((total, indicator) => {
+    return total + indicator.button_clicks.reduce((clickSum, click) => {
+      const clickCount = parseInt(click.split(': ')[1]) || 0;
+      return clickSum + clickCount;
+    }, 0);
+  }, 0);
+
+  // Calcular cliques por tipo de botão
+  const buttonClicksByType = manualIndicators.reduce((acc, indicator) => {
+    indicator.button_clicks.forEach(click => {
+      const [buttonName, countStr] = click.split(': ');
+      const count = parseInt(countStr) || 0;
+      acc[buttonName] = (acc[buttonName] || 0) + count;
+    });
+    return acc;
+  }, {} as Record<string, number>);
+
   // Cards de desempenho baseados nos dados manuais
   const performanceCards = [
     {
@@ -92,7 +111,8 @@ export default function Dashboard() {
       description: "Total de mensagens",
       icon: Send,
       color: "text-primary",
-      onClick: () => {}
+      onClick: () => {},
+      clickable: false
     },
     {
       title: "Entregues", 
@@ -100,7 +120,8 @@ export default function Dashboard() {
       description: "Mensagens entregues",
       icon: CheckCircle,
       color: "text-success",
-      onClick: () => {}
+      onClick: () => {},
+      clickable: false
     },
     {
       title: "Lidas",
@@ -108,12 +129,13 @@ export default function Dashboard() {
       description: "Mensagens lidas",
       icon: Eye,
       color: "text-info",
-      onClick: () => {}
+      onClick: () => {},
+      clickable: false
     },
     {
       title: "Cliques no botão",
-      value: "Ver detalhes",
-      description: "Clique para expandir",
+      value: totalButtonClicks.toLocaleString(),
+      description: "Clique para detalhes",
       icon: MousePointer,
       color: "text-warning",
       onClick: () => setButtonClicksModalOpen(true),
@@ -125,7 +147,8 @@ export default function Dashboard() {
       description: "Mensagens falhadas",
       icon: AlertTriangle,
       color: "text-destructive",
-      onClick: () => {}
+      onClick: () => {},
+      clickable: false
     }
   ];
 
@@ -204,24 +227,22 @@ export default function Dashboard() {
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             {performanceCards.map((card, index) => (
-              <Button
+              <div
                 key={index}
-                variant={card.clickable ? "default" : "ghost"}
-                className={`p-6 h-auto flex flex-col items-start ${
+                className={`p-6 rounded-lg border bg-background/50 transition-all duration-200 ${
                   card.clickable 
-                    ? "bg-warning/10 hover:bg-warning/20 border-warning/20 hover:border-warning/30" 
-                    : "hover:bg-muted/50 cursor-default"
-                } transition-all`}
-                onClick={card.onClick}
-                disabled={!card.clickable}
+                    ? "cursor-pointer hover:bg-muted/50 hover:shadow-sm" 
+                    : ""
+                }`}
+                onClick={card.clickable ? card.onClick : undefined}
               >
                 <div className="flex items-center gap-2 mb-2 w-full">
                   <card.icon className={`h-4 w-4 ${card.color}`} />
-                  <span className="font-medium text-sm">{card.title}</span>
+                  <span className="font-medium text-sm text-foreground">{card.title}</span>
                 </div>
-                <p className={`text-xl font-bold mb-1 ${card.color}`}>{card.value}</p>
+                <p className={`text-2xl font-bold mb-1 ${card.color}`}>{card.value}</p>
                 <p className="text-xs text-muted-foreground">{card.description}</p>
-              </Button>
+              </div>
             ))}
           </div>
         </CardContent>
@@ -281,34 +302,22 @@ export default function Dashboard() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <Card>
-                <CardContent className="p-4">
-                  <h4 className="font-medium mb-2">Receber 2ª via</h4>
-                  <p className="text-2xl font-bold text-primary">15</p>
-                  <p className="text-sm text-muted-foreground">cliques registrados</p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-4">
-                  <h4 className="font-medium mb-2">Converse com especialista</h4>
-                  <p className="text-2xl font-bold text-info">8</p>
-                  <p className="text-sm text-muted-foreground">cliques registrados</p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-4">
-                  <h4 className="font-medium mb-2">Solicitar 2ª Via</h4>
-                  <p className="text-2xl font-bold text-warning">12</p>
-                  <p className="text-sm text-muted-foreground">cliques registrados</p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-4">
-                  <h4 className="font-medium mb-2">Falar com especialista</h4>
-                  <p className="text-2xl font-bold text-success">5</p>
-                  <p className="text-sm text-muted-foreground">cliques registrados</p>
-                </CardContent>
-              </Card>
+              {Object.entries(buttonClicksByType).length > 0 ? (
+                Object.entries(buttonClicksByType).map(([buttonName, count]) => (
+                  <Card key={buttonName}>
+                    <CardContent className="p-4">
+                      <h4 className="font-medium mb-2">{buttonName}</h4>
+                      <p className="text-2xl font-bold text-primary">{count}</p>
+                      <p className="text-sm text-muted-foreground">cliques registrados</p>
+                    </CardContent>
+                  </Card>
+                ))
+              ) : (
+                <div className="col-span-2 text-center py-8">
+                  <p className="text-muted-foreground">Nenhum clique registrado ainda</p>
+                  <p className="text-sm text-muted-foreground">Adicione dados manuais para ver os detalhes dos cliques</p>
+                </div>
+              )}
             </div>
           </div>
         </DialogContent>
