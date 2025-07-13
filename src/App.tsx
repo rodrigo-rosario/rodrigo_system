@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { DataProvider } from "./contexts/DataContext";
+import { AuthProvider } from "./contexts/AuthContext";
 import { Layout } from "./components/Layout";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Dashboard from "./pages/Dashboard";
@@ -24,6 +25,7 @@ import RegistroDados from "./pages/configuracao/RegistroDados";
 import ActionPlanning from "./pages/ActionPlanning";
 import NotFound from "./pages/NotFound";
 import Templates from "./pages/Templates";
+import Auth from "./pages/Auth";
 
 const queryClient = new QueryClient();
 
@@ -31,35 +33,38 @@ const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <DataProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <Layout>
-              <Routes>
-                <Route path="/" element={<Dashboard />} />
-                <Route path="/import" element={<ImportData />} />
-                <Route path="/search" element={<Search />} />
-                <Route path="/data" element={<DataView />} />
-                <Route path="/hygiene" element={<Hygiene />} />
-                <Route path="/dispatch" element={<Dispatch />} />
-                <Route path="/messages" element={<Messages />} />
-                <Route path="/strategies" element={<Strategies />} />
-                <Route path="/templates" element={<Templates />} />
-                <Route path="/reports" element={<Reports />} />
-                <Route path="/analytics" element={<Analytics />} />
-                <Route path="/configuracao/*" element={<ConfiguracaoLayout />}>
-                  <Route path="data-atualizacao" element={<DataAtualizacao />} />
-                  <Route path="api-lemit" element={<ApiLemit />} />
-                  <Route path="block-list" element={<BlockList />} />
-                  <Route path="registro-dados" element={<RegistroDados />} />
-                </Route>
-                <Route path="/planning" element={<ActionPlanning />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Layout>
-          </BrowserRouter>
-        </DataProvider>
+        <AuthProvider>
+          <DataProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <Layout>
+                <Routes>
+                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/" element={<Dashboard />} />
+                  <Route path="/import" element={<ImportData />} />
+                  <Route path="/search" element={<Search />} />
+                  <Route path="/data" element={<DataView />} />
+                  <Route path="/hygiene" element={<Hygiene />} />
+                  <Route path="/dispatch" element={<Dispatch />} />
+                  <Route path="/messages" element={<Messages />} />
+                  <Route path="/strategies" element={<Strategies />} />
+                  <Route path="/templates" element={<Templates />} />
+                  <Route path="/reports" element={<Reports />} />
+                  <Route path="/analytics" element={<Analytics />} />
+                  <Route path="/configuracao/*" element={<ConfiguracaoLayout />}>
+                    <Route path="data-atualizacao" element={<DataAtualizacao />} />
+                    <Route path="api-lemit" element={<ApiLemit />} />
+                    <Route path="block-list" element={<BlockList />} />
+                    <Route path="registro-dados" element={<RegistroDados />} />
+                  </Route>
+                  <Route path="/planning" element={<ActionPlanning />} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Layout>
+            </BrowserRouter>
+          </DataProvider>
+        </AuthProvider>
       </TooltipProvider>
     </QueryClientProvider>
   </ErrorBoundary>

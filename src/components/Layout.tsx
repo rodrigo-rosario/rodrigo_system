@@ -1,9 +1,12 @@
 import { SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
 import { Toaster } from "@/components/ui/toaster";
-import { Menu, Home } from "lucide-react";
+import { Menu, Home, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import DateFilterButton from "./DateFilterButton";
 import UpdateDateTime from "./UpdateDateTime";
 
@@ -14,8 +17,39 @@ interface LayoutProps {
 const LayoutContent = ({ children }: LayoutProps) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user, profile, signOut, loading } = useAuth();
   const isHomePage = location.pathname === "/";
+  const isAuthPage = location.pathname === "/auth";
   const { toggleSidebar } = useSidebar();
+
+  // Mostrar loading enquanto verifica autenticação
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-hero">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Redirecionar para login se não estiver autenticado (exceto na página de auth)
+  if (!user && !isAuthPage) {
+    navigate('/auth');
+    return null;
+  }
+
+  // Se estiver na página de auth e já logado, redirecionar para dashboard
+  if (user && isAuthPage) {
+    navigate('/');
+    return null;
+  }
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/auth');
+  };
 
   return (
     <div className="min-h-screen flex w-full bg-gradient-hero">
@@ -39,6 +73,36 @@ const LayoutContent = ({ children }: LayoutProps) => {
             <div className="text-right">
               <UpdateDateTime />
             </div>
+            
+            {/* User Dropdown */}
+            {user && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="flex items-center gap-2 p-2 h-auto">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={profile?.avatar_url || ''} />
+                      <AvatarFallback className="bg-primary text-primary-foreground">
+                        <User className="h-4 w-4" />
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="text-left hidden sm:block">
+                      <p className="text-sm font-medium text-foreground">
+                        {profile?.full_name || user.email}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {user.email}
+                      </p>
+                    </div>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuItem onClick={handleSignOut}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Sair</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
             
             <div className="flex items-center bg-white/10 rounded-full p-2 backdrop-blur-sm border border-white/20">
               <img 

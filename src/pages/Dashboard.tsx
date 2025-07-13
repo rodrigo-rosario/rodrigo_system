@@ -4,9 +4,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye, BarChart3, TrendingUp, Send, Filter, MousePointer, Info } from "lucide-react";
+import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye, BarChart3, TrendingUp, Send, Filter, MousePointer, Info, LogIn } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useData } from "@/contexts/DataContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, LineChart, Line, Legend } from "recharts";
 import DateFilterButton from "@/components/DateFilterButton";
 import UpdateDateTime from "@/components/UpdateDateTime";
@@ -14,7 +16,15 @@ import ClientListModal from "@/components/ClientListModal";
 import ChartTableToggle from "@/components/ChartTableToggle";
 import { useState, useEffect } from "react";
 import type { MessageSent } from "@/types/data";
+
 export default function Dashboard() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  
+  // Se não estiver autenticado, será redirecionado pelo Layout
+  if (!user) {
+    return null;
+  }
   const [walletFilter, setWalletFilter] = useState<'all' | 'cayena' | 'versuo'>('all');
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedClients, setSelectedClients] = useState<MessageSent[]>([]);
