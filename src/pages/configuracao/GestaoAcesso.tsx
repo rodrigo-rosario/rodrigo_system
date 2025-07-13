@@ -67,6 +67,7 @@ export default function GestaoAcesso() {
   const [users, setUsers] = useState<UserWithRoles[]>([]);
   const [userStats, setUserStats] = useState<UserStats>({ total_users: 0, admin_count: 0, manager_count: 0, user_count: 0, master_count: 0 });
   const [isAdmin, setIsAdmin] = useState(false);
+  const [canEditPermissions, setCanEditPermissions] = useState(false);
   const [loading, setLoading] = useState(true);
   const [selectedUser, setSelectedUser] = useState<UserWithRoles | null>(null);
   const [selectedRole, setSelectedRole] = useState<'admin' | 'manager' | 'user' | 'master'>('user');
@@ -89,11 +90,18 @@ export default function GestaoAcesso() {
     if (!user) return;
 
     try {
-      const { data } = await supabase.rpc('current_user_has_role', { _role: 'admin' });
-      setIsAdmin(data || false);
+      const { data: adminData } = await supabase.rpc('current_user_has_role', { _role: 'admin' });
+      const { data: masterData } = await supabase.rpc('current_user_has_role', { _role: 'master' });
+      
+      const hasAdminAccess = adminData || masterData || false;
+      const canEdit = masterData || adminData || false; // Super Admin ou Admin podem editar
+      
+      setIsAdmin(hasAdminAccess);
+      setCanEditPermissions(canEdit);
     } catch (error) {
       console.error('Erro ao verificar status de admin:', error);
       setIsAdmin(false);
+      setCanEditPermissions(false);
     }
   };
 
@@ -135,7 +143,7 @@ export default function GestaoAcesso() {
   };
 
   const assignRole = async () => {
-    if (!selectedUser || !isAdmin) return;
+    if (!selectedUser || !canEditPermissions) return;
 
     try {
       const { error } = await supabase
@@ -176,7 +184,7 @@ export default function GestaoAcesso() {
   };
 
   const removeRole = async (userId: string, role: 'admin' | 'manager' | 'user' | 'master') => {
-    if (!isAdmin) return;
+    if (!canEditPermissions) return;
 
     try {
       const { error } = await supabase
@@ -226,7 +234,7 @@ export default function GestaoAcesso() {
   };
 
   const toggleUserPermission = async (userId: string, permission: SystemPermission, hasPermission: boolean) => {
-    if (!isAdmin) return;
+    if (!canEditPermissions) return;
 
     try {
       if (hasPermission) {
@@ -291,7 +299,7 @@ export default function GestaoAcesso() {
   };
 
   const resetUserPassword = async () => {
-    if (!selectedUser || !isAdmin || !newPassword.trim()) return;
+    if (!selectedUser || !canEditPermissions || !newPassword.trim()) return;
 
     try {
       const { data, error } = await supabase.rpc('admin_reset_user_password', {
@@ -319,7 +327,7 @@ export default function GestaoAcesso() {
   };
 
   const deleteUser = async () => {
-    if (!selectedUser || !isAdmin) return;
+    if (!selectedUser || !canEditPermissions) return;
 
     try {
       const { data, error } = await supabase.rpc('admin_delete_user', {
@@ -492,13 +500,14 @@ export default function GestaoAcesso() {
                 Visualize e gerencie as permissões de todos os usuários
               </CardDescription>
             </div>
-            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-              <DialogTrigger asChild>
-                <Button>
-                  <UserCheck className="w-4 h-4 mr-2" />
-                  Atribuir Permissão
-                </Button>
-              </DialogTrigger>
+            {canEditPermissions && (
+              <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button>
+                    <UserCheck className="w-4 h-4 mr-2" />
+                    Atribuir Permissão
+                  </Button>
+                </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>Atribuir Permissão</DialogTitle>
@@ -554,6 +563,7 @@ export default function GestaoAcesso() {
                 </div>
               </DialogContent>
             </Dialog>
+            )}
           </div>
         </CardHeader>
         <CardContent>
@@ -615,20 +625,22 @@ export default function GestaoAcesso() {
                         )}
                       </div>
                     </TableCell>
-                     <TableCell>
+                      <TableCell>
                        <div className="flex flex-wrap gap-1">
-                         <Button
-                           variant="ghost"
-                           size="sm"
-                           onClick={() => openPermissionsDialog(userData)}
-                           className="h-7 px-2 text-blue-500 hover:text-blue-700 hover:bg-blue-50"
-                         >
-                           <Key className="h-3 w-3 mr-1" />
-                           Permissões
-                         </Button>
+                         {canEditPermissions && (
+                           <Button
+                             variant="ghost"
+                             size="sm"
+                             onClick={() => openPermissionsDialog(userData)}
+                             className="h-7 px-2 text-blue-500 hover:text-blue-700 hover:bg-blue-50"
+                           >
+                             <Key className="h-3 w-3 mr-1" />
+                             Permissões
+                           </Button>
+                         )}
                          
-                         {/* Botão de resetar senha - apenas para outros usuários */}
-                         {userData.user_id !== user?.id && (
+                         {/* Botão de resetar senha - apenas para outros usuários e se pode editar */}
+                         {userData.user_id !== user?.id && canEditPermissions && (
                            <Button
                              variant="ghost"
                              size="sm"
@@ -640,8 +652,8 @@ export default function GestaoAcesso() {
                            </Button>
                          )}
                          
-                         {/* Botão de excluir usuário - apenas para outros usuários */}
-                         {userData.user_id !== user?.id && (
+                         {/* Botão de excluir usuário - apenas para outros usuários e se pode editar */}
+                         {userData.user_id !== user?.id && canEditPermissions && (
                            <Button
                              variant="ghost"
                              size="sm"
@@ -653,7 +665,7 @@ export default function GestaoAcesso() {
                            </Button>
                          )}
                          
-                         {userData.roles.map((role) => (
+                         {canEditPermissions && userData.roles.map((role) => (
                            <Button
                              key={role}
                              variant="ghost"
@@ -703,8 +715,9 @@ export default function GestaoAcesso() {
                         <Checkbox
                           id={permission.key}
                           checked={hasPermission}
+                          disabled={!canEditPermissions}
                           onCheckedChange={(checked) => {
-                            if (selectedUser) {
+                            if (selectedUser && canEditPermissions) {
                               toggleUserPermission(selectedUser.user_id, permission.key, hasPermission);
                             }
                           }}
