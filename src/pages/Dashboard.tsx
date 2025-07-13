@@ -131,57 +131,93 @@ export default function Dashboard() {
   // Assumindo que queremos comparar com o mesmo período de dias anteriores
   const startDate = dateFilter.start;
   const endDate = dateFilter.end;
-  const periodDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-  const previousStartDate = new Date(startDate);
-  previousStartDate.setDate(previousStartDate.getDate() - periodDays);
-  const previousEndDate = new Date(startDate);
-  const previousPeriodMessages = messagesSent.filter(msg => {
-    const msgDate = new Date(msg.dataEnvio);
-    return msgDate >= previousStartDate && msgDate < previousEndDate;
-  }).filter(msg => {
-    const atraso = msg.atraso || 0;
-    if (walletFilter === 'cayena') {
-      return atraso >= 1 && atraso <= 7;
-    } else if (walletFilter === 'versuo') {
-      return atraso >= 8 && atraso <= 99999;
+  
+  // Cards de dados da base (dados importados) - calcular baseado na disponibilidade de datas
+  const baseDataCards = (() => {
+    if (!startDate || !endDate) {
+      return [{
+        title: "Clientes",
+        value: uniqueClients.toLocaleString(),
+        description: "Clientes únicos",
+        icon: Users,
+        color: "text-primary"
+      }, {
+        title: "Valor",
+        value: `R$ ${totalValue.toLocaleString('pt-BR', {
+          minimumFractionDigits: 2
+        })}`,
+        description: "Valor total",
+        icon: FileText,
+        color: "text-success"
+      }, {
+        title: "Ticket Médio",
+        value: `R$ ${avgTicket.toLocaleString('pt-BR', {
+          minimumFractionDigits: 2
+        })}`,
+        description: "Valor por cliente",
+        icon: TrendingUp,
+        color: "text-info"
+      }, {
+        title: "Clientes Recentes",
+        value: currentPeriodClients.toLocaleString(),
+        description: `Sem dados de comparação`,
+        icon: CheckCircle,
+        color: "text-muted-foreground"
+      }];
     }
-    return true;
-  });
-  const previousPeriodClients = new Set(previousPeriodMessages.map(m => m.cpfCnpjDisparo)).size;
 
-  // Calcular variação percentual
-  const clientsVariation = previousPeriodClients > 0 ? (currentPeriodClients - previousPeriodClients) / previousPeriodClients * 100 : 0;
+    // Calcular com as datas válidas
+    const periodDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+    const previousStartDate = new Date(startDate);
+    previousStartDate.setDate(previousStartDate.getDate() - periodDays);
+    const previousEndDate = new Date(startDate);
+    const previousPeriodMessages = messagesSent.filter(msg => {
+      const msgDate = new Date(msg.dataEnvio);
+      return msgDate >= previousStartDate && msgDate < previousEndDate;
+    }).filter(msg => {
+      const atraso = msg.atraso || 0;
+      if (walletFilter === 'cayena') {
+        return atraso >= 1 && atraso <= 7;
+      } else if (walletFilter === 'versuo') {
+        return atraso >= 8 && atraso <= 99999;
+      }
+      return true;
+    });
+    const previousPeriodClients = new Set(previousPeriodMessages.map(m => m.cpfCnpjDisparo)).size;
 
-  // Cards de dados da base (dados importados)
-  const baseDataCards = [{
-    title: "Clientes",
-    value: uniqueClients.toLocaleString(),
-    description: "Clientes únicos",
-    icon: Users,
-    color: "text-primary"
-  }, {
-    title: "Valor",
-    value: `R$ ${totalValue.toLocaleString('pt-BR', {
-      minimumFractionDigits: 2
-    })}`,
-    description: "Valor total",
-    icon: FileText,
-    color: "text-success"
-  }, {
-    title: "Ticket Médio",
-    value: `R$ ${avgTicket.toLocaleString('pt-BR', {
-      minimumFractionDigits: 2
-    })}`,
-    description: "Valor por cliente",
-    icon: TrendingUp,
-    color: "text-info"
-  }, {
-    title: "Clientes Recentes",
-    value: currentPeriodClients.toLocaleString(),
-    description: `${clientsVariation >= 0 ? '+' : ''}${clientsVariation.toFixed(1)}% vs período anterior`,
-    icon: CheckCircle,
-    color: clientsVariation >= 0 ? "text-success" : "text-destructive"
-  }];
+    // Calcular variação percentual
+    const clientsVariation = previousPeriodClients > 0 ? (currentPeriodClients - previousPeriodClients) / previousPeriodClients * 100 : 0;
+
+    return [{
+      title: "Clientes",
+      value: uniqueClients.toLocaleString(),
+      description: "Clientes únicos",
+      icon: Users,
+      color: "text-primary"
+    }, {
+      title: "Valor",
+      value: `R$ ${totalValue.toLocaleString('pt-BR', {
+        minimumFractionDigits: 2
+      })}`,
+      description: "Valor total",
+      icon: FileText,
+      color: "text-success"
+    }, {
+      title: "Ticket Médio",
+      value: `R$ ${avgTicket.toLocaleString('pt-BR', {
+        minimumFractionDigits: 2
+      })}`,
+      description: "Valor por cliente",
+      icon: TrendingUp,
+      color: "text-info"
+    }, {
+      title: "Clientes Recentes",
+      value: currentPeriodClients.toLocaleString(),
+      description: `${clientsVariation >= 0 ? '+' : ''}${clientsVariation.toFixed(1)}% vs período anterior`,
+      icon: CheckCircle,
+      color: clientsVariation >= 0 ? "text-success" : "text-destructive"
+    }];
+  })();
 
   // Cards de desempenho baseados nos dados manuais filtrados
   const performanceCards = [{
