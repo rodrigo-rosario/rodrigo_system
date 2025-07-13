@@ -26,42 +26,68 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-const menuItems = [
-  { 
-    title: "Importação de Dados", 
-    url: "/maiores-valores/importacao", 
-    icon: FileUp,
-    description: "Importe dados de clientes para análise de maiores valores"
+const menuSections = [
+  {
+    title: "INÍCIO",
+    items: [
+      { 
+        title: "Início", 
+        url: "/maiores-valores", 
+        icon: DollarSign,
+        description: "Página inicial de maiores valores"
+      }
+    ]
   },
-  { 
-    title: "Relatórios Especializados", 
-    url: "/maiores-valores/relatorios", 
-    icon: FileText,
-    description: "Relatórios específicos de maiores valores e análises"
+  {
+    title: "GESTÃO DE DADOS",
+    items: [
+      { 
+        title: "Importar Dados", 
+        url: "/maiores-valores/importacao", 
+        icon: FileUp,
+        description: "Importe dados de clientes para análise"
+      },
+      { 
+        title: "Base de Dados", 
+        url: "/maiores-valores/base-dados", 
+        icon: Users,
+        description: "Visualize a base de clientes"
+      }
+    ]
   },
-  { 
-    title: "Top Clientes", 
-    url: "/maiores-valores/top-clientes", 
-    icon: Users,
-    description: "Ranking dos clientes com maiores valores em aberto"
+  {
+    title: "OPERAÇÕES",
+    items: [
+      { 
+        title: "Dashboard", 
+        url: "/maiores-valores/dashboard", 
+        icon: BarChart3,
+        description: "Visão executiva dos maiores valores"
+      },
+      { 
+        title: "Top Clientes", 
+        url: "/maiores-valores/top-clientes", 
+        icon: TrendingUp,
+        description: "Ranking dos maiores clientes"
+      }
+    ]
   },
-  { 
-    title: "Análise de Valores", 
-    url: "/maiores-valores/analise", 
-    icon: TrendingUp,
-    description: "Análise detalhada de concentração de valores"
-  },
-  { 
-    title: "Dashboard Executivo", 
-    url: "/maiores-valores/dashboard", 
-    icon: BarChart3,
-    description: "Visão executiva dos maiores valores"
-  },
-  { 
-    title: "Configurações", 
-    url: "/maiores-valores/configuracoes", 
-    icon: Settings,
-    description: "Configure parâmetros e filtros de maiores valores"
+  {
+    title: "ESTRATÉGIA & ANÁLISE",
+    items: [
+      { 
+        title: "Relatórios", 
+        url: "/maiores-valores/relatorios", 
+        icon: FileText,
+        description: "Relatórios especializados"
+      },
+      { 
+        title: "Configurações", 
+        url: "/maiores-valores/configuracoes", 
+        icon: Settings,
+        description: "Configure parâmetros do sistema"
+      }
+    ]
   }
 ];
 
@@ -75,37 +101,33 @@ function MaioresValoresSidebar() {
   return (
     <Sidebar className="w-80">
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-lg font-semibold flex items-center gap-2">
-            <DollarSign className="w-5 h-5" />
-            Maiores Valores
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {menuItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton
-                    asChild
-                    className={`h-auto p-4 ${isActive(item.url) ? 'bg-primary/10 text-primary' : 'hover:bg-muted/50'}`}
-                  >
-                    <div 
-                      onClick={() => navigate(item.url)}
-                      className="cursor-pointer space-y-1"
+        {menuSections.map((section) => (
+          <SidebarGroup key={section.title}>
+            <SidebarGroupLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+              {section.title}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {section.items.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      className={`h-auto p-3 mb-1 ${isActive(item.url) ? 'bg-primary/10 text-primary border-r-2 border-primary' : 'hover:bg-muted/50'}`}
                     >
-                      <div className="flex items-center gap-3">
-                        <item.icon className="w-5 h-5" />
-                        <span className="font-medium">{item.title}</span>
+                      <div 
+                        onClick={() => navigate(item.url)}
+                        className="cursor-pointer flex items-center gap-3 w-full"
+                      >
+                        <item.icon className="w-4 h-4 flex-shrink-0" />
+                        <span className="font-medium text-sm">{item.title}</span>
                       </div>
-                      <p className="text-sm text-muted-foreground pl-8">
-                        {item.description}
-                      </p>
-                    </div>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
     </Sidebar>
   );
@@ -155,7 +177,10 @@ export default function MaioresValores() {
           {/* Conteúdo principal - só mostra os cards na página inicial */}
           {isMainPage && (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {menuItems.slice(0, 4).map((item) => (
+              {menuSections.flatMap(section => section.items)
+                .filter(item => item.url !== '/maiores-valores')
+                .slice(0, 5)
+                .map((item) => (
                 <Card 
                   key={item.title}
                   className="hover:shadow-lg transition-all duration-200 cursor-pointer hover:scale-105" 
