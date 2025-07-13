@@ -84,7 +84,7 @@ export function AppSidebar() {
           <div className="flex items-center gap-4">
             <div className="relative">
               <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-3xl flex items-center justify-center shadow-custom-lg transform transition-all duration-300 hover:scale-105 p-1.5">
-                <ClipboardList className="w-9 h-9 text-primary" />
+                <Calendar className="w-9 h-9 text-primary" />
               </div>
               <div className="absolute -top-1 -right-1 w-4 h-4 bg-success rounded-full border-2 border-card shadow-sm animate-pulse"></div>
             </div>
