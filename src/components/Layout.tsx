@@ -124,21 +124,6 @@ const LayoutContent = ({
           </div>
         </header>
 
-        {/* Navigation Buttons - só mostrar se não estiver no módulo maiores valores */}
-        {!isHomePage && !isMaioresValoresModule && <div className="px-6 pt-3 pb-2">
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" onClick={toggleSidebar} className="flex items-center gap-2 text-muted-foreground hover:text-foreground hover:bg-white/5 backdrop-blur-sm border-0 transition-all duration-300 hover:scale-105 px-3 py-1.5 rounded-xl">
-                <Menu className="h-3.5 w-3.5" />
-                <span className="text-xs font-medium">Menu</span>
-              </Button>
-              <div className="w-px h-4 bg-border/30"></div>
-              <Button variant="ghost" size="sm" onClick={() => navigate("/")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground hover:bg-white/5 backdrop-blur-sm border-0 transition-all duration-300 hover:scale-105 px-3 py-1.5 rounded-xl">
-                <Home className="h-3.5 w-3.5" />
-                <span className="text-xs font-medium">Início</span>
-              </Button>
-            </div>
-          </div>}
-
         {/* Main Content with Modern Layout */}
         <main className="flex-1 overflow-auto">
           <div className="p-6 max-w-7xl mx-auto">

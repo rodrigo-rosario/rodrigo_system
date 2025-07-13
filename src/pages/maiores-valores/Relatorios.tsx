@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FileText, Download, Eye, Filter, ArrowLeft, Edit2, Save, X, Plus, Palette, Share2, FileSpreadsheet, ImageIcon, FileType } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
+import NavigationButtons from "@/components/NavigationButtons";
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -408,20 +409,16 @@ export default function MaioresValoresRelatorios() {
 
   return (
     <div className="space-y-6">
-      {/* Header com botão voltar */}
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" onClick={() => navigate('/maiores-valores')} className="flex items-center gap-2">
-          <ArrowLeft className="w-4 h-4" />
-          Voltar
-        </Button>
-        <div>
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            Relatório de Maiores Valores
-          </h1>
-          <p className="text-muted-foreground">
-            Gestão e acompanhamento dos clientes com maiores valores
-          </p>
-        </div>
+      <NavigationButtons />
+      
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-bold text-foreground mb-2">
+          Relatório de Maiores Valores
+        </h1>
+        <p className="text-muted-foreground">
+          Gestão e acompanhamento dos clientes com maiores valores
+        </p>
       </div>
 
       {/* Cards de resumo */}

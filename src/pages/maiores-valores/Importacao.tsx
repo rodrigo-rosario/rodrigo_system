@@ -4,6 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { FileUp, Upload, Download, ArrowLeft, FileText, CheckCircle, AlertCircle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
+import NavigationButtons from "@/components/NavigationButtons";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -252,20 +253,16 @@ export default function MaioresValoresImportacao() {
 
   return (
     <div className="space-y-6">
-      {/* Header com botão voltar */}
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" onClick={() => navigate('/maiores-valores')} className="flex items-center gap-2">
-          <ArrowLeft className="w-4 h-4" />
-          Voltar
-        </Button>
-        <div>
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            Importação de Dados - Maiores Valores
-          </h1>
-          <p className="text-muted-foreground">
-            Importe dados específicos para análise de maiores valores
-          </p>
-        </div>
+      <NavigationButtons />
+      
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-bold text-foreground mb-2">
+          Importação de Dados - Maiores Valores
+        </h1>
+        <p className="text-muted-foreground">
+          Importe dados específicos para análise de maiores valores
+        </p>
       </div>
 
       {/* Seleção do Tipo de Base */}

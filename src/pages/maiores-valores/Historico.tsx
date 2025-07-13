@@ -27,6 +27,7 @@ import { ptBR } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import NavigationButtons from "@/components/NavigationButtons";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 
@@ -295,6 +296,8 @@ export default function MaioresValoresHistorico() {
 
   return (
     <div className="space-y-6 p-6">
+      <NavigationButtons />
+      
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

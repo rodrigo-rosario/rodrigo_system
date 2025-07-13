@@ -22,6 +22,7 @@ import {
   Send
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import NavigationButtons from "@/components/NavigationButtons";
 import MessagePreviewModal from "@/components/MessagePreviewModal";
 
 interface Template {
@@ -351,6 +352,8 @@ const Templates = () => {
 
   return (
     <div className="p-6 space-y-6">
+      <NavigationButtons />
+      
       <div className="flex justify-between items-start">
         <div>
           <h1 className="text-3xl font-bold text-foreground mb-2">Templates de Mensagem</h1>

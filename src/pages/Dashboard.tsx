@@ -14,6 +14,7 @@ import DateFilterButton from "@/components/DateFilterButton";
 import UpdateDateTime from "@/components/UpdateDateTime";
 import ClientListModal from "@/components/ClientListModal";
 import ChartTableToggle from "@/components/ChartTableToggle";
+import NavigationButtons from "@/components/NavigationButtons";
 import { useState, useEffect } from "react";
 import type { MessageSent } from "@/types/data";
 

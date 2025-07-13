@@ -1,4 +1,5 @@
 import { useState } from "react";
+import NavigationButtons from "@/components/NavigationButtons";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -128,6 +129,8 @@ export default function Messages() {
 
   return (
     <div className="space-y-6">
+      <NavigationButtons />
+      
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

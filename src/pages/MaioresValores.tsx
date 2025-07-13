@@ -15,6 +15,7 @@ import {
   BarChart3,
   History
 } from "lucide-react";
+import NavigationButtons from "@/components/NavigationButtons";
 import {
   Sidebar,
   SidebarContent,
@@ -202,14 +203,10 @@ export default function MaioresValores() {
         <MaioresValoresSidebar />
         
         <main className="flex-1 p-6">
-          {/* Header específico do módulo */}
+          <NavigationButtons customBack={() => navigate('/')} />
           <div className="flex items-center gap-4 mb-6">
             <div className="flex items-center gap-2">
               <SidebarTrigger className="p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm" />
-              <Button variant="ghost" onClick={handleVoltar} className="flex items-center gap-2">
-                <ArrowLeft className="w-4 h-4" />
-                Voltar
-              </Button>
             </div>
             <div>
               <h1 className="text-3xl font-bold text-foreground">
