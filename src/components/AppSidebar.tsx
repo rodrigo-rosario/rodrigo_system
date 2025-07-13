@@ -22,11 +22,6 @@ const menuGroups = [
         icon: Upload
       },
       {
-        title: "Dados Manuais",
-        url: "/import?tab=manual",
-        icon: ClipboardList
-      },
-      {
         title: "Base de Dados",
         url: "/data",
         icon: Database
