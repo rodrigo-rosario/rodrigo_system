@@ -32,70 +32,31 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const menuSections = [
   {
-    title: "INÍCIO",
+    title: "PRINCIPAL",
     items: [
       { 
         title: "Dashboard", 
         url: "/maiores-valores", 
         icon: Home,
         description: "Visão geral dos maiores valores"
-      }
-    ]
-  },
-  {
-    title: "GESTÃO DE DADOS",
-    items: [
+      },
+      { 
+        title: "Relatório", 
+        url: "/maiores-valores/relatorios", 
+        icon: FileText,
+        description: "Relatórios detalhados"
+      },
+      { 
+        title: "Analytics", 
+        url: "/maiores-valores/analytics", 
+        icon: BarChart3,
+        description: "Análises e métricas"
+      },
       { 
         title: "Importar Dados", 
         url: "/maiores-valores/importacao", 
         icon: FileUp,
         description: "Importação de dados de clientes"
-      },
-      { 
-        title: "Base de Dados", 
-        url: "/maiores-valores/base-dados", 
-        icon: Users,
-        description: "Visualizar base de clientes"
-      },
-      { 
-        title: "Pesquisa Individual", 
-        url: "/maiores-valores/pesquisa", 
-        icon: Search,
-        description: "Busca específica de clientes"
-      }
-    ]
-  },
-  {
-    title: "OPERAÇÕES",
-    items: [
-      { 
-        title: "Higienização", 
-        url: "/maiores-valores/higienizacao", 
-        icon: Droplets,
-        description: "Limpeza e validação dos dados"
-      },
-      { 
-        title: "Disparo", 
-        url: "/maiores-valores/disparo", 
-        icon: Send,
-        description: "Envio de comunicações"
-      }
-    ]
-  },
-  {
-    title: "ESTRATÉGIA & ANÁLISE",
-    items: [
-      { 
-        title: "Estratégias", 
-        url: "/maiores-valores/estrategias", 
-        icon: TrendingUp,
-        description: "Estratégias de cobrança"
-      },
-      { 
-        title: "Relatórios", 
-        url: "/maiores-valores/relatorios", 
-        icon: FileText,
-        description: "Relatórios detalhados"
       }
     ]
   }
