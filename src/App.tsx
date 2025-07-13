@@ -10,6 +10,9 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import MaioresValores from "./pages/MaioresValores";
+import MaioresValoresImportacao from "./pages/maiores-valores/Importacao";
+import MaioresValoresRelatorios from "./pages/maiores-valores/Relatorios";
+import MaioresValoresDashboard from "./pages/maiores-valores/Dashboard";
 import ImportData from "./pages/ImportData";
 import Search from "./pages/Search";
 import DataView from "./pages/DataView";
@@ -49,6 +52,9 @@ const App = () => (
                   <Route path="/" element={<Home />} />
                   <Route path="/gestao-acoes" element={<Dashboard />} />
                   <Route path="/maiores-valores" element={<MaioresValores />} />
+                  <Route path="/maiores-valores/importacao" element={<MaioresValoresImportacao />} />
+                  <Route path="/maiores-valores/relatorios" element={<MaioresValoresRelatorios />} />
+                  <Route path="/maiores-valores/dashboard" element={<MaioresValoresDashboard />} />
                   <Route path="/import" element={<ImportData />} />
                   <Route path="/search" element={<Search />} />
                   <Route path="/data" element={<DataView />} />

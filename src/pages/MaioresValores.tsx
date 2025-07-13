@@ -28,34 +28,40 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const menuItems = [
   { 
-    title: "Importação de Clientes", 
-    url: "/import", 
+    title: "Importação de Dados", 
+    url: "/maiores-valores/importacao", 
     icon: FileUp,
-    description: "Importe dados de clientes através de planilhas"
+    description: "Importe dados de clientes para análise de maiores valores"
   },
   { 
-    title: "Relatórios", 
-    url: "/reports", 
+    title: "Relatórios Especializados", 
+    url: "/maiores-valores/relatorios", 
     icon: FileText,
-    description: "Gere relatórios detalhados sobre maiores valores"
+    description: "Relatórios específicos de maiores valores e análises"
   },
   { 
     title: "Top Clientes", 
     url: "/maiores-valores/top-clientes", 
     icon: Users,
-    description: "Visualize os clientes com maiores valores"
+    description: "Ranking dos clientes com maiores valores em aberto"
   },
   { 
     title: "Análise de Valores", 
     url: "/maiores-valores/analise", 
     icon: TrendingUp,
-    description: "Análise detalhada de valores e tendências"
+    description: "Análise detalhada de concentração de valores"
+  },
+  { 
+    title: "Dashboard Executivo", 
+    url: "/maiores-valores/dashboard", 
+    icon: BarChart3,
+    description: "Visão executiva dos maiores valores"
   },
   { 
     title: "Configurações", 
-    url: "/maiores-valores/config", 
+    url: "/maiores-valores/configuracoes", 
     icon: Settings,
-    description: "Configure parâmetros de maiores valores"
+    description: "Configure parâmetros e filtros de maiores valores"
   }
 ];
 
