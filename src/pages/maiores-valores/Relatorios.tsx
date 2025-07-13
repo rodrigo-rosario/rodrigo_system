@@ -231,33 +231,18 @@ export default function MaioresValoresRelatorios() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead>STATUS</TableHead>
                 <TableHead>CNPJ</TableHead>
                 <TableHead>NOME</TableHead>
                 <TableHead>FAIXA ATRASO</TableHead>
                 <TableHead className="text-right">TOTAL RISCO</TableHead>
                 <TableHead className="text-right">%TT</TableHead>
-                <TableHead>STATUS</TableHead>
                 <TableHead>PARECER</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {dados.map((cliente) => (
                 <TableRow key={cliente.id}>
-                  <TableCell className="font-mono text-sm">{cliente.cnpj}</TableCell>
-                  <TableCell className="max-w-xs">
-                    <div className="truncate" title={cliente.nome}>
-                      {cliente.nome}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{cliente.faixaAtraso}</Badge>
-                  </TableCell>
-                  <TableCell className="text-right font-mono">
-                    R$ {cliente.totalRisco.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                  </TableCell>
-                  <TableCell className="text-right font-bold">
-                    {cliente.percentual}%
-                  </TableCell>
                   <TableCell>
                     {editingStatus === cliente.id ? (
                       <div className="flex items-center gap-2">
@@ -289,6 +274,21 @@ export default function MaioresValoresRelatorios() {
                         {cliente.status}
                       </Badge>
                     )}
+                  </TableCell>
+                  <TableCell className="font-mono text-sm">{cliente.cnpj}</TableCell>
+                  <TableCell className="max-w-xs">
+                    <div className="truncate" title={cliente.nome}>
+                      {cliente.nome}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline">{cliente.faixaAtraso}</Badge>
+                  </TableCell>
+                  <TableCell className="text-right font-mono">
+                    R$ {cliente.totalRisco.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </TableCell>
+                  <TableCell className="text-right font-bold">
+                    {cliente.percentual}%
                   </TableCell>
                   <TableCell className="max-w-md">
                     {editingParecer === cliente.id ? (
