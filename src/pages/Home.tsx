@@ -3,22 +3,46 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { BarChart3, DollarSign } from "lucide-react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function Home() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, hasRole } = useAuth();
+  const [canAccessMaioresValores, setCanAccessMaioresValores] = useState(false);
   
   // Se não estiver autenticado, será redirecionado pelo Layout
   if (!user) {
     return null;
   }
 
+  useEffect(() => {
+    const checkPermissions = async () => {
+      if (!user) return;
+      
+      try {
+        // Verificar se o usuário tem permissão específica para maiores valores
+        const { data } = await supabase.rpc('current_user_has_permission', { 
+          _permission: 'maiores_valores_gestao' 
+        });
+        setCanAccessMaioresValores(data || false);
+      } catch (error) {
+        console.error('Erro ao verificar permissões:', error);
+        setCanAccessMaioresValores(false);
+      }
+    };
+
+    checkPermissions();
+  }, [user]);
+
   const handleGestaoAcoes = () => {
     navigate('/gestao-acoes');
   };
 
   const handleMaioresValores = () => {
-    navigate('/maiores-valores');
+    if (canAccessMaioresValores) {
+      navigate('/maiores-valores');
+    }
   };
 
   return (
@@ -47,7 +71,7 @@ export default function Home() {
                 Acesse o dashboard analítico completo com dados de disparos, entregas, leituras e performance do sistema.
               </p>
               <Button onClick={handleGestaoAcoes} className="w-full" size="lg">
-                Acessar Dashboard
+                Acessar
               </Button>
             </CardContent>
           </Card>
@@ -64,8 +88,14 @@ export default function Home() {
               <p className="text-muted-foreground">
                 Gerencie clientes com maiores valores, importação de dados e relatórios específicos.
               </p>
-              <Button onClick={handleMaioresValores} variant="success" className="w-full" size="lg">
-                Acessar Gestão
+              <Button 
+                onClick={handleMaioresValores} 
+                variant="success" 
+                className="w-full" 
+                size="lg"
+                disabled={!canAccessMaioresValores}
+              >
+                Acessar
               </Button>
             </CardContent>
           </Card>

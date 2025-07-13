@@ -40,7 +40,7 @@ interface UserStats {
   master_count: number;
 }
 
-type SystemPermission = 'import_data' | 'import_manual_data' | 'hygiene' | 'delete_strategies' | 'delete_templates' | 'update_date' | 'clear_data';
+type SystemPermission = 'import_data' | 'import_manual_data' | 'hygiene' | 'delete_strategies' | 'delete_templates' | 'update_date' | 'clear_data' | 'maiores_valores_gestao';
 
 interface UserPermission {
   id: string;
@@ -55,9 +55,10 @@ const SYSTEM_PERMISSIONS: { key: SystemPermission; label: string; description: s
   { key: 'import_manual_data', label: 'Importar Dados Manuais', description: 'Permite importar dados manualmente' },
   { key: 'hygiene', label: 'Higienização', description: 'Permite acessar funcionalidades de higienização' },
   { key: 'delete_strategies', label: 'Apagar Estratégias', description: 'Permite deletar estratégias salvas' },
-  { key: 'delete_templates', label: 'Apagar Templates', description: 'Permite deletar templates' },
-  { key: 'update_date', label: 'Data de Atualização', description: 'Permite alterar datas de atualização' },
-  { key: 'clear_data', label: 'Limpar Dados', description: 'Permite limpar dados do sistema' }
+  { key: 'delete_templates', label: 'Apagar Templates', description: 'Permite deletar templates salvos' },
+  { key: 'update_date', label: 'Atualizar Data', description: 'Permite atualizar datas no sistema' },
+  { key: 'clear_data', label: 'Limpar Dados', description: 'Permite limpar dados do sistema' },
+  { key: 'maiores_valores_gestao', label: 'Gestão de Maiores Valores', description: 'Permite acessar o módulo de gestão de maiores valores' }
 ];
 
 export default function GestaoAcesso() {

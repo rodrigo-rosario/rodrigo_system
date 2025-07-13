@@ -369,6 +369,7 @@ export type Database = {
         | "delete_templates"
         | "update_date"
         | "clear_data"
+        | "maiores_valores_gestao"
       user_level: "super_admin" | "admin" | "user" | "guest"
     }
     CompositeTypes: {
@@ -506,6 +507,7 @@ export const Constants = {
         "delete_templates",
         "update_date",
         "clear_data",
+        "maiores_valores_gestao",
       ],
       user_level: ["super_admin", "admin", "user", "guest"],
     },
