@@ -77,9 +77,13 @@ export default function RegistroDados() {
       const dateA = new Date(`${a.data} ${a.hora}`);
       const dateB = new Date(`${b.data} ${b.hora}`);
       return dateB.getTime() - dateA.getTime();
+    }).filter(record => {
+      // Filtrar apenas registros com datas válidas
+      const date = new Date(`${record.data} ${record.hora}`);
+      return !isNaN(date.getTime());
     });
     
-    return sorted[0];
+    return sorted.length > 0 ? sorted[0] : null;
   };
 
   const ultimaImportacao = getUltimaImportacao();
@@ -128,7 +132,14 @@ export default function RegistroDados() {
                 <Calendar className="h-8 w-8 text-success" />
                 <div>
                   <p className="text-2xl font-bold">
-                    {ultimaImportacao ? format(new Date(`${ultimaImportacao.data} ${ultimaImportacao.hora}`), 'dd/MM', { locale: ptBR }) : '-'}
+                    {ultimaImportacao ? (() => {
+                      try {
+                        const date = new Date(`${ultimaImportacao.data} ${ultimaImportacao.hora}`);
+                        return !isNaN(date.getTime()) ? format(date, 'dd/MM', { locale: ptBR }) : '-';
+                      } catch {
+                        return '-';
+                      }
+                    })() : '-'}
                   </p>
                   <p className="text-xs text-muted-foreground">Última Importação</p>
                 </div>
