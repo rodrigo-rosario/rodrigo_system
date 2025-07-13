@@ -255,15 +255,40 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     const filtered = messagesSent.filter(msg => {
       let msgDate: Date;
       
-      // Converter data Excel se necessário
-      if (typeof msg.dataEnvio === 'string' && /^\d+$/.test(msg.dataEnvio)) {
+      console.log('Processando mensagem com dataEnvio:', msg.dataEnvio, 'tipo:', typeof msg.dataEnvio);
+      
+      // Se a data já está em formato ISO, usar diretamente
+      if (typeof msg.dataEnvio === 'string' && msg.dataEnvio.includes('T')) {
+        msgDate = new Date(msg.dataEnvio);
+        console.log('Data ISO convertida:', msgDate.toISOString().split('T')[0]);
+      }
+      // Converter data Excel se necessário  
+      else if (typeof msg.dataEnvio === 'string' && /^\d+$/.test(msg.dataEnvio)) {
         const excelEpoch = new Date(1900, 0, 1);
         const daysOffset = parseInt(msg.dataEnvio) - 1;
         msgDate = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
         console.log('Data Excel convertida:', msg.dataEnvio, '->', msgDate.toISOString().split('T')[0]);
+      } 
+      // Tentar converter data brasileira dd/mm/yyyy
+      else if (typeof msg.dataEnvio === 'string') {
+        const brDateMatch = msg.dataEnvio.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (brDateMatch) {
+          const [, day, month, year] = brDateMatch;
+          msgDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+          console.log('Data brasileira convertida:', msg.dataEnvio, '->', msgDate.toISOString().split('T')[0]);
+        } else {
+          msgDate = new Date(msg.dataEnvio);
+          console.log('Data normal convertida:', msg.dataEnvio, '->', msgDate.toISOString().split('T')[0]);
+        }
       } else {
         msgDate = new Date(msg.dataEnvio);
-        console.log('Data normal:', msg.dataEnvio, '->', msgDate.toISOString().split('T')[0]);
+        console.log('Data padrão:', msg.dataEnvio, '->', msgDate.toISOString().split('T')[0]);
+      }
+      
+      // Verificar se a data é válida
+      if (isNaN(msgDate.getTime())) {
+        console.log('Data inválida encontrada:', msg.dataEnvio);
+        return false;
       }
       
       // Normalizar datas para comparação (apenas dia, sem horas)
@@ -287,11 +312,38 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   // Estatísticas de disparos por dia
   const getDispatchStats = (): { date: string; count: number }[] => {
     const filtered = getFilteredMessages();
+    console.log('=== ESTATÍSTICAS DE DISPAROS ===');
+    console.log('Total de mensagens filtradas:', filtered.length);
+    
     const grouped = filtered.reduce((acc, msg) => {
-      const date = new Date(msg.dataEnvio).toISOString().split('T')[0];
-      acc[date] = (acc[date] || 0) + 1;
+      let dateKey: string;
+      
+      // Processar diferentes formatos de data
+      if (typeof msg.dataEnvio === 'string' && msg.dataEnvio.includes('T')) {
+        // Data em formato ISO
+        dateKey = new Date(msg.dataEnvio).toISOString().split('T')[0];
+      } else if (typeof msg.dataEnvio === 'string' && /^\d+$/.test(msg.dataEnvio)) {
+        // Data do Excel (número)
+        const excelEpoch = new Date(1900, 0, 1);
+        const daysOffset = parseInt(msg.dataEnvio) - 1;
+        const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+        dateKey = date.toISOString().split('T')[0];
+      } else {
+        // Outros formatos
+        const date = new Date(msg.dataEnvio);
+        if (!isNaN(date.getTime())) {
+          dateKey = date.toISOString().split('T')[0];
+        } else {
+          console.log('Data inválida ignorada:', msg.dataEnvio);
+          return acc;
+        }
+      }
+      
+      acc[dateKey] = (acc[dateKey] || 0) + 1;
       return acc;
     }, {} as Record<string, number>);
+
+    console.log('Dados agrupados por data:', grouped);
 
     return Object.entries(grouped)
       .map(([date, count]) => ({ date, count }))

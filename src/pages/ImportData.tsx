@@ -54,8 +54,8 @@ export default function ImportData() {
     console.log('Valor original:', value, 'Tipo:', typeof value);
     
     if (!value) {
-      console.log('Valor vazio, usando data atual');
-      return new Date().toISOString();
+      console.log('Valor vazio, retornando string vazia');
+      return '';
     }
     
     // Se for um número (serial do Excel)
@@ -72,10 +72,12 @@ export default function ImportData() {
     
     // Se for string, tentar converter
     if (typeof value === 'string') {
+      const trimmedValue = value.trim();
+      
       // Se parece com um número serial
-      if (/^\d+(\.\d+)?$/.test(value.trim())) {
-        console.log('String numérica encontrada:', value);
-        const excelSerial = parseFloat(value);
+      if (/^\d+(\.\d+)?$/.test(trimmedValue)) {
+        console.log('String numérica encontrada:', trimmedValue);
+        const excelSerial = parseFloat(trimmedValue);
         const excelEpoch = new Date(1900, 0, 1);
         const adjustedValue = excelSerial > 59 ? excelSerial - 1 : excelSerial;
         const date = new Date(excelEpoch.getTime() + (adjustedValue - 1) * 24 * 60 * 60 * 1000);
@@ -83,17 +85,31 @@ export default function ImportData() {
         return date.toISOString();
       }
       
-      // Tentar parsear como data normal
-      const parsedDate = new Date(value);
+      // Tentar parsear como data normal (dd/mm/yyyy, yyyy-mm-dd, etc)
+      const parsedDate = new Date(trimmedValue);
       if (!isNaN(parsedDate.getTime())) {
         console.log('Data parseada normalmente:', parsedDate.toISOString());
         return parsedDate.toISOString();
       }
+      
+      // Tentar formatos brasileiros dd/mm/yyyy
+      const brDateMatch = trimmedValue.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (brDateMatch) {
+        const [, day, month, year] = brDateMatch;
+        const brDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+        if (!isNaN(brDate.getTime())) {
+          console.log('Data brasileira convertida:', brDate.toISOString());
+          return brDate.toISOString();
+        }
+      }
+      
+      console.log('String não pôde ser convertida:', trimmedValue);
+      return trimmedValue; // Retorna o valor original se não conseguir converter
     }
     
-    // Fallback para data atual
-    console.log('Usando fallback para data atual');
-    return new Date().toISOString();
+    // Para outros tipos, retornar string
+    console.log('Tipo não suportado, retornando string:', String(value));
+    return String(value);
   };
 
   const mapHeaderToField = (header: string): string | null => {
