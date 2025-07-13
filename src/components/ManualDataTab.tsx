@@ -161,7 +161,7 @@ const ManualDataTab = () => {
       );
       
       const payload = {
-        date: format(data.date, 'yyyy-MM-dd'),
+        date: `${data.date.getFullYear()}-${String(data.date.getMonth() + 1).padStart(2, '0')}-${String(data.date.getDate()).padStart(2, '0')}`,
         days_late: data.days_late,
         messages_sent: data.messages_sent,
         messages_delivered: data.messages_delivered,
@@ -271,7 +271,7 @@ const ManualDataTab = () => {
   };
 
   const filteredIndicators = indicators.filter(indicator => {
-    const matchesDate = !filterDate || indicator.date === format(filterDate, 'yyyy-MM-dd');
+    const matchesDate = !filterDate || indicator.date === `${filterDate.getFullYear()}-${String(filterDate.getMonth() + 1).padStart(2, '0')}-${String(filterDate.getDate()).padStart(2, '0')}`;
     const matchesDaysLate = !filterDaysLate || indicator.days_late.toString().includes(filterDaysLate);
     return matchesDate && matchesDaysLate;
   });
