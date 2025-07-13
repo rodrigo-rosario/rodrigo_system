@@ -47,12 +47,6 @@ const menuSections = [
         description: "Relatórios detalhados"
       },
       { 
-        title: "Analytics", 
-        url: "/maiores-valores/analytics", 
-        icon: BarChart3,
-        description: "Análises e métricas"
-      },
-      { 
         title: "Importar Dados", 
         url: "/maiores-valores/importacao", 
         icon: FileUp,
