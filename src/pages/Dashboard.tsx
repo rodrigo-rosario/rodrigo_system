@@ -78,16 +78,36 @@ export default function Dashboard() {
     return a.diasAtraso - b.diasAtraso;
   }).slice(0, 10);
 
-  // Calcular total de cliques dos dados manuais
-  const totalButtonClicks = manualIndicators.reduce((total, indicator) => {
+  // Calcular proporção de filtro baseada nos dados importados
+  const totalImportedMessages = dateFilteredMessages.length;
+  const filteredImportedMessages = filteredMessages.length;
+  const filterRatio = totalImportedMessages > 0 ? filteredImportedMessages / totalImportedMessages : 1;
+
+  // Aplicar proporção de filtro aos indicadores manuais
+  const filteredManualIndicators = manualIndicators.map(indicator => ({
+    ...indicator,
+    messages_sent: Math.round(indicator.messages_sent * filterRatio),
+    messages_delivered: Math.round(indicator.messages_delivered * filterRatio),
+    messages_read: Math.round(indicator.messages_read * filterRatio),
+    messages_error: Math.round(indicator.messages_error * filterRatio),
+    button_clicks: indicator.button_clicks.map(click => {
+      const [buttonName, countStr] = click.split(': ');
+      const count = parseInt(countStr) || 0;
+      const filteredCount = Math.round(count * filterRatio);
+      return `${buttonName}: ${filteredCount}`;
+    })
+  }));
+
+  // Calcular total de cliques dos dados manuais filtrados
+  const totalButtonClicks = filteredManualIndicators.reduce((total, indicator) => {
     return total + indicator.button_clicks.reduce((clickSum, click) => {
       const clickCount = parseInt(click.split(': ')[1]) || 0;
       return clickSum + clickCount;
     }, 0);
   }, 0);
 
-  // Calcular cliques por tipo de botão
-  const buttonClicksByType = manualIndicators.reduce((acc, indicator) => {
+  // Calcular cliques por tipo de botão (filtrados)
+  const buttonClicksByType = filteredManualIndicators.reduce((acc, indicator) => {
     indicator.button_clicks.forEach(click => {
       const [buttonName, countStr] = click.split(': ');
       const count = parseInt(countStr) || 0;
@@ -131,10 +151,10 @@ export default function Dashboard() {
     color: "text-warning"
   }];
 
-  // Cards de desempenho baseados apenas nos dados manuais
+  // Cards de desempenho baseados nos dados manuais filtrados
   const performanceCards = [{
     title: "Enviadas",
-    value: manualIndicators.reduce((sum, item) => sum + item.messages_sent, 0).toLocaleString(),
+    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_sent, 0).toLocaleString(),
     description: "Total de mensagens",
     icon: Send,
     color: "text-primary",
@@ -142,7 +162,7 @@ export default function Dashboard() {
     clickable: false
   }, {
     title: "Entregues",
-    value: manualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0).toLocaleString(),
+    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0).toLocaleString(),
     description: "Mensagens entregues",
     icon: CheckCircle,
     color: "text-success",
@@ -150,7 +170,7 @@ export default function Dashboard() {
     clickable: false
   }, {
     title: "Lidas",
-    value: manualIndicators.reduce((sum, item) => sum + item.messages_read, 0).toLocaleString(),
+    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_read, 0).toLocaleString(),
     description: "Mensagens lidas",
     icon: Eye,
     color: "text-info",
@@ -166,7 +186,7 @@ export default function Dashboard() {
     clickable: true
   }, {
     title: "Falhas",
-    value: manualIndicators.reduce((sum, item) => sum + item.messages_error, 0).toLocaleString(),
+    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_error, 0).toLocaleString(),
     description: "Mensagens falhadas",
     icon: AlertTriangle,
     color: "text-destructive",
@@ -174,8 +194,8 @@ export default function Dashboard() {
     clickable: false
   }];
 
-  // Dados para gráficos - análise de disparo por dia
-  const dispatchByDay = manualIndicators.map(item => ({
+  // Dados para gráficos - análise de disparo por dia (filtrados)
+  const dispatchByDay = filteredManualIndicators.map(item => ({
     date: new Date(item.date).toLocaleDateString('pt-BR'),
     enviadas: item.messages_sent,
     entregues: item.messages_delivered,
@@ -183,22 +203,22 @@ export default function Dashboard() {
     falhas: item.messages_error
   }));
 
-  // Dados para gráfico de rosca - distribuição de status com cores enviadas
+  // Dados para gráfico de rosca - distribuição de status com cores enviadas (filtrados)
   const pieData = [{
     name: 'Mensagens Enviadas',
-    value: manualIndicators.reduce((sum, item) => sum + item.messages_sent, 0),
+    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_sent, 0),
     color: '#10344e'
   }, {
     name: 'Mensagens Entregues',
-    value: manualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0),
+    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0),
     color: '#4d7c9e'
   }, {
     name: 'Mensagens Lidas',
-    value: manualIndicators.reduce((sum, item) => sum + item.messages_read, 0),
+    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_read, 0),
     color: '#2d8bba'
   }, {
     name: 'Mensagens com Falha',
-    value: manualIndicators.reduce((sum, item) => sum + item.messages_error, 0),
+    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_error, 0),
     color: '#506e9a'
   }];
 
@@ -247,27 +267,27 @@ export default function Dashboard() {
     }
   });
 
-  // Dados para gráfico de linhas - performance ao longo do tempo
-  const lineChartData = manualIndicators.map(item => ({
+  // Dados para gráfico de linhas - performance ao longo do tempo (filtrados)
+  const lineChartData = filteredManualIndicators.map(item => ({
     date: new Date(item.date).toLocaleDateString('pt-BR'),
     'Mensagens Enviadas': item.messages_sent,
     'Mensagens Entregues': item.messages_delivered,
     'Mensagens Lidas': item.messages_read,
-    'Respostas': totalButtonClicks // Usando total de cliques como proxy para respostas
+    'Respostas': totalButtonClicks // Usando total de cliques filtrado como proxy para respostas
   }));
 
-  // Dados para o funil
+  // Dados para o funil (filtrados)
   const funnelData = [{
     name: "Disparos",
-    value: manualIndicators.reduce((sum, item) => sum + item.messages_sent, 0),
+    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_sent, 0),
     color: "#10344e"
   }, {
     name: "Entregues",
-    value: manualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0),
+    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0),
     color: "#4d7c9e"
   }, {
     name: "Lidas",
-    value: manualIndicators.reduce((sum, item) => sum + item.messages_read, 0),
+    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_read, 0),
     color: "#2d8bba"
   }, {
     name: "Cliques",
