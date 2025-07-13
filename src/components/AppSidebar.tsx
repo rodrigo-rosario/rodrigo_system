@@ -147,42 +147,45 @@ export function AppSidebar() {
           </SidebarGroup>)}
         
         {/* Modern Footer */}
-        {!collapsed && <div className="mt-auto p-6 border-t border-border/20 space-y-3">
-            {/* Botão de Atualização de Data/Hora */}
-            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-              <DialogTrigger asChild>
-                <Button variant="outline" className="w-full justify-start" size="sm">
-                  <Clock className="w-4 h-4 mr-2" />
-                  Atualizar Data/Hora
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Atualizar Data e Hora do Sistema</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <p className="text-sm text-muted-foreground">
-                    Esta data e hora será exibida no módulo Maiores Valores para indicar quando os dados foram atualizados.
-                  </p>
-                  <Button 
-                    onClick={() => {
-                      setLastUpdateDateTime(new Date());
-                      setDialogOpen(false);
-                      // Adicionar toast para confirmar
-                      import("@/hooks/use-toast").then(({ toast }) => {
-                        toast({
-                          title: "Data atualizada",
-                          description: "Data e hora de atualização definida com sucesso"
-                        });
-                      });
-                    }}
-                    className="w-full"
-                  >
-                    Definir para Agora
+        {!collapsed && (
+          <div className="mt-auto p-6 border-t border-border/20 space-y-3">
+            {/* Botão de Atualização de Data/Hora - apenas no módulo Maiores Valores */}
+            {location.pathname.startsWith('/maiores-valores') && (
+              <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="w-full justify-start" size="sm">
+                    <Clock className="w-4 h-4 mr-2" />
+                    Atualizar Data/Hora
                   </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Atualizar Data e Hora do Sistema</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <p className="text-sm text-muted-foreground">
+                      Esta data e hora será exibida no módulo Maiores Valores para indicar quando os dados foram atualizados.
+                    </p>
+                    <Button 
+                      onClick={() => {
+                        setLastUpdateDateTime(new Date());
+                        setDialogOpen(false);
+                        // Adicionar toast para confirmar
+                        import("@/hooks/use-toast").then(({ toast }) => {
+                          toast({
+                            title: "Data atualizada",
+                            description: "Data e hora de atualização definida com sucesso"
+                          });
+                        });
+                      }}
+                      className="w-full"
+                    >
+                      Definir para Agora
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            )}
 
             <div className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-muted/50 to-muted/30 backdrop-blur-sm">
               <div className="w-8 h-8 bg-gradient-primary rounded-xl flex items-center justify-center">
@@ -194,7 +197,8 @@ export function AppSidebar() {
               </div>
               <div className="ml-auto w-2 h-2 bg-success rounded-full animate-pulse" />
             </div>
-          </div>}
+          </div>
+        )}
       </SidebarContent>
     </Sidebar>;
 }
