@@ -9,10 +9,11 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Users, Shield, UserCheck, UserX, Crown, Settings, AlertTriangle } from "lucide-react";
+import { Users, Shield, UserCheck, UserX, Crown, Settings, AlertTriangle, Key } from "lucide-react";
 
 interface UserRole {
   id: string;
@@ -38,6 +39,26 @@ interface UserStats {
   user_count: number;
 }
 
+type SystemPermission = 'import_data' | 'import_manual_data' | 'hygiene' | 'delete_strategies' | 'delete_templates' | 'update_date' | 'clear_data';
+
+interface UserPermission {
+  id: string;
+  user_id: string;
+  permission: SystemPermission;
+  granted_by: string | null;
+  granted_at: string;
+}
+
+const SYSTEM_PERMISSIONS: { key: SystemPermission; label: string; description: string }[] = [
+  { key: 'import_data', label: 'Importar Dados', description: 'Permite importar dados para o sistema' },
+  { key: 'import_manual_data', label: 'Importar Dados Manuais', description: 'Permite importar dados manualmente' },
+  { key: 'hygiene', label: 'Higienização', description: 'Permite acessar funcionalidades de higienização' },
+  { key: 'delete_strategies', label: 'Apagar Estratégias', description: 'Permite deletar estratégias salvas' },
+  { key: 'delete_templates', label: 'Apagar Templates', description: 'Permite deletar templates' },
+  { key: 'update_date', label: 'Data de Atualização', description: 'Permite alterar datas de atualização' },
+  { key: 'clear_data', label: 'Limpar Dados', description: 'Permite limpar dados do sistema' }
+];
+
 export default function GestaoAcesso() {
   const { toast } = useToast();
   const { user } = useAuth();
@@ -48,6 +69,9 @@ export default function GestaoAcesso() {
   const [selectedUser, setSelectedUser] = useState<UserWithRoles | null>(null);
   const [selectedRole, setSelectedRole] = useState<'admin' | 'manager' | 'user'>('user');
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [permissionsDialogOpen, setPermissionsDialogOpen] = useState(false);
+  const [userPermissions, setUserPermissions] = useState<UserPermission[]>([]);
+  const [loadingPermissions, setLoadingPermissions] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -171,6 +195,82 @@ export default function GestaoAcesso() {
         variant: "destructive"
       });
     }
+  };
+
+  const fetchUserPermissions = async (userId: string) => {
+    setLoadingPermissions(true);
+    try {
+      const { data, error } = await supabase
+        .from('user_permissions')
+        .select('*')
+        .eq('user_id', userId);
+
+      if (error) throw error;
+      setUserPermissions(data || []);
+    } catch (error) {
+      console.error('Erro ao buscar permissões do usuário:', error);
+      toast({
+        title: "Erro ao carregar permissões",
+        description: "Não foi possível carregar as permissões específicas do usuário",
+        variant: "destructive"
+      });
+    } finally {
+      setLoadingPermissions(false);
+    }
+  };
+
+  const toggleUserPermission = async (userId: string, permission: SystemPermission, hasPermission: boolean) => {
+    if (!isAdmin) return;
+
+    try {
+      if (hasPermission) {
+        // Remover permissão
+        const { error } = await supabase
+          .from('user_permissions')
+          .delete()
+          .eq('user_id', userId)
+          .eq('permission', permission);
+
+        if (error) throw error;
+
+        toast({
+          title: "Permissão removida",
+          description: `Permissão "${SYSTEM_PERMISSIONS.find(p => p.key === permission)?.label}" removida`
+        });
+      } else {
+        // Adicionar permissão
+        const { error } = await supabase
+          .from('user_permissions')
+          .insert({
+            user_id: userId,
+            permission: permission,
+            granted_by: user?.id
+          });
+
+        if (error) throw error;
+
+        toast({
+          title: "Permissão concedida",
+          description: `Permissão "${SYSTEM_PERMISSIONS.find(p => p.key === permission)?.label}" concedida`
+        });
+      }
+
+      // Atualizar lista de permissões
+      await fetchUserPermissions(userId);
+    } catch (error) {
+      console.error('Erro ao alterar permissão:', error);
+      toast({
+        title: "Erro ao alterar permissão",
+        description: "Não foi possível alterar a permissão",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const openPermissionsDialog = (userData: UserWithRoles) => {
+    setSelectedUser(userData);
+    setPermissionsDialogOpen(true);
+    fetchUserPermissions(userData.user_id);
   };
 
   const getRoleColor = (role: string) => {
@@ -414,6 +514,15 @@ export default function GestaoAcesso() {
                     </TableCell>
                     <TableCell>
                       <div className="flex gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => openPermissionsDialog(userData)}
+                          className="h-7 px-2 text-blue-500 hover:text-blue-700 hover:bg-blue-50"
+                        >
+                          <Key className="h-3 w-3 mr-1" />
+                          Permissões
+                        </Button>
                         {userData.roles.map((role) => (
                           <Button
                             key={role}
@@ -434,6 +543,70 @@ export default function GestaoAcesso() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Dialog para configurar permissões granulares */}
+      <Dialog open={permissionsDialogOpen} onOpenChange={setPermissionsDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Key className="w-5 h-5" />
+              Permissões Específicas
+            </DialogTitle>
+            <DialogDescription>
+              Configure as permissões específicas do usuário "{selectedUser?.full_name || selectedUser?.email}"
+            </DialogDescription>
+          </DialogHeader>
+          
+          {loadingPermissions ? (
+            <div className="flex items-center justify-center p-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {SYSTEM_PERMISSIONS.map((permission) => {
+                const hasPermission = userPermissions.some(up => up.permission === permission.key);
+                return (
+                  <div key={permission.key} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3">
+                        <Checkbox
+                          id={permission.key}
+                          checked={hasPermission}
+                          onCheckedChange={(checked) => {
+                            if (selectedUser) {
+                              toggleUserPermission(selectedUser.user_id, permission.key, hasPermission);
+                            }
+                          }}
+                        />
+                        <div>
+                          <Label htmlFor={permission.key} className="font-medium cursor-pointer">
+                            {permission.label}
+                          </Label>
+                          <p className="text-sm text-muted-foreground">
+                            {permission.description}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <Badge 
+                      variant={hasPermission ? "default" : "outline"}
+                      className={hasPermission ? "bg-green-100 text-green-800 border-green-200" : ""}
+                    >
+                      {hasPermission ? "Concedida" : "Negada"}
+                    </Badge>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          
+          <div className="flex justify-end">
+            <Button variant="outline" onClick={() => setPermissionsDialogOpen(false)}>
+              Fechar
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

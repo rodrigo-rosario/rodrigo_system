@@ -125,6 +125,36 @@ export type Database = {
         }
         Relationships: []
       }
+      user_permissions: {
+        Row: {
+          created_at: string
+          granted_at: string
+          granted_by: string | null
+          id: string
+          permission: Database["public"]["Enums"]["system_permission"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          granted_at?: string
+          granted_by?: string | null
+          id?: string
+          permission: Database["public"]["Enums"]["system_permission"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          granted_at?: string
+          granted_by?: string | null
+          id?: string
+          permission?: Database["public"]["Enums"]["system_permission"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           assigned_at: string
@@ -160,6 +190,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      current_user_has_permission: {
+        Args: { _permission: Database["public"]["Enums"]["system_permission"] }
+        Returns: boolean
+      }
       current_user_has_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
@@ -191,9 +225,24 @@ export type Database = {
         }
         Returns: boolean
       }
+      user_has_permission: {
+        Args: {
+          _user_id: string
+          _permission: Database["public"]["Enums"]["system_permission"]
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin" | "manager" | "user"
+      system_permission:
+        | "import_data"
+        | "import_manual_data"
+        | "hygiene"
+        | "delete_strategies"
+        | "delete_templates"
+        | "update_date"
+        | "clear_data"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -322,6 +371,15 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "manager", "user"],
+      system_permission: [
+        "import_data",
+        "import_manual_data",
+        "hygiene",
+        "delete_strategies",
+        "delete_templates",
+        "update_date",
+        "clear_data",
+      ],
     },
   },
 } as const
