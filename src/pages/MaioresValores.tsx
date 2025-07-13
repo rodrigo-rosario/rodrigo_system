@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { MaioresValoresProvider, useMaioresValores } from "@/contexts/MaioresValoresContext";
+import { useMaioresValores } from "@/contexts/MaioresValoresContext";
 import { 
   FileUp, 
   FileText, 
@@ -201,40 +201,38 @@ export default function MaioresValores() {
   const isMainPage = location.pathname === '/maiores-valores';
 
   return (
-    <MaioresValoresProvider>
-      <SidebarProvider>
-        <div className="min-h-screen flex w-full bg-gradient-hero">
-          <MaioresValoresSidebar />
-          
-          <main className="flex-1 p-6">
-            <NavigationButtons customBack={() => navigate('/')} />
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2">
-                  <SidebarTrigger className="p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm" />
-                </div>
-                <div>
-                  <h1 className="text-3xl font-bold text-foreground">
-                    Gestão de Maiores Valores
-                  </h1>
-                  <p className="text-muted-foreground">
-                    Gerencie clientes com maiores valores, importações e relatórios
-                  </p>
-                </div>
+    <SidebarProvider>
+      <div className="min-h-screen flex w-full bg-gradient-hero">
+        <MaioresValoresSidebar />
+        
+        <main className="flex-1 p-6">
+          <NavigationButtons customBack={() => navigate('/')} />
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <SidebarTrigger className="p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm" />
               </div>
-              
-              {/* Botão de Atualização */}
-              {isMainPage && <UpdateButton />}
+              <div>
+                <h1 className="text-3xl font-bold text-foreground">
+                  Gestão de Maiores Valores
+                </h1>
+                <p className="text-muted-foreground">
+                  Gerencie clientes com maiores valores, importações e relatórios
+                </p>
+              </div>
             </div>
+            
+            {/* Botão de Atualização */}
+            {isMainPage && <UpdateButton />}
+          </div>
 
-            {/* Conteúdo principal - Dashboard direto na página inicial */}
-            {isMainPage ? (
-              <MaioresValoresDashboardContent />
-            ) : null}
-          </main>
-        </div>
-      </SidebarProvider>
-    </MaioresValoresProvider>
+          {/* Conteúdo principal - Dashboard direto na página inicial */}
+          {isMainPage ? (
+            <MaioresValoresDashboardContent />
+          ) : null}
+        </main>
+      </div>
+    </SidebarProvider>
   );
 }
 

@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { DataProvider } from "./contexts/DataContext";
 import { AuthProvider } from "./contexts/AuthContext";
+import { MaioresValoresProvider } from "./contexts/MaioresValoresContext";
 import { Layout } from "./components/Layout";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Home from "./pages/Home";
@@ -52,11 +53,17 @@ const App = () => (
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/" element={<Home />} />
                   <Route path="/gestao-acoes" element={<Dashboard />} />
-                  <Route path="/maiores-valores" element={<MaioresValores />} />
-                  <Route path="/maiores-valores/importacao" element={<MaioresValoresImportacao />} />
-                  <Route path="/maiores-valores/relatorios" element={<MaioresValoresRelatorios />} />
-                  <Route path="/maiores-valores/historico" element={<MaioresValoresHistorico />} />
-                  <Route path="/maiores-valores/dashboard" element={<MaioresValoresDashboard />} />
+                  <Route path="/maiores-valores/*" element={
+                    <MaioresValoresProvider>
+                      <Routes>
+                        <Route index element={<MaioresValores />} />
+                        <Route path="importacao" element={<MaioresValoresImportacao />} />
+                        <Route path="relatorios" element={<MaioresValoresRelatorios />} />
+                        <Route path="historico" element={<MaioresValoresHistorico />} />
+                        <Route path="dashboard" element={<MaioresValoresDashboard />} />
+                      </Routes>
+                    </MaioresValoresProvider>
+                  } />
                   <Route path="/import" element={<ImportData />} />
                   <Route path="/search" element={<Search />} />
                   <Route path="/data" element={<DataView />} />
