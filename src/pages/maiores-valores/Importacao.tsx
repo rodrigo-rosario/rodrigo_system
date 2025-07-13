@@ -1,15 +1,26 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FileUp, Upload, Download, ArrowLeft, FileText } from "lucide-react";
+import { FileUp, Upload, Download, ArrowLeft, FileText, CheckCircle, AlertCircle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
+import Papa from "papaparse";
 
 export default function MaioresValoresImportacao() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [tipoBase, setTipoBase] = useState<string>("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [processedData, setProcessedData] = useState<any[]>([]);
+  const [validationResults, setValidationResults] = useState<{
+    valid: number;
+    invalid: number;
+    errors: string[];
+  } | null>(null);
   
   if (!user) {
     return null;
@@ -38,6 +49,205 @@ export default function MaioresValoresImportacao() {
     a.download = `template_${tipo}_maiores_valores.csv`;
     a.click();
     window.URL.revokeObjectURL(url);
+  };
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+      setProcessedData([]);
+      setValidationResults(null);
+    }
+  };
+
+  const validateData = (data: any[], tipo: 'cayena' | 'outros') => {
+    const errors: string[] = [];
+    let validCount = 0;
+    let invalidCount = 0;
+
+    const validatedData = data.map((row, index) => {
+      const rowErrors: string[] = [];
+      const lineNumber = index + 2; // +2 porque começa na linha 2 (após cabeçalho)
+
+      // Validar CPF/CNPJ
+      if (!row['CPF/CNPJ'] || row['CPF/CNPJ'].toString().trim() === '') {
+        rowErrors.push(`Linha ${lineNumber}: CPF/CNPJ não pode estar vazio`);
+      }
+
+      // Validar Cliente
+      if (!row['CLIENTE'] || row['CLIENTE'].toString().trim() === '') {
+        rowErrors.push(`Linha ${lineNumber}: Nome do cliente não pode estar vazio`);
+      }
+
+      // Validar Nota Fiscal
+      const notaFiscalField = tipo === 'cayena' ? 'NOTA FISCAL' : 'NOTA FISCAL PARCELA';
+      if (!row[notaFiscalField] || row[notaFiscalField].toString().trim() === '') {
+        rowErrors.push(`Linha ${lineNumber}: ${notaFiscalField} não pode estar vazia`);
+      }
+
+      // Validar Vencimento
+      if (!row['VENCIMENTO'] || row['VENCIMENTO'].toString().trim() === '') {
+        rowErrors.push(`Linha ${lineNumber}: Vencimento não pode estar vazio`);
+      } else {
+        // Validar formato de data
+        const dateStr = row['VENCIMENTO'].toString();
+        const dateRegex = /^\d{1,2}\/\d{1,2}\/\d{4}$/;
+        if (!dateRegex.test(dateStr)) {
+          rowErrors.push(`Linha ${lineNumber}: Vencimento deve estar no formato DD/MM/AAAA`);
+        }
+      }
+
+      // Validar Valor
+      if (!row['VALOR'] || row['VALOR'].toString().trim() === '') {
+        rowErrors.push(`Linha ${lineNumber}: Valor não pode estar vazio`);
+      } else {
+        const valor = parseFloat(row['VALOR'].toString().replace(',', '.'));
+        if (isNaN(valor) || valor <= 0) {
+          rowErrors.push(`Linha ${lineNumber}: Valor deve ser um número válido maior que zero`);
+        }
+      }
+
+      if (rowErrors.length > 0) {
+        errors.push(...rowErrors);
+        invalidCount++;
+        return null;
+      } else {
+        validCount++;
+        return {
+          ...row,
+          tipo_base: tipo,
+          linha: lineNumber
+        };
+      }
+    }).filter(Boolean);
+
+    return {
+      validatedData,
+      results: {
+        valid: validCount,
+        invalid: invalidCount,
+        errors
+      }
+    };
+  };
+
+  const processFile = async () => {
+    if (!selectedFile || !tipoBase) {
+      toast({
+        title: "Erro",
+        description: "Selecione um arquivo e o tipo de base primeiro",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsProcessing(true);
+
+    try {
+      const text = await selectedFile.text();
+      
+      Papa.parse(text, {
+        header: true,
+        skipEmptyLines: true,
+        complete: (results) => {
+          const { validatedData, results: validation } = validateData(results.data, tipoBase as 'cayena' | 'outros');
+          
+          setProcessedData(validatedData);
+          setValidationResults(validation);
+          setIsProcessing(false);
+
+          if (validation.invalid > 0) {
+            toast({
+              title: "Arquivo processado com erros",
+              description: `${validation.valid} registros válidos, ${validation.invalid} com erros`,
+              variant: "destructive"
+            });
+          } else {
+            toast({
+              title: "Arquivo processado com sucesso",
+              description: `${validation.valid} registros válidos encontrados`,
+            });
+          }
+        },
+        error: () => {
+          setIsProcessing(false);
+          toast({
+            title: "Erro ao processar arquivo",
+            description: "Verifique se o arquivo está no formato correto",
+            variant: "destructive"
+          });
+        }
+      });
+    } catch (error) {
+      setIsProcessing(false);
+      toast({
+        title: "Erro ao ler arquivo",
+        description: "Não foi possível ler o arquivo selecionado",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const saveToDatabase = async () => {
+    if (processedData.length === 0) {
+      toast({
+        title: "Nenhum dado para salvar",
+        description: "Processe um arquivo primeiro",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsProcessing(true);
+
+    try {
+      const dataToInsert = processedData.map(row => {
+        const notaFiscalField = tipoBase === 'cayena' ? 'NOTA FISCAL' : 'NOTA FISCAL PARCELA';
+        
+        // Converter data DD/MM/AAAA para YYYY-MM-DD
+        const [day, month, year] = row['VENCIMENTO'].split('/');
+        const vencimento = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+        
+        return {
+          cpf_cnpj: row['CPF/CNPJ'].toString().trim(),
+          cliente: row['CLIENTE'].toString().trim(),
+          nota_fiscal: row[notaFiscalField].toString().trim(),
+          parcela: tipoBase === 'outros' ? row[notaFiscalField].toString().trim() : null,
+          vencimento,
+          valor: parseFloat(row['VALOR'].toString().replace(',', '.')),
+          tipo_base: tipoBase,
+          imported_by: user.id
+        };
+      });
+
+      const { error } = await supabase
+        .from('maiores_valores_data')
+        .insert(dataToInsert);
+
+      if (error) {
+        throw error;
+      }
+
+      setIsProcessing(false);
+      toast({
+        title: "Dados salvos com sucesso",
+        description: `${dataToInsert.length} registros foram importados`,
+      });
+
+      // Limpar formulário
+      setSelectedFile(null);
+      setProcessedData([]);
+      setValidationResults(null);
+      setTipoBase("");
+
+    } catch (error: any) {
+      setIsProcessing(false);
+      toast({
+        title: "Erro ao salvar dados",
+        description: error.message || "Erro desconhecido",
+        variant: "destructive"
+      });
+    }
   };
 
   return (
@@ -113,10 +323,44 @@ export default function MaioresValoresImportacao() {
                 <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-8 text-center">
                   <Upload className="w-8 h-8 mx-auto mb-4 text-muted-foreground" />
                   <p className="text-sm text-muted-foreground mb-4">
-                    Arraste arquivos aqui ou clique para selecionar
+                    {selectedFile ? `Arquivo selecionado: ${selectedFile.name}` : "Arraste arquivos aqui ou clique para selecionar"}
                   </p>
-                  <Button>Selecionar Arquivo</Button>
+                  <input
+                    type="file"
+                    accept=".csv,.xlsx,.xls"
+                    onChange={handleFileSelect}
+                    className="hidden"
+                    id="file-upload"
+                  />
+                  <label htmlFor="file-upload">
+                    <Button asChild className="cursor-pointer">
+                      <span>{selectedFile ? "Trocar Arquivo" : "Selecionar Arquivo"}</span>
+                    </Button>
+                  </label>
                 </div>
+                
+                {/* Botões de Ação */}
+                {selectedFile && (
+                  <div className="flex gap-2">
+                    <Button 
+                      onClick={processFile} 
+                      disabled={isProcessing}
+                      className="flex-1"
+                    >
+                      {isProcessing ? "Processando..." : "Processar Arquivo"}
+                    </Button>
+                    {processedData.length > 0 && (
+                      <Button 
+                        onClick={saveToDatabase} 
+                        disabled={isProcessing}
+                        variant="success"
+                        className="flex-1"
+                      >
+                        {isProcessing ? "Salvando..." : "Salvar no Banco"}
+                      </Button>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </CardContent>
@@ -187,6 +431,49 @@ export default function MaioresValoresImportacao() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Resultados da Validação */}
+      {validationResults && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              {validationResults.invalid > 0 ? (
+                <AlertCircle className="w-5 h-5 text-destructive" />
+              ) : (
+                <CheckCircle className="w-5 h-5 text-success" />
+              )}
+              Resultados da Validação
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex items-center gap-2 p-3 bg-success/10 rounded-lg">
+                  <CheckCircle className="w-5 h-5 text-success" />
+                  <span className="font-medium">{validationResults.valid} registros válidos</span>
+                </div>
+                <div className="flex items-center gap-2 p-3 bg-destructive/10 rounded-lg">
+                  <AlertCircle className="w-5 h-5 text-destructive" />
+                  <span className="font-medium">{validationResults.invalid} registros com erro</span>
+                </div>
+              </div>
+
+              {validationResults.errors.length > 0 && (
+                <div>
+                  <h4 className="font-medium mb-2 text-destructive">Erros encontrados:</h4>
+                  <div className="max-h-48 overflow-y-auto bg-destructive/5 p-3 rounded-lg">
+                    {validationResults.errors.map((error, index) => (
+                      <p key={index} className="text-sm text-destructive mb-1">
+                        {error}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
