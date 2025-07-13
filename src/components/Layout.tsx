@@ -68,8 +68,8 @@ const LayoutContent = ({ children }: LayoutProps) => {
         {/* Modern Header with Glass Effect */}
         <header className="h-16 border-b border-border/50 bg-card/80 backdrop-blur-xl flex items-center justify-between px-6 shadow-custom-sm">
           <div className="flex items-center gap-4">
-            <SidebarTrigger className="p-2 hover:bg-accent rounded-xl transition-all duration-300 hover:scale-105 bg-gradient-primary text-white shadow-custom-md">
-              <Menu className="w-5 h-5" />
+            <SidebarTrigger className="p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm">
+              <Menu className="w-4 h-4" />
             </SidebarTrigger>
             <div className="flex flex-col">
               <h1 className="text-lg font-semibold text-foreground">Sistema de Cobrança</h1>
@@ -129,25 +129,26 @@ const LayoutContent = ({ children }: LayoutProps) => {
 
         {/* Navigation Buttons */}
         {!isHomePage && (
-          <div className="px-6 pt-4 pb-2 border-b border-border/20">
-            <div className="flex items-center gap-3">
+          <div className="px-6 pt-3 pb-2">
+            <div className="flex items-center gap-2">
               <Button 
-                variant="outline" 
+                variant="ghost" 
                 size="sm"
                 onClick={toggleSidebar}
-                className="flex items-center gap-2 bg-card/50 hover:bg-card/80 backdrop-blur-sm"
+                className="flex items-center gap-2 text-muted-foreground hover:text-foreground hover:bg-white/5 backdrop-blur-sm border-0 transition-all duration-300 hover:scale-105 px-3 py-1.5 rounded-xl"
               >
-                <Menu className="h-4 w-4" />
-                Menu
+                <Menu className="h-3.5 w-3.5" />
+                <span className="text-xs font-medium">Menu</span>
               </Button>
+              <div className="w-px h-4 bg-border/30"></div>
               <Button 
-                variant="outline" 
+                variant="ghost" 
                 size="sm"
                 onClick={() => navigate("/")}
-                className="flex items-center gap-2 bg-card/50 hover:bg-card/80 backdrop-blur-sm"
+                className="flex items-center gap-2 text-muted-foreground hover:text-foreground hover:bg-white/5 backdrop-blur-sm border-0 transition-all duration-300 hover:scale-105 px-3 py-1.5 rounded-xl"
               >
-                <Home className="h-4 w-4" />
-                Início
+                <Home className="h-3.5 w-3.5" />
+                <span className="text-xs font-medium">Início</span>
               </Button>
             </div>
           </div>
