@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
-import { Calendar, Upload, Database, Download, AlertTriangle } from "lucide-react";
+import { Calendar, Upload, Database, Download, AlertTriangle, Settings, Clock, Shield, List } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import * as XLSX from 'xlsx';
 
@@ -144,259 +143,161 @@ export default function Configuracao() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      {/* Header */}
       <div className="flex items-center gap-3">
         <div className="p-3 bg-gradient-primary rounded-xl shadow-custom-lg">
-          <Calendar className="w-6 h-6 text-white" />
+          <Settings className="w-6 h-6 text-white" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Configuração</h1>
-          <p className="text-muted-foreground">Gerencie as configurações do sistema</p>
+          <h1 className="text-3xl font-bold text-foreground">Configurações</h1>
+          <p className="text-muted-foreground">Gerencie as configurações e dados do sistema</p>
         </div>
       </div>
 
-      <Tabs defaultValue="data-atualizacao" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="data-atualizacao">Data de Atualização</TabsTrigger>
-          <TabsTrigger value="api-lemit">API Lemit</TabsTrigger>
-          <TabsTrigger value="block-list">Block List</TabsTrigger>
-          <TabsTrigger value="registro-dados">Registro de Dados</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="data-atualizacao">
-          <Card>
-            <CardHeader>
-              <CardTitle>Data de Atualização</CardTitle>
-              <CardDescription>
-                Configure a data e hora que aparecerá no canto superior direito da tela
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="update-date">Data</Label>
-                  <Input
-                    id="update-date"
-                    type="date"
-                    value={updateDate}
-                    onChange={(e) => setUpdateDate(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="update-time">Hora</Label>
-                  <Input
-                    id="update-time"
-                    type="time"
-                    value={updateTime}
-                    onChange={(e) => setUpdateTime(e.target.value)}
-                  />
-                </div>
-              </div>
-              <Button onClick={handleUpdateDateTime} className="w-full">
-                Salvar Data de Atualização
-              </Button>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="api-lemit">
-          <Card className="border-orange-200">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-orange-700">
-                <AlertTriangle className="h-5 w-5" />
-                Configuração da API Lemit
-              </CardTitle>
-              <CardDescription className="text-orange-600">
-                ⚠️ <strong>Aviso de Segurança:</strong> Configure suas credenciais para validação de telefones. 
-                As credenciais são armazenadas localmente no navegador. Para produção, recomende usar Supabase.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="lemit-api-key">API Key Lemit</Label>
-                  <Input
-                    id="lemit-api-key"
-                    type="password"
-                    placeholder="Sua API Key da Lemit"
-                    value={lemitApiKey}
-                    onChange={(e) => setLemitApiKey(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="lemit-user-id">User ID</Label>
-                  <Input
-                    id="lemit-user-id"
-                    placeholder="Seu User ID da Lemit"
-                    value={lemitUserId}
-                    onChange={(e) => setLemitUserId(e.target.value)}
-                  />
-                </div>
-              </div>
-              <Button onClick={handleSaveLemitApi} className="w-full md:w-auto">
-                Salvar Credenciais da API
-              </Button>
-              
-              {(lemitApiKey && lemitUserId) && (
-                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                  <div className="flex items-center gap-2 text-green-700">
-                    <Database className="h-4 w-4" />
-                    <span className="font-medium">Credenciais configuradas</span>
-                  </div>
-                  <p className="text-green-600 text-sm mt-1">
-                    As credenciais da API Lemit estão configuradas e prontas para uso na higienização.
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="block-list">
-          <Card>
-            <CardHeader>
-              <CardTitle>Block List</CardTitle>
-              <CardDescription>
-                Importe uma lista de telefones bloqueados (Telefone, Vendedor, Coordenador, Supervisor)
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
+      {/* Data de Atualização */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-2 mb-4">
+          <Clock className="h-5 w-5 text-primary" />
+          <h2 className="text-xl font-semibold text-foreground">Data de Atualização</h2>
+        </div>
+        
+        <Card className="bg-gradient-card border-0 shadow-custom-sm">
+          <CardHeader>
+            <CardTitle>Configurar Data e Hora de Atualização</CardTitle>
+            <CardDescription>
+              Configure a data e hora que aparecerá no canto superior direito da tela
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="block-list-file">Arquivo Excel</Label>
+                <Label htmlFor="update-date">Data</Label>
                 <Input
-                  id="block-list-file"
-                  type="file"
-                  accept=".xlsx,.xls"
-                  onChange={handleBlockListUpload}
+                  id="update-date"
+                  type="date"
+                  value={updateDate}
+                  onChange={(e) => setUpdateDate(e.target.value)}
                 />
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="update-time">Hora</Label>
+                <Input
+                  id="update-time"
+                  type="time"
+                  value={updateTime}
+                  onChange={(e) => setUpdateTime(e.target.value)}
+                />
+              </div>
+            </div>
+            <Button onClick={handleUpdateDateTime} className="w-full md:w-auto">
+              Salvar Data de Atualização
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
 
-              {blockedContacts.length > 0 && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm text-muted-foreground">
-                      {blockedContacts.length} contatos bloqueados carregados
-                    </p>
-                    <div className="flex items-center gap-4">
-                      <div className="flex items-center gap-2">
-                        <Label htmlFor="block-list-per-page" className="text-sm">Linhas por página:</Label>
-                        <Select 
-                          value={blockListItemsPerPage.toString()} 
-                          onValueChange={(value) => {
-                            setBlockListItemsPerPage(Number(value));
-                            setBlockListPage(1);
-                          }}
-                        >
-                          <SelectTrigger className="w-20" id="block-list-per-page">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="25">25</SelectItem>
-                            <SelectItem value="50">50</SelectItem>
-                            <SelectItem value="100">100</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <Button onClick={exportBlockedData} variant="outline" size="sm">
-                        <Download className="w-4 h-4 mr-2" />
-                        Exportar Bloqueados
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="max-h-60 overflow-auto border rounded-lg">
-                    <div className="grid grid-cols-4 gap-2 p-2 bg-muted font-semibold text-sm">
-                      <div>Telefone</div>
-                      <div>Vendedor</div>
-                      <div>Coordenador</div>
-                      <div>Supervisor</div>
-                    </div>
-                    {paginatedBlockedContacts.map((contact, index) => (
-                      <div key={blockListStartIndex + index} className="grid grid-cols-4 gap-2 p-2 text-sm border-t">
-                        <div>{contact.telefone}</div>
-                        <div>{contact.vendedor}</div>
-                        <div>{contact.coordenador}</div>
-                        <div>{contact.supervisor}</div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Paginação Block List */}
-                  {blockListTotalPages > 1 && (
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm text-muted-foreground">
-                        Página {blockListPage} de {blockListTotalPages} ({blockedContacts.length} total)
-                      </p>
-                      <Pagination>
-                        <PaginationContent>
-                          <PaginationItem>
-                            <PaginationPrevious 
-                              onClick={() => setBlockListPage(1)}
-                              className={blockListPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                            >
-                              Início
-                            </PaginationPrevious>
-                          </PaginationItem>
-                          
-                          <PaginationItem>
-                            <PaginationPrevious 
-                              onClick={() => setBlockListPage(p => Math.max(1, p - 1))}
-                              className={blockListPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                            />
-                          </PaginationItem>
-                          
-                          <PaginationItem>
-                            <PaginationNext 
-                              onClick={() => setBlockListPage(p => Math.min(blockListTotalPages, p + 1))}
-                              className={blockListPage === blockListTotalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                            />
-                          </PaginationItem>
-                          
-                          <PaginationItem>
-                            <PaginationNext 
-                              onClick={() => setBlockListPage(blockListTotalPages)}
-                              className={blockListPage === blockListTotalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                            >
-                              Fim
-                            </PaginationNext>
-                          </PaginationItem>
-                        </PaginationContent>
-                      </Pagination>
-                    </div>
-                  )}
+      {/* API Lemit */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-2 mb-4">
+          <Shield className="h-5 w-5 text-orange-600" />
+          <h2 className="text-xl font-semibold text-foreground">Configuração da API</h2>
+        </div>
+        
+        <Card className="bg-gradient-card border-0 shadow-custom-sm border-orange-200">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-orange-700">
+              <AlertTriangle className="h-5 w-5" />
+              API Lemit - Validação de Telefones
+            </CardTitle>
+            <CardDescription className="text-orange-600">
+              ⚠️ <strong>Aviso de Segurança:</strong> Configure suas credenciais para validação de telefones. 
+              As credenciais são armazenadas localmente no navegador. Para produção, recomende usar Supabase.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="lemit-api-key">API Key Lemit</Label>
+                <Input
+                  id="lemit-api-key"
+                  type="password"
+                  placeholder="Sua API Key da Lemit"
+                  value={lemitApiKey}
+                  onChange={(e) => setLemitApiKey(e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="lemit-user-id">User ID</Label>
+                <Input
+                  id="lemit-user-id"
+                  placeholder="Seu User ID da Lemit"
+                  value={lemitUserId}
+                  onChange={(e) => setLemitUserId(e.target.value)}
+                />
+              </div>
+            </div>
+            <Button onClick={handleSaveLemitApi} className="w-full md:w-auto">
+              Salvar Credenciais da API
+            </Button>
+            
+            {(lemitApiKey && lemitUserId) && (
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                <div className="flex items-center gap-2 text-green-700">
+                  <Database className="h-4 w-4" />
+                  <span className="font-medium">Credenciais configuradas</span>
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
+                <p className="text-green-600 text-sm mt-1">
+                  As credenciais da API Lemit estão configuradas e prontas para uso na higienização.
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
-        <TabsContent value="registro-dados">
-          <Card>
-            <CardHeader>
-              <CardTitle>Registro de Dados</CardTitle>
-              <CardDescription>
-                Histórico de importações realizadas no sistema
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {importRecords.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  <Database className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                  <p>Nenhuma importação registrada ainda</p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between mb-4">
+      {/* Block List */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-2 mb-4">
+          <List className="h-5 w-5 text-destructive" />
+          <h2 className="text-xl font-semibold text-foreground">Gerenciamento de Block List</h2>
+        </div>
+        
+        <Card className="bg-gradient-card border-0 shadow-custom-sm">
+          <CardHeader>
+            <CardTitle>Block List - Telefones Bloqueados</CardTitle>
+            <CardDescription>
+              Importe uma lista de telefones bloqueados (Telefone, Vendedor, Coordenador, Supervisor)
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="block-list-file">Arquivo Excel</Label>
+              <Input
+                id="block-list-file"
+                type="file"
+                accept=".xlsx,.xls"
+                onChange={handleBlockListUpload}
+              />
+            </div>
+
+            {blockedContacts.length > 0 && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm text-muted-foreground">
+                    {blockedContacts.length} contatos bloqueados carregados
+                  </p>
+                  <div className="flex items-center gap-4">
                     <div className="flex items-center gap-2">
-                      <Label htmlFor="import-records-per-page" className="text-sm">Linhas por página:</Label>
+                      <Label htmlFor="block-list-per-page" className="text-sm">Linhas por página:</Label>
                       <Select 
-                        value={importRecordsItemsPerPage.toString()} 
+                        value={blockListItemsPerPage.toString()} 
                         onValueChange={(value) => {
-                          setImportRecordsItemsPerPage(Number(value));
-                          setImportRecordsPage(1);
+                          setBlockListItemsPerPage(Number(value));
+                          setBlockListPage(1);
                         }}
                       >
-                        <SelectTrigger className="w-20" id="import-records-per-page">
+                        <SelectTrigger className="w-20" id="block-list-per-page">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -406,74 +307,192 @@ export default function Configuracao() {
                         </SelectContent>
                       </Select>
                     </div>
+                    <Button onClick={exportBlockedData} variant="outline" size="sm">
+                      <Download className="w-4 h-4 mr-2" />
+                      Exportar Bloqueados
+                    </Button>
                   </div>
-                  
-                  <div className="max-h-96 overflow-auto">
-                    <div className="grid grid-cols-4 gap-4 p-3 bg-muted rounded-lg font-semibold text-sm">
-                      <div>Data</div>
-                      <div>Hora</div>
-                      <div>Arquivo</div>
-                      <div>Registros</div>
-                    </div>
-                    {paginatedImportRecords.map((record, index) => (
-                      <div key={importRecordsStartIndex + index} className="grid grid-cols-4 gap-4 p-3 border-b">
-                        <div>{record.data}</div>
-                        <div>{record.hora}</div>
-                        <div>{record.arquivo}</div>
-                        <div>{record.registros}</div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Paginação Registro de Dados */}
-                  {importRecordsTotalPages > 1 && (
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm text-muted-foreground">
-                        Página {importRecordsPage} de {importRecordsTotalPages} ({importRecords.length} total)
-                      </p>
-                      <Pagination>
-                        <PaginationContent>
-                          <PaginationItem>
-                            <PaginationPrevious 
-                              onClick={() => setImportRecordsPage(1)}
-                              className={importRecordsPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                            >
-                              Início
-                            </PaginationPrevious>
-                          </PaginationItem>
-                          
-                          <PaginationItem>
-                            <PaginationPrevious 
-                              onClick={() => setImportRecordsPage(p => Math.max(1, p - 1))}
-                              className={importRecordsPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                            />
-                          </PaginationItem>
-                          
-                          <PaginationItem>
-                            <PaginationNext 
-                              onClick={() => setImportRecordsPage(p => Math.min(importRecordsTotalPages, p + 1))}
-                              className={importRecordsPage === importRecordsTotalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                            />
-                          </PaginationItem>
-                          
-                          <PaginationItem>
-                            <PaginationNext 
-                              onClick={() => setImportRecordsPage(importRecordsTotalPages)}
-                              className={importRecordsPage === importRecordsTotalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                            >
-                              Fim
-                            </PaginationNext>
-                          </PaginationItem>
-                        </PaginationContent>
-                      </Pagination>
-                    </div>
-                  )}
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+
+                <div className="max-h-60 overflow-auto border rounded-lg">
+                  <div className="grid grid-cols-4 gap-2 p-2 bg-muted font-semibold text-sm">
+                    <div>Telefone</div>
+                    <div>Vendedor</div>
+                    <div>Coordenador</div>
+                    <div>Supervisor</div>
+                  </div>
+                  {paginatedBlockedContacts.map((contact, index) => (
+                    <div key={blockListStartIndex + index} className="grid grid-cols-4 gap-2 p-2 text-sm border-t">
+                      <div>{contact.telefone}</div>
+                      <div>{contact.vendedor}</div>
+                      <div>{contact.coordenador}</div>
+                      <div>{contact.supervisor}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Paginação Block List */}
+                {blockListTotalPages > 1 && (
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm text-muted-foreground">
+                      Página {blockListPage} de {blockListTotalPages} ({blockedContacts.length} total)
+                    </p>
+                    <Pagination>
+                      <PaginationContent>
+                        <PaginationItem>
+                          <PaginationPrevious 
+                            onClick={() => setBlockListPage(1)}
+                            className={blockListPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          >
+                            Início
+                          </PaginationPrevious>
+                        </PaginationItem>
+                        
+                        <PaginationItem>
+                          <PaginationPrevious 
+                            onClick={() => setBlockListPage(p => Math.max(1, p - 1))}
+                            className={blockListPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          />
+                        </PaginationItem>
+                        
+                        <PaginationItem>
+                          <PaginationNext 
+                            onClick={() => setBlockListPage(p => Math.min(blockListTotalPages, p + 1))}
+                            className={blockListPage === blockListTotalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          />
+                        </PaginationItem>
+                        
+                        <PaginationItem>
+                          <PaginationNext 
+                            onClick={() => setBlockListPage(blockListTotalPages)}
+                            className={blockListPage === blockListTotalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          >
+                            Fim
+                          </PaginationNext>
+                        </PaginationItem>
+                      </PaginationContent>
+                    </Pagination>
+                  </div>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Registro de Dados */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-2 mb-4">
+          <Database className="h-5 w-5 text-info" />
+          <h2 className="text-xl font-semibold text-foreground">Histórico de Importações</h2>
+        </div>
+        
+        <Card className="bg-gradient-card border-0 shadow-custom-sm">
+          <CardHeader>
+            <CardTitle>Registro de Dados Importados</CardTitle>
+            <CardDescription>
+              Histórico de importações realizadas no sistema
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {importRecords.length === 0 ? (
+              <div className="text-center py-12 text-muted-foreground">
+                <Database className="w-16 h-16 mx-auto mb-4 opacity-30" />
+                <h3 className="text-lg font-medium mb-2">Nenhuma importação registrada</h3>
+                <p className="text-sm">Quando você importar dados, eles aparecerão aqui</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between mb-4">
+                  <p className="text-sm font-medium text-muted-foreground">
+                    {importRecords.length} importações realizadas
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <Label htmlFor="import-records-per-page" className="text-sm">Linhas por página:</Label>
+                    <Select 
+                      value={importRecordsItemsPerPage.toString()} 
+                      onValueChange={(value) => {
+                        setImportRecordsItemsPerPage(Number(value));
+                        setImportRecordsPage(1);
+                      }}
+                    >
+                      <SelectTrigger className="w-20" id="import-records-per-page">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="25">25</SelectItem>
+                        <SelectItem value="50">50</SelectItem>
+                        <SelectItem value="100">100</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                
+                <div className="max-h-96 overflow-auto border rounded-lg">
+                  <div className="grid grid-cols-4 gap-4 p-3 bg-muted rounded-t-lg font-semibold text-sm">
+                    <div>Data</div>
+                    <div>Hora</div>
+                    <div>Arquivo</div>
+                    <div>Registros</div>
+                  </div>
+                  {paginatedImportRecords.map((record, index) => (
+                    <div key={importRecordsStartIndex + index} className="grid grid-cols-4 gap-4 p-3 border-t hover:bg-muted/30 transition-colors">
+                      <div className="font-medium">{record.data}</div>
+                      <div className="text-muted-foreground">{record.hora}</div>
+                      <div className="truncate" title={record.arquivo}>{record.arquivo}</div>
+                      <div className="font-semibold text-primary">{record.registros.toLocaleString()}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Paginação Registro de Dados */}
+                {importRecordsTotalPages > 1 && (
+                  <div className="flex items-center justify-between pt-4">
+                    <p className="text-sm text-muted-foreground">
+                      Página {importRecordsPage} de {importRecordsTotalPages} ({importRecords.length} total)
+                    </p>
+                    <Pagination>
+                      <PaginationContent>
+                        <PaginationItem>
+                          <PaginationPrevious 
+                            onClick={() => setImportRecordsPage(1)}
+                            className={importRecordsPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          >
+                            Início
+                          </PaginationPrevious>
+                        </PaginationItem>
+                        
+                        <PaginationItem>
+                          <PaginationPrevious 
+                            onClick={() => setImportRecordsPage(p => Math.max(1, p - 1))}
+                            className={importRecordsPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          />
+                        </PaginationItem>
+                        
+                        <PaginationItem>
+                          <PaginationNext 
+                            onClick={() => setImportRecordsPage(p => Math.min(importRecordsTotalPages, p + 1))}
+                            className={importRecordsPage === importRecordsTotalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          />
+                        </PaginationItem>
+                        
+                        <PaginationItem>
+                          <PaginationNext 
+                            onClick={() => setImportRecordsPage(importRecordsTotalPages)}
+                            className={importRecordsPage === importRecordsTotalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                          >
+                            Fim
+                          </PaginationNext>
+                        </PaginationItem>
+                      </PaginationContent>
+                    </Pagination>
+                  </div>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
