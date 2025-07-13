@@ -3,12 +3,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
 import { 
   FileText,
   Download,
   Calendar,
   BarChart3,
-  DollarSign
+  DollarSign,
+  Filter,
+  Phone,
+  PhoneOff
 } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
@@ -17,12 +24,42 @@ export default function Reports() {
   const { messagesSent, importedData } = useData();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("report1");
+  
+  // Estados dos filtros
+  const [filters, setFilters] = useState({
+    atrasoMin: "",
+    atrasoMax: "",
+    valorMin: "",
+    valorMax: "",
+    temTelefone: "todos" // "sim", "nao", "todos"
+  });
+
+  // Função para aplicar filtros
+  const applyFilters = (data: any[]) => {
+    return data.filter(item => {
+      // Filtro de atraso
+      if (filters.atrasoMin && item.atraso < parseInt(filters.atrasoMin)) return false;
+      if (filters.atrasoMax && item.atraso > parseInt(filters.atrasoMax)) return false;
+      
+      // Filtro de valor
+      if (filters.valorMin && item.valorAtualizado < parseFloat(filters.valorMin)) return false;
+      if (filters.valorMax && item.valorAtualizado > parseFloat(filters.valorMax)) return false;
+      
+      // Filtro de telefone
+      if (filters.temTelefone === "sim" && (!item.telefone || item.telefone.trim() === "")) return false;
+      if (filters.temTelefone === "nao" && (item.telefone && item.telefone.trim() !== "")) return false;
+      
+      return true;
+    });
+  };
 
   // Relatório 1: Faixas de 1 a 7 dias
   const generateReport1Data = () => {
     const days = [1, 2, 3, 4, 5, 6, 7];
+    const filteredMessages = applyFilters(messagesSent);
+    
     return days.map(day => {
-      const messagesInDay = messagesSent.filter(msg => msg.atraso === day);
+      const messagesInDay = filteredMessages.filter(msg => msg.atraso === day);
       const valorTotal = messagesInDay.reduce((sum, msg) => sum + msg.valorAtualizado, 0);
       const quantidade = messagesInDay.length;
       const ticketMedio = quantidade > 0 ? valorTotal / quantidade : 0;
@@ -39,8 +76,10 @@ export default function Reports() {
   // Relatório 2: Faixas de 8 a 30 dias
   const generateReport2Data = () => {
     const days = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 26, 28, 30];
+    const filteredMessages = applyFilters(messagesSent);
+    
     return days.map(day => {
-      const messagesInDay = messagesSent.filter(msg => msg.atraso === day);
+      const messagesInDay = filteredMessages.filter(msg => msg.atraso === day);
       const valorTotal = messagesInDay.reduce((sum, msg) => sum + msg.valorAtualizado, 0);
       const quantidade = messagesInDay.length;
       const ticketMedio = quantidade > 0 ? valorTotal / quantidade : 0;
@@ -64,8 +103,10 @@ export default function Reports() {
       { label: "351-9999+ dias", min: 351, max: 9999 }
     ];
 
+    const filteredMessages = applyFilters(messagesSent);
+
     return ranges.map(range => {
-      const messagesInRange = messagesSent.filter(msg => 
+      const messagesInRange = filteredMessages.filter(msg => 
         msg.atraso >= range.min && msg.atraso <= range.max
       );
       const valorTotal = messagesInRange.reduce((sum, msg) => sum + msg.valorAtualizado, 0);
@@ -91,26 +132,29 @@ export default function Reports() {
       return;
     }
 
-    const headers = ["Faixa", "Quantidade de Disparos", "Valor Total", "Ticket Médio"];
-    const csvContent = [
-      headers.join(","),
-      ...reportData.map(row => [
-        row.faixa,
-        row.quantidade,
-        row.valorTotal.toFixed(2),
-        row.ticketMedio.toFixed(2)
-      ].join(","))
-    ].join("\n");
+    // Importar XLSX dinamicamente
+    import('xlsx').then((XLSX) => {
+      const headers = ["Faixa", "Quantidade de Disparos", "Valor Total", "Ticket Médio"];
+      const data = [
+        headers,
+        ...reportData.map(row => [
+          row.faixa,
+          row.quantidade,
+          row.valorTotal,
+          row.ticketMedio
+        ])
+      ];
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `${reportName}_${new Date().toISOString().split('T')[0]}.csv`;
-    link.click();
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, reportName);
+      
+      XLSX.writeFile(wb, `${reportName}_${new Date().toISOString().split('T')[0]}.xlsx`);
 
-    toast({
-      title: "Relatório exportado",
-      description: `${reportName} foi exportado com sucesso.`,
+      toast({
+        title: "Relatório exportado",
+        description: `${reportName} foi exportado com sucesso.`,
+      });
     });
   };
 
@@ -152,6 +196,61 @@ export default function Reports() {
     });
   };
 
+  // Função para exportar telefones da block list
+  const exportBlockList = () => {
+    const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
+    const blockedNumbers = new Set(blockedContacts.map((contact: any) => contact.telefone || ''));
+    const blockedMessages = messagesSent.filter(msg => 
+      blockedNumbers.has(msg.telefone)
+    );
+    
+    if (blockedMessages.length === 0) {
+      toast({
+        title: "Nenhum cliente bloqueado",
+        description: "Não há clientes bloqueados para exportar.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Importar XLSX dinamicamente
+    import('xlsx').then((XLSX) => {
+      const headers = ["Atraso", "CNPJ/CPF", "Nome", "Valor", "Telefone", "Contrato"];
+      const data = [
+        headers,
+        ...blockedMessages.map(msg => [
+          msg.atraso,
+          msg.cpfCnpjDisparo,
+          msg.cliente,
+          msg.valorAtualizado,
+          msg.telefone,
+          msg.contrato
+        ])
+      ];
+
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Block List");
+      
+      XLSX.writeFile(wb, `telefones_block_list_${new Date().toISOString().split('T')[0]}.xlsx`);
+
+      toast({
+        title: "Block list exportada",
+        description: `${blockedMessages.length} clientes bloqueados foram exportados.`,
+      });
+    });
+  };
+
+  const resetFilters = () => {
+    setFilters({
+      atrasoMin: "",
+      atrasoMax: "",
+      valorMin: "",
+      valorMax: "",
+      temTelefone: "todos"
+    });
+  };
+
   const report1Data = generateReport1Data();
   const report2Data = generateReport2Data();
   const report3Data = generateReport3Data();
@@ -167,13 +266,13 @@ export default function Reports() {
         </div>
         <div className="text-center p-4 bg-background/30 rounded-lg">
           <p className="text-2xl font-bold text-success">
-            R$ {data.reduce((sum, item) => sum + item.valorTotal, 0).toLocaleString()}
+            {data.reduce((sum, item) => sum + item.valorTotal, 0).toLocaleString()}
           </p>
           <p className="text-sm text-muted-foreground">Valor Total</p>
         </div>
         <div className="text-center p-4 bg-background/30 rounded-lg">
           <p className="text-2xl font-bold text-warning">
-            R$ {data.length > 0 ? (data.reduce((sum, item) => sum + item.ticketMedio, 0) / data.length).toLocaleString() : '0'}
+            {data.length > 0 ? (data.reduce((sum, item) => sum + item.ticketMedio, 0) / data.length).toLocaleString() : '0'}
           </p>
           <p className="text-sm text-muted-foreground">Ticket Médio</p>
         </div>
@@ -197,11 +296,11 @@ export default function Reports() {
               </div>
               <div>
                 <p className="text-muted-foreground">Valor Total</p>
-                <p className="font-semibold">R$ {item.valorTotal.toLocaleString()}</p>
+                <p className="font-semibold">{item.valorTotal.toLocaleString()}</p>
               </div>
               <div>
                 <p className="text-muted-foreground">Ticket Médio</p>
-                <p className="font-semibold">R$ {item.ticketMedio.toLocaleString()}</p>
+                <p className="font-semibold">{item.ticketMedio.toLocaleString()}</p>
               </div>
             </div>
           </div>
@@ -227,6 +326,109 @@ export default function Reports() {
           Registro de Envio
         </Button>
       </div>
+
+      {/* Filtros */}
+      <Card className="bg-gradient-card border-0 shadow-custom-sm">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Filter className="h-5 w-5" />
+            Filtros para Exportação
+          </CardTitle>
+          <CardDescription>
+            Configure os filtros para personalizar os relatórios
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {/* Filtros de Atraso */}
+            <div className="space-y-3">
+              <Label className="text-sm font-medium">Faixa de Atraso (dias)</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Input
+                    placeholder="Mínimo"
+                    type="number"
+                    value={filters.atrasoMin}
+                    onChange={(e) => setFilters(prev => ({ ...prev, atrasoMin: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <Input
+                    placeholder="Máximo"
+                    type="number"
+                    value={filters.atrasoMax}
+                    onChange={(e) => setFilters(prev => ({ ...prev, atrasoMax: e.target.value }))}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Filtros de Valor */}
+            <div className="space-y-3">
+              <Label className="text-sm font-medium">Faixa de Valor (R$)</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Input
+                    placeholder="Mínimo"
+                    type="number"
+                    step="0.01"
+                    value={filters.valorMin}
+                    onChange={(e) => setFilters(prev => ({ ...prev, valorMin: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <Input
+                    placeholder="Máximo"
+                    type="number"
+                    step="0.01"
+                    value={filters.valorMax}
+                    onChange={(e) => setFilters(prev => ({ ...prev, valorMax: e.target.value }))}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Filtro de Telefone */}
+            <div className="space-y-3">
+              <Label className="text-sm font-medium">Possui Telefone</Label>
+              <Select 
+                value={filters.temTelefone} 
+                onValueChange={(value) => setFilters(prev => ({ ...prev, temTelefone: value }))}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos</SelectItem>
+                  <SelectItem value="sim">
+                    <div className="flex items-center gap-2">
+                      <Phone className="h-4 w-4" />
+                      Sim
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="nao">
+                    <div className="flex items-center gap-2">
+                      <PhoneOff className="h-4 w-4" />
+                      Não
+                    </div>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <Separator className="my-4" />
+
+          <div className="flex gap-3">
+            <Button variant="outline" onClick={resetFilters}>
+              Limpar Filtros
+            </Button>
+            <Badge variant="secondary" className="px-3 py-1">
+              {applyFilters(messagesSent).length} registros filtrados
+            </Badge>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Export Action Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -313,8 +515,8 @@ export default function Reports() {
                     const blockedInImported = messagesSent.filter(msg => 
                       blockedNumbers.has(msg.telefone)
                     ).length;
-                    return `${blockedInImported} cliente(s) encontrado(s) na block list`;
-                  })()}
+                    return `${blockedInImported} cliente(s)`;
+                  })()} encontrado(s) na block list
                 </h3>
                 <p className="text-sm text-muted-foreground">Contatos bloqueados</p>
               </div>
@@ -322,44 +524,7 @@ export default function Reports() {
             <Button 
               variant="outline" 
               size="sm" 
-              onClick={() => {
-                const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
-                const blockedNumbers = new Set(blockedContacts.map((contact: any) => contact.telefone || ''));
-                const blockedMessages = messagesSent.filter(msg => 
-                  blockedNumbers.has(msg.telefone)
-                );
-                
-                if (blockedMessages.length === 0) {
-                  toast({
-                    title: "Nenhum cliente bloqueado",
-                    description: "Não há clientes bloqueados para exportar.",
-                    variant: "destructive",
-                  });
-                  return;
-                }
-
-                const headers = ["CPF/CNPJ", "Cliente", "Telefone", "Contrato"];
-                const csvContent = [
-                  headers.join(","),
-                  ...blockedMessages.map(msg => [
-                    msg.cpfCnpjDisparo,
-                    msg.cliente,
-                    msg.telefone,
-                    msg.contrato
-                  ].join(","))
-                ].join("\n");
-
-                const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-                const link = document.createElement("a");
-                link.href = URL.createObjectURL(blob);
-                link.download = `clientes_bloqueados_${new Date().toISOString().split('T')[0]}.csv`;
-                link.click();
-
-                toast({
-                  title: "Bloqueados exportados",
-                  description: `${blockedMessages.length} clientes bloqueados foram exportados.`,
-                });
-              }}
+              onClick={exportBlockList}
               className="w-full"
             >
               <Download className="h-4 w-4 mr-2" />
