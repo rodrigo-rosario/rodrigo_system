@@ -781,20 +781,20 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
             </div>
           </div>
         </CardHeader>
-        <CardContent ref={tableRef}>
-          <Table>
+        <CardContent ref={tableRef} className="overflow-x-auto">
+          <Table className="min-w-[1400px]">
             <TableHeader>
               <TableRow>
-                <TableHead>Status</TableHead>
-                <TableHead>Cliente</TableHead>
-                <TableHead className="text-right">1 a 7</TableHead>
-                <TableHead className="text-right">8 a 14</TableHead>
-                <TableHead className="text-right">15 a 21</TableHead>
-                <TableHead className="text-right">22 a 30</TableHead>
-                <TableHead className="text-right">Total Geral</TableHead>
-                <TableHead className="text-right">%TT</TableHead>
-                <TableHead>Parecer Cayena</TableHead>
-                <TableHead className="text-center">Ações</TableHead>
+                <TableHead className="w-[120px]">Status</TableHead>
+                <TableHead className="w-[300px]">Cliente</TableHead>
+                <TableHead className="text-right w-[100px]">1 a 7</TableHead>
+                <TableHead className="text-right w-[100px]">8 a 14</TableHead>
+                <TableHead className="text-right w-[100px]">15 a 21</TableHead>
+                <TableHead className="text-right w-[100px]">22 a 30</TableHead>
+                <TableHead className="text-right w-[120px]">Total Geral</TableHead>
+                <TableHead className="text-right w-[80px]">%TT</TableHead>
+                <TableHead className="w-[200px]">Parecer Cayena</TableHead>
+                <TableHead className="text-center w-[100px]">Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -870,8 +870,8 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="max-w-xs">
-                    <div className="truncate" title={cliente.cliente}>
+                  <TableCell className="min-w-[300px] max-w-[400px]">
+                    <div className="whitespace-normal break-words" title={cliente.cliente}>
                       {cliente.cliente}
                     </div>
                   </TableCell>
@@ -893,7 +893,7 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
                   <TableCell className="text-right font-bold">
                     {cliente.percentual || 0}%
                   </TableCell>
-                  <TableCell className="max-w-md">
+                  <TableCell className="min-w-[200px] max-w-[300px]">
                     {editingParecer === cliente.id ? (
                       <div className="flex items-center gap-2">
                         <Input 

@@ -45,15 +45,15 @@ export default function NavigationButtons({
   }
 
   return (
-    <div className="flex items-center gap-2 mb-6">
+    <div className="flex items-center gap-3 mb-6 animate-fade-in">
       {!hideBack && (
         <Button 
           variant="outline" 
           onClick={handleBack}
-          className="flex items-center gap-2 hover:bg-accent hover:text-accent-foreground transition-colors"
+          className="flex items-center gap-2 hover-scale transition-all duration-200 border-border/50 backdrop-blur-sm"
         >
           <ArrowLeft className="h-4 w-4" />
-          Voltar
+          <span className="hidden sm:inline">Voltar</span>
         </Button>
       )}
       
@@ -61,10 +61,10 @@ export default function NavigationButtons({
         <Button 
           variant="ghost" 
           onClick={handleHome}
-          className="flex items-center gap-2 hover:bg-accent hover:text-accent-foreground transition-colors"
+          className="flex items-center gap-2 hover-scale transition-all duration-200 hover:bg-primary/5"
         >
           <Home className="h-4 w-4" />
-          Início
+          <span className="hidden sm:inline">Início</span>
         </Button>
       )}
     </div>
