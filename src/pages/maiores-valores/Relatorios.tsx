@@ -248,7 +248,7 @@ export default function MaioresValoresRelatorios() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid md:grid-cols-4 gap-4">
+          <div className="grid md:grid-cols-5 gap-4">
             <Select>
               <SelectTrigger>
                 <SelectValue placeholder="Todas as faixas" />
@@ -273,12 +273,36 @@ export default function MaioresValoresRelatorios() {
               </SelectContent>
             </Select>
 
-            <Input placeholder="Buscar por CNPJ ou Nome" />
+            <Input placeholder="Buscar por Cliente" />
             
             <Button className="w-full">
               <Filter className="w-4 h-4 mr-2" />
               Aplicar Filtros
             </Button>
+
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="w-full">
+                  <Palette className="w-4 h-4 mr-2" />
+                  Gerenciar Cores
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Gerenciar Cores dos Status</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  {statusConfigs.map((config) => (
+                    <StatusColorPicker 
+                      key={config.name}
+                      status={config.name}
+                      config={config}
+                      onUpdateColor={updateStatusColor}
+                    />
+                  ))}
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
         </CardContent>
       </Card>
@@ -381,23 +405,6 @@ export default function MaioresValoresRelatorios() {
                         >
                           {cliente.status}
                         </Badge>
-                        <Dialog>
-                          <DialogTrigger asChild>
-                            <Button size="sm" variant="ghost">
-                              <Palette className="w-3 h-3" />
-                            </Button>
-                          </DialogTrigger>
-                          <DialogContent className="sm:max-w-md">
-                            <DialogHeader>
-                              <DialogTitle>Alterar Cores do Status</DialogTitle>
-                            </DialogHeader>
-                            <StatusColorPicker 
-                              status={cliente.status}
-                              config={getStatusConfig(cliente.status)}
-                              onUpdateColor={updateStatusColor}
-                            />
-                          </DialogContent>
-                        </Dialog>
                       </div>
                     )}
                   </TableCell>
@@ -419,10 +426,10 @@ export default function MaioresValoresRelatorios() {
                     {cliente.faixa22a30 > 0 ? `R$ ${cliente.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '-'}
                   </TableCell>
                   <TableCell className="text-right font-mono font-bold">
-                    R$ {cliente.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    R$ {(cliente.totalGeral || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                   </TableCell>
                   <TableCell className="text-right font-bold">
-                    {cliente.percentual}%
+                    {cliente.percentual || 0}%
                   </TableCell>
                   <TableCell className="max-w-md">
                     {editingParecer === cliente.id ? (
