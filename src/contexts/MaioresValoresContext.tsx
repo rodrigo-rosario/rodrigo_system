@@ -115,10 +115,8 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
   const [consolidado, setConsolidado] = useState<MaioresValoresConsolidado[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // Fetch data from database
+  // Fetch data from database - Remove user check to allow all authenticated users
   const fetchData = async () => {
-    if (!user) return;
-    
     setLoading(true);
     try {
       const { data: fetchedData, error } = await supabase
@@ -136,8 +134,6 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
   };
 
   const fetchHistorico = async () => {
-    if (!user) return;
-    
     try {
       const { data: fetchedHistorico, error } = await supabase
         .from('maiores_valores_historico')
@@ -152,8 +148,6 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
   };
 
   const fetchConsolidado = async () => {
-    if (!user) return;
-    
     try {
       const { data: fetchedConsolidado, error } = await supabase
         .from('maiores_valores_consolidado')
@@ -299,14 +293,12 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
     await fetchData();
   };
 
-  // Load initial data
+  // Load initial data when component mounts (no user check needed)
   useEffect(() => {
-    if (user) {
-      fetchData();
-      fetchHistorico();
-      fetchConsolidado();
-    }
-  }, [user]);
+    fetchData();
+    fetchHistorico();
+    fetchConsolidado();
+  }, []);
 
   const value: MaioresValoresContextType = {
     data,
