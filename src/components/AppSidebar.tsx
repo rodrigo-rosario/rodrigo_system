@@ -7,7 +7,7 @@ const menuGroups = [
     label: "Início",
     items: [
       {
-        title: "Dashboard",
+        title: "Início",
         url: "/",
         icon: Home
       }

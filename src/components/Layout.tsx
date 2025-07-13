@@ -1,7 +1,9 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
 import { Toaster } from "@/components/ui/toaster";
-import { Menu } from "lucide-react";
+import { Menu, ArrowLeft, Home } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useNavigate, useLocation } from "react-router-dom";
 import DateFilterButton from "./DateFilterButton";
 import UpdateDateTime from "./UpdateDateTime";
 
@@ -10,6 +12,10 @@ interface LayoutProps {
 }
 
 export const Layout = ({ children }: LayoutProps) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isHomePage = location.pathname === "/";
+
   return (
     <SidebarProvider defaultOpen={false}>
       <div className="min-h-screen flex w-full bg-gradient-hero">
@@ -43,6 +49,32 @@ export const Layout = ({ children }: LayoutProps) => {
               </div>
             </div>
           </header>
+
+          {/* Navigation Buttons */}
+          {!isHomePage && (
+            <div className="px-6 pt-4 pb-2 border-b border-border/20">
+              <div className="flex items-center gap-3">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => navigate(-1)}
+                  className="flex items-center gap-2 bg-card/50 hover:bg-card/80 backdrop-blur-sm"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  Voltar
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => navigate("/")}
+                  className="flex items-center gap-2 bg-card/50 hover:bg-card/80 backdrop-blur-sm"
+                >
+                  <Home className="h-4 w-4" />
+                  Início
+                </Button>
+              </div>
+            </div>
+          )}
 
           {/* Main Content with Modern Layout */}
           <main className="flex-1 overflow-auto">
