@@ -163,6 +163,13 @@ export default function Auth() {
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-primary/5 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
+          <div className="flex justify-center mb-6">
+            <img 
+              src="/lovable-uploads/6d667bdf-1f11-43d4-b6dd-aab7a9f57b60.png" 
+              alt="Cayena" 
+              className="h-16 w-auto object-contain"
+            />
+          </div>
           <h1 className="text-3xl font-bold text-foreground mb-2">Bem-vindo</h1>
           <p className="text-muted-foreground">Faça login ou crie sua conta</p>
         </div>
