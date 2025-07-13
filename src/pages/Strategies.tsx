@@ -34,7 +34,6 @@ const availableFilters = [
 const Strategies = () => {
   const [selectedFilters, setSelectedFilters] = useState<string[]>(["telefone"]);
   const [filterValues, setFilterValues] = useState<Record<string, string>>({});
-  const [strategyName, setStrategyName] = useState("");
   const [valorMinimo, setValorMinimo] = useState("");
   const [valorMaximo, setValorMaximo] = useState("");
   const [atrasoMinimo, setAtrasoMinimo] = useState("");
@@ -68,10 +67,11 @@ const Strategies = () => {
   };
 
   const saveStrategy = async () => {
-    if (!strategyName.trim()) {
+    const name = prompt("Digite o nome da estratégia:");
+    if (!name?.trim()) {
       toast({
         title: "Erro",
-        description: "Digite um nome para a estratégia",
+        description: "Nome da estratégia é obrigatório",
         variant: "destructive"
       });
       return;
@@ -82,7 +82,7 @@ const Strategies = () => {
       const { error } = await supabase
         .from('saved_strategies')
         .insert({
-          name: strategyName,
+          name: name,
           selected_filters: selectedFilters,
           filter_values: filterValues,
           valor_minimo: valorMinimo,
@@ -96,7 +96,7 @@ const Strategies = () => {
 
       toast({
         title: "Estratégia salva!",
-        description: `"${strategyName}" foi salva com sucesso`
+        description: `"${name}" foi salva com sucesso`
       });
 
       loadSavedStrategies();
@@ -113,7 +113,6 @@ const Strategies = () => {
   };
 
   const loadStrategy = (strategy: any) => {
-    setStrategyName(strategy.name);
     setSelectedFilters(strategy.selected_filters || ["telefone"]);
     setFilterValues(strategy.filter_values || {});
     setValorMinimo(strategy.valor_minimo || "");
@@ -165,30 +164,6 @@ const Strategies = () => {
     );
   };
 
-  const generateReport = () => {
-    if (!selectedFilters.includes("telefone")) {
-      toast({
-        title: "Erro",
-        description: "O campo Telefone é obrigatório",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    if (!strategyName.trim()) {
-      toast({
-        title: "Erro", 
-        description: "Digite um nome para a estratégia",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    toast({
-      title: "Relatório gerado",
-      description: `Estratégia "${strategyName}" criada com ${selectedFilters.length} filtros`
-    });
-  };
 
   const exportReport = () => {
     const filteredData = getSelectedFilterData();
@@ -202,10 +177,11 @@ const Strategies = () => {
       return;
     }
 
-    if (!strategyName.trim()) {
+    const fileName = prompt("Digite o nome do arquivo (sem extensão):");
+    if (!fileName?.trim()) {
       toast({
         title: "Erro na exportação",
-        description: "Digite um nome para a estratégia antes de exportar.",
+        description: "Nome do arquivo é obrigatório.",
         variant: "destructive"
       });
       return;
@@ -235,7 +211,7 @@ const Strategies = () => {
       if (link.download !== undefined) {
         const url = URL.createObjectURL(blob);
         link.setAttribute('href', url);
-        link.setAttribute('download', `${strategyName.replace(/[^a-zA-Z0-9]/g, '_')}_estrategia.csv`);
+        link.setAttribute('download', `${fileName.replace(/[^a-zA-Z0-9]/g, '_')}.csv`);
         link.style.visibility = 'hidden';
         document.body.appendChild(link);
         link.click();
@@ -243,7 +219,7 @@ const Strategies = () => {
         
         toast({
           title: "Arquivo exportado!",
-          description: `${filteredData.length} registros exportados para "${strategyName}_estrategia.csv"`
+          description: `${filteredData.length} registros exportados para "${fileName}.csv"`
         });
       }
     } catch (error) {
@@ -263,7 +239,6 @@ const Strategies = () => {
     setAtrasoMinimo("");
     setAtrasoMaximo("");
     setApenasComWhatsapp(false);
-    setStrategyName("");
     
     toast({
       title: "Filtros limpos",
@@ -386,7 +361,7 @@ const Strategies = () => {
             <DialogTrigger asChild>
               <Button variant="outline" disabled={savedStrategies.length === 0}>
                 <FolderOpen className="w-4 h-4 mr-2" />
-                Carregar
+                Estratégias
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-2xl">
@@ -447,9 +422,9 @@ const Strategies = () => {
             </DialogContent>
           </Dialog>
           
-          <Button variant="outline" onClick={saveStrategy} disabled={isLoading || !strategyName.trim()}>
+          <Button variant="outline" onClick={saveStrategy} disabled={isLoading}>
             <Save className="w-4 h-4 mr-2" />
-            {isLoading ? "Salvando..." : "Salvar"}
+            {isLoading ? "Salvando..." : "Salvar estratégia"}
           </Button>
           
           <Button variant="outline" onClick={clearAllFilters} className="text-muted-foreground hover:text-foreground">
@@ -460,10 +435,6 @@ const Strategies = () => {
             <Download className="w-4 h-4 mr-2" />
             Exportar
           </Button>
-          <Button className="bg-gradient-primary text-white shadow-custom-md hover:scale-105 transition-all duration-300" onClick={generateReport}>
-            <Play className="w-4 h-4 mr-2" />
-            Gerar Relatório
-          </Button>
         </div>
       </div>
 
@@ -473,28 +444,28 @@ const Strategies = () => {
           <div className="lg:col-span-1">
             <Card className="bg-card/80 backdrop-blur-xl border-border/50">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Filter className="w-5 h-5" />
-                  Configurar Filtros
-                </CardTitle>
-                <CardDescription>
-                  Selecione os campos para o relatório personalizado
-                </CardDescription>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Filter className="w-5 h-5" />
+                    <div>
+                      <CardTitle>Configurar Filtros</CardTitle>
+                      <CardDescription>
+                        Selecione os campos para o relatório personalizado
+                      </CardDescription>
+                    </div>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsFiltersCollapsed(!isFiltersCollapsed)}
+                    className="flex items-center gap-2"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    Recolher
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent className="space-y-4">
-              <div>
-                <Label htmlFor="strategy-name">Nome da Estratégia</Label>
-                <Input
-                  id="strategy-name"
-                  placeholder="Ex: Estratégia Atraso Alto"
-                  value={strategyName}
-                  onChange={(e) => setStrategyName(e.target.value)}
-                  className="mt-1"
-                />
-              </div>
-
-              <Separator />
-
               {/* Filtros Numéricos */}
               <div className="space-y-4">
                 <h3 className="font-semibold text-lg">Filtros de Valores</h3>
@@ -721,24 +692,17 @@ const Strategies = () => {
                     </CardDescription>
                   </div>
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsFiltersCollapsed(!isFiltersCollapsed)}
-                  className="flex items-center gap-2"
-                >
-                  {isFiltersCollapsed ? (
-                    <>
-                      <ChevronRight className="h-4 w-4" />
-                      Mostrar Filtros
-                    </>
-                  ) : (
-                    <>
-                      <ChevronLeft className="h-4 w-4" />
-                      Recolher Filtros
-                    </>
-                  )}
-                </Button>
+                {isFiltersCollapsed && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsFiltersCollapsed(!isFiltersCollapsed)}
+                    className="flex items-center gap-2"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                    Mostrar Filtros
+                  </Button>
+                )}
               </div>
             </CardHeader>
             <CardContent>
