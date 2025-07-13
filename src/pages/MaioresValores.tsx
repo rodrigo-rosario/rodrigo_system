@@ -63,35 +63,36 @@ function MaioresValoresSidebar() {
   const isActive = (path: string) => currentPath === path;
 
   return (
-    <Sidebar className="w-80">
-      <SidebarContent>
-        {menuSections.map((section) => (
-          <SidebarGroup key={section.title}>
-            <SidebarGroupLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              {section.title}
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {section.items.map((item) => (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton
-                      asChild
-                      className={`h-auto p-3 mb-1 ${isActive(item.url) ? 'bg-primary/10 text-primary border-r-2 border-primary' : 'hover:bg-muted/50'}`}
+    <Sidebar className="w-80 border-r border-border bg-background">
+      <SidebarContent className="py-4">
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu className="space-y-2">
+              {menuSections[0].items.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    className={`
+                      h-12 px-6 rounded-lg mx-4 mb-2 transition-all duration-200
+                      ${isActive(item.url) 
+                        ? 'bg-primary text-primary-foreground shadow-md' 
+                        : 'bg-muted/50 hover:bg-muted hover:shadow-sm text-foreground'
+                      }
+                    `}
+                  >
+                    <div 
+                      onClick={() => navigate(item.url)}
+                      className="cursor-pointer flex items-center gap-3 w-full"
                     >
-                      <div 
-                        onClick={() => navigate(item.url)}
-                        className="cursor-pointer flex items-center gap-3 w-full"
-                      >
-                        <item.icon className="w-4 h-4 flex-shrink-0" />
-                        <span className="font-medium text-sm">{item.title}</span>
-                      </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
+                      <item.icon className="w-5 h-5 flex-shrink-0" />
+                      <span className="font-medium text-sm">{item.title}</span>
+                    </div>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
     </Sidebar>
   );
