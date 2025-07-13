@@ -7,8 +7,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Calendar, ChevronLeft, ChevronRight, Clock, MessageSquare, Target, Plus } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Calendar, ChevronLeft, ChevronRight, Clock, MessageSquare, Target, Plus, Edit2, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface ScheduledTag {
   id: string;
@@ -17,10 +19,20 @@ interface ScheduledTag {
   color: string;
 }
 
+interface Comment {
+  id: string;
+  content: string;
+  authorId: string;
+  authorName: string;
+  authorAvatar: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 interface DayData {
   date: Date;
   scheduledTags: ScheduledTag[];
-  comments: string;
+  comments: Comment[];
 }
 
 const defaultTags: ScheduledTag[] = [
@@ -32,6 +44,7 @@ const defaultTags: ScheduledTag[] = [
 ];
 
 export default function ActionPlanning() {
+  const { user, profile } = useAuth();
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<'day' | 'week' | 'month' | 'year'>('month');
   const [draggedTag, setDraggedTag] = useState<ScheduledTag | null>(null);
@@ -45,6 +58,9 @@ export default function ActionPlanning() {
   const [valueMin, setValueMin] = useState("");
   const [valueMax, setValueMax] = useState("");
   const [selectedColor, setSelectedColor] = useState("#3b82f6");
+  const [newComment, setNewComment] = useState("");
+  const [editingComment, setEditingComment] = useState<string | null>(null);
+  const [editCommentText, setEditCommentText] = useState("");
   const { toast } = useToast();
 
   const colorPalette = [
@@ -137,7 +153,7 @@ export default function ActionPlanning() {
     if (!draggedTag) return;
 
     const dateKey = formatDateKey(date);
-    const existingData = monthData[dateKey] || { date, scheduledTags: [], comments: '' };
+    const existingData = monthData[dateKey] || { date, scheduledTags: [], comments: [] };
     
     // Verificar se a tag já existe para evitar duplicatas
     if (!existingData.scheduledTags.find(tag => tag.id === draggedTag.id)) {
@@ -166,14 +182,78 @@ export default function ActionPlanning() {
     }
   };
 
-  const updateComments = (dateKey: string, comments: string) => {
-    const existingData = monthData[dateKey] || { date: new Date(dateKey), scheduledTags: [], comments: '' };
+  const addComment = (dateKey: string) => {
+    if (!newComment.trim() || !user || !profile) return;
+
+    const comment: Comment = {
+      id: `comment-${Date.now()}`,
+      content: newComment.trim(),
+      authorId: user.id,
+      authorName: profile.full_name || user.email || "Usuário",
+      authorAvatar: profile.avatar_url,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+
+    const existingData = monthData[dateKey] || { date: new Date(dateKey), scheduledTags: [], comments: [] };
     setMonthData({
       ...monthData,
       [dateKey]: {
         ...existingData,
-        comments
+        comments: [...existingData.comments, comment]
       }
+    });
+
+    setNewComment("");
+    toast({
+      title: "Comentário adicionado",
+      description: "Seu comentário foi salvo com sucesso"
+    });
+  };
+
+  const editComment = (dateKey: string, commentId: string, newContent: string) => {
+    if (!newContent.trim()) return;
+
+    const dayData = monthData[dateKey];
+    if (dayData) {
+      const updatedComments = dayData.comments.map(comment => 
+        comment.id === commentId 
+          ? { ...comment, content: newContent.trim(), updatedAt: new Date() }
+          : comment
+      );
+
+      setMonthData({
+        ...monthData,
+        [dateKey]: {
+          ...dayData,
+          comments: updatedComments
+        }
+      });
+    }
+
+    setEditingComment(null);
+    setEditCommentText("");
+    toast({
+      title: "Comentário atualizado",
+      description: "As alterações foram salvas"
+    });
+  };
+
+  const deleteComment = (dateKey: string, commentId: string) => {
+    const dayData = monthData[dateKey];
+    if (dayData) {
+      setMonthData({
+        ...monthData,
+        [dateKey]: {
+          ...dayData,
+          comments: dayData.comments.filter(comment => comment.id !== commentId)
+        }
+      });
+    }
+
+    toast({
+      title: "Comentário excluído",
+      description: "O comentário foi removido"
     });
   };
 
@@ -581,11 +661,13 @@ export default function ActionPlanning() {
                       </div>
                       
                       {/* Indicador de comentários */}
-                      {dayData?.comments && (
+                      {dayData?.comments && dayData.comments.length > 0 && (
                         <div className="mt-3 relative z-10">
                           <div className="inline-flex items-center gap-1 px-2 py-1 bg-primary/10 rounded-full">
                             <MessageSquare className="w-3 h-3 text-primary" />
-                            <span className="text-xs text-primary font-medium">Nota</span>
+                            <span className="text-xs text-primary font-medium">
+                              {dayData.comments.length} comentário{dayData.comments.length !== 1 ? 's' : ''}
+                            </span>
                           </div>
                         </div>
                       )}
@@ -597,16 +679,124 @@ export default function ActionPlanning() {
               {/* Painel de comentários para o dia selecionado */}
               {selectedDay && (
                 <div className="mt-6 p-4 border rounded-lg bg-muted/20">
-                  <h4 className="font-medium mb-2">
+                  <h4 className="font-medium mb-4">
                     Comentários para {new Date(selectedDay).toLocaleDateString('pt-BR')}
                   </h4>
-                  <Textarea
-                    placeholder="Adicione observações para este dia..."
-                    value={monthData[selectedDay]?.comments || ''}
-                    onChange={(e) => updateComments(selectedDay, e.target.value)}
-                    className="resize-none"
-                    rows={3}
-                  />
+                  
+                  {/* Lista de comentários existentes */}
+                  <div className="space-y-3 mb-4">
+                    {monthData[selectedDay]?.comments?.map((comment) => (
+                      <div key={comment.id} className="bg-background rounded-lg p-3 border">
+                        <div className="flex items-start gap-3">
+                          <Avatar className="w-8 h-8">
+                            <AvatarImage src={comment.authorAvatar || ''} />
+                            <AvatarFallback className="text-xs">
+                              {comment.authorName.substring(0, 2).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <span className="font-medium text-sm">{comment.authorName}</span>
+                                <span className="text-xs text-muted-foreground">
+                                  {comment.createdAt.toLocaleString('pt-BR')}
+                                  {comment.updatedAt > comment.createdAt && " (editado)"}
+                                </span>
+                              </div>
+                              
+                              {/* Botões de ação - apenas para o autor do comentário */}
+                              {user?.id === comment.authorId && (
+                                <div className="flex items-center gap-1">
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-6 w-6 p-0"
+                                    onClick={() => {
+                                      setEditingComment(comment.id);
+                                      setEditCommentText(comment.content);
+                                    }}
+                                  >
+                                    <Edit2 className="w-3 h-3" />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-6 w-6 p-0 text-destructive hover:text-destructive"
+                                    onClick={() => deleteComment(selectedDay, comment.id)}
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                  </Button>
+                                </div>
+                              )}
+                            </div>
+                            
+                            {/* Conteúdo do comentário ou campo de edição */}
+                            {editingComment === comment.id ? (
+                              <div className="mt-2 space-y-2">
+                                <Textarea
+                                  value={editCommentText}
+                                  onChange={(e) => setEditCommentText(e.target.value)}
+                                  className="resize-none text-sm"
+                                  rows={2}
+                                />
+                                <div className="flex gap-2">
+                                  <Button
+                                    size="sm"
+                                    onClick={() => editComment(selectedDay, comment.id, editCommentText)}
+                                  >
+                                    Salvar
+                                  </Button>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                      setEditingComment(null);
+                                      setEditCommentText("");
+                                    }}
+                                  >
+                                    Cancelar
+                                  </Button>
+                                </div>
+                              </div>
+                            ) : (
+                              <p className="text-sm mt-1">{comment.content}</p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  {/* Campo para novo comentário */}
+                  <div className="space-y-3">
+                    <div className="flex items-start gap-3">
+                      <Avatar className="w-8 h-8">
+                        <AvatarImage src={profile?.avatar_url || ''} />
+                        <AvatarFallback className="text-xs">
+                          {(profile?.full_name || user?.email || "U").substring(0, 2).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1">
+                        <Textarea
+                          placeholder="Adicione um comentário..."
+                          value={newComment}
+                          onChange={(e) => setNewComment(e.target.value)}
+                          className="resize-none"
+                          rows={3}
+                        />
+                        <div className="flex justify-end mt-2">
+                          <Button
+                            size="sm"
+                            onClick={() => addComment(selectedDay)}
+                            disabled={!newComment.trim()}
+                          >
+                            Comentar
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
             </CardContent>
