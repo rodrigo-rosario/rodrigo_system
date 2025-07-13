@@ -12,7 +12,6 @@ import UpdateDateTime from "@/components/UpdateDateTime";
 import ClientListModal from "@/components/ClientListModal";
 import { useState, useEffect } from "react";
 import type { MessageSent } from "@/types/data";
-
 export default function Dashboard() {
   const [walletFilter, setWalletFilter] = useState<'all' | 'cayena' | 'versuo'>('all');
   const [modalOpen, setModalOpen] = useState(false);
@@ -21,7 +20,6 @@ export default function Dashboard() {
   const [modalStatusType, setModalStatusType] = useState<'entregues' | 'enviadas' | 'falhas'>('entregues');
   const [buttonClicksModalOpen, setButtonClicksModalOpen] = useState(false);
   const [funnelModalOpen, setFunnelModalOpen] = useState(false);
-
   const {
     importedData,
     messagesSent,
@@ -60,29 +58,25 @@ export default function Dashboard() {
   const avgTicket = uniqueClients > 0 ? totalValue / uniqueClients : 0;
 
   // Top 10 Maiores Clientes - ordenar por valor e desempate por dias
-  const topClients = Array.from(new Set(filteredMessages.map(m => m.cpfCnpjDisparo)))
-    .map(cpfCnpj => {
-      const clientMessages = filteredMessages.filter(m => m.cpfCnpjDisparo === cpfCnpj);
-      const totalClientValue = clientMessages.reduce((sum, msg) => sum + (msg.valorAtualizado || 0), 0);
-      const minDaysLate = Math.min(...clientMessages.map(m => m.atraso || 0));
-      const clientName = clientMessages[0]?.cliente || 'N/A';
-      
-      return {
-        cpfCnpj,
-        cliente: clientName,
-        diasAtraso: minDaysLate,
-        valorRiscoTotal: totalClientValue
-      };
-    })
-    .sort((a, b) => {
-      // Primeiro por valor (maior primeiro)
-      if (b.valorRiscoTotal !== a.valorRiscoTotal) {
-        return b.valorRiscoTotal - a.valorRiscoTotal;
-      }
-      // Desempate por dias (menor primeiro - mais recente)
-      return a.diasAtraso - b.diasAtraso;
-    })
-    .slice(0, 10);
+  const topClients = Array.from(new Set(filteredMessages.map(m => m.cpfCnpjDisparo))).map(cpfCnpj => {
+    const clientMessages = filteredMessages.filter(m => m.cpfCnpjDisparo === cpfCnpj);
+    const totalClientValue = clientMessages.reduce((sum, msg) => sum + (msg.valorAtualizado || 0), 0);
+    const minDaysLate = Math.min(...clientMessages.map(m => m.atraso || 0));
+    const clientName = clientMessages[0]?.cliente || 'N/A';
+    return {
+      cpfCnpj,
+      cliente: clientName,
+      diasAtraso: minDaysLate,
+      valorRiscoTotal: totalClientValue
+    };
+  }).sort((a, b) => {
+    // Primeiro por valor (maior primeiro)
+    if (b.valorRiscoTotal !== a.valorRiscoTotal) {
+      return b.valorRiscoTotal - a.valorRiscoTotal;
+    }
+    // Desempate por dias (menor primeiro - mais recente)
+    return a.diasAtraso - b.diasAtraso;
+  }).slice(0, 10);
 
   // Calcular total de cliques dos dados manuais
   const totalButtonClicks = manualIndicators.reduce((total, indicator) => {
@@ -104,88 +98,81 @@ export default function Dashboard() {
 
   // Calcular % de telefones válidos
   const validPhones = filteredMessages.filter(m => m.telefone && m.telefone.trim() !== '').length;
-  const validPhonePercentage = totalMessages > 0 ? (validPhones / totalMessages) * 100 : 0;
+  const validPhonePercentage = totalMessages > 0 ? validPhones / totalMessages * 100 : 0;
 
   // Cards de dados da base (dados importados)
-  const baseDataCards = [
-    {
-      title: "Clientes",
-      value: uniqueClients.toLocaleString(),
-      description: "Clientes únicos",
-      icon: Users,
-      color: "text-primary"
-    },
-    {
-      title: "Valor",
-      value: `R$ ${totalValue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-      description: "Valor total",
-      icon: FileText,
-      color: "text-success"
-    },
-    {
-      title: "Ticket Médio",
-      value: `R$ ${avgTicket.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-      description: "Valor por cliente",
-      icon: TrendingUp,
-      color: "text-info"
-    },
-    {
-      title: "Telefones Válidos",
-      value: `${validPhonePercentage.toFixed(1)}%`,
-      description: "Percentual válido",
-      icon: CheckCircle,
-      color: "text-warning"
-    }
-  ];
+  const baseDataCards = [{
+    title: "Clientes",
+    value: uniqueClients.toLocaleString(),
+    description: "Clientes únicos",
+    icon: Users,
+    color: "text-primary"
+  }, {
+    title: "Valor",
+    value: `R$ ${totalValue.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2
+    })}`,
+    description: "Valor total",
+    icon: FileText,
+    color: "text-success"
+  }, {
+    title: "Ticket Médio",
+    value: `R$ ${avgTicket.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2
+    })}`,
+    description: "Valor por cliente",
+    icon: TrendingUp,
+    color: "text-info"
+  }, {
+    title: "Telefones Válidos",
+    value: `${validPhonePercentage.toFixed(1)}%`,
+    description: "Percentual válido",
+    icon: CheckCircle,
+    color: "text-warning"
+  }];
 
   // Cards de desempenho baseados apenas nos dados manuais
-  const performanceCards = [
-    {
-      title: "Enviadas",
-      value: manualIndicators.reduce((sum, item) => sum + item.messages_sent, 0).toLocaleString(),
-      description: "Total de mensagens",
-      icon: Send,
-      color: "text-primary",
-      onClick: () => {},
-      clickable: false
-    },
-    {
-      title: "Entregues", 
-      value: manualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0).toLocaleString(),
-      description: "Mensagens entregues",
-      icon: CheckCircle,
-      color: "text-success",
-      onClick: () => {},
-      clickable: false
-    },
-    {
-      title: "Lidas",
-      value: manualIndicators.reduce((sum, item) => sum + item.messages_read, 0).toLocaleString(),
-      description: "Mensagens lidas",
-      icon: Eye,
-      color: "text-info",
-      onClick: () => {},
-      clickable: false
-    },
-    {
-      title: "Cliques no botão",
-      value: totalButtonClicks.toLocaleString(),
-      description: "Clique para detalhes",
-      icon: MousePointer,
-      color: "text-warning",
-      onClick: () => setButtonClicksModalOpen(true),
-      clickable: true
-    },
-    {
-      title: "Falhas",
-      value: manualIndicators.reduce((sum, item) => sum + item.messages_error, 0).toLocaleString(),
-      description: "Mensagens falhadas",
-      icon: AlertTriangle,
-      color: "text-destructive",
-      onClick: () => {},
-      clickable: false
-    }
-  ];
+  const performanceCards = [{
+    title: "Enviadas",
+    value: manualIndicators.reduce((sum, item) => sum + item.messages_sent, 0).toLocaleString(),
+    description: "Total de mensagens",
+    icon: Send,
+    color: "text-primary",
+    onClick: () => {},
+    clickable: false
+  }, {
+    title: "Entregues",
+    value: manualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0).toLocaleString(),
+    description: "Mensagens entregues",
+    icon: CheckCircle,
+    color: "text-success",
+    onClick: () => {},
+    clickable: false
+  }, {
+    title: "Lidas",
+    value: manualIndicators.reduce((sum, item) => sum + item.messages_read, 0).toLocaleString(),
+    description: "Mensagens lidas",
+    icon: Eye,
+    color: "text-info",
+    onClick: () => {},
+    clickable: false
+  }, {
+    title: "Cliques no botão",
+    value: totalButtonClicks.toLocaleString(),
+    description: "Clique para detalhes",
+    icon: MousePointer,
+    color: "text-warning",
+    onClick: () => setButtonClicksModalOpen(true),
+    clickable: true
+  }, {
+    title: "Falhas",
+    value: manualIndicators.reduce((sum, item) => sum + item.messages_error, 0).toLocaleString(),
+    description: "Mensagens falhadas",
+    icon: AlertTriangle,
+    color: "text-destructive",
+    onClick: () => {},
+    clickable: false
+  }];
 
   // Dados para gráficos - análise de disparo por dia
   const dispatchByDay = manualIndicators.map(item => ({
@@ -197,27 +184,51 @@ export default function Dashboard() {
   }));
 
   // Dados para gráfico de rosca - distribuição de status com cores enviadas
-  const pieData = [
-    { name: 'Mensagens Enviadas', value: manualIndicators.reduce((sum, item) => sum + item.messages_sent, 0), color: '#10344e' },
-    { name: 'Mensagens Entregues', value: manualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0), color: '#4d7c9e' },
-    { name: 'Mensagens Lidas', value: manualIndicators.reduce((sum, item) => sum + item.messages_read, 0), color: '#2d8bba' },
-    { name: 'Mensagens com Falha', value: manualIndicators.reduce((sum, item) => sum + item.messages_error, 0), color: '#506e9a' }
-  ];
+  const pieData = [{
+    name: 'Mensagens Enviadas',
+    value: manualIndicators.reduce((sum, item) => sum + item.messages_sent, 0),
+    color: '#10344e'
+  }, {
+    name: 'Mensagens Entregues',
+    value: manualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0),
+    color: '#4d7c9e'
+  }, {
+    name: 'Mensagens Lidas',
+    value: manualIndicators.reduce((sum, item) => sum + item.messages_read, 0),
+    color: '#2d8bba'
+  }, {
+    name: 'Mensagens com Falha',
+    value: manualIndicators.reduce((sum, item) => sum + item.messages_error, 0),
+    color: '#506e9a'
+  }];
 
   // Dados para gráfico de barras - análise de aging por faixas
-  const agingData = [
-    { range: '1-7', count: 0, value: 0 },
-    { range: '8-30', count: 0, value: 0 },
-    { range: '31-60', count: 0, value: 0 },
-    { range: '61-120', count: 0, value: 0 },
-    { range: '121-999', count: 0, value: 0 }
-  ];
+  const agingData = [{
+    range: '1-7',
+    count: 0,
+    value: 0
+  }, {
+    range: '8-30',
+    count: 0,
+    value: 0
+  }, {
+    range: '31-60',
+    count: 0,
+    value: 0
+  }, {
+    range: '61-120',
+    count: 0,
+    value: 0
+  }, {
+    range: '121-999',
+    count: 0,
+    value: 0
+  }];
 
   // Calcular dados de aging baseado nos dados importados
   filteredMessages.forEach(msg => {
     const atraso = msg.atraso || 0;
     const valor = msg.valorAtualizado || 0;
-    
     if (atraso >= 1 && atraso <= 7) {
       agingData[0].count++;
       agingData[0].value += valor;
@@ -246,15 +257,24 @@ export default function Dashboard() {
   }));
 
   // Dados para o funil
-  const funnelData = [
-    { name: "Disparos", value: manualIndicators.reduce((sum, item) => sum + item.messages_sent, 0), color: "#3b82f6" },
-    { name: "Entregues", value: manualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0), color: "#10b981" },
-    { name: "Lidas", value: manualIndicators.reduce((sum, item) => sum + item.messages_read, 0), color: "#8b5cf6" },
-    { name: "Cliques", value: totalButtonClicks, color: "#f59e0b" }
-  ];
-
-  return (
-    <div className="space-y-6">
+  const funnelData = [{
+    name: "Disparos",
+    value: manualIndicators.reduce((sum, item) => sum + item.messages_sent, 0),
+    color: "#3b82f6"
+  }, {
+    name: "Entregues",
+    value: manualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0),
+    color: "#10b981"
+  }, {
+    name: "Lidas",
+    value: manualIndicators.reduce((sum, item) => sum + item.messages_read, 0),
+    color: "#8b5cf6"
+  }, {
+    name: "Cliques",
+    value: totalButtonClicks,
+    color: "#f59e0b"
+  }];
+  return <div className="space-y-6">
       {/* Header com data atualizada */}
       <div className="space-y-4">
         <div className="flex justify-between items-start">
@@ -275,10 +295,10 @@ export default function Dashboard() {
         
         {/* Filtros Globais */}
         <div className="flex justify-between items-center">
-          <DateFilterButton 
-            onDateRangeChange={(start, end) => setDateFilter({ start, end })} 
-            className="flex-wrap" 
-          />
+          <DateFilterButton onDateRangeChange={(start, end) => setDateFilter({
+          start,
+          end
+        })} className="flex-wrap" />
           
           <Select value={walletFilter} onValueChange={(value: 'all' | 'cayena' | 'versuo') => setWalletFilter(value)}>
             <SelectTrigger className="w-48">
@@ -306,19 +326,14 @@ export default function Dashboard() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            {baseDataCards.map((card, index) => (
-              <div
-                key={index}
-                className="p-6 rounded-lg border bg-background/50"
-              >
+            {baseDataCards.map((card, index) => <div key={index} className="p-6 rounded-lg border bg-background/50">
                 <div className="flex items-center gap-2 mb-2 w-full">
                   <card.icon className={`h-4 w-4 ${card.color}`} />
                   <span className="font-medium text-sm text-foreground">{card.title}</span>
                 </div>
                 <p className={`text-2xl font-bold mb-1 ${card.color}`}>{card.value}</p>
                 <p className="text-xs text-muted-foreground">{card.description}</p>
-              </div>
-            ))}
+              </div>)}
           </div>
         </CardContent>
       </Card>
@@ -336,12 +351,7 @@ export default function Dashboard() {
                 Dados alimentados via formulário manual
               </CardDescription>
             </div>
-            <Button 
-              variant="outline" 
-              size="sm"
-              onClick={() => setFunnelModalOpen(true)}
-              className="flex items-center gap-2"
-            >
+            <Button variant="outline" size="sm" onClick={() => setFunnelModalOpen(true)} className="flex items-center gap-2">
               <Filter className="h-4 w-4" />
               Visualizar Funil
             </Button>
@@ -349,24 +359,14 @@ export default function Dashboard() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-            {performanceCards.map((card, index) => (
-              <div
-                key={index}
-                className={`p-6 rounded-lg border bg-background/50 transition-all duration-200 ${
-                  card.clickable 
-                    ? "cursor-pointer hover:bg-muted/50 hover:shadow-sm" 
-                    : ""
-                }`}
-                onClick={card.clickable ? card.onClick : undefined}
-              >
+            {performanceCards.map((card, index) => <div key={index} className={`p-6 rounded-lg border bg-background/50 transition-all duration-200 ${card.clickable ? "cursor-pointer hover:bg-muted/50 hover:shadow-sm" : ""}`} onClick={card.clickable ? card.onClick : undefined}>
                 <div className="flex items-center gap-2 mb-2 w-full">
                   <card.icon className={`h-4 w-4 ${card.color}`} />
                   <span className="font-medium text-sm text-foreground">{card.title}</span>
                 </div>
                 <p className={`text-2xl font-bold mb-1 ${card.color}`}>{card.value}</p>
                 <p className="text-xs text-muted-foreground">{card.description}</p>
-              </div>
-            ))}
+              </div>)}
           </div>
         </CardContent>
       </Card>
@@ -387,19 +387,11 @@ export default function Dashboard() {
           <CardContent>
             <ResponsiveContainer width="100%" height={350}>
               <PieChart>
-                <Pie
-                  data={pieData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={60}
-                  outerRadius={120}
-                  fill="#8884d8"
-                  dataKey="value"
-                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                >
-                  {pieData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
+                <Pie data={pieData} cx="50%" cy="50%" innerRadius={60} outerRadius={120} fill="#8884d8" dataKey="value" label={({
+                name,
+                percent
+              }) => `${name}: ${(percent * 100).toFixed(0)}%`}>
+                  {pieData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
                 </Pie>
                 <Tooltip />
               </PieChart>
@@ -425,12 +417,9 @@ export default function Dashboard() {
                 <XAxis dataKey="range" />
                 <YAxis yAxisId="left" orientation="left" />
                 <YAxis yAxisId="right" orientation="right" />
-                <Tooltip 
-                  formatter={(value, name) => [
-                    name === 'count' ? value : `R$ ${Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-                    name === 'count' ? 'Quantidade' : 'Valor'
-                  ]}
-                />
+                <Tooltip formatter={(value, name) => [name === 'count' ? value : `R$ ${Number(value).toLocaleString('pt-BR', {
+                minimumFractionDigits: 2
+              })}`, name === 'count' ? 'Quantidade' : 'Valor']} />
                 <Legend />
                 <Bar yAxisId="left" dataKey="count" fill="#10344e" name="Quantidade" />
                 <Bar yAxisId="right" dataKey="value" fill="#4d7c9e" name="Valor" />
@@ -470,30 +459,8 @@ export default function Dashboard() {
 
       {/* Análise de Disparo por Dia */}
       <Card className="bg-gradient-card border-0 shadow-custom-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5" />
-            Análise de Disparo por Dia
-          </CardTitle>
-          <CardDescription>
-            Evolução dos disparos ao longo do tempo
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={dispatchByDay}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="date" />
-              <YAxis />
-              <Tooltip />
-              <Legend />
-              <Bar dataKey="enviadas" fill="#10344e" name="Enviadas" />
-              <Bar dataKey="entregues" fill="#4d7c9e" name="Entregues" />
-              <Bar dataKey="lidas" fill="#2d8bba" name="Lidas" />
-              <Bar dataKey="falhas" fill="#506e9a" name="Falhas" />
-            </BarChart>
-          </ResponsiveContainer>
-        </CardContent>
+        
+        
       </Card>
 
       {/* Top 10 Maiores Clientes */}
@@ -519,8 +486,7 @@ export default function Dashboard() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {topClients.map((client, index) => (
-                <TableRow key={client.cpfCnpj}>
+              {topClients.map((client, index) => <TableRow key={client.cpfCnpj}>
                   <TableCell className="font-medium">{index + 1}º</TableCell>
                   <TableCell>{client.cliente}</TableCell>
                   <TableCell className="font-mono text-sm">{client.cpfCnpj}</TableCell>
@@ -530,10 +496,11 @@ export default function Dashboard() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right font-bold">
-                    R$ {client.valorRiscoTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    R$ {client.valorRiscoTotal.toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2
+                })}
                   </TableCell>
-                </TableRow>
-              ))}
+                </TableRow>)}
             </TableBody>
           </Table>
         </CardContent>
@@ -550,22 +517,16 @@ export default function Dashboard() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              {Object.entries(buttonClicksByType).length > 0 ? (
-                Object.entries(buttonClicksByType).map(([buttonName, count]) => (
-                  <Card key={buttonName}>
+              {Object.entries(buttonClicksByType).length > 0 ? Object.entries(buttonClicksByType).map(([buttonName, count]) => <Card key={buttonName}>
                     <CardContent className="p-4">
                       <h4 className="font-medium mb-2">{buttonName}</h4>
                       <p className="text-2xl font-bold text-primary">{count}</p>
                       <p className="text-sm text-muted-foreground">cliques registrados</p>
                     </CardContent>
-                  </Card>
-                ))
-              ) : (
-                <div className="col-span-2 text-center py-8">
+                  </Card>) : <div className="col-span-2 text-center py-8">
                   <p className="text-muted-foreground">Nenhum clique registrado ainda</p>
                   <p className="text-sm text-muted-foreground">Adicione dados manuais para ver os detalhes dos cliques</p>
-                </div>
-              )}
+                </div>}
             </div>
           </div>
         </DialogContent>
@@ -581,37 +542,25 @@ export default function Dashboard() {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            {funnelData.map((item, index) => (
-              <div key={item.name} className="flex items-center space-x-4">
+            {funnelData.map((item, index) => <div key={item.name} className="flex items-center space-x-4">
                 <div className="w-20 text-sm font-medium">{item.name}:</div>
                 <div className="flex-1">
-                  <div 
-                    className="h-8 rounded-lg flex items-center px-4 text-white font-bold"
-                    style={{ 
-                      backgroundColor: item.color,
-                      width: `${(item.value / funnelData[0].value) * 100}%`,
-                      minWidth: '120px'
-                    }}
-                  >
+                  <div className="h-8 rounded-lg flex items-center px-4 text-white font-bold" style={{
+                backgroundColor: item.color,
+                width: `${item.value / funnelData[0].value * 100}%`,
+                minWidth: '120px'
+              }}>
                     {item.value.toLocaleString()}
                   </div>
                 </div>
                 <div className="w-16 text-right text-sm text-muted-foreground">
-                  {((item.value / funnelData[0].value) * 100).toFixed(1)}%
+                  {(item.value / funnelData[0].value * 100).toFixed(1)}%
                 </div>
-              </div>
-            ))}
+              </div>)}
           </div>
         </DialogContent>
       </Dialog>
 
-      <ClientListModal 
-        isOpen={modalOpen} 
-        onClose={() => setModalOpen(false)} 
-        clients={selectedClients} 
-        title={modalTitle} 
-        statusType={modalStatusType} 
-      />
-    </div>
-  );
+      <ClientListModal isOpen={modalOpen} onClose={() => setModalOpen(false)} clients={selectedClients} title={modalTitle} statusType={modalStatusType} />
+    </div>;
 }
