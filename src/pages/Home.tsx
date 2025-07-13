@@ -52,7 +52,7 @@ export default function Home() {
         <img 
           src="/lovable-uploads/fd172af6-f943-482c-83b6-31f71b116df9.png" 
           alt="Cayena" 
-          className="h-24 w-auto object-contain mx-auto" 
+          className="h-16 w-auto object-contain mx-auto" 
         />
       </div>
 
