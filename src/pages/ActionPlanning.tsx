@@ -4,7 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar, ChevronLeft, ChevronRight, Clock, MessageSquare, Target } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Calendar, ChevronLeft, ChevronRight, Clock, MessageSquare, Target, Plus } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface ScheduledTag {
   id: string;
@@ -35,6 +39,14 @@ export default function ActionPlanning() {
   const [draggedTag, setDraggedTag] = useState<ScheduledTag | null>(null);
   const [monthData, setMonthData] = useState<Record<string, DayData>>({});
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [customTags, setCustomTags] = useState<ScheduledTag[]>([]);
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [newCampaignName, setNewCampaignName] = useState("");
+  const [delayMin, setDelayMin] = useState("");
+  const [delayMax, setDelayMax] = useState("");
+  const [valueMin, setValueMin] = useState("");
+  const [valueMax, setValueMax] = useState("");
+  const { toast } = useToast();
 
   // Gerar dados para visualização
   const getViewData = (date: Date, mode: 'day' | 'week' | 'month') => {
@@ -186,6 +198,50 @@ export default function ActionPlanning() {
     return currentDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
   };
 
+  const createCampaign = () => {
+    if (!newCampaignName.trim()) {
+      toast({
+        title: "Erro",
+        description: "Nome da campanha é obrigatório",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Gerar cores aleatórias para a nova campanha
+    const colors = [
+      'bg-cyan-100 text-cyan-800 border-cyan-200',
+      'bg-pink-100 text-pink-800 border-pink-200',
+      'bg-emerald-100 text-emerald-800 border-emerald-200',
+      'bg-violet-100 text-violet-800 border-violet-200',
+      'bg-amber-100 text-amber-800 border-amber-200',
+    ];
+    
+    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+    
+    const newTag: ScheduledTag = {
+      id: `custom-${Date.now()}`,
+      label: newCampaignName,
+      type: 'campaign',
+      color: randomColor
+    };
+
+    setCustomTags([...customTags, newTag]);
+    
+    // Reset form
+    setNewCampaignName("");
+    setDelayMin("");
+    setDelayMax("");
+    setValueMin("");
+    setValueMax("");
+    setIsCreateDialogOpen(false);
+
+    toast({
+      title: "Campanha criada!",
+      description: `"${newCampaignName}" foi adicionada às campanhas disponíveis`
+    });
+  };
+
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
@@ -242,9 +298,108 @@ export default function ActionPlanning() {
               </div>
               
               <div>
-                <h4 className="font-medium text-sm mb-2">Campanhas</h4>
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="font-medium text-sm">Campanhas</h4>
+                  <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button variant="outline" size="sm" className="h-7">
+                        <Plus className="w-3 h-3 mr-1" />
+                        Criar Tag
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Criar Nova Campanha</DialogTitle>
+                        <DialogDescription>
+                          Configure uma nova campanha com nome e critérios específicos
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-4">
+                        <div>
+                          <Label htmlFor="campaign-name">Nome da Campanha</Label>
+                          <Input
+                            id="campaign-name"
+                            placeholder="Ex: Black Friday 2024"
+                            value={newCampaignName}
+                            onChange={(e) => setNewCampaignName(e.target.value)}
+                          />
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="delay-min">Atraso Mínimo (dias)</Label>
+                            <Input
+                              id="delay-min"
+                              type="number"
+                              placeholder="30"
+                              value={delayMin}
+                              onChange={(e) => setDelayMin(e.target.value)}
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="delay-max">Atraso Máximo (dias)</Label>
+                            <Input
+                              id="delay-max"
+                              type="number"
+                              placeholder="90"
+                              value={delayMax}
+                              onChange={(e) => setDelayMax(e.target.value)}
+                            />
+                          </div>
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="value-min">Valor Mínimo</Label>
+                            <Input
+                              id="value-min"
+                              type="number"
+                              placeholder="1000"
+                              value={valueMin}
+                              onChange={(e) => setValueMin(e.target.value)}
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="value-max">Valor Máximo</Label>
+                            <Input
+                              id="value-max"
+                              type="number"
+                              placeholder="5000"
+                              value={valueMax}
+                              onChange={(e) => setValueMax(e.target.value)}
+                            />
+                          </div>
+                        </div>
+                        
+                        <div className="flex justify-end gap-2 pt-4">
+                          <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
+                            Cancelar
+                          </Button>
+                          <Button onClick={createCampaign} className="bg-gradient-primary text-white">
+                            Criar Campanha
+                          </Button>
+                        </div>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+                
                 <div className="space-y-2">
+                  {/* Campanhas padrão */}
                   {defaultTags.filter(tag => tag.type === 'campaign').map((tag) => (
+                    <Badge
+                      key={tag.id}
+                      className={`${tag.color} cursor-grab hover:scale-105 transition-transform w-full justify-center py-2`}
+                      draggable
+                      onDragStart={() => handleDragStart(tag)}
+                    >
+                      <MessageSquare className="w-3 h-3 mr-1" />
+                      {tag.label}
+                    </Badge>
+                  ))}
+                  
+                  {/* Campanhas customizadas */}
+                  {customTags.map((tag) => (
                     <Badge
                       key={tag.id}
                       className={`${tag.color} cursor-grab hover:scale-105 transition-transform w-full justify-center py-2`}
