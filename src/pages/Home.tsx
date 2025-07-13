@@ -94,7 +94,7 @@ export default function Home() {
               </p>
               <Button 
                 onClick={handleMaioresValores} 
-                className="w-full bg-[#ed4a62] hover:bg-[#d63850] text-white disabled:bg-gray-400 disabled:text-gray-600" 
+                className="w-full bg-green-600 hover:bg-green-700 text-white disabled:bg-gray-400 disabled:text-gray-600" 
                 size="lg"
                 disabled={!canAccessMaioresValores}
               >
