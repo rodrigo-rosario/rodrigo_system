@@ -6,12 +6,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { FileText, Download, Eye, Filter, ArrowLeft, Edit2, Save, X, Plus, Palette, Share2, FileSpreadsheet, ImageIcon, FileType, Trash2 } from "lucide-react";
+import { FileText, Download, Eye, Filter, ArrowLeft, Edit2, Save, X, Plus, Palette, Share2, FileSpreadsheet, ImageIcon, FileType } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useMaioresValores } from "@/contexts/MaioresValoresContext";
 import { useNavigate } from "react-router-dom";
 import NavigationButtons from "@/components/NavigationButtons";
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import jsPDF from 'jspdf';
@@ -43,7 +42,6 @@ interface StatusConfig {
 
 export default function MaioresValoresRelatorios() {
   const { user } = useAuth();
-  const { data: importedData, getFilteredData } = useMaioresValores();
   const navigate = useNavigate();
   const [dados, setDados] = useState<ClienteData[]>([]);
   const [editingParecer, setEditingParecer] = useState<string | null>(null);
@@ -80,88 +78,72 @@ export default function MaioresValoresRelatorios() {
     return null;
   }
 
-  // Função para calcular faixas de atraso baseado na data de vencimento
-  const calcularFaixaAtraso = (vencimento: string) => {
-    const hoje = new Date();
-    const dataVencimento = new Date(vencimento);
-    const diffTime = hoje.getTime() - dataVencimento.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
-    return Math.max(0, diffDays);
-  };
-
-  // Converter dados importados para formato do relatório
-  const processarDadosImportados = useMemo(() => {
-    const dadosProcessados: ClienteData[] = [];
-    
-    // Agrupar por cliente
-    const clientesAgrupados = importedData.reduce((acc, item) => {
-      const key = `${item.cpf_cnpj}|${item.cliente}`;
-      if (!acc[key]) {
-        acc[key] = {
-          cliente: item.cliente,
-          cpf_cnpj: item.cpf_cnpj,
-          registros: []
-        };
-      }
-      acc[key].registros.push(item);
-      return acc;
-    }, {} as Record<string, { cliente: string; cpf_cnpj: string; registros: typeof importedData }>);
-
-    // Calcular totais por cliente
-    Object.values(clientesAgrupados).forEach((clienteGroup, index) => {
-      let faixa1a7 = 0;
-      let faixa8a14 = 0;
-      let faixa15a21 = 0;
-      let faixa22a30 = 0;
-      let totalGeral = 0;
-
-      clienteGroup.registros.forEach(registro => {
-        const diasAtraso = calcularFaixaAtraso(registro.vencimento);
-        const valor = registro.valor;
-
-        totalGeral += valor;
-
-        if (diasAtraso >= 1 && diasAtraso <= 7) {
-          faixa1a7 += valor;
-        } else if (diasAtraso >= 8 && diasAtraso <= 14) {
-          faixa8a14 += valor;
-        } else if (diasAtraso >= 15 && diasAtraso <= 21) {
-          faixa15a21 += valor;
-        } else if (diasAtraso >= 22 && diasAtraso <= 30) {
-          faixa22a30 += valor;
-        }
-      });
-
-      // Calcular percentual baseado no total geral de todos os clientes
-      const totalGeralTodos = Object.values(clientesAgrupados).reduce((acc, grupo) => {
-        return acc + grupo.registros.reduce((sum, reg) => sum + reg.valor, 0);
-      }, 0);
-
-      const percentual = totalGeralTodos > 0 ? Math.round((totalGeral / totalGeralTodos) * 100) : 0;
-
-      dadosProcessados.push({
-        id: `imported-${index}`,
-        status: "", // Status em branco inicialmente
-        cliente: clienteGroup.cliente,
-        faixa1a7,
-        faixa8a14,
-        faixa15a21,
-        faixa22a30,
-        totalGeral,
-        percentual,
-        parecerCayena: "" // Parecer em branco inicialmente
-      });
-    });
-
-    // Ordenar por total geral (maior primeiro)
-    return dadosProcessados.sort((a, b) => b.totalGeral - a.totalGeral);
-  }, [importedData]);
-
-  // Carregar dados processados quando importedData mudar
+  // Dados mockados baseados na estrutura da imagem
   useEffect(() => {
-    setDados(processarDadosImportados);
-  }, [processarDadosImportados]);
+    const dadosMockados: ClienteData[] = [
+      {
+        id: "1",
+        status: "Atraso Cbaas",
+        cliente: "WMS SUPERMERCADOS DO BRASIL LTDA",
+        faixa1a7: 387202.59,
+        faixa8a14: 0,
+        faixa15a21: 0,
+        faixa22a30: 0,
+        totalGeral: 387202.59,
+        percentual: 30,
+        parecerCayena: "Boleto teve alteração de vencimento para 14/07 e não fomos informados"
+      },
+      {
+        id: "2", 
+        status: "Alteração Boleto",
+        cliente: "UNIAO - COMERCIO ATACADISTA LTDA",
+        faixa1a7: 0,
+        faixa8a14: 128234.40,
+        faixa15a21: 0,
+        faixa22a30: 0,
+        totalGeral: 128234.40,
+        percentual: 10,
+        parecerCayena: "Verificando sobre abatimento e repasse"
+      },
+      {
+        id: "3",
+        status: "Atraso Cbaas",
+        cliente: "ATACADAO S.A.",
+        faixa1a7: 0,
+        faixa8a14: 0,
+        faixa15a21: 118197.22,
+        faixa22a30: 0,
+        totalGeral: 118197.22,
+        percentual: 9,
+        parecerCayena: "Cliente encaminhou um áudio informando o pagamento para hoje"
+      },
+      {
+        id: "4",
+        status: "Promessa PG",
+        cliente: "J.F ADEGA E MERCEARIA EIRELI",
+        faixa1a7: 0,
+        faixa8a14: 0,
+        faixa15a21: 0,
+        faixa22a30: 69997.43,
+        totalGeral: 69997.43,
+        percentual: 5,
+        parecerCayena: "Solicitado suporte comercial do grupo"
+      },
+      {
+        id: "5",
+        status: "Validando",
+        cliente: "RDD COMERCIO DE ALIMENTOS LTDA",
+        faixa1a7: 0,
+        faixa8a14: 65840.00,
+        faixa15a21: 0,
+        faixa22a30: 0,
+        totalGeral: 65840.00,
+        percentual: 5,
+        parecerCayena: "Isenção de juros"
+      }
+    ];
+    setDados(dadosMockados);
+  }, []);
 
   const handleEditParecer = (id: string, parecer: string) => {
     setEditingParecer(id);
@@ -284,26 +266,6 @@ export default function MaioresValoresRelatorios() {
       ...prev,
       [field]: field === 'clientes' || field === 'percentual' ? parseInt(value) || 0 : parseFloat(value) || 0
     }));
-  };
-
-  // Função para excluir cliente
-  const handleDeleteCliente = (clienteId: string) => {
-    setDados(prev => {
-      const newData = prev.filter(item => item.id !== clienteId);
-      
-      // Recalcular percentuais após exclusão
-      const totalGeral = newData.reduce((acc, curr) => acc + curr.totalGeral, 0);
-      
-      return newData.map(item => ({
-        ...item,
-        percentual: totalGeral > 0 ? Math.round((item.totalGeral / totalGeral) * 100) : 0
-      }));
-    });
-    
-    toast({
-      title: "Cliente excluído",
-      description: "O cliente foi removido da lista e os totais foram atualizados"
-    });
   };
 
   const exportToPDF = () => {
@@ -764,7 +726,6 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
                 <TableHead className="text-right">Total Geral</TableHead>
                 <TableHead className="text-right">%TT</TableHead>
                 <TableHead>Parecer Cayena</TableHead>
-                <TableHead className="text-center">Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -889,16 +850,6 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="text-center">
-                    <Button 
-                      size="sm" 
-                      variant="outline"
-                      onClick={() => handleDeleteCliente(cliente.id)}
-                      className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </Button>
-                  </TableCell>
                 </TableRow>
               ))}
               {/* Linha de totais */}
@@ -925,9 +876,6 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
                   {Math.round(dados.reduce((acc, curr) => acc + curr.percentual, 0))}%
                 </TableCell>
                 <TableCell className="text-center font-bold">
-                  -
-                </TableCell>
-                <TableCell className="text-center">
                   -
                 </TableCell>
               </TableRow>
