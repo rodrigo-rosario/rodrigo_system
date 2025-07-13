@@ -392,16 +392,18 @@ export default function Dashboard() {
                   cx="50%" 
                   cy="50%" 
                   innerRadius={60} 
-                  outerRadius={120} 
+                  outerRadius={100} 
                   fill="#8884d8" 
-                  dataKey="value" 
-                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                  labelLine={false}
-                  style={{ fontSize: '12px' }}
+                  dataKey="value"
                 >
                   {pieData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
                 </Pie>
-                <Tooltip />
+                <Tooltip formatter={(value) => [value.toLocaleString(), 'Mensagens']} />
+                <Legend 
+                  verticalAlign="bottom" 
+                  height={36}
+                  formatter={(value, entry) => `${value}: ${((entry.payload.value / pieData.reduce((a, b) => a + b.value, 0)) * 100).toFixed(0)}%`}
+                />
               </PieChart>
             </ResponsiveContainer>
           </CardContent>
