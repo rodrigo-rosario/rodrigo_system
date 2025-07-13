@@ -1,19 +1,14 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Users, Shield, UserCheck, UserX, Crown, Settings, AlertTriangle, Key, Star, User, RotateCcw, Trash2 } from "lucide-react";
+import { Users, Shield, UserCheck, UserX, Crown, AlertTriangle, Star } from "lucide-react";
 
 interface UserWithRoles {
   user_id: string;
@@ -32,12 +27,9 @@ interface UserStats {
   master_count: number;
 }
 
-interface UserPermission {
-  id: string;
+interface UserAccess {
   user_id: string;
-  permission: string;
-  granted_by: string | null;
-  granted_at: string;
+  hasAccess: boolean;
 }
 
 export default function GestaoAcesso() {
@@ -45,18 +37,10 @@ export default function GestaoAcesso() {
   const { user } = useAuth();
   const [users, setUsers] = useState<UserWithRoles[]>([]);
   const [userStats, setUserStats] = useState<UserStats>({ total_users: 0, admin_count: 0, manager_count: 0, user_count: 0, master_count: 0 });
+  const [userAccess, setUserAccess] = useState<UserAccess[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [canEditPermissions, setCanEditPermissions] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [selectedUser, setSelectedUser] = useState<UserWithRoles | null>(null);
-  const [selectedRole, setSelectedRole] = useState<'admin' | 'manager' | 'user' | 'master'>('user');
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [permissionsDialogOpen, setPermissionsDialogOpen] = useState(false);
-  const [userPermissions, setUserPermissions] = useState<UserPermission[]>([]);
-  const [loadingPermissions, setLoadingPermissions] = useState(false);
-  const [resetPasswordDialogOpen, setResetPasswordDialogOpen] = useState(false);
-  const [deleteUserDialogOpen, setDeleteUserDialogOpen] = useState(false);
-  const [newPassword, setNewPassword] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -87,17 +71,30 @@ export default function GestaoAcesso() {
   const fetchData = async () => {
     setLoading(true);
     try {
+      // Buscar usuários
       const { data: usersData, error: usersError } = await supabase
         .rpc('get_all_users_with_roles');
 
       if (usersError) throw usersError;
 
+      // Buscar estatísticas
       const { data: statsData, error: statsError } = await supabase
         .rpc('get_user_stats');
 
       if (statsError) throw statsError;
 
+      // Buscar permissões de acesso
+      const { data: permissionsData, error: permissionsError } = await supabase
+        .from('user_permissions')
+        .select('user_id, permission')
+        .eq('permission', 'maiores_valores_acesso');
+
+      if (permissionsError) {
+        console.error('Erro ao buscar permissões:', permissionsError);
+      }
+
       setUsers(usersData || []);
+      
       if (statsData && statsData.length > 0) {
         setUserStats({
           total_users: Number(statsData[0].total_users),
@@ -107,6 +104,15 @@ export default function GestaoAcesso() {
           master_count: Number(statsData[0].master_count || 0)
         });
       }
+
+      // Mapear permissões de acesso
+      const accessMap = (usersData || []).map((user: UserWithRoles) => ({
+        user_id: user.user_id,
+        hasAccess: (permissionsData || []).some(p => p.user_id === user.user_id)
+      }));
+      
+      setUserAccess(accessMap);
+
     } catch (error) {
       console.error('Erro ao buscar dados:', error);
       toast({
@@ -119,97 +125,12 @@ export default function GestaoAcesso() {
     }
   };
 
-  const assignRole = async () => {
-    if (!selectedUser || !canEditPermissions) return;
-
-    try {
-      const { error } = await supabase
-        .from('user_roles')
-        .insert({
-          user_id: selectedUser.user_id,
-          role: selectedRole,
-          assigned_by: user?.id
-        });
-
-      if (error) {
-        if (error.code === '23505') {
-          toast({
-            title: "Role já atribuída",
-            description: "O usuário já possui essa permissão",
-            variant: "destructive"
-          });
-          return;
-        }
-        throw error;
-      }
-
-      toast({
-        title: "Permissão atribuída",
-        description: `Permissão ${selectedRole} atribuída com sucesso`
-      });
-
-      setDialogOpen(false);
-      fetchData();
-    } catch (error) {
-      console.error('Erro ao atribuir role:', error);
-      toast({
-        title: "Erro ao atribuir permissão",
-        description: "Não foi possível atribuir a permissão",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const removeRole = async (userId: string, role: 'admin' | 'manager' | 'user' | 'master') => {
+  const toggleUserPermission = async (userId: string, currentAccess: boolean) => {
     if (!canEditPermissions) return;
 
     try {
-      const { error } = await supabase
-        .from('user_roles')
-        .delete()
-        .eq('user_id', userId)
-        .eq('role', role);
-
-      if (error) throw error;
-
-      toast({
-        title: "Permissão removida",
-        description: `Permissão ${role} removida com sucesso`
-      });
-
-      fetchData();
-    } catch (error) {
-      console.error('Erro ao remover role:', error);
-      toast({
-        title: "Erro ao remover permissão",
-        description: "Não foi possível remover a permissão",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const fetchUserPermissions = async (userId: string) => {
-    setLoadingPermissions(true);
-    try {
-      const { data, error } = await supabase
-        .from('user_permissions')
-        .select('*')
-        .eq('user_id', userId);
-
-      if (error) throw error;
-      setUserPermissions(data || []);
-    } catch (error) {
-      console.error('Erro ao buscar permissões do usuário:', error);
-    } finally {
-      setLoadingPermissions(false);
-    }
-  };
-
-  const toggleUserPermission = async (userId: string, hasPermission: boolean) => {
-    if (!canEditPermissions) return;
-
-    try {
-      if (hasPermission) {
+      if (currentAccess) {
+        // Remover permissão
         const { error } = await supabase
           .from('user_permissions')
           .delete()
@@ -223,6 +144,7 @@ export default function GestaoAcesso() {
           description: "Acesso aos Maiores Valores removido"
         });
       } else {
+        // Adicionar permissão
         const { error } = await supabase
           .from('user_permissions')
           .insert({
@@ -239,7 +161,15 @@ export default function GestaoAcesso() {
         });
       }
 
-      await fetchUserPermissions(userId);
+      // Atualizar estado local
+      setUserAccess(prev => 
+        prev.map(access => 
+          access.user_id === userId 
+            ? { ...access, hasAccess: !currentAccess }
+            : access
+        )
+      );
+
     } catch (error) {
       console.error('Erro ao alterar permissão:', error);
       toast({
@@ -247,123 +177,6 @@ export default function GestaoAcesso() {
         description: "Não foi possível alterar a permissão",
         variant: "destructive"
       });
-    }
-  };
-
-  const openPermissionsDialog = (userData: UserWithRoles) => {
-    setSelectedUser(userData);
-    setPermissionsDialogOpen(true);
-    fetchUserPermissions(userData.user_id);
-  };
-
-  const openResetPasswordDialog = (userData: UserWithRoles) => {
-    setSelectedUser(userData);
-    setNewPassword('');
-    setResetPasswordDialogOpen(true);
-  };
-
-  const openDeleteUserDialog = (userData: UserWithRoles) => {
-    setSelectedUser(userData);
-    setDeleteUserDialogOpen(true);
-  };
-
-  const resetUserPassword = async () => {
-    if (!selectedUser || !canEditPermissions || !newPassword.trim()) return;
-
-    try {
-      const { data, error } = await supabase.rpc('admin_reset_user_password', {
-        target_user_id: selectedUser.user_id,
-        new_password: newPassword
-      });
-
-      if (error) throw error;
-
-      toast({
-        title: "Senha resetada",
-        description: `Senha do usuário ${selectedUser.full_name || selectedUser.email} foi resetada com sucesso`
-      });
-
-      setResetPasswordDialogOpen(false);
-      setNewPassword('');
-    } catch (error: any) {
-      console.error('Erro ao resetar senha:', error);
-      toast({
-        title: "Erro ao resetar senha",
-        description: error.message || "Não foi possível resetar a senha do usuário",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const deleteUser = async () => {
-    if (!selectedUser || !canEditPermissions) return;
-
-    try {
-      const { data, error } = await supabase.rpc('admin_delete_user', {
-        target_user_id: selectedUser.user_id
-      });
-
-      if (error) throw error;
-
-      toast({
-        title: "Usuário excluído",
-        description: `Usuário ${selectedUser.full_name || selectedUser.email} foi excluído com sucesso`
-      });
-
-      setDeleteUserDialogOpen(false);
-      fetchData();
-    } catch (error: any) {
-      console.error('Erro ao excluir usuário:', error);
-      toast({
-        title: "Erro ao excluir usuário",
-        description: error.message || "Não foi possível excluir o usuário",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const getRoleDisplayName = (role: string) => {
-    switch (role) {
-      case 'master':
-        return 'Super Administrador';
-      case 'admin':
-        return 'Administrador';
-      case 'manager':
-        return 'Gerente';
-      case 'user':
-        return 'Usuário';
-      default:
-        return role;
-    }
-  };
-
-  const getRoleColor = (role: string) => {
-    switch (role) {
-      case 'master':
-        return 'bg-purple-100 text-purple-800 border-purple-200';
-      case 'admin':
-        return 'bg-red-100 text-red-800 border-red-200';
-      case 'manager':
-        return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      case 'user':
-        return 'bg-blue-100 text-blue-800 border-blue-200';
-      default:
-        return 'bg-gray-100 text-gray-800 border-gray-200';
-    }
-  };
-
-  const getRoleIcon = (role: string) => {
-    switch (role) {
-      case 'master':
-        return <Star className="w-3 h-3" />;
-      case 'admin':
-        return <Crown className="w-3 h-3" />;
-      case 'manager':
-        return <Shield className="w-3 h-3" />;
-      case 'user':
-        return <User className="w-3 h-3" />;
-      default:
-        return <Users className="w-3 h-3" />;
     }
   };
 
@@ -464,7 +277,7 @@ export default function GestaoAcesso() {
         <CardHeader>
           <CardTitle>Controle de Acesso aos Maiores Valores</CardTitle>
           <CardDescription>
-            Gerencie quem pode visualizar os dados de maiores valores
+            Gerencie quem pode visualizar os dados de maiores valores - única restrição do sistema
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -480,7 +293,8 @@ export default function GestaoAcesso() {
               </TableHeader>
               <TableBody>
                 {users.map((userData) => {
-                  const hasAccess = userPermissions.some(up => up.user_id === userData.user_id && up.permission === 'maiores_valores_acesso');
+                  const access = userAccess.find(a => a.user_id === userData.user_id);
+                  const hasAccess = access?.hasAccess || false;
                   
                   return (
                     <TableRow key={userData.user_id} className={userData.user_id === user?.id ? "bg-muted/50" : ""}>
