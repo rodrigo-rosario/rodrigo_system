@@ -5,8 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Upload, FileSpreadsheet, CheckCircle, AlertTriangle, Download, Trash2, ArrowLeft, Home, Undo2, Filter, Calendar, GitMerge } from "lucide-react";
+import { Upload, FileSpreadsheet, CheckCircle, AlertTriangle, Download, Trash2, ArrowLeft, Home, Undo2, Filter, Calendar } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
 import { formatCpfCnpj } from "@/lib/utils";
@@ -16,31 +15,27 @@ import * as XLSX from 'xlsx';
 import { useNavigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ManualDataTab from "@/components/ManualDataTab";
+
 export default function ImportData() {
   const [isUploading, setIsUploading] = useState(false);
   const [fileName, setFileName] = useState("");
-  const [importType, setImportType] = useState<"disparos" | "retorno">("disparos");
-  const [localReturnData, setLocalReturnData] = useState<any[]>([]);
   const [filterValue, setFilterValue] = useState("");
   const [filterClient, setFilterClient] = useState("");
   const [filterStatus, setFilterStatus] = useState("todos");
   const [dateFrom, setDateFrom] = useState<Date | null>(null);
   const [dateTo, setDateTo] = useState<Date | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
   const {
     importedData,
     setImportedData,
     processData,
     clearData,
     messagesSent,
-    setMessagesSent,
-    returnData,
-    setReturnData,
-    crossReferenceData
+    setMessagesSent
   } = useData();
-  const {
-    toast
-  } = useToast();
+  
+  const { toast } = useToast();
   const navigate = useNavigate();
 
   // Função para normalizar telefones (remove +55 do início)
@@ -91,48 +86,31 @@ export default function ImportData() {
 
   const mapHeaderToField = (header: string): string | null => {
     const normalizedHeader = header.toLowerCase().trim();
-    if (importType === "disparos") {
-      const mappings: Record<string, string> = {
-        'data envio': 'dataEnvio',
-        'data de envio': 'dataEnvio',
-        'dataenvio': 'dataEnvio',
-        'atraso': 'atraso',
-        'cpf/cnpj': 'cpfCnpj',
-        'cpf': 'cpfCnpj',
-        'cnpj': 'cpfCnpj',
-        'cliente': 'cliente',
-        'contrato': 'contrato',
-        'vencimento': 'vencimento',
-        'valor': 'valor',
-        'risco total': 'riscoTotal',
-        'score whatsapp': 'scoreWhatsapp',
-        'telefone': 'telefone',
-        'valor atualizado': 'valorAtualizado',
-        'valor atualizado risco total': 'valorAtualizadoRiscoTotal',
-        'cpf/cnpj disparo': 'cpfCnpjDisparo',
-        'valor -30%': 'valorMenos30',
-        'risco total -30%': 'riscoTotalMenos30',
-        'blocklist': 'blocklist'
-      };
-      return mappings[normalizedHeader] || null;
-    } else {
-      // Mapeamento para dados de retorno (nova estrutura)
-      const mappings: Record<string, string> = {
-        'hsm nome do template': 'template',
-        'número de telefone do solicitante': 'telefone',
-        'numero de telefone do solicitante': 'telefone',
-        'telefone': 'telefone',
-        'hsm status': 'status',
-        'status': 'status',
-        'hsm data': 'data',
-        'data': 'data',
-        'hsm hora': 'hora',
-        'hora': 'hora',
-        'tickets disparo ativo': 'tickets'
-      };
-      return mappings[normalizedHeader] || null;
-    }
+    const mappings: Record<string, string> = {
+      'data envio': 'dataEnvio',
+      'data de envio': 'dataEnvio',
+      'dataenvio': 'dataEnvio',
+      'atraso': 'atraso',
+      'cpf/cnpj': 'cpfCnpj',
+      'cpf': 'cpfCnpj',
+      'cnpj': 'cpfCnpj',
+      'cliente': 'cliente',
+      'contrato': 'contrato',
+      'vencimento': 'vencimento',
+      'valor': 'valor',
+      'risco total': 'riscoTotal',
+      'score whatsapp': 'scoreWhatsapp',
+      'telefone': 'telefone',
+      'valor atualizado': 'valorAtualizado',
+      'valor atualizado risco total': 'valorAtualizadoRiscoTotal',
+      'cpf/cnpj disparo': 'cpfCnpjDisparo',
+      'valor -30%': 'valorMenos30',
+      'risco total -30%': 'riscoTotalMenos30',
+      'blocklist': 'blocklist'
+    };
+    return mappings[normalizedHeader] || null;
   };
+
   const parseExcelFile = (file: File): Promise<ImportDataType[]> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -154,21 +132,19 @@ export default function ImportData() {
             raw: false,
             dateNF: 'yyyy-mm-dd'
           });
+          
           console.log(`Total de linhas lidas do Excel: ${jsonData.length}`);
+          
           if (jsonData.length < 2) {
             reject(new Error('Arquivo vazio ou sem dados'));
             return;
           }
+          
           const headers = jsonData[0] as string[];
           const rows = jsonData.slice(1) as any[][];
           console.log(`Headers encontrados: ${headers.join(', ')}`);
           console.log(`Linhas de dados: ${rows.length}`);
-          if (importType === "retorno") {
-            // Para retorno, carregar os dados e aguardar processamento manual
-            processReturnData(rows, headers);
-            resolve([]);
-            return;
-          }
+          
           const parsedData: ImportDataType[] = rows.filter(row => {
             // Filtrar apenas linhas que não são completamente vazias
             return row.some(cell => cell !== null && cell !== undefined && String(cell).trim() !== '');
@@ -180,6 +156,7 @@ export default function ImportData() {
                 rowData[key] = row[i] || '';
               }
             });
+            
             return {
               dataEnvio: convertExcelDate(rowData.dataEnvio),
               atraso: Number(rowData.atraso) || 0,
@@ -199,6 +176,7 @@ export default function ImportData() {
               blocklist: String(rowData.blocklist || 'não').toLowerCase()
             };
           });
+          
           console.log(`Linhas processadas com sucesso: ${parsedData.length}`);
           resolve(parsedData);
         } catch (error) {
@@ -210,6 +188,7 @@ export default function ImportData() {
       reader.readAsArrayBuffer(file);
     });
   };
+
   const parseCsvFile = (file: File): Promise<ImportDataType[]> => {
     return new Promise((resolve, reject) => {
       Papa.parse(file, {
@@ -223,13 +202,8 @@ export default function ImportData() {
           if (results.errors.length > 0) {
             console.log('Erros durante a leitura:', results.errors);
           }
+          
           try {
-            if (importType === "retorno") {
-              // Para retorno, carregar os dados e aguardar processamento manual
-              processReturnDataCsv(results.data);
-              resolve([]);
-              return;
-            }
             const parsedData: ImportDataType[] = results.data.filter((row: any) => {
               // Filtrar linhas que não são completamente vazias
               return Object.values(row).some(value => value !== null && value !== undefined && String(value).trim() !== '');
@@ -238,6 +212,7 @@ export default function ImportData() {
                 const key = Object.keys(row).find(k => keywords.some(keyword => k.toLowerCase().includes(keyword)));
                 return row[key] || '';
               };
+              
               return {
                 dataEnvio: convertExcelDate(getFieldValue(['data envio', 'data de envio'])),
                 atraso: Number(getFieldValue(['atraso'])) || 0,
@@ -267,103 +242,10 @@ export default function ImportData() {
     });
   };
 
-  // Função para processar dados de retorno (Excel)
-  const processReturnData = (rows: any[][], headers: string[]) => {
-    const returnDataProcessed = rows.filter(row => row.some(cell => cell !== null && cell !== undefined && String(cell).trim() !== '')).map(row => {
-      const rowData: any = {};
-      headers.forEach((header, i) => {
-        const key = mapHeaderToField(header);
-        if (key) {
-          rowData[key] = row[i] || '';
-        }
-      });
-      return {
-        telefone: normalizePhone(String(rowData.telefone || '')),
-        status: String(rowData.status || ''),
-        data: String(rowData.data || ''),
-        hora: String(rowData.hora || ''),
-        template: String(rowData.template || ''),
-        tickets: String(rowData.tickets || '')
-      };
-    });
-    console.log(`Dados de retorno carregados (Excel): ${returnDataProcessed.length} registros`);
-    setLocalReturnData(returnDataProcessed);
-    toast({
-      title: "Arquivo carregado!",
-      description: `${returnDataProcessed.length} registros de retorno foram carregados. Clique em "Processar Retorno" para atualizar os status.`
-    });
-  };
-
-  // Função para processar dados de retorno (CSV)
-  const processReturnDataCsv = (data: any[]) => {
-    const returnDataProcessed = data.filter((row: any) => Object.values(row).some(value => value !== null && value !== undefined && String(value).trim() !== '')).map((row: any) => {
-      const rowData: any = {};
-      Object.keys(row).forEach(header => {
-        const key = mapHeaderToField(header);
-        if (key) {
-          rowData[key] = row[header] || '';
-        }
-      });
-      return {
-        telefone: normalizePhone(String(rowData.telefone || '')),
-        status: String(rowData.status || ''),
-        data: String(rowData.data || ''),
-        hora: String(rowData.hora || ''),
-        template: String(rowData.template || ''),
-        tickets: String(rowData.tickets || '')
-      };
-    });
-    console.log(`Dados de retorno carregados (CSV): ${returnDataProcessed.length} registros`);
-    setLocalReturnData(returnDataProcessed);
-    toast({
-      title: "Arquivo carregado!",
-      description: `${returnDataProcessed.length} registros de retorno foram carregados. Clique em "Processar Retorno" para atualizar os status.`
-    });
-  };
-
-  // Função para atualizar status das mensagens
-  const updateMessageStatus = (returnData: any[]) => {
-    console.log('Tentando atualizar status para:', returnData.length, 'registros');
-    console.log('Messages sent disponíveis:', messagesSent.length);
-    if (messagesSent.length === 0) {
-      toast({
-        title: "Erro",
-        description: "Nenhuma base de disparos foi encontrada. Importe primeiro a base de disparos.",
-        variant: "destructive"
-      });
-      return;
-    }
-    const updatedMessages = messagesSent.map(message => {
-      const returnRecord = returnData.find(ret => normalizePhone(ret.telefone) === normalizePhone(message.telefone));
-      if (returnRecord) {
-        const statusMap: Record<string, 'Enviado' | 'Entregue' | 'Falha'> = {
-          'delivered': 'Entregue',
-          'entregue': 'Entregue',
-          'sent': 'Enviado',
-          'enviado': 'Enviado',
-          'failed': 'Falha',
-          'falha': 'Falha',
-          'error': 'Falha'
-        };
-        const newStatus = statusMap[returnRecord.status.toLowerCase()] || 'Enviado';
-        return {
-          ...message,
-          status: newStatus,
-          dataEnvio: returnRecord.data + ' ' + returnRecord.hora || message.dataEnvio
-        };
-      }
-      return message;
-    });
-    setMessagesSent(updatedMessages);
-    const totalUpdated = updatedMessages.filter((msg, index) => msg.status !== messagesSent[index]?.status).length;
-    toast({
-      title: "Status atualizado!",
-      description: `${totalUpdated} mensagens tiveram seu status atualizado com base no arquivo de retorno.`
-    });
-  };
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
+
     if (!file.name.endsWith('.csv') && !file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
       toast({
         title: "Formato inválido",
@@ -372,16 +254,10 @@ export default function ImportData() {
       });
       return;
     }
-    if (importType === "retorno" && messagesSent.length === 0) {
-      toast({
-        title: "Erro de importação",
-        description: "Primeiro você deve importar a base de disparos e processá-la antes de importar o retorno.",
-        variant: "destructive"
-      });
-      return;
-    }
+
     setIsUploading(true);
     setFileName(file.name);
+
     try {
       let parsedData: ImportDataType[];
       if (file.name.endsWith('.csv')) {
@@ -389,19 +265,12 @@ export default function ImportData() {
       } else {
         parsedData = await parseExcelFile(file);
       }
-      if (importType === "disparos") {
-        setImportedData(parsedData);
-        toast({
-          title: "Importação concluída!",
-          description: `${parsedData.length} registros foram importados com sucesso.`
-        });
-      } else {
-        // Para retorno, apenas exibir mensagem de sucesso pois o processamento já foi feito
-        toast({
-          title: "Retorno processado!",
-          description: "Status das mensagens foram atualizados com sucesso."
-        });
-      }
+
+      setImportedData(parsedData);
+      toast({
+        title: "Importação concluída!",
+        description: `${parsedData.length} registros foram importados com sucesso.`
+      });
     } catch (error) {
       console.error('Erro na importação:', error);
       toast({
@@ -413,6 +282,7 @@ export default function ImportData() {
       setIsUploading(false);
     }
   };
+
   const handleProcessData = () => {
     processData();
     toast({
@@ -420,40 +290,10 @@ export default function ImportData() {
       description: "Base de mensagens foi gerada automaticamente."
     });
   };
-  const handleProcessReturn = () => {
-    if (localReturnData.length === 0) {
-      toast({
-        title: "Erro",
-        description: "Nenhum dado de retorno carregado para processar.",
-        variant: "destructive"
-      });
-      return;
-    }
-    if (messagesSent.length === 0) {
-      toast({
-        title: "Atenção",
-        description: "Processe primeiro a base de disparos para poder cruzar os dados.",
-        variant: "destructive"
-      });
-      return;
-    }
 
-    // Salvar dados no contexto global e fazer cruzamento automaticamente
-    setReturnData(localReturnData);
-
-    // Fazer cruzamento automático após salvar os dados
-    setTimeout(() => {
-      crossReferenceData();
-      toast({
-        title: "Cruzamento realizado!",
-        description: "Dados de retorno processados e status atualizados automaticamente."
-      });
-    }, 100);
-  };
   const handleClearData = () => {
     clearData();
     setFileName("");
-    setLocalReturnData([]);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -462,17 +302,17 @@ export default function ImportData() {
       description: "Todos os dados foram removidos do sistema."
     });
   };
+
   const downloadTemplate = () => {
     const headers = ["DATA DE ENVIO", "ATRASO", "CPF/CNPJ", "CLIENTE", "CONTRATO", "VENCIMENTO", "VALOR", "RISCO TOTAL", "SCORE WHATSAPP", "TELEFONE", "VALOR ATUALIZADO", "VALOR ATUALIZADO RISCO TOTAL", "CPF/CNPJ DISPARO", "VALOR -30%", "RISCO TOTAL -30%"];
     const csvContent = headers.join(",") + "\n" + "45849,30,12345678901,João Silva,CNT001234,45750,1500.00,2000.00,3,11999887766,1650.00,2200.00,12345678901,1050.00,1400.00";
-    const blob = new Blob([csvContent], {
-      type: "text/csv;charset=utf-8;"
-    });
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = "template_importacao.csv";
     link.click();
   };
+
   const handleReverseData = () => {
     if (messagesSent.length > 0) {
       setMessagesSent([]);
@@ -489,7 +329,7 @@ export default function ImportData() {
     }
   };
 
-  const requiredFields = importType === "disparos" ? ["ATRASO", "CPF/CNPJ", "CLIENTE", "CONTRATO", "VENCIMENTO", "VALOR", "RISCO TOTAL", "SCORE WHATSAPP", "TELEFONE", "VALOR ATUALIZADO", "VALOR ATUALIZADO RISCO TOTAL", "CPF/CNPJ DISPARO", "VALOR -30%", "RISCO TOTAL -30%"] : ["HSM NOME DO TEMPLATE", "NÚMERO DE TELEFONE DO SOLICITANTE", "HSM STATUS", "HSM DATA", "HSM HORA", "TICKETS DISPARO ATIVO"];
+  const requiredFields = ["ATRASO", "CPF/CNPJ", "CLIENTE", "CONTRATO", "VENCIMENTO", "VALOR", "RISCO TOTAL", "SCORE WHATSAPP", "TELEFONE", "VALOR ATUALIZADO", "VALOR ATUALIZADO RISCO TOTAL", "CPF/CNPJ DISPARO", "VALOR -30%", "RISCO TOTAL -30%"];
 
   return (
     <div className="space-y-6">
@@ -531,148 +371,105 @@ export default function ImportData() {
                 Upload de Planilha
               </CardTitle>
               <CardDescription>
-                Selecione um arquivo CSV ou Excel com os dados
+                Selecione um arquivo CSV ou Excel com os dados de disparos
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="import-type">Tipo de importação</Label>
-                <Select value={importType} onValueChange={(value: "disparos" | "retorno") => setImportType(value)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione o tipo" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="disparos">Base de disparos</SelectItem>
-                    <SelectItem value="retorno">Retorno de disparos (status)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div className="space-y-2">
                 <Label htmlFor="file-upload">Arquivo de dados</Label>
-                <Input id="file-upload" type="file" accept=".csv,.xlsx,.xls" onChange={handleFileUpload} disabled={isUploading} ref={fileInputRef} className="cursor-pointer" />
+                <Input 
+                  id="file-upload" 
+                  type="file" 
+                  accept=".csv,.xlsx,.xls" 
+                  onChange={handleFileUpload} 
+                  disabled={isUploading} 
+                  ref={fileInputRef} 
+                  className="cursor-pointer" 
+                />
               </div>
               
-              {fileName && <div className="flex items-center gap-2 p-3 bg-success-light rounded-lg">
+              {fileName && (
+                <div className="flex items-center gap-2 p-3 bg-success-light rounded-lg">
                   <FileSpreadsheet className="h-4 w-4 text-success" />
                   <span className="text-sm font-medium">{fileName}</span>
-                   <Badge variant="secondary" className="ml-auto">
-                     {importType === "disparos" ? importedData.length : localReturnData.length} registros
-                   </Badge>
-                 </div>}
+                  <Badge variant="secondary" className="ml-auto">
+                    {importedData.length} registros
+                  </Badge>
+                </div>
+              )}
 
-              {isUploading && <div className="flex items-center gap-2 p-3 bg-primary/10 rounded-lg">
+              {isUploading && (
+                <div className="flex items-center gap-2 p-3 bg-primary/10 rounded-lg">
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
                   <span className="text-sm">Processando arquivo...</span>
-                </div>}
+                </div>
+              )}
             </CardContent>
           </Card>
 
           {/* Data Summary */}
-          {(fileName || importedData.length > 0 || localReturnData.length > 0) && <Card className="bg-gradient-card border-0 shadow-custom-sm">
+          {(fileName || importedData.length > 0) && (
+            <Card className="bg-gradient-card border-0 shadow-custom-sm">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <CheckCircle className="h-5 w-5 text-success" />
-                  {importType === "disparos" ? "Dados Importados" : "Retorno Processado"}
+                  Dados Importados
                 </CardTitle>
                 <CardDescription>
-                  {importType === "disparos" ? "Resumo dos dados carregados no sistema" : "Status das mensagens atualizadas com base no arquivo de retorno"}
+                  Resumo dos dados carregados no sistema
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {importType === "disparos" ? <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="text-center p-3 bg-background/50 rounded-lg">
-                      <p className="text-2xl font-bold text-primary">{importedData.length}</p>
-                      <p className="text-sm text-muted-foreground">Total de registros</p>
-                    </div>
-                    <div className="text-center p-3 bg-background/50 rounded-lg">
-                      <p className="text-2xl font-bold text-success">
-                        {importedData.filter(d => d.telefone && d.telefone.trim() !== '').length}
-                      </p>
-                      <p className="text-sm text-muted-foreground">Com telefone</p>
-                    </div>
-                    <div className="text-center p-3 bg-background/50 rounded-lg">
-                      <p className="text-2xl font-bold text-warning">
-                        {(() => {
-                    // Buscar contacts bloqueados do localStorage
-                    const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
-                    const blockedNumbers = new Set(blockedContacts.map((contact: any) => normalizePhone(contact.telefone || '')));
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="text-center p-3 bg-background/50 rounded-lg">
+                    <p className="text-2xl font-bold text-primary">{importedData.length}</p>
+                    <p className="text-sm text-muted-foreground">Total de registros</p>
+                  </div>
+                  <div className="text-center p-3 bg-background/50 rounded-lg">
+                    <p className="text-2xl font-bold text-success">
+                      {importedData.filter(d => d.telefone && d.telefone.trim() !== '').length}
+                    </p>
+                    <p className="text-sm text-muted-foreground">Com telefone</p>
+                  </div>
+                  <div className="text-center p-3 bg-background/50 rounded-lg">
+                    <p className="text-2xl font-bold text-warning">
+                      {(() => {
+                        // Buscar contacts bloqueados do localStorage
+                        const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
+                        const blockedNumbers = new Set(blockedContacts.map((contact: any) => normalizePhone(contact.telefone || '')));
 
-                    // Contar registros bloqueados (por blocklist=sim OU telefone na block list)
-                    return importedData.filter(d => d.blocklist === "sim" || blockedNumbers.has(normalizePhone(d.telefone || ''))).length;
-                  })()}
-                      </p>
-                      <p className="text-sm text-muted-foreground">Bloqueados</p>
-                    </div>
-                    <div className="text-center p-3 bg-background/50 rounded-lg">
-                      <p className="text-2xl font-bold text-foreground">
-                        R$ {importedData.reduce((sum, item) => sum + item.valor, 0).toLocaleString('pt-BR', {
-                    minimumFractionDigits: 2
-                  })}
-                      </p>
-                      <p className="text-sm text-muted-foreground">Valor total</p>
-                    </div>
-                  </div> : <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    <div className="text-center p-3 bg-background/50 rounded-lg">
-                      <p className="text-2xl font-bold text-primary">{localReturnData.length}</p>
-                      <p className="text-sm text-muted-foreground">Registros carregados</p>
-                    </div>
-                    <div className="text-center p-3 bg-background/50 rounded-lg">
-                      <p className="text-2xl font-bold text-success">
-                        {localReturnData.filter(r => {
-                    const status = (r.status || '').toLowerCase().trim();
-                    return status.includes('delivered') || status.includes('entregue') || status === 'ok';
-                  }).length}
-                      </p>
-                      <p className="text-sm text-muted-foreground">Entregues</p>
-                    </div>
-                    <div className="text-center p-3 bg-background/50 rounded-lg">
-                      <p className="text-2xl font-bold text-destructive">
-                        {localReturnData.filter(r => {
-                    const status = r.status.toLowerCase();
-                    return status === 'failed' || status === 'falha' || status === 'error';
-                  }).length}
-                      </p>
-                      <p className="text-sm text-muted-foreground">Falhas</p>
-                    </div>
-                  </div>}
+                        // Contar registros bloqueados (por blocklist=sim OU telefone na block list)
+                        return importedData.filter(d => d.blocklist === "sim" || blockedNumbers.has(normalizePhone(d.telefone || ''))).length;
+                      })()}
+                    </p>
+                    <p className="text-sm text-muted-foreground">Bloqueados</p>
+                  </div>
+                  <div className="text-center p-3 bg-background/50 rounded-lg">
+                    <p className="text-2xl font-bold text-foreground">
+                      R$ {importedData.reduce((sum, item) => sum + item.valor, 0).toLocaleString('pt-BR', {
+                        minimumFractionDigits: 2
+                      })}
+                    </p>
+                    <p className="text-sm text-muted-foreground">Valor total</p>
+                  </div>
+                </div>
 
                 <Separator />
 
                 <div className="flex flex-col sm:flex-row gap-3">
-                  {importType === "disparos" && <Button onClick={handleProcessData} className="flex-1" disabled={importedData.length === 0}>
-                      <CheckCircle className="h-4 w-4 mr-2" />
-                      Processar Base de Mensagens
-                    </Button>}
-                  {importType === "retorno" && <Button onClick={handleProcessReturn} className="flex-1" disabled={localReturnData.length === 0}>
-                      <CheckCircle className="h-4 w-4 mr-2" />
-                      Processar Retorno
-                    </Button>}
-                  
-                  {/* Botão Cruzar Dados */}
-                  <Button 
-                    onClick={() => {
-                      crossReferenceData();
-                      toast({
-                        title: "Cruzamento realizado!",
-                        description: "Dados processados com sucesso. Navegue para o Dashboard para ver os resultados.",
-                      });
-                    }}
-                    disabled={messagesSent.length === 0 || returnData.length === 0}
-                    className="flex-1 bg-gradient-primary hover:scale-105 transition-all duration-300"
-                  >
-                    <GitMerge className="h-4 w-4 mr-2" />
-                    Cruzar Dados
+                  <Button onClick={handleProcessData} className="flex-1" disabled={importedData.length === 0}>
+                    <CheckCircle className="h-4 w-4 mr-2" />
+                    Processar Base de Mensagens
                   </Button>
                   
-                  <Button variant="outline" onClick={handleClearData} className={importType === "disparos" ? "flex-1 sm:flex-initial" : "flex-1"}>
+                  <Button variant="outline" onClick={handleClearData} className="flex-1 sm:flex-initial">
                     <Trash2 className="h-4 w-4 mr-2" />
                     Limpar Dados
                   </Button>
                 </div>
               </CardContent>
             </Card>
-          }
+          )}
 
           {/* Required Fields */}
           <Card className="bg-gradient-card border-0 shadow-custom-sm">
@@ -687,10 +484,12 @@ export default function ImportData() {
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-                {requiredFields.map((field, index) => <div key={index} className="flex items-center gap-2 p-2 bg-background/30 rounded">
+                {requiredFields.map((field, index) => (
+                  <div key={index} className="flex items-center gap-2 p-2 bg-background/30 rounded">
                     <CheckCircle className="h-3 w-3 text-success" />
                     <span className="text-sm font-mono">{field}</span>
-                  </div>)}
+                  </div>
+                ))}
               </div>
             </CardContent>
           </Card>

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { ImportData, MessageSent, ReturnData, SearchResult, ManualIndicator } from '../types/data';
+import { ImportData, MessageSent, SearchResult, ManualIndicator } from '../types/data';
 import { supabase } from '@/integrations/supabase/client';
 
 interface DataContextType {
@@ -7,11 +7,8 @@ interface DataContextType {
   setImportedData: (data: ImportData[]) => void;
   messagesSent: MessageSent[];
   setMessagesSent: (messages: MessageSent[]) => void;
-  returnData: ReturnData[];
-  setReturnData: (data: ReturnData[]) => void;
   processData: () => void;
   clearData: () => void;
-  crossReferenceData: () => void;
   searchByPhone: (phone: string) => SearchResult | null;
   searchByCpf: (cpf: string) => SearchResult[];
   dateFilter: { start: Date | null; end: Date | null };
@@ -49,7 +46,6 @@ interface DataProviderProps {
 export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [importedData, setImportedData] = useState<ImportData[]>([]);
   const [messagesSent, setMessagesSent] = useState<MessageSent[]>([]);
-  const [returnData, setReturnData] = useState<ReturnData[]>([]);
   const [dateFilter, setDateFilter] = useState<{ start: Date | null; end: Date | null }>({ start: null, end: null });
   const [manualIndicators, setManualIndicators] = useState<ManualIndicator[]>([]);
 
@@ -152,70 +148,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       return cleaned.substring(2);
     }
     return cleaned;
-  };
-
-  // Cruzamento entre base de envio e retorno
-  const crossReferenceData = () => {
-    if (messagesSent.length === 0 || returnData.length === 0) {
-      console.log('❌ Cruzamento não realizado - messagesSent:', messagesSent.length, 'returnData:', returnData.length);
-      return;
-    }
-
-    console.log('🔄 Iniciando cruzamento de dados...');
-    console.log('Messages sent:', messagesSent.length);
-    console.log('Return data:', returnData.length);
-    console.log('Sample return statuses:', returnData.slice(0, 5).map(r => r.status));
-    
-    let matchCount = 0;
-    let failureCount = 0;
-
-    const updatedMessages = messagesSent.map(message => {
-      const returnRecord = returnData.find(ret => 
-        normalizePhone(ret.telefone) === normalizePhone(message.telefone)
-      );
-      
-      if (returnRecord) {
-        matchCount++;
-        console.log('Match encontrado:', message.telefone, '→', returnRecord.status);
-        
-        const statusMap: Record<string, string> = {
-          'delivered': 'Entregue',
-          'entregue': 'Entregue',
-          'entregue ao cliente': 'Entregue',
-          'enviado ao cliente': 'Entregue',
-          'sent': 'Enviado',
-          'enviado': 'Enviado',
-          'failed': 'Falha',
-          'falha': 'Falha',
-          'error': 'Falha',
-          'read': 'Lida',
-          'lida': 'Lida',
-          'lida pelo cliente': 'Lida'
-        };
-        
-        const mappedStatus = statusMap[returnRecord.status.toLowerCase()] || returnRecord.status;
-        
-        if (mappedStatus === 'Falha') {
-          failureCount++;
-        }
-        
-        return {
-          ...message,
-          statusEntrega: mappedStatus,
-          dataRetorno: returnRecord.data,
-          horaRetorno: returnRecord.hora
-        };
-      }
-      
-      return message;
-    });
-
-    console.log('Cruzamento concluído:');
-    console.log('- Matches encontrados:', matchCount);
-    console.log('- Falhas identificadas:', failureCount);
-    console.log('- Registros não cruzados:', messagesSent.length - matchCount);
-
-    setMessagesSent(updatedMessages);
   };
 
   // Pesquisa por telefone
@@ -438,7 +370,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const clearData = () => {
     setImportedData([]);
     setMessagesSent([]);
-    setReturnData([]);
     setDateFilter({ start: null, end: null });
     setManualIndicators([]);
   };
@@ -450,11 +381,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         setImportedData: setImportedDataWithLog,
         messagesSent,
         setMessagesSent,
-        returnData,
-        setReturnData,
         processData,
         clearData,
-        crossReferenceData,
         searchByPhone,
         searchByCpf,
         dateFilter,

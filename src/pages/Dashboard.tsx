@@ -26,7 +26,6 @@ export default function Dashboard() {
     importedData,
     messagesSent,
     getFilteredMessages,
-    returnData,
     setDateFilter,
     dateFilter,
     getCombinedStats,
