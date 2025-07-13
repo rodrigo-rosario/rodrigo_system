@@ -114,7 +114,17 @@ const Dispatch = () => {
     }
   };
 
-  // Função para exportar todos os D's com dados
+  // Função para exportar todos os D's separadamente
+  const exportAllDsSeparately = () => {
+    dispatchConfigByDay.forEach((config) => {
+      const dispatchCount = getDispatchCountByDay(config.day);
+      if (dispatchCount > 0) {
+        exportCSVByDay(config.day, config.parameters);
+      }
+    });
+  };
+
+  // Função para exportar todos os D's com dados (função original)
   const exportAllRangesWithData = () => {
     const rangesWithData = [{
       range: "d1-30",
@@ -255,9 +265,9 @@ const Dispatch = () => {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button className="bg-gradient-primary text-white shadow-custom-md hover:scale-105 transition-all duration-300" onClick={() => exportAllRangesWithData()}>
+          <Button className="bg-gradient-primary text-white shadow-custom-md hover:scale-105 transition-all duration-300" onClick={() => exportAllDsSeparately()}>
             <Download className="w-4 h-4 mr-2" />
-            Baixar todos os D's com dados
+            Baixar todos
           </Button>
           
         </div>
