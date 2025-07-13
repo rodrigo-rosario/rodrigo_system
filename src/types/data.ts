@@ -91,3 +91,17 @@ export interface ExportRecord {
   descricao: string;
   operador: string;
 }
+
+export interface ManualIndicator {
+  id: string;
+  date: string;
+  days_late: number;
+  messages_sent: number;
+  messages_delivered: number;
+  messages_read: number;
+  messages_error: number;
+  button_clicks: string[];
+  source: string;
+  created_at: string;
+  updated_at: string;
+}

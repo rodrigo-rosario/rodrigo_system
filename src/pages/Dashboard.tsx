@@ -8,7 +8,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, 
 import DateFilterButton from "@/components/DateFilterButton";
 
 import ClientListModal from "@/components/ClientListModal";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { MessageSent } from "@/types/data";
 export default function Dashboard() {
   const [walletFilter, setWalletFilter] = useState<'all' | 'cayena' | 'versuo'>('all');
@@ -22,8 +22,15 @@ export default function Dashboard() {
     getFilteredMessages,
     returnData,
     setDateFilter,
-    dateFilter
+    dateFilter,
+    getCombinedStats,
+    getManualIndicators
   } = useData();
+
+  // Carregar indicadores manuais ao montar o componente
+  useEffect(() => {
+    getManualIndicators();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Filtrar mensagens primeiro por data, depois por carteira
   const dateFilteredMessages = getFilteredMessages();
@@ -50,7 +57,8 @@ export default function Dashboard() {
     end: dateFilter.end
   }));
 
-  // Calcular estatísticas mais detalhadas
+  // Usar estatísticas combinadas (dados importados + indicadores manuais)
+  const combinedStats = getCombinedStats();
   const totalMessages = filteredMessages.length;
 
   // Debug: verificar status únicos
@@ -188,10 +196,31 @@ export default function Dashboard() {
     color: "text-warning"
   }, {
     title: "Taxa de Entrega",
-    value: totalMessages > 0 ? `${(deliveredCount / totalMessages * 100).toFixed(1)}%` : "0%",
-    description: `${deliveredCount} entregues`,
+    value: `${combinedStats.deliveryRate.toFixed(1)}%`,
+    description: `${combinedStats.delivered.toLocaleString()} entregues (incluindo dados manuais)`,
     icon: CheckCircle,
     color: "text-success"
+  }];
+
+  // Estatísticas combinadas (manual + importado)
+  const combinedStatsCards = [{
+    title: "📊 Total Mensagens",
+    value: combinedStats.totalMessages.toLocaleString(),
+    description: "Manual + Importado",
+    icon: MessageSquare,
+    color: "text-primary"
+  }, {
+    title: "✅ Taxa de Leitura",
+    value: `${combinedStats.readRate.toFixed(1)}%`,
+    description: `${combinedStats.read.toLocaleString()} lidas`,
+    icon: Eye,
+    color: "text-info"
+  }, {
+    title: "❌ Taxa de Erro",
+    value: `${combinedStats.errorRate.toFixed(1)}%`,
+    description: `${combinedStats.failed.toLocaleString()} falharam`,
+    icon: AlertTriangle,
+    color: "text-destructive"
   }];
   return <div className="space-y-6">
       {/* Header e Filtros */}
@@ -247,6 +276,39 @@ export default function Dashboard() {
             </CardContent>
           </Card>)}
       </div>
+
+      {/* Estatísticas Combinadas (Manual + Importado) */}
+      {combinedStats.totalMessages > totalMessages && (
+        <Card className="bg-gradient-card border-0 shadow-custom-sm">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <BarChart3 className="h-5 w-5" />
+              📋 Visão Unificada (Manual + Importado)
+            </CardTitle>
+            <CardDescription>
+              Combinação de dados manuais e importados para uma visão completa
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {combinedStatsCards.map((stat, index) => (
+                <div key={index} className="p-4 bg-background/50 rounded-lg border">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-muted-foreground mb-2">{stat.title}</p>
+                      <p className="text-xl font-bold text-foreground mb-1">{stat.value}</p>
+                      <p className="text-xs text-muted-foreground">{stat.description}</p>
+                    </div>
+                    <div className="ml-4">
+                      <stat.icon className={`h-4 w-4 ${stat.color}`} />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Status Distribution - Only show if there's return data */}
       {hasReturnData && totalMessages > 0 && <Card className="bg-gradient-card border-0 shadow-custom-sm">

@@ -14,7 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      manual_indicators: {
+        Row: {
+          button_clicks: string[] | null
+          created_at: string
+          date: string
+          days_late: number
+          id: string
+          messages_delivered: number
+          messages_error: number
+          messages_read: number
+          messages_sent: number
+          source: string | null
+          updated_at: string
+        }
+        Insert: {
+          button_clicks?: string[] | null
+          created_at?: string
+          date: string
+          days_late: number
+          id?: string
+          messages_delivered?: number
+          messages_error?: number
+          messages_read?: number
+          messages_sent?: number
+          source?: string | null
+          updated_at?: string
+        }
+        Update: {
+          button_clicks?: string[] | null
+          created_at?: string
+          date?: string
+          days_late?: number
+          id?: string
+          messages_delivered?: number
+          messages_error?: number
+          messages_read?: number
+          messages_sent?: number
+          source?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

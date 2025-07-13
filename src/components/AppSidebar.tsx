@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { BarChart3, Database, FileText, Home, Phone, Settings, Upload, Search, Send, Target, Calendar, MessageSquare } from "lucide-react";
+import { BarChart3, Database, FileText, Home, Phone, Settings, Upload, Search, Send, Target, Calendar, MessageSquare, ClipboardList } from "lucide-react";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
 
 const menuGroups = [
@@ -20,6 +20,11 @@ const menuGroups = [
         title: "Importar Dados",
         url: "/import",
         icon: Upload
+      },
+      {
+        title: "📋 Dados Manuais",
+        url: "/manual-data",
+        icon: ClipboardList
       },
       {
         title: "Base de Dados",

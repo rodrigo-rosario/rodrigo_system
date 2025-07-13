@@ -1,0 +1,605 @@
+import React, { useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { Calendar, CalendarIcon, Plus, Pencil, Trash2, Search, Filter } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from '@/hooks/use-toast';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Calendar as CalendarComponent } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
+
+const buttonOptions = [
+  'Receber 2ª via',
+  'Converse com especialista', 
+  'Solicitar 2ª Via',
+  'Falar com especialista'
+];
+
+const formSchema = z.object({
+  date: z.date({
+    required_error: 'Data é obrigatória',
+  }),
+  days_late: z.number({
+    required_error: 'Dias em atraso é obrigatório',
+  }).min(0, 'Deve ser um número positivo'),
+  messages_sent: z.number({
+    required_error: 'Mensagens enviadas é obrigatório',
+  }).min(0, 'Deve ser um número positivo'),
+  messages_delivered: z.number({
+    required_error: 'Mensagens entregues é obrigatório', 
+  }).min(0, 'Deve ser um número positivo'),
+  messages_read: z.number({
+    required_error: 'Mensagens lidas é obrigatório',
+  }).min(0, 'Deve ser um número positivo'),
+  messages_error: z.number({
+    required_error: 'Mensagens de erro é obrigatório',
+  }).min(0, 'Deve ser um número positivo'),
+  button_clicks: z.array(z.string()).max(2, 'Máximo 2 opções'),
+});
+
+type FormData = z.infer<typeof formSchema>;
+
+interface ManualIndicator {
+  id: string;
+  date: string;
+  days_late: number;
+  messages_sent: number;
+  messages_delivered: number;
+  messages_read: number;
+  messages_error: number;
+  button_clicks: string[];
+  source: string;
+  created_at: string;
+  updated_at: string;
+}
+
+const ManualData = () => {
+  const [indicators, setIndicators] = useState<ManualIndicator[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [filterDate, setFilterDate] = useState<Date | null>(null);
+  const [filterDaysLate, setFilterDaysLate] = useState<string>('');
+
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      date: new Date(),
+      days_late: 0,
+      messages_sent: 0,
+      messages_delivered: 0,
+      messages_read: 0,
+      messages_error: 0,
+      button_clicks: [],
+    },
+  });
+
+  const fetchIndicators = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('manual_indicators')
+        .select('*')
+        .order('date', { ascending: false })
+        .order('days_late', { ascending: true });
+
+      if (error) throw error;
+      setIndicators(data || []);
+    } catch (error) {
+      console.error('Erro ao buscar indicadores:', error);
+      toast({
+        title: 'Erro',
+        description: 'Não foi possível carregar os dados',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchIndicators();
+  }, []);
+
+  const onSubmit = async (data: FormData) => {
+    try {
+      setLoading(true);
+      
+      const payload = {
+        date: format(data.date, 'yyyy-MM-dd'),
+        days_late: data.days_late,
+        messages_sent: data.messages_sent,
+        messages_delivered: data.messages_delivered,
+        messages_read: data.messages_read,
+        messages_error: data.messages_error,
+        button_clicks: data.button_clicks,
+      };
+
+      if (editingId) {
+        const { error } = await supabase
+          .from('manual_indicators')
+          .update(payload)
+          .eq('id', editingId);
+
+        if (error) throw error;
+        toast({
+          title: 'Sucesso',
+          description: 'Registro atualizado com sucesso',
+        });
+      } else {
+        const { error } = await supabase
+          .from('manual_indicators')
+          .insert([payload]);
+
+        if (error) throw error;
+        toast({
+          title: 'Sucesso', 
+          description: 'Registro criado com sucesso',
+        });
+      }
+
+      setDialogOpen(false);
+      setEditingId(null);
+      form.reset();
+      fetchIndicators();
+    } catch (error: any) {
+      console.error('Erro ao salvar:', error);
+      toast({
+        title: 'Erro',
+        description: error.message || 'Não foi possível salvar o registro',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleEdit = (indicator: ManualIndicator) => {
+    setEditingId(indicator.id);
+    form.reset({
+      date: new Date(indicator.date),
+      days_late: indicator.days_late,
+      messages_sent: indicator.messages_sent,
+      messages_delivered: indicator.messages_delivered,
+      messages_read: indicator.messages_read,
+      messages_error: indicator.messages_error,
+      button_clicks: indicator.button_clicks,
+    });
+    setDialogOpen(true);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Tem certeza que deseja excluir este registro?')) return;
+
+    try {
+      setLoading(true);
+      const { error } = await supabase
+        .from('manual_indicators')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+      
+      toast({
+        title: 'Sucesso',
+        description: 'Registro excluído com sucesso',
+      });
+      fetchIndicators();
+    } catch (error) {
+      console.error('Erro ao excluir:', error);
+      toast({
+        title: 'Erro',
+        description: 'Não foi possível excluir o registro',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredIndicators = indicators.filter(indicator => {
+    const matchesDate = !filterDate || indicator.date === format(filterDate, 'yyyy-MM-dd');
+    const matchesDaysLate = !filterDaysLate || indicator.days_late.toString().includes(filterDaysLate);
+    return matchesDate && matchesDaysLate;
+  });
+
+  const openNewDialog = () => {
+    setEditingId(null);
+    form.reset({
+      date: new Date(),
+      days_late: 0,
+      messages_sent: 0,
+      messages_delivered: 0,
+      messages_read: 0,
+      messages_error: 0,
+      button_clicks: [],
+    });
+    setDialogOpen(true);
+  };
+
+  return (
+    <div className="container mx-auto p-6 space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold">📋 Dados Manuais</h1>
+          <p className="text-muted-foreground">
+            Cadastro manual de indicadores de desempenho
+          </p>
+        </div>
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogTrigger asChild>
+            <Button onClick={openNewDialog}>
+              <Plus className="h-4 w-4 mr-2" />
+              Novo Registro
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>
+                {editingId ? 'Editar Registro' : 'Novo Registro'}
+              </DialogTitle>
+              <DialogDescription>
+                Preencha os dados de desempenho para a data e faixa de atraso especificadas
+              </DialogDescription>
+            </DialogHeader>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="date"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col">
+                        <FormLabel>Data</FormLabel>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                variant="outline"
+                                className={cn(
+                                  'w-full pl-3 text-left font-normal',
+                                  !field.value && 'text-muted-foreground'
+                                )}
+                              >
+                                {field.value ? (
+                                  format(field.value, 'dd/MM/yyyy', { locale: ptBR })
+                                ) : (
+                                  <span>Selecionar data</span>
+                                )}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="start">
+                            <CalendarComponent
+                              mode="single"
+                              selected={field.value}
+                              onSelect={field.onChange}
+                              initialFocus
+                              className="pointer-events-auto"
+                            />
+                          </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="days_late"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Dias em atraso</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            placeholder="Ex: 1, 7, 15, 90"
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="messages_sent"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Mensagens enviadas</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            placeholder="0"
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="messages_delivered"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Mensagens entregues</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            placeholder="0"
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="messages_read"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Mensagens lidas</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            placeholder="0"
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="messages_error"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Mensagens de erro</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            placeholder="0"
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="button_clicks"
+                  render={() => (
+                    <FormItem>
+                      <FormLabel>Cliques no botão (máximo 2)</FormLabel>
+                      <div className="grid grid-cols-2 gap-3">
+                        {buttonOptions.map((option) => (
+                          <FormField
+                            key={option}
+                            control={form.control}
+                            name="button_clicks"
+                            render={({ field }) => {
+                              return (
+                                <FormItem
+                                  key={option}
+                                  className="flex flex-row items-start space-x-3 space-y-0"
+                                >
+                                  <FormControl>
+                                    <Checkbox
+                                      checked={field.value?.includes(option)}
+                                      disabled={!field.value?.includes(option) && field.value?.length >= 2}
+                                      onCheckedChange={(checked) => {
+                                        return checked
+                                          ? field.onChange([...field.value, option])
+                                          : field.onChange(
+                                              field.value?.filter(
+                                                (value) => value !== option
+                                              )
+                                            )
+                                      }}
+                                    />
+                                  </FormControl>
+                                  <FormLabel className="text-sm font-normal">
+                                    {option}
+                                  </FormLabel>
+                                </FormItem>
+                              )
+                            }}
+                          />
+                        ))}
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <DialogFooter>
+                  <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
+                    Cancelar
+                  </Button>
+                  <Button type="submit" disabled={loading}>
+                    {loading ? 'Salvando...' : editingId ? 'Atualizar' : 'Salvar'}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <Tabs defaultValue="table" className="w-full">
+        <TabsList>
+          <TabsTrigger value="table">📊 Visualizar Dados</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="table">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Search className="h-5 w-5" />
+                Filtros
+              </CardTitle>
+              <div className="flex gap-4">
+                <div className="flex flex-col space-y-1">
+                  <Label htmlFor="filter-date">Data</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          'w-[200px] justify-start text-left font-normal',
+                          !filterDate && 'text-muted-foreground'
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {filterDate ? format(filterDate, 'dd/MM/yyyy', { locale: ptBR }) : 'Todas as datas'}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <CalendarComponent
+                        mode="single"
+                        selected={filterDate}
+                        onSelect={setFilterDate}
+                        className="pointer-events-auto"
+                      />
+                      <div className="p-3 border-t">
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => setFilterDate(null)}
+                          className="w-full"
+                        >
+                          Limpar filtro
+                        </Button>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                </div>
+
+                <div className="flex flex-col space-y-1">
+                  <Label htmlFor="filter-days">Dias em atraso</Label>
+                  <Input
+                    id="filter-days"
+                    placeholder="Ex: 7, 15"
+                    value={filterDaysLate}
+                    onChange={(e) => setFilterDaysLate(e.target.value)}
+                    className="w-[150px]"
+                  />
+                </div>
+              </div>
+            </CardHeader>
+
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Data</TableHead>
+                    <TableHead>Dias Atraso</TableHead>
+                    <TableHead>Enviadas</TableHead>
+                    <TableHead>Entregues</TableHead>
+                    <TableHead>Lidas</TableHead>
+                    <TableHead>Erros</TableHead>
+                    <TableHead>Botões</TableHead>
+                    <TableHead>Fonte</TableHead>
+                    <TableHead>Ações</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={9} className="text-center py-6">
+                        Carregando...
+                      </TableCell>
+                    </TableRow>
+                  ) : filteredIndicators.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={9} className="text-center py-6">
+                        Nenhum registro encontrado
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredIndicators.map((indicator) => (
+                      <TableRow key={indicator.id}>
+                        <TableCell>
+                          {format(new Date(indicator.date), 'dd/MM/yyyy', { locale: ptBR })}
+                        </TableCell>
+                        <TableCell>{indicator.days_late}</TableCell>
+                        <TableCell>{indicator.messages_sent.toLocaleString()}</TableCell>
+                        <TableCell>{indicator.messages_delivered.toLocaleString()}</TableCell>
+                        <TableCell>{indicator.messages_read.toLocaleString()}</TableCell>
+                        <TableCell>{indicator.messages_error.toLocaleString()}</TableCell>
+                        <TableCell>
+                          <div className="flex flex-wrap gap-1">
+                            {indicator.button_clicks.map((button, index) => (
+                              <Badge key={index} variant="secondary" className="text-xs">
+                                {button}
+                              </Badge>
+                            ))}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={indicator.source === 'manual' ? 'default' : 'outline'}>
+                            {indicator.source === 'manual' ? 'Manual' : 'Importado'}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleEdit(indicator)}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleDelete(indicator.id)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+export default ManualData;

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { ImportData, MessageSent, ReturnData, SearchResult } from '../types/data';
+import { ImportData, MessageSent, ReturnData, SearchResult, ManualIndicator } from '../types/data';
+import { supabase } from '@/integrations/supabase/client';
 
 interface DataContextType {
   importedData: ImportData[];
@@ -17,6 +18,17 @@ interface DataContextType {
   setDateFilter: (filter: { start: Date | null; end: Date | null }) => void;
   getFilteredMessages: () => MessageSent[];
   getDispatchStats: () => { date: string; count: number }[];
+  manualIndicators: ManualIndicator[];
+  getManualIndicators: () => Promise<void>;
+  getCombinedStats: () => {
+    totalMessages: number;
+    delivered: number;
+    read: number;
+    failed: number;
+    deliveryRate: number;
+    readRate: number;
+    errorRate: number;
+  };
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -39,6 +51,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [messagesSent, setMessagesSent] = useState<MessageSent[]>([]);
   const [returnData, setReturnData] = useState<ReturnData[]>([]);
   const [dateFilter, setDateFilter] = useState<{ start: Date | null; end: Date | null }>({ start: null, end: null });
+  const [manualIndicators, setManualIndicators] = useState<ManualIndicator[]>([]);
 
   const processDataFromImported = (dataToProcess: ImportData[] = importedData) => {
     // Processar dados importados e gerar mensagens enviadas
@@ -351,11 +364,83 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   };
 
+  // Buscar indicadores manuais do Supabase
+  const getManualIndicators = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('manual_indicators')
+        .select('*')
+        .order('date', { ascending: false });
+
+      if (error) throw error;
+      setManualIndicators(data || []);
+    } catch (error) {
+      console.error('Erro ao buscar indicadores manuais:', error);
+    }
+  };
+
+  // Combinar dados manuais com dados importados para estatísticas
+  const getCombinedStats = () => {
+    const filteredMessages = getFilteredMessages();
+    
+    // Filtrar indicadores manuais pelo dateFilter se existir
+    let filteredManualIndicators = manualIndicators;
+    if (dateFilter.start || dateFilter.end) {
+      filteredManualIndicators = manualIndicators.filter(indicator => {
+        const indicatorDate = new Date(indicator.date);
+        const startDateOnly = dateFilter.start ? new Date(dateFilter.start.getFullYear(), dateFilter.start.getMonth(), dateFilter.start.getDate()) : null;
+        const endDateOnly = dateFilter.end ? new Date(dateFilter.end.getFullYear(), dateFilter.end.getMonth(), dateFilter.end.getDate()) : null;
+        
+        return (!startDateOnly || indicatorDate >= startDateOnly) && (!endDateOnly || indicatorDate <= endDateOnly);
+      });
+    }
+
+    // Somar dados das mensagens importadas
+    const importedStats = {
+      sent: filteredMessages.length,
+      delivered: filteredMessages.filter(msg => msg.statusEntrega === 'Entregue').length,
+      read: filteredMessages.filter(msg => msg.statusEntrega === 'Lida').length,
+      failed: filteredMessages.filter(msg => msg.statusEntrega === 'Falha').length,
+    };
+
+    // Somar dados dos indicadores manuais
+    const manualStats = filteredManualIndicators.reduce(
+      (acc, indicator) => ({
+        sent: acc.sent + indicator.messages_sent,
+        delivered: acc.delivered + indicator.messages_delivered,
+        read: acc.read + indicator.messages_read,
+        failed: acc.failed + indicator.messages_error,
+      }),
+      { sent: 0, delivered: 0, read: 0, failed: 0 }
+    );
+
+    // Combinar totais
+    const totalMessages = importedStats.sent + manualStats.sent;
+    const totalDelivered = importedStats.delivered + manualStats.delivered;
+    const totalRead = importedStats.read + manualStats.read;
+    const totalFailed = importedStats.failed + manualStats.failed;
+
+    const deliveryRate = totalMessages > 0 ? (totalDelivered / totalMessages) * 100 : 0;
+    const readRate = totalDelivered > 0 ? (totalRead / totalDelivered) * 100 : 0;
+    const errorRate = totalMessages > 0 ? (totalFailed / totalMessages) * 100 : 0;
+
+    return {
+      totalMessages,
+      delivered: totalDelivered,
+      read: totalRead,
+      failed: totalFailed,
+      deliveryRate,
+      readRate,
+      errorRate,
+    };
+  };
+
   const clearData = () => {
     setImportedData([]);
     setMessagesSent([]);
     setReturnData([]);
     setDateFilter({ start: null, end: null });
+    setManualIndicators([]);
   };
 
   return (
@@ -375,7 +460,10 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         dateFilter,
         setDateFilter,
         getFilteredMessages,
-        getDispatchStats
+        getDispatchStats,
+        manualIndicators,
+        getManualIndicators,
+        getCombinedStats
       }}
     >
       {children}
