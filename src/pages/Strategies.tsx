@@ -18,13 +18,13 @@ import * as XLSX from 'xlsx';
 const availableFilters = [
   { id: "atraso", label: "Atraso", required: false },
   { id: "cpfCnpj", label: "Cpf/Cnpj", required: false },
-  { id: "cliente", label: "Cliente", required: false },
+  { id: "cliente", label: "Cliente", required: false, suggested: true },
   { id: "contrato", label: "Contrato", required: false },
   { id: "vencimento", label: "Vencimento", required: false },
   { id: "valor", label: "Valor", required: false },
   { id: "riscoTotal", label: "Risco Total", required: false },
   { id: "scoreWhatsapp", label: "Score Whatsapp", required: false },
-  { id: "telefone", label: "Telefone", required: true },
+  { id: "telefone", label: "Telefone", required: false, suggested: true },
   { id: "valorAtualizado", label: "Valor Atualizado", required: false },
   { id: "valorAtualizadoRiscoTotal", label: "Valor Atualizado Risco Total", required: false },
   { id: "cpfCnpjDisparo", label: "Cpf/Cnpj Disparo", required: false },
@@ -33,7 +33,7 @@ const availableFilters = [
 ];
 
 const Strategies = () => {
-  const [selectedFilters, setSelectedFilters] = useState<string[]>(["telefone"]);
+  const [selectedFilters, setSelectedFilters] = useState<string[]>(["telefone", "cliente"]);
   const [filterValues, setFilterValues] = useState<Record<string, string>>({});
   const [valorMinimo, setValorMinimo] = useState("");
   const [valorMaximo, setValorMaximo] = useState("");
@@ -258,7 +258,7 @@ const Strategies = () => {
   };
 
   const clearAllFilters = () => {
-    setSelectedFilters(["telefone"]); // Manter apenas o telefone que é obrigatório
+    setSelectedFilters(["telefone", "cliente"]); // Manter campos sugeridos
     setValorMinimo("");
     setValorMaximo("");
     setAtrasoMinimo("");
@@ -636,6 +636,11 @@ const Strategies = () => {
                             Obrigatório
                           </Badge>
                         )}
+                        {filter.suggested && !filter.required && (
+                          <Badge variant="default" className="text-xs bg-blue-500">
+                            Sugerido
+                          </Badge>
+                        )}
                       </div>
                     </Card>
                   ))}
@@ -654,8 +659,14 @@ const Strategies = () => {
                       return filter ? (
                         <Badge
                           key={filterId}
-                          variant={filter.required ? "default" : "outline"}
-                          className={`text-xs ${filter.required ? "bg-primary text-primary-foreground" : ""}`}
+                          variant={filter.required ? "default" : filter.suggested ? "default" : "outline"}
+                          className={`text-xs ${
+                            filter.required 
+                              ? "bg-primary text-primary-foreground" 
+                              : filter.suggested 
+                                ? "bg-blue-500 text-white" 
+                                : ""
+                          }`}
                         >
                           {filter.label}
                           {filter.required && <Phone className="w-3 h-3 ml-1" />}
