@@ -33,7 +33,7 @@ const availableFilters = [
 ];
 
 const Strategies = () => {
-  const [selectedFilters, setSelectedFilters] = useState<string[]>(["telefone", "cliente"]);
+  const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
   const [filterValues, setFilterValues] = useState<Record<string, string>>({});
   const [valorMinimo, setValorMinimo] = useState("");
   const [valorMaximo, setValorMaximo] = useState("");
@@ -114,7 +114,7 @@ const Strategies = () => {
   };
 
   const loadStrategy = (strategy: any) => {
-    setSelectedFilters(strategy.selected_filters || ["telefone"]);
+    setSelectedFilters(strategy.selected_filters || []);
     setFilterValues(strategy.filter_values || {});
     setValorMinimo(strategy.valor_minimo || "");
     setValorMaximo(strategy.valor_maximo || "");
@@ -155,9 +155,6 @@ const Strategies = () => {
 
 
   const handleFilterToggle = (filterId: string) => {
-    const filter = availableFilters.find(f => f.id === filterId);
-    if (filter?.required) return; // Não permite desmarcar campos obrigatórios
-
     setSelectedFilters(prev => 
       prev.includes(filterId) 
         ? prev.filter(id => id !== filterId)
@@ -258,7 +255,7 @@ const Strategies = () => {
   };
 
   const clearAllFilters = () => {
-    setSelectedFilters(["telefone", "cliente"]); // Manter campos sugeridos
+    setSelectedFilters([]); // Limpar todos os filtros
     setValorMinimo("");
     setValorMaximo("");
     setAtrasoMinimo("");
@@ -618,29 +615,22 @@ const Strategies = () => {
                   {availableFilters.map((filter) => (
                     <Card key={filter.id} className="p-3 bg-muted/10">
                       <div className="flex items-center space-x-3">
-                        <Checkbox
-                          id={filter.id}
-                          checked={selectedFilters.includes(filter.id)}
-                          onCheckedChange={() => handleFilterToggle(filter.id)}
-                          disabled={filter.required}
-                        />
-                        <Label
-                          htmlFor={filter.id}
-                          className={`text-sm flex-1 ${filter.required ? 'font-semibold text-primary' : ''}`}
-                        >
-                          {filter.label}
-                        </Label>
-                        {filter.required && (
-                          <Badge variant="destructive" className="text-xs">
-                            <Phone className="w-3 h-3 mr-1" />
-                            Obrigatório
-                          </Badge>
-                        )}
-                        {filter.suggested && !filter.required && (
-                          <Badge variant="default" className="text-xs bg-blue-500">
-                            Sugerido
-                          </Badge>
-                        )}
+                         <Checkbox
+                           id={filter.id}
+                           checked={selectedFilters.includes(filter.id)}
+                           onCheckedChange={() => handleFilterToggle(filter.id)}
+                         />
+                         <Label
+                           htmlFor={filter.id}
+                           className="text-sm flex-1"
+                         >
+                           {filter.label}
+                         </Label>
+                         {filter.suggested && (
+                           <Badge variant="default" className="text-xs bg-blue-500">
+                             Sugerido
+                           </Badge>
+                         )}
                       </div>
                     </Card>
                   ))}
@@ -791,7 +781,6 @@ const Strategies = () => {
                               return filter ? (
                                 <TableHead key={filterId} className="whitespace-nowrap">
                                   {filter.label}
-                                  {filter.required && <span className="text-primary ml-1">*</span>}
                                 </TableHead>
                               ) : null;
                             })}
