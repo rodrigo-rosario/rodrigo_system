@@ -360,8 +360,13 @@ const ManualDataTab = () => {
                           <Input
                             type="number"
                             placeholder="Ex: 1, 7, 15, 90"
-                            {...field}
-                            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                            value={field.value || ''}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              field.onChange(value === '' ? 0 : parseInt(value) || 0);
+                            }}
+                            min="0"
+                            step="1"
                           />
                         </FormControl>
                         <FormMessage />
@@ -379,8 +384,13 @@ const ManualDataTab = () => {
                           <Input
                             type="number"
                             placeholder="0"
-                            {...field}
-                            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                            value={field.value || ''}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              field.onChange(value === '' ? 0 : parseInt(value) || 0);
+                            }}
+                            min="0"
+                            step="1"
                           />
                         </FormControl>
                         <FormMessage />
@@ -398,8 +408,13 @@ const ManualDataTab = () => {
                           <Input
                             type="number"
                             placeholder="0"
-                            {...field}
-                            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                            value={field.value || ''}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              field.onChange(value === '' ? 0 : parseInt(value) || 0);
+                            }}
+                            min="0"
+                            step="1"
                           />
                         </FormControl>
                         <FormMessage />
@@ -417,8 +432,13 @@ const ManualDataTab = () => {
                           <Input
                             type="number"
                             placeholder="0"
-                            {...field}
-                            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                            value={field.value || ''}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              field.onChange(value === '' ? 0 : parseInt(value) || 0);
+                            }}
+                            min="0"
+                            step="1"
                           />
                         </FormControl>
                         <FormMessage />
@@ -436,8 +456,13 @@ const ManualDataTab = () => {
                           <Input
                             type="number"
                             placeholder="0"
-                            {...field}
-                            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                            value={field.value || ''}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              field.onChange(value === '' ? 0 : parseInt(value) || 0);
+                            }}
+                            min="0"
+                            step="1"
                           />
                         </FormControl>
                         <FormMessage />
