@@ -50,15 +50,23 @@ export default function ImportData() {
 
   // Função para converter data do Excel
   const convertExcelDate = (value: any): string => {
-    if (!value) return new Date().toISOString();
+    console.log('=== CONVERTENDO DATA ===');
+    console.log('Valor original:', value, 'Tipo:', typeof value);
+    
+    if (!value) {
+      console.log('Valor vazio, usando data atual');
+      return new Date().toISOString();
+    }
     
     // Se for um número (serial do Excel)
     if (typeof value === 'number') {
+      console.log('Convertendo número Excel:', value);
       // Converter serial do Excel para data
       const excelEpoch = new Date(1900, 0, 1);
       // Ajustar para o bug do Excel (1900 não é bissexto mas o Excel considera)
       const adjustedValue = value > 59 ? value - 1 : value;
       const date = new Date(excelEpoch.getTime() + (adjustedValue - 1) * 24 * 60 * 60 * 1000);
+      console.log('Data convertida:', date.toISOString());
       return date.toISOString();
     }
     
@@ -66,21 +74,25 @@ export default function ImportData() {
     if (typeof value === 'string') {
       // Se parece com um número serial
       if (/^\d+(\.\d+)?$/.test(value.trim())) {
+        console.log('String numérica encontrada:', value);
         const excelSerial = parseFloat(value);
         const excelEpoch = new Date(1900, 0, 1);
         const adjustedValue = excelSerial > 59 ? excelSerial - 1 : excelSerial;
         const date = new Date(excelEpoch.getTime() + (adjustedValue - 1) * 24 * 60 * 60 * 1000);
+        console.log('Data convertida de string numérica:', date.toISOString());
         return date.toISOString();
       }
       
       // Tentar parsear como data normal
       const parsedDate = new Date(value);
       if (!isNaN(parsedDate.getTime())) {
+        console.log('Data parseada normalmente:', parsedDate.toISOString());
         return parsedDate.toISOString();
       }
     }
     
     // Fallback para data atual
+    console.log('Usando fallback para data atual');
     return new Date().toISOString();
   };
 

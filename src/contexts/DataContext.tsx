@@ -90,7 +90,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
           scoreWhatsapp: bestPhone.scoreWhatsapp,
           atraso: bestPhone.atraso,
           valorAtualizado: bestPhone.valorAtualizado,
-          dataEnvio: bestPhone.dataEnvio,
+          dataEnvio: bestPhone.dataEnvio, // Usar exatamente a data do registro importado
           status: 'Enviado'
         };
 
@@ -98,7 +98,9 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       }
     });
 
-    console.log('Processados:', processed.length, 'mensagens');
+    console.log('=== PROCESSAMENTO CONCLUÍDO ===');
+    console.log('Total processados:', processed.length);
+    console.log('Amostra de datas processadas:', processed.slice(0, 5).map(p => ({ cliente: p.cliente, dataEnvio: p.dataEnvio })));
     setMessagesSent(processed);
   };
 
