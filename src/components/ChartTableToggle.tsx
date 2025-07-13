@@ -12,42 +12,19 @@ interface ChartTableToggleProps {
     formatter?: (value: any) => string;
   }[];
   title: string;
+  viewMode: 'chart' | 'table';
 }
 
 export default function ChartTableToggle({
   chartComponent,
   tableData,
   tableColumns,
-  title
+  title,
+  viewMode
 }: ChartTableToggleProps) {
-  const [viewMode, setViewMode] = useState<'chart' | 'table'>('chart');
 
   return (
-    <div className="space-y-4">
-      {/* Toggle Buttons - positioned in top right */}
-      <div className="flex justify-end">
-        <div className="inline-flex rounded-lg border p-1 bg-background">
-          <Button
-            variant={viewMode === 'chart' ? 'default' : 'ghost'}
-            size="sm"
-            onClick={() => setViewMode('chart')}
-            className="flex items-center gap-2"
-          >
-            <BarChart3 className="h-4 w-4" />
-            Gráfico
-          </Button>
-          <Button
-            variant={viewMode === 'table' ? 'default' : 'ghost'}
-            size="sm"
-            onClick={() => setViewMode('table')}
-            className="flex items-center gap-2"
-          >
-            <TableIcon className="h-4 w-4" />
-            Tabela
-          </Button>
-        </div>
-      </div>
-
+    <div>
       {/* Content */}
       {viewMode === 'chart' ? (
         chartComponent

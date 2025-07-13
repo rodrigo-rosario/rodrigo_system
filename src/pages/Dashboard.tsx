@@ -21,6 +21,12 @@ export default function Dashboard() {
   const [modalStatusType, setModalStatusType] = useState<'entregues' | 'enviadas' | 'falhas'>('entregues');
   const [buttonClicksModalOpen, setButtonClicksModalOpen] = useState(false);
   const [funnelModalOpen, setFunnelModalOpen] = useState(false);
+  
+  // Estados para controlar visualização dos gráficos
+  const [pieChartView, setPieChartView] = useState<'chart' | 'table'>('chart');
+  const [agingChartView, setAgingChartView] = useState<'chart' | 'table'>('chart');
+  const [lineChartView, setLineChartView] = useState<'chart' | 'table'>('chart');
+  const [dispatchChartView, setDispatchChartView] = useState<'chart' | 'table'>('chart');
   const {
     importedData,
     messagesSent,
@@ -426,17 +432,40 @@ export default function Dashboard() {
         {/* Distribuição de Mensagens */}
         <Card className="bg-gradient-card border-0 shadow-custom-sm">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5" />
-              Distribuição de Mensagens
-            </CardTitle>
-            <CardDescription>
-              Status das mensagens por categoria
-            </CardDescription>
+            <div className="flex justify-between items-center">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <BarChart3 className="h-5 w-5" />
+                  Distribuição de Mensagens
+                </CardTitle>
+                <CardDescription>
+                  Status das mensagens por categoria
+                </CardDescription>
+              </div>
+              <div className="inline-flex rounded-lg border p-0.5 bg-background">
+                <Button
+                  variant={pieChartView === 'chart' ? 'default' : 'ghost'}
+                  size="sm"
+                  className="h-7 px-2 text-xs"
+                  onClick={() => setPieChartView('chart')}
+                >
+                  Gráfico
+                </Button>
+                <Button
+                  variant={pieChartView === 'table' ? 'default' : 'ghost'}
+                  size="sm"
+                  className="h-7 px-2 text-xs"
+                  onClick={() => setPieChartView('table')}
+                >
+                  Tabela
+                </Button>
+              </div>
+            </div>
           </CardHeader>
           <CardContent>
             <ChartTableToggle
-              title="Distribuição de Mensagens"
+              title=""
+              viewMode={pieChartView}
               chartComponent={
                 <ResponsiveContainer width="100%" height={450}>
                   <PieChart>
@@ -477,17 +506,40 @@ export default function Dashboard() {
         {/* Análise de Faixa de Atraso */}
         <Card className="bg-gradient-card border-0 shadow-custom-sm">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Clock className="h-5 w-5" />
-              Análise de Faixa de Atraso
-            </CardTitle>
-            <CardDescription>
-              Quantidade e valor por faixa de dias
-            </CardDescription>
+            <div className="flex justify-between items-center">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <Clock className="h-5 w-5" />
+                  Análise de Faixa de Atraso
+                </CardTitle>
+                <CardDescription>
+                  Quantidade e valor por faixa de dias
+                </CardDescription>
+              </div>
+              <div className="inline-flex rounded-lg border p-0.5 bg-background">
+                <Button
+                  variant={agingChartView === 'chart' ? 'default' : 'ghost'}
+                  size="sm"
+                  className="h-7 px-2 text-xs"
+                  onClick={() => setAgingChartView('chart')}
+                >
+                  Gráfico
+                </Button>
+                <Button
+                  variant={agingChartView === 'table' ? 'default' : 'ghost'}
+                  size="sm"
+                  className="h-7 px-2 text-xs"
+                  onClick={() => setAgingChartView('table')}
+                >
+                  Tabela
+                </Button>
+              </div>
+            </div>
           </CardHeader>
           <CardContent>
             <ChartTableToggle
-              title="Análise de Faixa de Atraso"
+              title=""
+              viewMode={agingChartView}
               chartComponent={
                 <ResponsiveContainer width="100%" height={350}>
                   <BarChart data={agingData}>
@@ -526,17 +578,40 @@ export default function Dashboard() {
       {/* Performance ao Longo do Tempo */}
       <Card className="bg-gradient-card border-0 shadow-custom-sm">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5" />
-            Performance ao Longo do Tempo
-          </CardTitle>
-          <CardDescription>
-            Evolução das métricas de mensagens por data
-          </CardDescription>
+          <div className="flex justify-between items-center">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="h-5 w-5" />
+                Performance ao Longo do Tempo
+              </CardTitle>
+              <CardDescription>
+                Evolução das métricas de mensagens por data
+              </CardDescription>
+            </div>
+            <div className="inline-flex rounded-lg border p-0.5 bg-background">
+              <Button
+                variant={lineChartView === 'chart' ? 'default' : 'ghost'}
+                size="sm"
+                className="h-7 px-2 text-xs"
+                onClick={() => setLineChartView('chart')}
+              >
+                Gráfico
+              </Button>
+              <Button
+                variant={lineChartView === 'table' ? 'default' : 'ghost'}
+                size="sm"
+                className="h-7 px-2 text-xs"
+                onClick={() => setLineChartView('table')}
+              >
+                Tabela
+              </Button>
+            </div>
+          </div>
         </CardHeader>
         <CardContent>
           <ChartTableToggle
-            title="Performance ao Longo do Tempo"
+            title=""
+            viewMode={lineChartView}
             chartComponent={
               <ResponsiveContainer width="100%" height={400}>
                 <LineChart data={lineChartData}>
@@ -567,17 +642,40 @@ export default function Dashboard() {
       {/* Análise de Disparo por Dia */}
       <Card className="bg-gradient-card border-0 shadow-custom-sm">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Send className="h-5 w-5" />
-            Análise de Disparo por Dia
-          </CardTitle>
-          <CardDescription>
-            Detalhamento de disparos por data
-          </CardDescription>
+          <div className="flex justify-between items-center">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Send className="h-5 w-5" />
+                Análise de Disparo por Dia
+              </CardTitle>
+              <CardDescription>
+                Detalhamento de disparos por data
+              </CardDescription>
+            </div>
+            <div className="inline-flex rounded-lg border p-0.5 bg-background">
+              <Button
+                variant={dispatchChartView === 'chart' ? 'default' : 'ghost'}
+                size="sm"
+                className="h-7 px-2 text-xs"
+                onClick={() => setDispatchChartView('chart')}
+              >
+                Gráfico
+              </Button>
+              <Button
+                variant={dispatchChartView === 'table' ? 'default' : 'ghost'}
+                size="sm"
+                className="h-7 px-2 text-xs"
+                onClick={() => setDispatchChartView('table')}
+              >
+                Tabela
+              </Button>
+            </div>
+          </div>
         </CardHeader>
         <CardContent>
           <ChartTableToggle
-            title="Análise de Disparo por Dia"
+            title=""
+            viewMode={dispatchChartView}
             chartComponent={
               <ResponsiveContainer width="100%" height={350}>
                 <BarChart data={dispatchByDay}>
