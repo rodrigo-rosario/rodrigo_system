@@ -330,19 +330,13 @@ export default function Reports() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            Relatórios Exportáveis
-          </h1>
-          <p className="text-muted-foreground">
-            Gere relatórios detalhados por faixa de atraso e registros de envio
-          </p>
-        </div>
-        <Button onClick={exportRegistroEnvio} disabled={messagesSent.length === 0 && importedData.length === 0}>
-          <Download className="h-4 w-4 mr-2" />
-          Registro de Envio
-        </Button>
+      <div>
+        <h1 className="text-3xl font-bold text-foreground mb-2">
+          Relatórios Exportáveis
+        </h1>
+        <p className="text-muted-foreground">
+          Gere relatórios detalhados por faixa de atraso e registros de envio
+        </p>
       </div>
 
       {/* Filtros */}
