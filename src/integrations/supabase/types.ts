@@ -447,6 +447,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_cayena_email: {
+        Args: { email_address: string }
+        Returns: boolean
+      }
       log_system_action: {
         Args: { _action: string; _description?: string; _details?: Json }
         Returns: string
