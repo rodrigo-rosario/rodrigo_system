@@ -250,6 +250,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      ensure_first_user_is_master: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       get_all_users_with_roles: {
         Args: Record<PropertyKey, never>
         Returns: {
