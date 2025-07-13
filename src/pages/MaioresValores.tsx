@@ -226,7 +226,7 @@ export default function MaioresValores() {
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-gradient-hero">
+      <div className="min-h-screen flex w-full bg-white">
         <MaioresValoresSidebar />
         
         <main className="flex-1 p-6">
