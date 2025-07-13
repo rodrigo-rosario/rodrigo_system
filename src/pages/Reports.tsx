@@ -215,16 +215,17 @@ export default function Reports() {
 
     // Importar XLSX dinamicamente
     import('xlsx').then((XLSX) => {
-      const headers = ["Atraso", "CNPJ/CPF", "Nome", "Valor", "Telefone", "Contrato"];
+      const headers = ["Atraso", "CNPJ/CPF", "Nome", "Telefone", "Coordenador", "Supervisor", "Vendedor"];
       const data = [
         headers,
         ...blockedMessages.map(msg => [
           msg.atraso,
           msg.cpfCnpjDisparo,
           msg.cliente,
-          msg.valorAtualizado,
           msg.telefone,
-          msg.contrato
+          "N/A", // coordenador
+          "N/A", // supervisor
+          "N/A"  // vendedor
         ])
       ];
 
@@ -305,6 +306,18 @@ export default function Reports() {
             </div>
           </div>
         ))}
+      </div>
+      
+      {/* Botão de exportar para cada relatório */}
+      <div className="mt-4">
+        <Button 
+          onClick={() => exportReport(data, title)}
+          className="w-full"
+          disabled={data.length === 0}
+        >
+          <Download className="h-4 w-4 mr-2" />
+          Exportar {title}
+        </Button>
       </div>
     </div>
   );
@@ -430,95 +443,126 @@ export default function Reports() {
         </CardContent>
       </Card>
 
+      {/* Filtros aplicados */}
+      {(filters.atrasoMin || filters.atrasoMax || filters.valorMin || filters.valorMax || filters.temTelefone !== "todos") && (
+        <Card className="bg-gradient-card border-0 shadow-custom-sm">
+          <CardHeader>
+            <CardTitle>Filtros Aplicados</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap gap-2">
+              {filters.atrasoMin && (
+                <Badge variant="secondary">Atraso mín: {filters.atrasoMin} dias</Badge>
+              )}
+              {filters.atrasoMax && (
+                <Badge variant="secondary">Atraso máx: {filters.atrasoMax} dias</Badge>
+              )}
+              {filters.valorMin && (
+                <Badge variant="secondary">Valor mín: R$ {filters.valorMin}</Badge>
+              )}
+              {filters.valorMax && (
+                <Badge variant="secondary">Valor máx: R$ {filters.valorMax}</Badge>
+              )}
+              {filters.temTelefone !== "todos" && (
+                <Badge variant="secondary">
+                  Telefone: {filters.temTelefone === "sim" ? "Possui" : "Não possui"}
+                </Badge>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Visualização prévia dos dados filtrados */}
+      <Card className="bg-gradient-card border-0 shadow-custom-sm">
+        <CardHeader>
+          <CardTitle>Visualização Prévia dos Dados Filtrados</CardTitle>
+          <CardDescription>
+            Dados que serão incluídos nos relatórios com base nos filtros aplicados
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div className="text-center p-4 bg-background/30 rounded-lg">
+              <p className="text-2xl font-bold text-primary">
+                {applyFilters(messagesSent).length.toLocaleString()}
+              </p>
+              <p className="text-sm text-muted-foreground">Total de Registros</p>
+            </div>
+            <div className="text-center p-4 bg-background/30 rounded-lg">
+              <p className="text-2xl font-bold text-success">
+                R$ {applyFilters(messagesSent).reduce((sum, msg) => sum + msg.valorAtualizado, 0).toLocaleString()}
+              </p>
+              <p className="text-sm text-muted-foreground">Valor Total</p>
+            </div>
+            <div className="text-center p-4 bg-background/30 rounded-lg">
+              <p className="text-2xl font-bold text-warning">
+                R$ {applyFilters(messagesSent).length > 0 
+                  ? (applyFilters(messagesSent).reduce((sum, msg) => sum + msg.valorAtualizado, 0) / applyFilters(messagesSent).length).toLocaleString() 
+                  : '0'}
+              </p>
+              <p className="text-sm text-muted-foreground">Ticket Médio</p>
+            </div>
+          </div>
+
+          <Button 
+            onClick={() => {
+              const filteredData = applyFilters(messagesSent);
+              if (filteredData.length === 0) {
+                toast({
+                  title: "Nenhum dado para exportar",
+                  description: "Não há dados que atendam aos filtros aplicados.",
+                  variant: "destructive",
+                });
+                return;
+              }
+
+              import('xlsx').then((XLSX) => {
+                const headers = ["CPF/CNPJ", "Cliente", "Contrato", "Valor Atualizado", "Atraso", "Telefone"];
+                const data = [
+                  headers,
+                  ...filteredData.map(msg => [
+                    msg.cpfCnpjDisparo,
+                    msg.cliente,
+                    msg.contrato,
+                    msg.valorAtualizado,
+                    msg.atraso,
+                    msg.telefone
+                  ])
+                ];
+
+                const ws = XLSX.utils.aoa_to_sheet(data);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Dados Filtrados");
+                
+                XLSX.writeFile(wb, `dados_filtrados_${new Date().toISOString().split('T')[0]}.xlsx`);
+
+                toast({
+                  title: "Dados exportados",
+                  description: `${filteredData.length} registros foram exportados.`,
+                });
+              });
+            }}
+            className="w-full"
+            disabled={applyFilters(messagesSent).length === 0}
+          >
+            <Download className="h-4 w-4 mr-2" />
+            Exportar Dados Filtrados
+          </Button>
+        </CardContent>
+      </Card>
+
       {/* Export Action Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card className="bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-200 cursor-pointer">
           <CardContent className="p-6">
             <div className="flex items-center gap-3 mb-3">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <Calendar className="h-5 w-5 text-primary" />
+              <div className="p-2 bg-destructive/10 rounded-lg">
+                <PhoneOff className="h-5 w-5 text-destructive" />
               </div>
               <div>
-                <h3 className="font-semibold">Relatório 1-7 dias</h3>
-                <p className="text-sm text-muted-foreground">Faixas diárias</p>
-              </div>
-            </div>
-            <Button 
-              variant="outline" 
-              size="sm" 
-              onClick={() => exportReport(report1Data, "relatorio_1_7_dias")}
-              className="w-full"
-            >
-              <Download className="h-4 w-4 mr-2" />
-              Exportar
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-200 cursor-pointer">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="p-2 bg-success/10 rounded-lg">
-                <BarChart3 className="h-5 w-5 text-success" />
-              </div>
-              <div>
-                <h3 className="font-semibold">Relatório 8-30 dias</h3>
-                <p className="text-sm text-muted-foreground">Faixas específicas</p>
-              </div>
-            </div>
-            <Button 
-              variant="outline" 
-              size="sm" 
-              onClick={() => exportReport(report2Data, "relatorio_8_30_dias")}
-              className="w-full"
-            >
-              <Download className="h-4 w-4 mr-2" />
-              Exportar
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-200 cursor-pointer">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="p-2 bg-warning/10 rounded-lg">
-                <DollarSign className="h-5 w-5 text-warning" />
-              </div>
-              <div>
-                <h3 className="font-semibold">Relatório 31-365+ dias</h3>
-                <p className="text-sm text-muted-foreground">Faixas estendidas</p>
-              </div>
-            </div>
-            <Button 
-              variant="outline" 
-              size="sm" 
-              onClick={() => exportReport(report3Data, "relatorio_31_365_dias")}
-              className="w-full"
-            >
-              <Download className="h-4 w-4 mr-2" />
-              Exportar
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-200 cursor-pointer">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="p-2 bg-warning/10 rounded-lg">
-                <FileText className="h-5 w-5 text-warning" />
-              </div>
-              <div>
-                <h3 className="font-semibold">
-                  {(() => {
-                    const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
-                    const blockedNumbers = new Set(blockedContacts.map((contact: any) => contact.telefone || ''));
-                    const blockedInImported = messagesSent.filter(msg => 
-                      blockedNumbers.has(msg.telefone)
-                    ).length;
-                    return `${blockedInImported} cliente(s)`;
-                  })()} encontrado(s) na block list
-                </h3>
-                <p className="text-sm text-muted-foreground">Contatos bloqueados</p>
+                <h3 className="font-semibold">Block List</h3>
+                <p className="text-sm text-muted-foreground">Telefones bloqueados</p>
               </div>
             </div>
             <Button 
@@ -528,45 +572,96 @@ export default function Reports() {
               className="w-full"
             >
               <Download className="h-4 w-4 mr-2" />
-              Exportar Bloqueados
+              Exportar
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-200 cursor-pointer">
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="p-2 bg-primary/10 rounded-lg">
+                <FileText className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <h3 className="font-semibold">Registro de Envio</h3>
+                <p className="text-sm text-muted-foreground">Log de disparos</p>
+              </div>
+            </div>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={exportRegistroEnvio}
+              className="w-full"
+              disabled={messagesSent.length === 0}
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Exportar
             </Button>
           </CardContent>
         </Card>
       </div>
 
-      {/* Detailed Reports */}
-      <Card className="bg-gradient-card border-0 shadow-custom-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <FileText className="h-5 w-5" />
-            Visualização dos Relatórios
-          </CardTitle>
-          <CardDescription>
-            Analise os dados antes de exportar
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="report1">Relatório 1-7 dias</TabsTrigger>
-              <TabsTrigger value="report2">Relatório 8-30 dias</TabsTrigger>
-              <TabsTrigger value="report3">Relatório 31-365+ dias</TabsTrigger>
-            </TabsList>
-            
-            <TabsContent value="report1" className="mt-6">
-              <ReportTable data={report1Data} title="Faixas de 1 a 7 dias" />
-            </TabsContent>
-            
-            <TabsContent value="report2" className="mt-6">
-              <ReportTable data={report2Data} title="Faixas de 8 a 30 dias" />
-            </TabsContent>
-            
-            <TabsContent value="report3" className="mt-6">
-              <ReportTable data={report3Data} title="Faixas de 31 a 365+ dias" />
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
+      {/* Tabs para visualizar os relatórios */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="report1">1-7 dias</TabsTrigger>
+          <TabsTrigger value="report2">8-30 dias</TabsTrigger>
+          <TabsTrigger value="report3">31-365+ dias</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="report1" className="space-y-4">
+          <Card className="bg-gradient-card border-0 shadow-custom-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="h-5 w-5" />
+                Relatório 1-7 dias
+              </CardTitle>
+              <CardDescription>
+                Relatório por dias individuais de atraso
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ReportTable data={report1Data} title="relatorio_1_7_dias" />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="report2" className="space-y-4">
+          <Card className="bg-gradient-card border-0 shadow-custom-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="h-5 w-5" />
+                Relatório 8-30 dias
+              </CardTitle>
+              <CardDescription>
+                Relatório por faixas específicas de atraso
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ReportTable data={report2Data} title="relatorio_8_30_dias" />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="report3" className="space-y-4">
+          <Card className="bg-gradient-card border-0 shadow-custom-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <DollarSign className="h-5 w-5" />
+                Relatório 31-365+ dias
+              </CardTitle>
+              <CardDescription>
+                Relatório por faixas estendidas de atraso
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ReportTable data={report3Data} title="relatorio_31_365_dias" />
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
     </div>
   );
 }
