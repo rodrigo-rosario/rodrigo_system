@@ -1,8 +1,13 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BarChart3, TrendingUp, Users, DollarSign, AlertTriangle, MessageSquare, Check, CheckCheck, Reply } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { BarChart3, TrendingUp, Users, DollarSign, AlertTriangle, MessageSquare, Check, CheckCheck, Reply, CalendarIcon, Filter, X } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 import type { DelayRange } from "@/types/data";
 
 interface ExtendedDelayRange extends DelayRange {
@@ -23,8 +28,12 @@ export default function Analytics() {
     manualIndicators,
     getManualIndicators,
     dateFilter,
+    setDateFilter,
     getFilteredMessages
   } = useData();
+
+  const [startDate, setStartDate] = useState<Date | undefined>(dateFilter.start || undefined);
+  const [endDate, setEndDate] = useState<Date | undefined>(dateFilter.end || undefined);
 
   useEffect(() => {
     getManualIndicators();
@@ -176,6 +185,29 @@ export default function Analytics() {
     };
   };
 
+  const handleQuickFilter = (days: number) => {
+    const end = new Date();
+    const start = new Date();
+    start.setDate(start.getDate() - days);
+    
+    setStartDate(start);
+    setEndDate(end);
+    setDateFilter({ start, end });
+  };
+
+  const handleCustomFilter = () => {
+    setDateFilter({ 
+      start: startDate || null, 
+      end: endDate || null 
+    });
+  };
+
+  const clearFilter = () => {
+    setStartDate(undefined);
+    setEndDate(undefined);
+    setDateFilter({ start: null, end: null });
+  };
+
   const stats = combinedStats();
   const clientesComErro = getFilteredMessages().filter(m => m.status === 'Falha');
 
@@ -215,6 +247,163 @@ export default function Analytics() {
           Análise completa dos dados de cobrança e performance do sistema
         </p>
       </div>
+
+      {/* Filtro de Data */}
+      <Card className="bg-gradient-card border-0 shadow-custom-sm">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Filter className="h-5 w-5" />
+            Filtro por Período
+          </CardTitle>
+          <CardDescription>
+            Filtre a análise por período específico
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Filtros rápidos */}
+            <div className="space-y-3">
+              <span className="text-sm font-medium">Períodos rápidos:</span>
+              <div className="grid grid-cols-2 gap-2">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => handleQuickFilter(0)}
+                  className={cn(
+                    dateFilter.start && dateFilter.end && 
+                    format(dateFilter.start, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd') &&
+                    format(dateFilter.end, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd') && 
+                    "bg-primary text-primary-foreground"
+                  )}
+                >
+                  Hoje
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => handleQuickFilter(7)}
+                  className={cn(
+                    dateFilter.start && dateFilter.end && 
+                    Math.abs(new Date().getTime() - dateFilter.start.getTime()) / (1000 * 3600 * 24) <= 7 &&
+                    format(dateFilter.end, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd') && 
+                    "bg-primary text-primary-foreground"
+                  )}
+                >
+                  7 dias
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => handleQuickFilter(14)}
+                >
+                  14 dias
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => handleQuickFilter(30)}
+                >
+                  30 dias
+                </Button>
+              </div>
+            </div>
+
+            {/* Período personalizado */}
+            <div className="space-y-3">
+              <span className="text-sm font-medium">Período personalizado:</span>
+              <div className="space-y-2">
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !startDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {startDate ? format(startDate, "dd/MM/yyyy") : "Data inicial"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={startDate}
+                      onSelect={setStartDate}
+                      initialFocus
+                      className="pointer-events-auto"
+                      fromYear={1900}
+                      toYear={2030}
+                      captionLayout="dropdown-buttons"
+                    />
+                  </PopoverContent>
+                </Popover>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !endDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {endDate ? format(endDate, "dd/MM/yyyy") : "Data final"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={endDate}
+                      onSelect={setEndDate}
+                      initialFocus
+                      className="pointer-events-auto"
+                      fromYear={1900}
+                      toYear={2030}
+                      captionLayout="dropdown-buttons"
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+            </div>
+
+            {/* Ações e status */}
+            <div className="space-y-3">
+              <span className="text-sm font-medium">Ações:</span>
+              <div className="space-y-2">
+                <Button 
+                  onClick={handleCustomFilter}
+                  size="sm"
+                  className="w-full"
+                >
+                  Aplicar Filtro
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={clearFilter}
+                  className="w-full"
+                >
+                  <X className="h-4 w-4 mr-2" />
+                  Limpar Filtro
+                </Button>
+                
+                {/* Status do filtro */}
+                {(dateFilter.start || dateFilter.end) && (
+                  <div className="p-3 bg-accent/50 rounded-lg mt-3">
+                    <div className="text-xs font-medium mb-1">Filtro ativo:</div>
+                    <div className="text-xs text-muted-foreground">
+                      {dateFilter.start && format(dateFilter.start, "dd/MM/yyyy")} 
+                      {dateFilter.start && dateFilter.end && " até "}
+                      {dateFilter.end && format(dateFilter.end, "dd/MM/yyyy")}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Visão Geral */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
