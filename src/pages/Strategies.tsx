@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -7,9 +7,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Filter, Download, Play, Phone, Settings, DollarSign, MessageCircle, Clock, RotateCcw } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Filter, Download, Play, Phone, Settings, DollarSign, MessageCircle, Clock, RotateCcw, Save, FolderOpen, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useData } from "@/contexts/DataContext";
+import { supabase } from "@/integrations/supabase/client";
 
 const availableFilters = [
   { id: "atraso", label: "Atraso", required: false },
@@ -37,8 +40,115 @@ const Strategies = () => {
   const [atrasoMinimo, setAtrasoMinimo] = useState("");
   const [atrasoMaximo, setAtrasoMaximo] = useState("");
   const [apenasComWhatsapp, setApenasComWhatsapp] = useState(false);
+  const [savedStrategies, setSavedStrategies] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const { importedData, messagesSent } = useData();
+
+  // Carregar estratégias salvas
+  useEffect(() => {
+    loadSavedStrategies();
+  }, []);
+
+  const loadSavedStrategies = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('saved_strategies')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setSavedStrategies(data || []);
+    } catch (error) {
+      console.error('Erro ao carregar estratégias:', error);
+    }
+  };
+
+  const saveStrategy = async () => {
+    if (!strategyName.trim()) {
+      toast({
+        title: "Erro",
+        description: "Digite um nome para a estratégia",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const { error } = await supabase
+        .from('saved_strategies')
+        .insert({
+          name: strategyName,
+          selected_filters: selectedFilters,
+          filter_values: filterValues,
+          valor_minimo: valorMinimo,
+          valor_maximo: valorMaximo,
+          atraso_minimo: atrasoMinimo,
+          atraso_maximo: atrasoMaximo,
+          apenas_com_whatsapp: apenasComWhatsapp
+        });
+
+      if (error) throw error;
+
+      toast({
+        title: "Estratégia salva!",
+        description: `"${strategyName}" foi salva com sucesso`
+      });
+
+      loadSavedStrategies();
+    } catch (error) {
+      console.error('Erro ao salvar estratégia:', error);
+      toast({
+        title: "Erro ao salvar",
+        description: "Não foi possível salvar a estratégia",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const loadStrategy = (strategy: any) => {
+    setStrategyName(strategy.name);
+    setSelectedFilters(strategy.selected_filters || ["telefone"]);
+    setFilterValues(strategy.filter_values || {});
+    setValorMinimo(strategy.valor_minimo || "");
+    setValorMaximo(strategy.valor_maximo || "");
+    setAtrasoMinimo(strategy.atraso_minimo || "");
+    setAtrasoMaximo(strategy.atraso_maximo || "");
+    setApenasComWhatsapp(strategy.apenas_com_whatsapp || false);
+
+    toast({
+      title: "Estratégia carregada",
+      description: `"${strategy.name}" foi carregada com sucesso`
+    });
+  };
+
+  const deleteStrategy = async (id: string, name: string) => {
+    try {
+      const { error } = await supabase
+        .from('saved_strategies')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Estratégia excluída",
+        description: `"${name}" foi excluída com sucesso`
+      });
+
+      loadSavedStrategies();
+    } catch (error) {
+      console.error('Erro ao excluir estratégia:', error);
+      toast({
+        title: "Erro ao excluir",
+        description: "Não foi possível excluir a estratégia",
+        variant: "destructive"
+      });
+    }
+  };
 
 
   const handleFilterToggle = (filterId: string) => {
@@ -269,6 +379,76 @@ const Strategies = () => {
           </p>
         </div>
         <div className="flex gap-2">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline" disabled={savedStrategies.length === 0}>
+                <FolderOpen className="w-4 h-4 mr-2" />
+                Carregar
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Estratégias Salvas</DialogTitle>
+                <DialogDescription>
+                  Selecione uma estratégia para carregar ou gerencie suas estratégias salvas
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 max-h-96 overflow-y-auto">
+                {savedStrategies.map((strategy) => (
+                  <Card key={strategy.id} className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <h4 className="font-semibold">{strategy.name}</h4>
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          <Badge variant="outline">{strategy.selected_filters?.length || 0} campos</Badge>
+                          {strategy.valor_minimo && (
+                            <Badge variant="secondary">Valor: R$ {strategy.valor_minimo}+</Badge>
+                          )}
+                          {strategy.atraso_minimo && (
+                            <Badge variant="secondary">Atraso: {strategy.atraso_minimo}+ dias</Badge>
+                          )}
+                          {strategy.apenas_com_whatsapp && (
+                            <Badge variant="secondary">WhatsApp</Badge>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Criada em {new Date(strategy.created_at).toLocaleString()}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          size="sm"
+                          onClick={() => loadStrategy(strategy)}
+                          className="bg-gradient-primary text-white"
+                        >
+                          Carregar
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => deleteStrategy(strategy.id, strategy.name)}
+                          className="text-destructive hover:bg-destructive/10"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+                {savedStrategies.length === 0 && (
+                  <div className="text-center py-8 text-muted-foreground">
+                    Nenhuma estratégia salva ainda
+                  </div>
+                )}
+              </div>
+            </DialogContent>
+          </Dialog>
+          
+          <Button variant="outline" onClick={saveStrategy} disabled={isLoading || !strategyName.trim()}>
+            <Save className="w-4 h-4 mr-2" />
+            {isLoading ? "Salvando..." : "Salvar"}
+          </Button>
+          
           <Button variant="outline" onClick={clearAllFilters} className="text-muted-foreground hover:text-foreground">
             <RotateCcw className="w-4 h-4 mr-2" />
             Limpar Filtros

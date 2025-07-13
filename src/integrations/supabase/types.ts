@@ -56,6 +56,48 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_strategies: {
+        Row: {
+          apenas_com_whatsapp: boolean | null
+          atraso_maximo: string | null
+          atraso_minimo: string | null
+          created_at: string
+          filter_values: Json | null
+          id: string
+          name: string
+          selected_filters: string[]
+          updated_at: string
+          valor_maximo: string | null
+          valor_minimo: string | null
+        }
+        Insert: {
+          apenas_com_whatsapp?: boolean | null
+          atraso_maximo?: string | null
+          atraso_minimo?: string | null
+          created_at?: string
+          filter_values?: Json | null
+          id?: string
+          name: string
+          selected_filters?: string[]
+          updated_at?: string
+          valor_maximo?: string | null
+          valor_minimo?: string | null
+        }
+        Update: {
+          apenas_com_whatsapp?: boolean | null
+          atraso_maximo?: string | null
+          atraso_minimo?: string | null
+          created_at?: string
+          filter_values?: Json | null
+          id?: string
+          name?: string
+          selected_filters?: string[]
+          updated_at?: string
+          valor_maximo?: string | null
+          valor_minimo?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
