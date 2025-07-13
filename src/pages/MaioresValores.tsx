@@ -12,7 +12,8 @@ import {
   Send,
   DollarSign,
   TrendingUp,
-  BarChart3
+  BarChart3,
+  History
 } from "lucide-react";
 import {
   Sidebar,
@@ -45,6 +46,12 @@ const menuSections = [
         url: "/maiores-valores/relatorios", 
         icon: FileText,
         description: "Relatórios detalhados"
+      },
+      { 
+        title: "Histórico", 
+        url: "/maiores-valores/historico", 
+        icon: History,
+        description: "Histórico de pareceres por data"
       },
       { 
         title: "Importar Dados", 

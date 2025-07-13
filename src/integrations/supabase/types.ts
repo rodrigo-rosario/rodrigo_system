@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      maiores_valores_consolidado: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          data_referencia: string
+          descricao: string
+          faixa_1_7: number | null
+          faixa_15_21: number | null
+          faixa_22_30: number | null
+          faixa_8_14: number | null
+          id: string
+          observacoes: string | null
+          percentual_total: number | null
+          quantidade_clientes: number | null
+          total_geral: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          data_referencia: string
+          descricao: string
+          faixa_1_7?: number | null
+          faixa_15_21?: number | null
+          faixa_22_30?: number | null
+          faixa_8_14?: number | null
+          id?: string
+          observacoes?: string | null
+          percentual_total?: number | null
+          quantidade_clientes?: number | null
+          total_geral?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          data_referencia?: string
+          descricao?: string
+          faixa_1_7?: number | null
+          faixa_15_21?: number | null
+          faixa_22_30?: number | null
+          faixa_8_14?: number | null
+          id?: string
+          observacoes?: string | null
+          percentual_total?: number | null
+          quantidade_clientes?: number | null
+          total_geral?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       maiores_valores_data: {
         Row: {
           cliente: string
@@ -56,6 +107,51 @@ export type Database = {
           updated_at?: string
           valor?: number
           vencimento?: string
+        }
+        Relationships: []
+      }
+      maiores_valores_historico: {
+        Row: {
+          cliente: string
+          cpf_cnpj: string
+          created_at: string
+          created_by: string | null
+          data_inclusao: string
+          dias_atraso: number
+          faixa_atraso: string
+          id: string
+          observacoes: string | null
+          parecer: string | null
+          updated_at: string
+          valor_total: number
+        }
+        Insert: {
+          cliente: string
+          cpf_cnpj: string
+          created_at?: string
+          created_by?: string | null
+          data_inclusao: string
+          dias_atraso: number
+          faixa_atraso: string
+          id?: string
+          observacoes?: string | null
+          parecer?: string | null
+          updated_at?: string
+          valor_total: number
+        }
+        Update: {
+          cliente?: string
+          cpf_cnpj?: string
+          created_at?: string
+          created_by?: string | null
+          data_inclusao?: string
+          dias_atraso?: number
+          faixa_atraso?: string
+          id?: string
+          observacoes?: string | null
+          parecer?: string | null
+          updated_at?: string
+          valor_total?: number
         }
         Relationships: []
       }
