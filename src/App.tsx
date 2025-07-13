@@ -45,24 +45,23 @@ const App = () => (
       <TooltipProvider>
         <AuthProvider>
           <DataProvider>
-            <Toaster />
-            <Sonner />
-            <BrowserRouter>
+            <MaioresValoresProvider>
+              <Toaster />
+              <Sonner />
+              <BrowserRouter>
               <Layout>
                 <Routes>
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/" element={<Home />} />
                   <Route path="/gestao-acoes" element={<Dashboard />} />
                   <Route path="/maiores-valores/*" element={
-                    <MaioresValoresProvider>
-                      <Routes>
-                        <Route index element={<MaioresValores />} />
-                        <Route path="importacao" element={<MaioresValoresImportacao />} />
-                        <Route path="relatorios" element={<MaioresValoresRelatorios />} />
-                        <Route path="historico" element={<MaioresValoresHistorico />} />
-                        <Route path="dashboard" element={<MaioresValoresDashboard />} />
-                      </Routes>
-                    </MaioresValoresProvider>
+                    <Routes>
+                      <Route index element={<MaioresValores />} />
+                      <Route path="importacao" element={<MaioresValoresImportacao />} />
+                      <Route path="relatorios" element={<MaioresValoresRelatorios />} />
+                      <Route path="historico" element={<MaioresValoresHistorico />} />
+                      <Route path="dashboard" element={<MaioresValoresDashboard />} />
+                    </Routes>
                   } />
                   <Route path="/import" element={<ImportData />} />
                   <Route path="/search" element={<Search />} />
@@ -87,7 +86,8 @@ const App = () => (
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Layout>
-            </BrowserRouter>
+              </BrowserRouter>
+            </MaioresValoresProvider>
           </DataProvider>
         </AuthProvider>
       </TooltipProvider>
