@@ -256,86 +256,138 @@ export default function Analytics() {
             {delayRanges.map((range, index) => {
             const percentualQuantidade = stats.totalMensagens > 0 ? range.quantidade / stats.totalMensagens * 100 : 0;
             const percentualValor = stats.valorTotalCobranca > 0 ? range.valorTotal / stats.valorTotalCobranca * 100 : 0;
-            return <div key={index} className="p-6 bg-background/30 rounded-lg border border-border/50">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <Badge variant={index < 2 ? "default" : index < 4 ? "secondary" : "destructive"} className="font-mono text-sm px-3 py-1">
-                        {range.label}
-                      </Badge>
-                      <span className="text-sm text-muted-foreground">
-                        {range.quantidade} clientes • {range.messagesSent} mensagens
-                      </span>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-semibold text-lg">R$ {range.valorTotal.toLocaleString()}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {percentualValor.toFixed(1)}% do total
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Métricas de cobrança */}
-                  <div className="grid grid-cols-3 gap-4 mb-4">
-                    <div className="text-center p-3 bg-background/50 rounded-lg">
-                      <p className="text-sm text-muted-foreground">Quantidade</p>
-                      <p className="font-semibold text-lg">{range.quantidade}</p>
-                    </div>
-                    <div className="text-center p-3 bg-background/50 rounded-lg">
-                      <p className="text-sm text-muted-foreground">Valor Total</p>
-                      <p className="font-semibold text-lg">R$ {range.valorTotal.toLocaleString()}</p>
-                    </div>
-                    <div className="text-center p-3 bg-background/50 rounded-lg">
-                      <p className="text-sm text-muted-foreground">Ticket Médio</p>
-                      <p className="font-semibold text-lg">R$ {range.ticketMedio.toLocaleString()}</p>
+            return <div key={index} className="bg-background/40 rounded-xl border border-border/60 overflow-hidden">
+                  {/* Header da faixa */}
+                  <div className="bg-gradient-to-r from-primary/10 to-secondary/10 p-4 border-b border-border/40">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <Badge 
+                          variant={index < 2 ? "default" : index < 4 ? "secondary" : "destructive"} 
+                          className="font-mono text-sm px-3 py-1.5"
+                        >
+                          {range.label}
+                        </Badge>
+                        <div className="text-sm text-muted-foreground">
+                          <span className="font-medium">{range.quantidade}</span> clientes • 
+                          <span className="font-medium ml-1">{range.messagesSent}</span> mensagens
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold text-xl">R$ {range.valorTotal.toLocaleString()}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {percentualValor.toFixed(1)}% do valor total
+                        </p>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Métricas de mensagens */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-                    <div className="text-center p-3 bg-primary/10 rounded-lg">
-                      <p className="text-sm text-muted-foreground">Enviadas</p>
-                      <p className="font-semibold text-lg text-primary">{range.messagesSent}</p>
+                  <div className="p-6 space-y-6">
+                    {/* Métricas de Cobrança */}
+                    <div>
+                      <h4 className="font-semibold text-sm text-muted-foreground mb-3 uppercase tracking-wide">
+                        Métricas de Cobrança
+                      </h4>
+                      <div className="grid grid-cols-3 gap-4">
+                        <div className="text-center p-4 bg-background/60 rounded-lg border border-border/40">
+                          <p className="text-2xl font-bold text-primary">{range.quantidade}</p>
+                          <p className="text-xs text-muted-foreground mt-1">Quantidade</p>
+                        </div>
+                        <div className="text-center p-4 bg-background/60 rounded-lg border border-border/40">
+                          <p className="text-2xl font-bold text-success">R$ {range.valorTotal.toLocaleString()}</p>
+                          <p className="text-xs text-muted-foreground mt-1">Valor Total</p>
+                        </div>
+                        <div className="text-center p-4 bg-background/60 rounded-lg border border-border/40">
+                          <p className="text-2xl font-bold text-warning">R$ {range.ticketMedio.toLocaleString()}</p>
+                          <p className="text-xs text-muted-foreground mt-1">Ticket Médio</p>
+                        </div>
+                      </div>
                     </div>
-                    <div className="text-center p-3 bg-success/10 rounded-lg">
-                      <p className="text-sm text-muted-foreground">Entregues</p>
-                      <p className="font-semibold text-lg text-success">{range.messagesDelivered}</p>
-                    </div>
-                    <div className="text-center p-3 bg-info/10 rounded-lg">
-                      <p className="text-sm text-muted-foreground">Lidas</p>
-                      <p className="font-semibold text-lg text-info">{range.messagesRead}</p>
-                    </div>
-                    <div className="text-center p-3 bg-warning/10 rounded-lg">
-                      <p className="text-sm text-muted-foreground">Respostas</p>
-                      <p className="font-semibold text-lg text-warning">{range.buttonClicks}</p>
-                    </div>
-                  </div>
 
-                  {/* Taxas de performance */}
-                  <div className="grid grid-cols-3 gap-4 mb-4">
-                    <div className="text-center p-3 bg-gradient-to-r from-success/20 to-success/10 rounded-lg">
-                      <p className="text-sm text-muted-foreground">Taxa de Entrega</p>
-                      <p className="font-semibold text-lg text-success">{range.deliveryRate.toFixed(1)}%</p>
+                    {/* Métricas de Mensagens */}
+                    <div>
+                      <h4 className="font-semibold text-sm text-muted-foreground mb-3 uppercase tracking-wide">
+                        Performance de Mensagens
+                      </h4>
+                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800">
+                          <MessageSquare className="h-6 w-6 text-blue-600 mx-auto mb-2" />
+                          <p className="text-xl font-bold text-blue-600">{range.messagesSent}</p>
+                          <p className="text-xs text-muted-foreground">Enviadas</p>
+                        </div>
+                        <div className="text-center p-4 bg-green-50 dark:bg-green-950/30 rounded-lg border border-green-200 dark:border-green-800">
+                          <TrendingUp className="h-6 w-6 text-green-600 mx-auto mb-2" />
+                          <p className="text-xl font-bold text-green-600">{range.messagesDelivered}</p>
+                          <p className="text-xs text-muted-foreground">Entregues</p>
+                        </div>
+                        <div className="text-center p-4 bg-indigo-50 dark:bg-indigo-950/30 rounded-lg border border-indigo-200 dark:border-indigo-800">
+                          <Users className="h-6 w-6 text-indigo-600 mx-auto mb-2" />
+                          <p className="text-xl font-bold text-indigo-600">{range.messagesRead}</p>
+                          <p className="text-xs text-muted-foreground">Lidas</p>
+                        </div>
+                        <div className="text-center p-4 bg-orange-50 dark:bg-orange-950/30 rounded-lg border border-orange-200 dark:border-orange-800">
+                          <DollarSign className="h-6 w-6 text-orange-600 mx-auto mb-2" />
+                          <p className="text-xl font-bold text-orange-600">{range.buttonClicks}</p>
+                          <p className="text-xs text-muted-foreground">Respostas</p>
+                        </div>
+                      </div>
                     </div>
-                    <div className="text-center p-3 bg-gradient-to-r from-info/20 to-info/10 rounded-lg">
-                      <p className="text-sm text-muted-foreground">Taxa de Leitura</p>
-                      <p className="font-semibold text-lg text-info">{range.readRate.toFixed(1)}%</p>
-                    </div>
-                    <div className="text-center p-3 bg-gradient-to-r from-warning/20 to-warning/10 rounded-lg">
-                      <p className="text-sm text-muted-foreground">% Efetividade</p>
-                      <p className="font-semibold text-lg text-warning">{range.effectivenessRate.toFixed(1)}%</p>
-                    </div>
-                  </div>
 
-                  {/* Barra de progresso visual */}
-                  <div className="mt-4">
-                    <div className="w-full bg-background rounded-full h-3">
-                      <div className={`h-3 rounded-full ${index < 2 ? 'bg-primary' : index < 4 ? 'bg-warning' : 'bg-danger'}`} style={{
-                    width: `${Math.max(percentualQuantidade, 2)}%`
-                  }}></div>
+                    {/* Taxas de Performance */}
+                    <div>
+                      <h4 className="font-semibold text-sm text-muted-foreground mb-3 uppercase tracking-wide">
+                        Taxas de Conversão
+                      </h4>
+                      <div className="grid grid-cols-3 gap-4">
+                        <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-green-50 to-green-100 dark:from-green-950/30 dark:to-green-900/30 p-4 border border-green-200 dark:border-green-800">
+                          <div className="relative z-10">
+                            <p className="text-2xl font-bold text-green-700 dark:text-green-400">
+                              {range.deliveryRate.toFixed(1)}%
+                            </p>
+                            <p className="text-xs text-green-600 dark:text-green-300 font-medium">Taxa de Entrega</p>
+                          </div>
+                        </div>
+                        <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-indigo-50 to-indigo-100 dark:from-indigo-950/30 dark:to-indigo-900/30 p-4 border border-indigo-200 dark:border-indigo-800">
+                          <div className="relative z-10">
+                            <p className="text-2xl font-bold text-indigo-700 dark:text-indigo-400">
+                              {range.readRate.toFixed(1)}%
+                            </p>
+                            <p className="text-xs text-indigo-600 dark:text-indigo-300 font-medium">Taxa de Leitura</p>
+                          </div>
+                        </div>
+                        <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-950/30 dark:to-orange-900/30 p-4 border border-orange-200 dark:border-orange-800">
+                          <div className="relative z-10">
+                            <p className="text-2xl font-bold text-orange-700 dark:text-orange-400">
+                              {range.effectivenessRate.toFixed(1)}%
+                            </p>
+                            <p className="text-xs text-orange-600 dark:text-orange-300 font-medium">Efetividade</p>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1 text-center">
-                      {percentualQuantidade.toFixed(1)}% do total de clientes
-                    </p>
+
+                    {/* Barra de progresso */}
+                    <div className="pt-2">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-medium text-muted-foreground">
+                          Proporção do Total
+                        </span>
+                        <span className="text-sm font-bold text-foreground">
+                          {percentualQuantidade.toFixed(1)}%
+                        </span>
+                      </div>
+                      <div className="w-full bg-background rounded-full h-3 border border-border/40">
+                        <div 
+                          className={`h-3 rounded-full transition-all duration-300 ${
+                            index < 2 ? 'bg-gradient-to-r from-primary to-primary/80' : 
+                            index < 4 ? 'bg-gradient-to-r from-warning to-warning/80' : 
+                            'bg-gradient-to-r from-destructive to-destructive/80'
+                          }`} 
+                          style={{
+                            width: `${Math.max(percentualQuantidade, 2)}%`
+                          }}
+                        ></div>
+                      </div>
+                    </div>
                   </div>
                 </div>;
           })}
