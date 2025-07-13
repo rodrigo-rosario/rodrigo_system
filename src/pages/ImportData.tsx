@@ -486,6 +486,7 @@ export default function ImportData() {
         description: "Não há base de disparos processada para estornar.",
         variant: "destructive"
       });
+    }
   };
 
   const requiredFields = importType === "disparos" ? ["ATRASO", "CPF/CNPJ", "CLIENTE", "CONTRATO", "VENCIMENTO", "VALOR", "RISCO TOTAL", "SCORE WHATSAPP", "TELEFONE", "VALOR ATUALIZADO", "VALOR ATUALIZADO RISCO TOTAL", "CPF/CNPJ DISPARO", "VALOR -30%", "RISCO TOTAL -30%"] : ["HSM NOME DO TEMPLATE", "NÚMERO DE TELEFONE DO SOLICITANTE", "HSM STATUS", "HSM DATA", "HSM HORA", "TICKETS DISPARO ATIVO"];
@@ -670,7 +671,8 @@ export default function ImportData() {
                   </Button>
                 </div>
               </CardContent>
-            </Card>}
+            </Card>
+          }
 
           {/* Required Fields */}
           <Card className="bg-gradient-card border-0 shadow-custom-sm">
