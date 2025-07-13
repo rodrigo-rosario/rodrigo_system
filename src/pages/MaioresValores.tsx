@@ -14,9 +14,11 @@ import {
   DollarSign,
   TrendingUp,
   BarChart3,
-  History
+  History,
+  RefreshCw
 } from "lucide-react";
 import NavigationButtons from "@/components/NavigationButtons";
+import { useToast } from "@/hooks/use-toast";
 import {
   Sidebar,
   SidebarContent,
@@ -206,18 +208,23 @@ export default function MaioresValores() {
           
           <main className="flex-1 p-6">
             <NavigationButtons customBack={() => navigate('/')} />
-            <div className="flex items-center gap-4 mb-6">
-              <div className="flex items-center gap-2">
-                <SidebarTrigger className="p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm" />
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <SidebarTrigger className="p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm" />
+                </div>
+                <div>
+                  <h1 className="text-3xl font-bold text-foreground">
+                    Gestão de Maiores Valores
+                  </h1>
+                  <p className="text-muted-foreground">
+                    Gerencie clientes com maiores valores, importações e relatórios
+                  </p>
+                </div>
               </div>
-              <div>
-                <h1 className="text-3xl font-bold text-foreground">
-                  Gestão de Maiores Valores
-                </h1>
-                <p className="text-muted-foreground">
-                  Gerencie clientes com maiores valores, importações e relatórios
-                </p>
-              </div>
+              
+              {/* Botão de Atualização */}
+              {isMainPage && <UpdateButton />}
             </div>
 
             {/* Conteúdo principal - Dashboard direto na página inicial */}
@@ -228,6 +235,46 @@ export default function MaioresValores() {
         </div>
       </SidebarProvider>
     </MaioresValoresProvider>
+  );
+}
+
+// Componente de botão de atualização
+function UpdateButton() {
+  const { fetchData, fetchHistorico, fetchConsolidado, loading } = useMaioresValores();
+  const { toast } = useToast();
+
+  const handleUpdate = async () => {
+    try {
+      // Executar todas as atualizações em paralelo
+      await Promise.all([
+        fetchData(),
+        fetchHistorico(), 
+        fetchConsolidado()
+      ]);
+      
+      toast({
+        title: "Dados atualizados",
+        description: "Todos os dados do módulo foram atualizados com sucesso",
+      });
+    } catch (error) {
+      toast({
+        title: "Erro na atualização",
+        description: "Não foi possível atualizar os dados. Tente novamente.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  return (
+    <Button
+      onClick={handleUpdate}
+      disabled={loading}
+      variant="outline"
+      className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border-white/20 text-foreground backdrop-blur-sm"
+    >
+      <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+      {loading ? 'Atualizando...' : 'Atualizar Dados'}
+    </Button>
   );
 }
 
