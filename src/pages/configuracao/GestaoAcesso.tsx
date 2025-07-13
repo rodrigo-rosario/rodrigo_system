@@ -366,7 +366,7 @@ export default function GestaoAcesso() {
               </TableHeader>
               <TableBody>
                 {users.map((userData) => (
-                  <TableRow key={userData.user_id}>
+                  <TableRow key={userData.user_id} className={userData.user_id === user?.id ? "bg-muted/50" : ""}>
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <Avatar className="h-8 w-8">
@@ -378,6 +378,11 @@ export default function GestaoAcesso() {
                         <div>
                           <p className="font-medium">
                             {userData.full_name || 'Nome não informado'}
+                            {userData.user_id === user?.id && (
+                              <Badge variant="outline" className="ml-2 text-xs">
+                                Você
+                              </Badge>
+                            )}
                           </p>
                         </div>
                       </div>
