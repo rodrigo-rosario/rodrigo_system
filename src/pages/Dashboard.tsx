@@ -410,11 +410,6 @@ export default function Dashboard() {
               Visões analíticas completas do sistema de cobrança
             </p>
           </div>
-          
-          {/* Data de atualização independente para Gestão de Ações */}
-          <div className="flex flex-col items-end gap-2">
-            <GestaoAcoesUpdateDateTime />
-          </div>
         </div>
         
         {/* Filtros Globais */}
@@ -788,5 +783,10 @@ export default function Dashboard() {
       </Dialog>
 
       <ClientListModal isOpen={modalOpen} onClose={() => setModalOpen(false)} clients={selectedClients} title={modalTitle} statusType={modalStatusType} />
+      
+      {/* Data de atualização no rodapé - posição correta conforme solicitado */}
+      <div className="mt-8 flex justify-end">
+        <GestaoAcoesUpdateDateTime />
+      </div>
     </div>;
 }
