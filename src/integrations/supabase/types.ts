@@ -164,6 +164,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           updated_at: string
           user_id: string
+          user_level: Database["public"]["Enums"]["user_level"] | null
         }
         Insert: {
           assigned_at?: string
@@ -173,6 +174,7 @@ export type Database = {
           role?: Database["public"]["Enums"]["app_role"]
           updated_at?: string
           user_id: string
+          user_level?: Database["public"]["Enums"]["user_level"] | null
         }
         Update: {
           assigned_at?: string
@@ -182,6 +184,7 @@ export type Database = {
           role?: Database["public"]["Enums"]["app_role"]
           updated_at?: string
           user_id?: string
+          user_level?: Database["public"]["Enums"]["user_level"] | null
         }
         Relationships: []
       }
@@ -252,6 +255,7 @@ export type Database = {
         | "delete_templates"
         | "update_date"
         | "clear_data"
+      user_level: "super_admin" | "admin" | "user" | "guest"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -389,6 +393,7 @@ export const Constants = {
         "update_date",
         "clear_data",
       ],
+      user_level: ["super_admin", "admin", "user", "guest"],
     },
   },
 } as const
