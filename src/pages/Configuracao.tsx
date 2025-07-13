@@ -146,7 +146,7 @@ export default function Configuracao() {
     <div className="space-y-8">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="p-3 bg-gradient-primary rounded-xl shadow-custom-lg">
+        <div className="p-3 bg-gradient-primary rounded-xl">
           <Settings className="w-6 h-6 text-white" />
         </div>
         <div>

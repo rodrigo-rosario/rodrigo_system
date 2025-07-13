@@ -51,7 +51,7 @@ export default function ConfiguracaoLayout() {
       <div className="space-y-8">
         {/* Header */}
         <div className="flex items-center gap-3">
-          <div className="p-4 bg-gradient-to-r from-primary to-secondary rounded-xl shadow-lg">
+          <div className="p-4 bg-gradient-to-r from-primary to-secondary rounded-xl">
             <Settings className="w-8 h-8 text-white" />
           </div>
           <div>
