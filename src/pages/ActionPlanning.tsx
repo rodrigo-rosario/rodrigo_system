@@ -29,8 +29,6 @@ const defaultTags: ScheduledTag[] = [
   { id: 'd31-60', label: 'D31-60', type: 'delay', color: 'bg-orange-100 text-orange-800 border-orange-200' },
   { id: 'd61-120', label: 'D61-120', type: 'delay', color: 'bg-red-100 text-red-800 border-red-200' },
   { id: 'd121-999', label: 'D121+', type: 'delay', color: 'bg-purple-100 text-purple-800 border-purple-200' },
-  { id: 'campanha-a', label: 'Campanha A', type: 'campaign', color: 'bg-yellow-100 text-yellow-800 border-yellow-200' },
-  { id: 'campanha-b', label: 'Campanha B', type: 'campaign', color: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
 ];
 
 export default function ActionPlanning() {
@@ -46,7 +44,14 @@ export default function ActionPlanning() {
   const [delayMax, setDelayMax] = useState("");
   const [valueMin, setValueMin] = useState("");
   const [valueMax, setValueMax] = useState("");
+  const [selectedColor, setSelectedColor] = useState("#3b82f6");
   const { toast } = useToast();
+
+  const colorPalette = [
+    "#3b82f6", "#ef4444", "#10b981", "#f59e0b", 
+    "#8b5cf6", "#ec4899", "#06b6d4", "#84cc16",
+    "#f97316", "#6366f1", "#14b8a6", "#eab308"
+  ];
 
   // Gerar dados para visualização
   const getViewData = (date: Date, mode: 'day' | 'week' | 'month') => {
@@ -208,22 +213,14 @@ export default function ActionPlanning() {
       return;
     }
 
-    // Gerar cores aleatórias para a nova campanha
-    const colors = [
-      'bg-cyan-100 text-cyan-800 border-cyan-200',
-      'bg-pink-100 text-pink-800 border-pink-200',
-      'bg-emerald-100 text-emerald-800 border-emerald-200',
-      'bg-violet-100 text-violet-800 border-violet-200',
-      'bg-amber-100 text-amber-800 border-amber-200',
-    ];
-    
-    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+    // Converter cor selecionada para classes CSS
+    const colorClasses = `bg-[${selectedColor}]/10 text-[${selectedColor}] border-[${selectedColor}]/20`;
     
     const newTag: ScheduledTag = {
       id: `custom-${Date.now()}`,
       label: newCampaignName,
       type: 'campaign',
-      color: randomColor
+      color: colorClasses
     };
 
     setCustomTags([...customTags, newTag]);
@@ -234,6 +231,7 @@ export default function ActionPlanning() {
     setDelayMax("");
     setValueMin("");
     setValueMax("");
+    setSelectedColor("#3b82f6");
     setIsCreateDialogOpen(false);
 
     toast({
@@ -371,6 +369,25 @@ export default function ActionPlanning() {
                           </div>
                         </div>
                         
+                        <div>
+                          <Label>Cor da Tag</Label>
+                          <div className="grid grid-cols-6 gap-3 mt-2">
+                            {colorPalette.map((color) => (
+                              <button
+                                key={color}
+                                type="button"
+                                className={`w-8 h-8 rounded-full border-2 transition-all ${
+                                  selectedColor === color 
+                                    ? 'border-gray-800 ring-2 ring-gray-300' 
+                                    : 'border-gray-200 hover:border-gray-400'
+                                }`}
+                                style={{ backgroundColor: color }}
+                                onClick={() => setSelectedColor(color)}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                        
                         <div className="flex justify-end gap-2 pt-4">
                           <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
                             Cancelar
@@ -385,19 +402,6 @@ export default function ActionPlanning() {
                 </div>
                 
                 <div className="space-y-2">
-                  {/* Campanhas padrão */}
-                  {defaultTags.filter(tag => tag.type === 'campaign').map((tag) => (
-                    <Badge
-                      key={tag.id}
-                      className={`${tag.color} cursor-grab hover:scale-105 transition-transform w-full justify-center py-2`}
-                      draggable
-                      onDragStart={() => handleDragStart(tag)}
-                    >
-                      <MessageSquare className="w-3 h-3 mr-1" />
-                      {tag.label}
-                    </Badge>
-                  ))}
-                  
                   {/* Campanhas customizadas */}
                   {customTags.map((tag) => (
                     <Badge
