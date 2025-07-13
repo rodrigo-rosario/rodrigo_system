@@ -25,6 +25,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -103,46 +104,115 @@ const menuSections = [
 function MaioresValoresSidebar() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { state } = useSidebar();
   const currentPath = location.pathname;
+  const collapsed = state === "collapsed";
 
-  const isActive = (path: string) => currentPath === path;
+  const isActive = (path: string) => {
+    if (path === "/maiores-valores") {
+      return currentPath === "/maiores-valores";
+    }
+    return currentPath.startsWith(path);
+  };
 
   return (
-    <Sidebar className="w-80 border-r border-border bg-background">
-      <SidebarContent className="py-4">
-        {menuSections.map((section) => (
-          <SidebarGroup key={section.title} className="mb-6">
-            <SidebarGroupLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-4">
-              {section.title}
+    <Sidebar className={collapsed ? "w-14" : "w-72"} collapsible="offcanvas">
+      <SidebarContent className={`bg-card/95 backdrop-blur-xl border-r border-border/50 shadow-glass transition-all duration-300`}>
+        {/* Modern Header */}
+        <div className="p-6 border-b border-border/20 bg-slate-50">
+          <div className="flex items-center gap-4">
+            <div className="relative">
+              <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-3xl flex items-center justify-center shadow-custom-lg transform transition-all duration-300 hover:scale-105 p-1.5">
+                <img src="/lovable-uploads/fe61eb0a-0c6c-4229-8f47-1116c30d7c57.png" alt="WhatsApp" className="w-9 h-9 object-contain" />
+              </div>
+              <div className="absolute -top-1 -right-1 w-4 h-4 bg-success rounded-full border-2 border-card shadow-sm animate-pulse"></div>
+            </div>
+            {!collapsed && (
+              <div className="space-y-1">
+                <h2 className="font-bold text-lg text-foreground tracking-tight">WhatsApp</h2>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {menuSections.map((section, groupIndex) => (
+          <SidebarGroup key={section.title} className="px-6 py-4">
+            <SidebarGroupLabel className="px-0 py-2 text-xs font-bold text-muted-foreground/80 uppercase tracking-[0.1em] mb-3">
+              {!collapsed && section.title}
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="space-y-1">
-                {section.items.map((item) => (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton
-                      asChild
-                      className={`
-                        h-11 px-4 mx-2 rounded-lg transition-all duration-200
-                        ${isActive(item.url) 
-                          ? 'bg-primary text-primary-foreground shadow-sm font-medium' 
-                          : 'bg-transparent hover:bg-muted/70 text-foreground'
-                        }
-                      `}
-                    >
-                      <div 
-                        onClick={() => navigate(item.url)}
-                        className="cursor-pointer flex items-center gap-3 w-full"
-                      >
-                        <item.icon className="w-4 h-4 flex-shrink-0" />
-                        <span className="text-sm">{item.title}</span>
-                      </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
+                {section.items.map((item) => {
+                  const isItemActive = isActive(item.url);
+                  return (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton asChild>
+                        <div 
+                          onClick={() => navigate(item.url)}
+                          className={`
+                            group flex items-center gap-4 px-5 py-4 rounded-2xl 
+                            transition-all duration-500 ease-out cursor-pointer
+                            relative overflow-hidden
+                            backdrop-blur-sm
+                            ${isItemActive ? 
+                              "bg-gradient-primary text-white shadow-custom-lg transform scale-[1.02] before:absolute before:inset-0 before:bg-white/10 before:rounded-2xl" : 
+                              "text-muted-foreground hover:text-foreground hover:bg-gradient-to-r hover:from-accent/40 hover:to-accent/20 hover:scale-[1.01] hover:shadow-custom-sm"
+                            }
+                            ${collapsed ? 'justify-center' : ''}
+                          `}
+                        >
+                          <div className="relative z-10 flex items-center gap-4 w-full">
+                            <item.icon className="w-5 h-5 flex-shrink-0 transition-transform duration-300 group-hover:scale-110" />
+                            {!collapsed && (
+                              <div className="flex flex-col flex-1">
+                                <span className={`text-sm font-semibold tracking-wide transition-colors duration-300 ${
+                                  isItemActive ? 'text-white' : 'text-foreground group-hover:text-primary'
+                                }`}>
+                                  {item.title}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                          
+                          {/* Enhanced active indicator */}
+                          {isItemActive && (
+                            <div className="absolute right-3 flex items-center gap-1">
+                              <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
+                              <div className="w-1 h-1 bg-white/70 rounded-full" />
+                            </div>
+                          )}
+                          
+                          {/* Hover effect */}
+                          <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-primary/5 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
               </SidebarMenu>
             </SidebarGroupContent>
+            {/* Separator between groups (except last) */}
+            {groupIndex < menuSections.length - 1 && !collapsed && (
+              <div className="mt-4 mx-4 h-px bg-border/30" />
+            )}
           </SidebarGroup>
         ))}
+        
+        {/* Modern Footer */}
+        {!collapsed && (
+          <div className="mt-auto p-6 border-t border-border/20">
+            <div className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-muted/50 to-muted/30 backdrop-blur-sm">
+              <div className="w-8 h-8 bg-gradient-primary rounded-xl flex items-center justify-center">
+                <DollarSign className="w-4 h-4 text-white" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-foreground">Maiores Valores</p>
+                <p className="text-xs text-muted-foreground">Ativo</p>
+              </div>
+              <div className="ml-auto w-2 h-2 bg-success rounded-full animate-pulse" />
+            </div>
+          </div>
+        )}
       </SidebarContent>
     </Sidebar>
   );
