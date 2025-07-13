@@ -5,11 +5,14 @@ import {
   FileUp, 
   FileText, 
   ArrowLeft, 
-  DollarSign, 
+  Home, 
   Users, 
-  BarChart3,
-  Settings,
-  TrendingUp
+  Search,
+  Droplets,
+  Send,
+  DollarSign,
+  TrendingUp,
+  BarChart3
 } from "lucide-react";
 import {
   Sidebar,
@@ -31,10 +34,10 @@ const menuSections = [
     title: "INÍCIO",
     items: [
       { 
-        title: "Dashboard", 
+        title: "Início", 
         url: "/maiores-valores", 
-        icon: DollarSign,
-        description: "Dashboard principal de maiores valores"
+        icon: Home,
+        description: "Página inicial"
       }
     ]
   },
@@ -52,6 +55,12 @@ const menuSections = [
         url: "/maiores-valores/base-dados", 
         icon: Users,
         description: "Visualize a base de clientes"
+      },
+      { 
+        title: "Pesquisa Individual", 
+        url: "/maiores-valores/pesquisa", 
+        icon: Search,
+        description: "Pesquise clientes individualmente"
       }
     ]
   },
@@ -59,16 +68,16 @@ const menuSections = [
     title: "OPERAÇÕES",
     items: [
       { 
-        title: "Dashboard", 
-        url: "/maiores-valores/dashboard", 
-        icon: BarChart3,
-        description: "Visão executiva dos maiores valores"
+        title: "Higienização", 
+        url: "/maiores-valores/higienizacao", 
+        icon: Droplets,
+        description: "Higienização dos dados"
       },
       { 
-        title: "Top Clientes", 
-        url: "/maiores-valores/top-clientes", 
-        icon: TrendingUp,
-        description: "Ranking dos maiores clientes"
+        title: "Disparo", 
+        url: "/maiores-valores/disparo", 
+        icon: Send,
+        description: "Disparo de comunicações"
       }
     ]
   },
@@ -76,16 +85,10 @@ const menuSections = [
     title: "ESTRATÉGIA & ANÁLISE",
     items: [
       { 
-        title: "Relatórios", 
+        title: "Estratégias", 
         url: "/maiores-valores/relatorios", 
         icon: FileText,
-        description: "Relatórios especializados"
-      },
-      { 
-        title: "Configurações", 
-        url: "/maiores-valores/configuracoes", 
-        icon: Settings,
-        description: "Configure parâmetros do sistema"
+        description: "Estratégias e relatórios"
       }
     ]
   }
