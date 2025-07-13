@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ImageCropper } from "@/components/ImageCropper";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { User, Camera, Save, Mail, Calendar, Shield } from "lucide-react";
@@ -21,6 +22,10 @@ export default function Profile() {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string>(profile?.avatar_url || '');
   const [userRoles, setUserRoles] = useState<string[]>([]);
+  
+  // Estados para o crop da imagem
+  const [cropperOpen, setCropperOpen] = useState(false);
+  const [originalImageSrc, setOriginalImageSrc] = useState<string>('');
 
   // Carregar roles do usuário
   React.useEffect(() => {
@@ -61,15 +66,33 @@ export default function Profile() {
         return;
       }
 
-      setAvatarFile(file);
-      
-      // Criar preview
+      // Criar URL para o cropper
       const reader = new FileReader();
       reader.onloadend = () => {
-        setAvatarPreview(reader.result as string);
+        setOriginalImageSrc(reader.result as string);
+        setCropperOpen(true);
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleCropComplete = (croppedImageBlob: Blob) => {
+    // Converter blob para File
+    const croppedFile = new File([croppedImageBlob], 'avatar.jpg', {
+      type: 'image/jpeg',
+      lastModified: Date.now(),
+    });
+
+    setAvatarFile(croppedFile);
+    
+    // Criar preview da imagem cortada
+    const previewUrl = URL.createObjectURL(croppedImageBlob);
+    setAvatarPreview(previewUrl);
+
+    toast({
+      title: "Imagem editada",
+      description: "Sua foto foi cortada e redimensionada com sucesso"
+    });
   };
 
   const handleSave = async () => {
@@ -287,6 +310,14 @@ export default function Profile() {
           <strong>Privacidade:</strong> Suas informações pessoais são mantidas seguras e utilizadas apenas para fins de identificação no sistema.
         </AlertDescription>
       </Alert>
+
+      {/* Image Cropper Modal */}
+      <ImageCropper
+        open={cropperOpen}
+        onOpenChange={setCropperOpen}
+        imageSrc={originalImageSrc}
+        onCropComplete={handleCropComplete}
+      />
     </div>
   );
 }
