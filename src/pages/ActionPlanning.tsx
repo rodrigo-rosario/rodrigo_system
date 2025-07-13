@@ -502,7 +502,7 @@ export default function ActionPlanning() {
               <div className={`grid ${
                 viewMode === 'day' ? 'grid-cols-1 gap-8' : 
                 viewMode === 'year' ? 'grid-cols-2 xl:grid-cols-3 gap-8' : 
-                'grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 gap-6'
+                'grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 gap-6'
               }`}>
                 {viewData.map((dayInfo, index) => {
                   const dateKey = formatDateKey(dayInfo.date);
@@ -514,7 +514,7 @@ export default function ActionPlanning() {
                     <div
                       key={index}
                       className={`
-                        ${viewMode === 'year' ? 'min-h-[220px] min-w-[200px]' : 'min-h-[200px] min-w-[180px]'}
+                        ${viewMode === 'year' ? 'min-h-[220px]' : 'min-h-[200px]'}
                         p-6 rounded-xl cursor-pointer transition-all duration-300 
                         border-0 shadow-sm hover:shadow-md group relative overflow-hidden
                         ${dayInfo.isCurrentMonth 
