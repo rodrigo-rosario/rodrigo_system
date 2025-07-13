@@ -778,6 +778,33 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
                   </TableCell>
                 </TableRow>
               ))}
+              {/* Linha de totais */}
+              <TableRow className="bg-muted/50 font-bold">
+                <TableCell colSpan={2} className="text-right font-bold">
+                  TOTAL GERAL
+                </TableCell>
+                <TableCell className="text-right font-mono font-bold">
+                  {dados.reduce((acc, curr) => acc + curr.faixa1a7, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </TableCell>
+                <TableCell className="text-right font-mono font-bold">
+                  {dados.reduce((acc, curr) => acc + curr.faixa8a14, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </TableCell>
+                <TableCell className="text-right font-mono font-bold">
+                  {dados.reduce((acc, curr) => acc + curr.faixa15a21, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </TableCell>
+                <TableCell className="text-right font-mono font-bold">
+                  {dados.reduce((acc, curr) => acc + curr.faixa22a30, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </TableCell>
+                <TableCell className="text-right font-mono font-bold">
+                  {dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </TableCell>
+                <TableCell className="text-right font-bold">
+                  {Math.round(dados.reduce((acc, curr) => acc + curr.percentual, 0))}%
+                </TableCell>
+                <TableCell className="text-center font-bold">
+                  -
+                </TableCell>
+              </TableRow>
             </TableBody>
           </Table>
         </CardContent>
