@@ -414,19 +414,19 @@ export default function MaioresValoresRelatorios() {
                     </div>
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    {cliente.faixa1a7 > 0 ? `R$ ${cliente.faixa1a7.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '-'}
+                    {cliente.faixa1a7 > 0 ? cliente.faixa1a7.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-'}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    {cliente.faixa8a14 > 0 ? `R$ ${cliente.faixa8a14.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '-'}
+                    {cliente.faixa8a14 > 0 ? cliente.faixa8a14.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-'}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    {cliente.faixa15a21 > 0 ? `R$ ${cliente.faixa15a21.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '-'}
+                    {cliente.faixa15a21 > 0 ? cliente.faixa15a21.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-'}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    {cliente.faixa22a30 > 0 ? `R$ ${cliente.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '-'}
+                    {cliente.faixa22a30 > 0 ? cliente.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-'}
                   </TableCell>
                   <TableCell className="text-right font-mono font-bold">
-                    R$ {(cliente.totalGeral || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    {(cliente.totalGeral || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                   </TableCell>
                   <TableCell className="text-right font-bold">
                     {cliente.percentual || 0}%
