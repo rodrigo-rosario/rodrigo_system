@@ -196,12 +196,12 @@ export default function Dashboard() {
     falhas: item.messages_error
   }));
 
-  // Dados para gráfico de rosca - distribuição de status com cores do funil
+  // Dados para gráfico de rosca - distribuição de status com cores enviadas
   const pieData = [
-    { name: 'Mensagens Enviadas', value: manualIndicators.reduce((sum, item) => sum + item.messages_sent, 0), color: '#3b82f6' },
-    { name: 'Mensagens Entregues', value: manualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0), color: '#10b981' },
-    { name: 'Mensagens Lidas', value: manualIndicators.reduce((sum, item) => sum + item.messages_read, 0), color: '#8b5cf6' },
-    { name: 'Mensagens com Falha', value: manualIndicators.reduce((sum, item) => sum + item.messages_error, 0), color: '#f59e0b' }
+    { name: 'Mensagens Enviadas', value: manualIndicators.reduce((sum, item) => sum + item.messages_sent, 0), color: '#10344e' },
+    { name: 'Mensagens Entregues', value: manualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0), color: '#4d7c9e' },
+    { name: 'Mensagens Lidas', value: manualIndicators.reduce((sum, item) => sum + item.messages_read, 0), color: '#2d8bba' },
+    { name: 'Mensagens com Falha', value: manualIndicators.reduce((sum, item) => sum + item.messages_error, 0), color: '#506e9a' }
   ];
 
   // Dados para gráfico de barras - análise de aging por faixas
@@ -459,10 +459,10 @@ export default function Dashboard() {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Line type="monotone" dataKey="Mensagens Enviadas" stroke="#10344e" strokeWidth={3} />
-              <Line type="monotone" dataKey="Mensagens Entregues" stroke="#4d7c9e" strokeWidth={3} />
-              <Line type="monotone" dataKey="Mensagens Lidas" stroke="#2d8bba" strokeWidth={3} />
-              <Line type="monotone" dataKey="Respostas" stroke="#506e9a" strokeWidth={3} />
+              <Line type="basis" dataKey="Mensagens Enviadas" stroke="#10344e" strokeWidth={3} />
+              <Line type="basis" dataKey="Mensagens Entregues" stroke="#4d7c9e" strokeWidth={3} />
+              <Line type="basis" dataKey="Mensagens Lidas" stroke="#2d8bba" strokeWidth={3} />
+              <Line type="basis" dataKey="Respostas" stroke="#506e9a" strokeWidth={3} />
             </LineChart>
           </ResponsiveContainer>
         </CardContent>
