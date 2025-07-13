@@ -410,7 +410,7 @@ const Strategies = () => {
                         <div className="flex flex-wrap gap-1 mt-2">
                           <Badge variant="outline">{strategy.selected_filters?.length || 0} campos</Badge>
                           {strategy.valor_minimo && (
-                            <Badge variant="secondary">Valor: R$ {strategy.valor_minimo}+</Badge>
+                            <Badge variant="secondary">Valor: {strategy.valor_minimo}+</Badge>
                           )}
                           {strategy.atraso_minimo && (
                             <Badge variant="secondary">Atraso: {strategy.atraso_minimo}+ dias</Badge>
@@ -420,7 +420,7 @@ const Strategies = () => {
                           )}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
-                          Criada em {new Date(strategy.created_at).toLocaleString()}
+                          Criada em {new Date(strategy.created_at).toLocaleDateString('pt-BR')}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -551,7 +551,7 @@ const Strategies = () => {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <Label htmlFor="valor-minimo" className="text-xs">Mínimo (R$)</Label>
+                      <Label htmlFor="valor-minimo" className="text-xs">Mínimo</Label>
                       <Input
                         id="valor-minimo"
                         type="number"
@@ -562,7 +562,7 @@ const Strategies = () => {
                       />
                     </div>
                     <div>
-                      <Label htmlFor="valor-maximo" className="text-xs">Máximo (R$)</Label>
+                      <Label htmlFor="valor-maximo" className="text-xs">Máximo</Label>
                       <Input
                         id="valor-maximo"
                         type="number"
@@ -576,12 +576,12 @@ const Strategies = () => {
                   {(valorMinimo || valorMaximo) && (
                     <Badge variant="secondary" className="flex items-center gap-1 w-fit mt-2">
                       <DollarSign className="w-3 h-3" />
-                      {valorMinimo && valorMaximo 
-                        ? `R$ ${valorMinimo} - R$ ${valorMaximo}`
-                        : valorMinimo 
-                          ? `Acima de R$ ${valorMinimo}`
-                          : `Até R$ ${valorMaximo}`
-                      }
+                       {valorMinimo && valorMaximo 
+                         ? `${valorMinimo} - ${valorMaximo}`
+                         : valorMinimo 
+                           ? `Acima de ${valorMinimo}`
+                           : `Até ${valorMaximo}`
+                       }
                     </Badge>
                   )}
                 </Card>
@@ -722,12 +722,12 @@ const Strategies = () => {
                     {(valorMinimo || valorMaximo) && (
                       <Badge variant="secondary" className="text-xs">
                         <DollarSign className="w-3 h-3 mr-1" />
-                        {valorMinimo && valorMaximo 
-                          ? `R$ ${valorMinimo} - R$ ${valorMaximo}`
-                          : valorMinimo 
-                            ? `> R$ ${valorMinimo}`
-                            : `< R$ ${valorMaximo}`
-                        }
+                         {valorMinimo && valorMaximo 
+                           ? `${valorMinimo} - ${valorMaximo}`
+                           : valorMinimo 
+                             ? `> ${valorMinimo}`
+                             : `< ${valorMaximo}`
+                         }
                       </Badge>
                     )}
                     {(atrasoMinimo || atrasoMaximo) && (
@@ -813,12 +813,12 @@ const Strategies = () => {
                         {(valorMinimo || valorMaximo) && (
                           <Badge variant="outline" className="flex items-center gap-1">
                             <DollarSign className="w-3 h-3" />
-                            {valorMinimo && valorMaximo 
-                              ? `R$ ${valorMinimo} - R$ ${valorMaximo}`
-                              : valorMinimo 
-                                ? `> R$ ${valorMinimo}`
-                                : `< R$ ${valorMaximo}`
-                            }
+                             {valorMinimo && valorMaximo 
+                               ? `${valorMinimo} - ${valorMaximo}`
+                               : valorMinimo 
+                                 ? `> ${valorMinimo}`
+                                 : `< ${valorMaximo}`
+                             }
                           </Badge>
                         )}
                       </div>
@@ -845,10 +845,12 @@ const Strategies = () => {
                             <TableRow key={index}>
                               {Object.values(row).map((value, cellIndex) => (
                                 <TableCell key={cellIndex} className="whitespace-nowrap">
-                                  {typeof value === 'number' && value > 1000 
-                                    ? value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-                                    : value
-                                  }
+                                   {typeof value === 'number' && value > 1000 
+                                     ? value.toLocaleString('pt-BR')
+                                     : value instanceof Date || (typeof value === 'string' && value.includes('/'))
+                                       ? new Date(value).toLocaleDateString('pt-BR')
+                                       : value
+                                   }
                                 </TableCell>
                               ))}
                             </TableRow>
