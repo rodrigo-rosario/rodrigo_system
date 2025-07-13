@@ -7,7 +7,9 @@ import { DataProvider } from "./contexts/DataContext";
 import { AuthProvider } from "./contexts/AuthContext";
 import { Layout } from "./components/Layout";
 import ErrorBoundary from "./components/ErrorBoundary";
+import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
+import MaioresValores from "./pages/MaioresValores";
 import ImportData from "./pages/ImportData";
 import Search from "./pages/Search";
 import DataView from "./pages/DataView";
@@ -44,7 +46,9 @@ const App = () => (
               <Layout>
                 <Routes>
                   <Route path="/auth" element={<Auth />} />
-                  <Route path="/" element={<Dashboard />} />
+                  <Route path="/" element={<Home />} />
+                  <Route path="/gestao-acoes" element={<Dashboard />} />
+                  <Route path="/maiores-valores" element={<MaioresValores />} />
                   <Route path="/import" element={<ImportData />} />
                   <Route path="/search" element={<Search />} />
                   <Route path="/data" element={<DataView />} />
