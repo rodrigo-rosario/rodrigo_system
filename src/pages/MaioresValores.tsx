@@ -31,25 +31,70 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const menuSections = [
   {
-    title: "",
+    title: "INÍCIO",
     items: [
       { 
         title: "Dashboard", 
         url: "/maiores-valores", 
         icon: Home,
-        description: "Dashboard principal"
+        description: "Visão geral dos maiores valores"
+      }
+    ]
+  },
+  {
+    title: "GESTÃO DE DADOS",
+    items: [
+      { 
+        title: "Importar Dados", 
+        url: "/maiores-valores/importacao", 
+        icon: FileUp,
+        description: "Importação de dados de clientes"
+      },
+      { 
+        title: "Base de Dados", 
+        url: "/maiores-valores/base-dados", 
+        icon: Users,
+        description: "Visualizar base de clientes"
+      },
+      { 
+        title: "Pesquisa Individual", 
+        url: "/maiores-valores/pesquisa", 
+        icon: Search,
+        description: "Busca específica de clientes"
+      }
+    ]
+  },
+  {
+    title: "OPERAÇÕES",
+    items: [
+      { 
+        title: "Higienização", 
+        url: "/maiores-valores/higienizacao", 
+        icon: Droplets,
+        description: "Limpeza e validação dos dados"
+      },
+      { 
+        title: "Disparo", 
+        url: "/maiores-valores/disparo", 
+        icon: Send,
+        description: "Envio de comunicações"
+      }
+    ]
+  },
+  {
+    title: "ESTRATÉGIA & ANÁLISE",
+    items: [
+      { 
+        title: "Estratégias", 
+        url: "/maiores-valores/estrategias", 
+        icon: TrendingUp,
+        description: "Estratégias de cobrança"
       },
       { 
         title: "Relatórios", 
         url: "/maiores-valores/relatorios", 
         icon: FileText,
-        description: "Relatórios especializados"
-      },
-      { 
-        title: "Importar Dados", 
-        url: "/maiores-valores/importacao", 
-        icon: FileUp,
-        description: "Importe dados de clientes"
+        description: "Relatórios detalhados"
       }
     ]
   }
@@ -65,34 +110,39 @@ function MaioresValoresSidebar() {
   return (
     <Sidebar className="w-80 border-r border-border bg-background">
       <SidebarContent className="py-4">
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu className="space-y-2">
-              {menuSections[0].items.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton
-                    asChild
-                    className={`
-                      h-12 px-6 rounded-lg mx-4 mb-2 transition-all duration-200
-                      ${isActive(item.url) 
-                        ? 'bg-primary text-primary-foreground shadow-md' 
-                        : 'bg-muted/50 hover:bg-muted hover:shadow-sm text-foreground'
-                      }
-                    `}
-                  >
-                    <div 
-                      onClick={() => navigate(item.url)}
-                      className="cursor-pointer flex items-center gap-3 w-full"
+        {menuSections.map((section) => (
+          <SidebarGroup key={section.title} className="mb-6">
+            <SidebarGroupLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-4">
+              {section.title}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu className="space-y-1">
+                {section.items.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      className={`
+                        h-11 px-4 mx-2 rounded-lg transition-all duration-200
+                        ${isActive(item.url) 
+                          ? 'bg-primary text-primary-foreground shadow-sm font-medium' 
+                          : 'bg-transparent hover:bg-muted/70 text-foreground'
+                        }
+                      `}
                     >
-                      <item.icon className="w-5 h-5 flex-shrink-0" />
-                      <span className="font-medium text-sm">{item.title}</span>
-                    </div>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+                      <div 
+                        onClick={() => navigate(item.url)}
+                        className="cursor-pointer flex items-center gap-3 w-full"
+                      >
+                        <item.icon className="w-4 h-4 flex-shrink-0" />
+                        <span className="text-sm">{item.title}</span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
     </Sidebar>
   );
