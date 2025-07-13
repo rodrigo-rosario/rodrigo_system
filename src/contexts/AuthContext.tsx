@@ -20,6 +20,8 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
   updateProfile: (fullName: string, avatarFile?: File) => Promise<{ error: any }>;
+  hasRole: (role: 'admin' | 'manager' | 'user') => Promise<boolean>;
+  getUserRoles: () => Promise<('admin' | 'manager' | 'user')[]>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -173,6 +175,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const hasRole = async (role: 'admin' | 'manager' | 'user'): Promise<boolean> => {
+    if (!user) return false;
+    
+    try {
+      const { data } = await supabase.rpc('has_role', { 
+        _user_id: user.id, 
+        _role: role 
+      });
+      return data || false;
+    } catch (error) {
+      console.error('Erro ao verificar role:', error);
+      return false;
+    }
+  };
+
+  const getUserRoles = async (): Promise<('admin' | 'manager' | 'user')[]> => {
+    if (!user) return [];
+    
+    try {
+      const { data, error } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id);
+
+      if (error) {
+        console.error('Erro ao buscar roles:', error);
+        return [];
+      }
+
+      return data.map(item => item.role) || [];
+    } catch (error) {
+      console.error('Erro ao buscar roles:', error);
+      return [];
+    }
+  };
+
   const value = {
     user,
     session,
@@ -181,7 +219,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     signUp,
     signIn,
     signOut,
-    updateProfile
+    updateProfile,
+    hasRole,
+    getUserRoles
   };
 
   return (

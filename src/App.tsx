@@ -22,6 +22,7 @@ import DataAtualizacao from "./pages/configuracao/DataAtualizacao";
 import ApiLemit from "./pages/configuracao/ApiLemit";
 import BlockList from "./pages/configuracao/BlockList";
 import RegistroDados from "./pages/configuracao/RegistroDados";
+import GestaoAcesso from "./pages/configuracao/GestaoAcesso";
 import ActionPlanning from "./pages/ActionPlanning";
 import NotFound from "./pages/NotFound";
 import Templates from "./pages/Templates";
@@ -57,6 +58,7 @@ const App = () => (
                     <Route path="api-lemit" element={<ApiLemit />} />
                     <Route path="block-list" element={<BlockList />} />
                     <Route path="registro-dados" element={<RegistroDados />} />
+                    <Route path="gestao-acesso" element={<GestaoAcesso />} />
                   </Route>
                   <Route path="/planning" element={<ActionPlanning />} />
                   <Route path="*" element={<NotFound />} />
