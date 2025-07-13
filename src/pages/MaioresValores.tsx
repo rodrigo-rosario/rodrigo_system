@@ -31,10 +31,10 @@ const menuSections = [
     title: "INÍCIO",
     items: [
       { 
-        title: "Início", 
+        title: "Dashboard", 
         url: "/maiores-valores", 
         icon: DollarSign,
-        description: "Página inicial de maiores valores"
+        description: "Dashboard principal de maiores valores"
       }
     ]
   },
@@ -174,38 +174,79 @@ export default function MaioresValores() {
             </div>
           </div>
 
-          {/* Conteúdo principal - só mostra os cards na página inicial */}
-          {isMainPage && (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {menuSections.flatMap(section => section.items)
-                .filter(item => item.url !== '/maiores-valores')
-                .slice(0, 5)
-                .map((item) => (
-                <Card 
-                  key={item.title}
-                  className="hover:shadow-lg transition-all duration-200 cursor-pointer hover:scale-105" 
-                  onClick={() => navigate(item.url)}
-                >
-                  <CardHeader className="text-center pb-4">
-                    <div className="mx-auto mb-4 w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-                      <item.icon className="w-6 h-6 text-primary" />
-                    </div>
-                    <CardTitle className="text-xl">{item.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="text-center space-y-4">
-                    <p className="text-muted-foreground">
-                      {item.description}
-                    </p>
-                    <Button className="w-full">
-                      Acessar
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
+          {/* Conteúdo principal - Dashboard direto na página inicial */}
+          {isMainPage ? (
+            // Importar o conteúdo do dashboard aqui
+            <MaioresValoresDashboardContent />
+          ) : null}
         </main>
       </div>
     </SidebarProvider>
+  );
+}
+
+// Componente do Dashboard (conteúdo movido do arquivo Dashboard.tsx)
+function MaioresValoresDashboardContent() {
+  return (
+    <div className="space-y-6">
+      {/* KPI Cards */}
+      <div className="grid md:grid-cols-4 gap-6">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total em Maiores Valores</CardTitle>
+            <DollarSign className="w-4 h-4 text-success" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">R$ 12.5M</div>
+            <p className="text-xs text-muted-foreground">Valor total concentrado</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Top 10 Clientes</CardTitle>
+            <Users className="w-4 h-4 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">R$ 8.2M</div>
+            <p className="text-xs text-muted-foreground">65% do total</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Concentração</CardTitle>
+            <TrendingUp className="w-4 h-4 text-warning" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">65%</div>
+            <p className="text-xs text-muted-foreground">Em 10 clientes</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Clientes Ativos</CardTitle>
+            <BarChart3 className="w-4 h-4 text-info" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">156</div>
+            <p className="text-xs text-muted-foreground">Base atual</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Gráfico ou tabela principal aqui */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Dashboard de Maiores Valores</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">
+            Conteúdo principal do dashboard será implementado aqui
+          </p>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

@@ -1,43 +1,156 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FileText, Download, Eye, Filter, ArrowLeft } from "lucide-react";
+import { FileText, Download, Eye, Filter, ArrowLeft, Edit2, Save, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
+
+// Tipo para os dados do cliente
+interface ClienteData {
+  id: string;
+  cnpj: string;
+  nome: string;
+  faixaAtraso: string;
+  totalRisco: number;
+  percentual: number;
+  status: string;
+  parecer: string;
+}
 
 export default function MaioresValoresRelatorios() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [tipoRelatorio, setTipoRelatorio] = useState<string>("");
-  const [periodo, setPeriodo] = useState<string>("");
+  const [dados, setDados] = useState<ClienteData[]>([]);
+  const [editingParecer, setEditingParecer] = useState<string | null>(null);
+  const [editingStatus, setEditingStatus] = useState<string | null>(null);
+  const [tempParecer, setTempParecer] = useState<string>("");
+  const [tempStatus, setTempStatus] = useState<string>("");
   
   if (!user) {
     return null;
   }
 
-  const relatoriosDisponiveis = [
-    {
-      title: "Ranking de Maiores Valores",
-      description: "Lista dos clientes com maiores valores em aberto",
-      icon: FileText
-    },
-    {
-      title: "Concentração de Carteira",
-      description: "Análise de concentração por faixas de valor",
-      icon: FileText
-    },
-    {
-      title: "Evolução Temporal",
-      description: "Evolução dos maiores valores ao longo do tempo",
-      icon: FileText
-    },
-    {
-      title: "Análise Setorial",
-      description: "Distribuição de maiores valores por setor",
-      icon: FileText
+  // Dados mockados baseados na imagem
+  useEffect(() => {
+    const dadosMockados: ClienteData[] = [
+      {
+        id: "1",
+        cnpj: "12.345.678/0001-90",
+        nome: "WMS SUPERMERCADOS DO BRASIL LTDA",
+        faixaAtraso: "1 a 7",
+        totalRisco: 387202.59,
+        percentual: 30,
+        status: "Atraso Cbaas",
+        parecer: "Boleto teve alteração de vencimento para 14/07 e não fomos informados"
+      },
+      {
+        id: "2", 
+        cnpj: "98.765.432/0001-10",
+        nome: "UNIAO - COMERCIO ATACADISTA LTDA",
+        faixaAtraso: "8 a 14",
+        totalRisco: 128234.40,
+        percentual: 10,
+        status: "Alteração Boleto",
+        parecer: "Verificando sobre abatimento e repasse"
+      },
+      {
+        id: "3",
+        cnpj: "11.222.333/0001-44",
+        nome: "ATACADAO S.A.",
+        faixaAtraso: "15 a 21",
+        totalRisco: 118197.22,
+        percentual: 9,
+        status: "Atraso Cbaas",
+        parecer: "Cliente encaminhou um áudio informando o pagamento para hoje"
+      },
+      {
+        id: "4",
+        cnpj: "44.555.666/0001-77",
+        nome: "J.F ADEGA E MERCEARIA EIRELI",
+        faixaAtraso: "22 a 30",
+        totalRisco: 69997.43,
+        percentual: 5,
+        status: "Promessa PG",
+        parecer: "Solicitado suporte comercial do grupo"
+      },
+      {
+        id: "5",
+        cnpj: "77.888.999/0001-11",
+        nome: "RDD COMERCIO DE ALIMENTOS LTDA",
+        faixaAtraso: "8 a 14",
+        totalRisco: 65840.00,
+        percentual: 5,
+        status: "Validando",
+        parecer: "Isenção de juros"
+      }
+    ];
+    setDados(dadosMockados);
+  }, []);
+
+  const handleEditParecer = (id: string, parecer: string) => {
+    setEditingParecer(id);
+    setTempParecer(parecer);
+  };
+
+  const handleSaveParecer = (id: string) => {
+    setDados(prev => prev.map(item => 
+      item.id === id ? { ...item, parecer: tempParecer } : item
+    ));
+    setEditingParecer(null);
+    setTempParecer("");
+    toast({
+      title: "Parecer atualizado",
+      description: "O parecer foi salvo com sucesso"
+    });
+  };
+
+  const handleCancelEditParecer = () => {
+    setEditingParecer(null);
+    setTempParecer("");
+  };
+
+  const handleEditStatus = (id: string, status: string) => {
+    setEditingStatus(id);
+    setTempStatus(status);
+  };
+
+  const handleSaveStatus = (id: string) => {
+    setDados(prev => prev.map(item => 
+      item.id === id ? { ...item, status: tempStatus } : item
+    ));
+    setEditingStatus(null);
+    setTempStatus("");
+    toast({
+      title: "Status atualizado",
+      description: "O status foi salvo com sucesso"
+    });
+  };
+
+  const handleCancelEditStatus = () => {
+    setEditingStatus(null);
+    setTempStatus("");
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'atraso cbaas':
+        return 'destructive';
+      case 'alteração boleto':
+        return 'warning';
+      case 'promessa pg':
+        return 'secondary';
+      case 'validando':
+        return 'default';
+      default:
+        return 'outline';
     }
-  ];
+  };
 
   return (
     <div className="space-y-6">
@@ -49,10 +162,10 @@ export default function MaioresValoresRelatorios() {
         </Button>
         <div>
           <h1 className="text-3xl font-bold text-foreground mb-2">
-            Relatórios Especializados - Maiores Valores
+            Relatório de Maiores Valores
           </h1>
           <p className="text-muted-foreground">
-            Gere relatórios específicos para análise de maiores valores
+            Gestão e acompanhamento dos clientes com maiores valores
           </p>
         </div>
       </div>
@@ -62,76 +175,153 @@ export default function MaioresValoresRelatorios() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Filter className="w-5 h-5" />
-            Filtros para Relatórios
+            Filtros
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid md:grid-cols-3 gap-4">
-            <div>
-              <label className="text-sm font-medium mb-2 block">Tipo de Relatório</label>
-              <Select value={tipoRelatorio} onValueChange={setTipoRelatorio}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione o tipo" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ranking">Ranking de Valores</SelectItem>
-                  <SelectItem value="concentracao">Concentração</SelectItem>
-                  <SelectItem value="evolucao">Evolução Temporal</SelectItem>
-                  <SelectItem value="setorial">Análise Setorial</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="grid md:grid-cols-4 gap-4">
+            <Select>
+              <SelectTrigger>
+                <SelectValue placeholder="Todas as faixas" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1-7">1 a 7 dias</SelectItem>
+                <SelectItem value="8-14">8 a 14 dias</SelectItem>
+                <SelectItem value="15-21">15 a 21 dias</SelectItem>
+                <SelectItem value="22-30">22 a 30 dias</SelectItem>
+              </SelectContent>
+            </Select>
 
-            <div>
-              <label className="text-sm font-medium mb-2 block">Período</label>
-              <Select value={periodo} onValueChange={setPeriodo}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione o período" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="atual">Posição Atual</SelectItem>
-                  <SelectItem value="30dias">Últimos 30 dias</SelectItem>
-                  <SelectItem value="90dias">Últimos 90 dias</SelectItem>
-                  <SelectItem value="anual">Último ano</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            <Select>
+              <SelectTrigger>
+                <SelectValue placeholder="Todos os status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="atraso-cbaas">Atraso Cbaas</SelectItem>
+                <SelectItem value="alteracao-boleto">Alteração Boleto</SelectItem>
+                <SelectItem value="promessa-pg">Promessa PG</SelectItem>
+                <SelectItem value="validando">Validando</SelectItem>
+              </SelectContent>
+            </Select>
 
-            <div className="flex items-end">
-              <Button className="w-full">Aplicar Filtros</Button>
-            </div>
+            <Input placeholder="Buscar por CNPJ ou Nome" />
+            
+            <Button className="w-full">
+              <Filter className="w-4 h-4 mr-2" />
+              Aplicar Filtros
+            </Button>
           </div>
         </CardContent>
       </Card>
 
-      {/* Lista de Relatórios */}
-      <div className="grid md:grid-cols-2 gap-6">
-        {relatoriosDisponiveis.map((relatorio, index) => (
-          <Card key={index} className="hover:shadow-lg transition-shadow">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <relatorio.icon className="w-5 h-5" />
-                {relatorio.title}
-              </CardTitle>
-              <CardDescription>
-                {relatorio.description}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" className="flex items-center gap-2">
-                  <Eye className="w-4 h-4" />
-                  Visualizar
-                </Button>
-                <Button size="sm" className="flex items-center gap-2">
-                  <Download className="w-4 h-4" />
-                  Download
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {/* Tabela Principal */}
+      <Card>
+        <CardHeader>
+          <div className="flex justify-between items-center">
+            <CardTitle>Ranking de Maiores Valores</CardTitle>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm">
+                <Download className="w-4 h-4 mr-2" />
+                Exportar
+              </Button>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>CNPJ</TableHead>
+                <TableHead>NOME</TableHead>
+                <TableHead>FAIXA ATRASO</TableHead>
+                <TableHead className="text-right">TOTAL RISCO</TableHead>
+                <TableHead className="text-right">%TT</TableHead>
+                <TableHead>STATUS</TableHead>
+                <TableHead>PARECER</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {dados.map((cliente) => (
+                <TableRow key={cliente.id}>
+                  <TableCell className="font-mono text-sm">{cliente.cnpj}</TableCell>
+                  <TableCell className="max-w-xs">
+                    <div className="truncate" title={cliente.nome}>
+                      {cliente.nome}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline">{cliente.faixaAtraso}</Badge>
+                  </TableCell>
+                  <TableCell className="text-right font-mono">
+                    R$ {cliente.totalRisco.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </TableCell>
+                  <TableCell className="text-right font-bold">
+                    {cliente.percentual}%
+                  </TableCell>
+                  <TableCell>
+                    {editingStatus === cliente.id ? (
+                      <div className="flex items-center gap-2">
+                        <Select value={tempStatus} onValueChange={setTempStatus}>
+                          <SelectTrigger className="w-32">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Atraso Cbaas">Atraso Cbaas</SelectItem>
+                            <SelectItem value="Alteração Boleto">Alteração Boleto</SelectItem>
+                            <SelectItem value="Promessa PG">Promessa PG</SelectItem>
+                            <SelectItem value="Validando">Validando</SelectItem>
+                            <SelectItem value="Cob. Interno">Cob. Interno</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Button size="sm" onClick={() => handleSaveStatus(cliente.id)}>
+                          <Save className="w-3 h-3" />
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={handleCancelEditStatus}>
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <Badge 
+                        variant={getStatusColor(cliente.status) as any}
+                        className="cursor-pointer"
+                        onClick={() => handleEditStatus(cliente.id, cliente.status)}
+                      >
+                        {cliente.status}
+                      </Badge>
+                    )}
+                  </TableCell>
+                  <TableCell className="max-w-md">
+                    {editingParecer === cliente.id ? (
+                      <div className="flex items-center gap-2">
+                        <Input 
+                          value={tempParecer}
+                          onChange={(e) => setTempParecer(e.target.value)}
+                          className="text-sm"
+                          placeholder="Digite o parecer..."
+                        />
+                        <Button size="sm" onClick={() => handleSaveParecer(cliente.id)}>
+                          <Save className="w-3 h-3" />
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={handleCancelEditParecer}>
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div 
+                        className="text-sm cursor-pointer hover:bg-muted p-1 rounded flex items-center gap-2"
+                        onClick={() => handleEditParecer(cliente.id, cliente.parecer)}
+                      >
+                        <span className="truncate">{cliente.parecer}</span>
+                        <Edit2 className="w-3 h-3 text-muted-foreground" />
+                      </div>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
   );
 }
