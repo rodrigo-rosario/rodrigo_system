@@ -2,9 +2,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FileText, Download, Eye, Filter, ArrowLeft, Edit2, Save, X } from "lucide-react";
+import { FileText, Download, Eye, Filter, ArrowLeft, Edit2, Save, X, Plus, Palette } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -23,6 +24,14 @@ interface ClienteData {
   parecer: string;
 }
 
+// Interface para configuração de status
+interface StatusConfig {
+  name: string;
+  color: string;
+  bgColor: string;
+  textColor: string;
+}
+
 export default function MaioresValoresRelatorios() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -31,6 +40,16 @@ export default function MaioresValoresRelatorios() {
   const [editingStatus, setEditingStatus] = useState<string | null>(null);
   const [tempParecer, setTempParecer] = useState<string>("");
   const [tempStatus, setTempStatus] = useState<string>("");
+  const [showNewStatusInput, setShowNewStatusInput] = useState<string | null>(null);
+  const [newStatusName, setNewStatusName] = useState<string>("");
+  const [statusConfigs, setStatusConfigs] = useState<StatusConfig[]>([
+    { name: "Atraso Cbaas", color: "destructive", bgColor: "#ef4444", textColor: "#ffffff" },
+    { name: "Alteração Boleto", color: "warning", bgColor: "#f59e0b", textColor: "#000000" },
+    { name: "Promessa PG", color: "secondary", bgColor: "#6b7280", textColor: "#ffffff" },
+    { name: "Validando", color: "default", bgColor: "#3b82f6", textColor: "#ffffff" },
+    { name: "Cob. Interno", color: "outline", bgColor: "#10b981", textColor: "#ffffff" }
+  ]);
+  const [managingColors, setManagingColors] = useState(false);
   
   if (!user) {
     return null;
@@ -135,21 +154,59 @@ export default function MaioresValoresRelatorios() {
   const handleCancelEditStatus = () => {
     setEditingStatus(null);
     setTempStatus("");
+    setShowNewStatusInput(null);
+    setNewStatusName("");
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status.toLowerCase()) {
-      case 'atraso cbaas':
-        return 'destructive';
-      case 'alteração boleto':
-        return 'warning';
-      case 'promessa pg':
-        return 'secondary';
-      case 'validando':
-        return 'default';
-      default:
-        return 'outline';
+  const handleCreateNewStatus = (clienteId: string) => {
+    if (newStatusName.trim()) {
+      // Criar nova configuração de status com cor padrão
+      const newConfig: StatusConfig = {
+        name: newStatusName.trim(),
+        color: "default",
+        bgColor: "#3b82f6",
+        textColor: "#ffffff"
+      };
+      
+      setStatusConfigs(prev => [...prev, newConfig]);
+      
+      // Aplicar o novo status ao cliente
+      setDados(prev => prev.map(item => 
+        item.id === clienteId ? { ...item, status: newStatusName.trim() } : item
+      ));
+      
+      setEditingStatus(null);
+      setShowNewStatusInput(null);
+      setNewStatusName("");
+      
+      toast({
+        title: "Novo status criado",
+        description: `Status "${newStatusName.trim()}" foi criado e aplicado`
+      });
     }
+  };
+
+  const getStatusConfig = (status: string): StatusConfig => {
+    const config = statusConfigs.find(s => s.name === status);
+    return config || {
+      name: status,
+      color: "default",
+      bgColor: "#6b7280",
+      textColor: "#ffffff"
+    };
+  };
+
+  const updateStatusColor = (statusName: string, bgColor: string, textColor: string) => {
+    setStatusConfigs(prev => prev.map(config => 
+      config.name === statusName 
+        ? { ...config, bgColor, textColor }
+        : config
+    ));
+    
+    toast({
+      title: "Cor atualizada",
+      description: `Cores do status "${statusName}" foram atualizadas`
+    });
   };
 
   return (
@@ -245,34 +302,89 @@ export default function MaioresValoresRelatorios() {
                 <TableRow key={cliente.id}>
                   <TableCell>
                     {editingStatus === cliente.id ? (
-                      <div className="flex items-center gap-2">
-                        <Select value={tempStatus} onValueChange={setTempStatus}>
-                          <SelectTrigger className="w-32">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Atraso Cbaas">Atraso Cbaas</SelectItem>
-                            <SelectItem value="Alteração Boleto">Alteração Boleto</SelectItem>
-                            <SelectItem value="Promessa PG">Promessa PG</SelectItem>
-                            <SelectItem value="Validando">Validando</SelectItem>
-                            <SelectItem value="Cob. Interno">Cob. Interno</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <Button size="sm" onClick={() => handleSaveStatus(cliente.id)}>
-                          <Save className="w-3 h-3" />
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={handleCancelEditStatus}>
-                          <X className="w-3 h-3" />
-                        </Button>
+                      <div className="space-y-2">
+                        {/* Selecionar status existente */}
+                        <div className="flex items-center gap-2">
+                          <Select value={tempStatus} onValueChange={setTempStatus}>
+                            <SelectTrigger className="w-40">
+                              <SelectValue placeholder="Selecionar status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {statusConfigs.map((config) => (
+                                <SelectItem key={config.name} value={config.name}>
+                                  <div className="flex items-center gap-2">
+                                    <div 
+                                      className="w-3 h-3 rounded-full" 
+                                      style={{ backgroundColor: config.bgColor }}
+                                    />
+                                    {config.name}
+                                  </div>
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Button size="sm" onClick={() => handleSaveStatus(cliente.id)}>
+                            <Save className="w-3 h-3" />
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={handleCancelEditStatus}>
+                            <X className="w-3 h-3" />
+                          </Button>
+                        </div>
+                        
+                        {/* Criar novo status */}
+                        <div className="flex items-center gap-2">
+                          <Input
+                            placeholder="Novo status..."
+                            value={newStatusName}
+                            onChange={(e) => setNewStatusName(e.target.value)}
+                            className="w-40 text-sm"
+                            onKeyPress={(e) => {
+                              if (e.key === 'Enter') {
+                                handleCreateNewStatus(cliente.id);
+                              }
+                            }}
+                          />
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => handleCreateNewStatus(cliente.id)}
+                            disabled={!newStatusName.trim()}
+                          >
+                            <Plus className="w-3 h-3" />
+                          </Button>
+                        </div>
                       </div>
                     ) : (
-                      <Badge 
-                        variant={getStatusColor(cliente.status) as any}
-                        className="cursor-pointer"
-                        onClick={() => handleEditStatus(cliente.id, cliente.status)}
-                      >
-                        {cliente.status}
-                      </Badge>
+                      <div className="flex items-center gap-2">
+                        <Badge 
+                          className="cursor-pointer"
+                          style={{ 
+                            backgroundColor: getStatusConfig(cliente.status).bgColor,
+                            color: getStatusConfig(cliente.status).textColor,
+                            border: 'none'
+                          }}
+                          onClick={() => handleEditStatus(cliente.id, cliente.status)}
+                        >
+                          {cliente.status}
+                        </Badge>
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button size="sm" variant="ghost">
+                              <Palette className="w-3 h-3" />
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="sm:max-w-md">
+                            <DialogHeader>
+                              <DialogTitle>Alterar Cores do Status</DialogTitle>
+                            </DialogHeader>
+                            <StatusColorPicker 
+                              status={cliente.status}
+                              config={getStatusConfig(cliente.status)}
+                              onUpdateColor={updateStatusColor}
+                            />
+                          </DialogContent>
+                        </Dialog>
+                      </div>
                     )}
                   </TableCell>
                   <TableCell className="font-mono text-sm">{cliente.cnpj}</TableCell>
@@ -322,6 +434,111 @@ export default function MaioresValoresRelatorios() {
           </Table>
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+// Componente para editar cores dos status
+interface StatusColorPickerProps {
+  status: string;
+  config: StatusConfig;
+  onUpdateColor: (statusName: string, bgColor: string, textColor: string) => void;
+}
+
+function StatusColorPicker({ status, config, onUpdateColor }: StatusColorPickerProps) {
+  const [bgColor, setBgColor] = useState(config.bgColor);
+  const [textColor, setTextColor] = useState(config.textColor);
+
+  const handleSave = () => {
+    onUpdateColor(status, bgColor, textColor);
+  };
+
+  const predefinedColors = [
+    { bg: "#ef4444", text: "#ffffff", name: "Vermelho" },
+    { bg: "#f59e0b", text: "#000000", name: "Amarelo" },
+    { bg: "#10b981", text: "#ffffff", name: "Verde" },
+    { bg: "#3b82f6", text: "#ffffff", name: "Azul" },
+    { bg: "#8b5cf6", text: "#ffffff", name: "Roxo" },
+    { bg: "#6b7280", text: "#ffffff", name: "Cinza" },
+    { bg: "#f97316", text: "#ffffff", name: "Laranja" },
+    { bg: "#06b6d4", text: "#ffffff", name: "Ciano" }
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-center p-4 border rounded-lg">
+        <Badge 
+          style={{ 
+            backgroundColor: bgColor,
+            color: textColor,
+            border: 'none'
+          }}
+        >
+          {status}
+        </Badge>
+      </div>
+
+      <div>
+        <label className="text-sm font-medium mb-2 block">Cores Predefinidas</label>
+        <div className="grid grid-cols-4 gap-2">
+          {predefinedColors.map((color, index) => (
+            <button
+              key={index}
+              className="w-full h-8 rounded border-2 border-gray-200 hover:border-gray-400 flex items-center justify-center text-xs font-medium"
+              style={{ backgroundColor: color.bg, color: color.text }}
+              onClick={() => {
+                setBgColor(color.bg);
+                setTextColor(color.text);
+              }}
+              title={color.name}
+            >
+              {status.slice(0, 3)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className="text-sm font-medium mb-2 block">Cor de Fundo</label>
+          <div className="flex items-center gap-2">
+            <input
+              type="color"
+              value={bgColor}
+              onChange={(e) => setBgColor(e.target.value)}
+              className="w-8 h-8 rounded border"
+            />
+            <Input
+              value={bgColor}
+              onChange={(e) => setBgColor(e.target.value)}
+              className="flex-1 text-sm"
+              placeholder="#ffffff"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="text-sm font-medium mb-2 block">Cor do Texto</label>
+          <div className="flex items-center gap-2">
+            <input
+              type="color"
+              value={textColor}
+              onChange={(e) => setTextColor(e.target.value)}
+              className="w-8 h-8 rounded border"
+            />
+            <Input
+              value={textColor}
+              onChange={(e) => setTextColor(e.target.value)}
+              className="flex-1 text-sm"
+              placeholder="#000000"
+            />
+          </div>
+        </div>
+      </div>
+
+      <Button onClick={handleSave} className="w-full">
+        Salvar Cores
+      </Button>
     </div>
   );
 }
