@@ -48,14 +48,12 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 flex flex-col items-center justify-center p-6">
       {/* Logo Cayena - Fora da moldura principal */}
-      <div className="flex justify-center mb-12">
-        <div className="p-8">
-          <img 
-            src="/lovable-uploads/fd172af6-f943-482c-83b6-31f71b116df9.png" 
-            alt="Cayena" 
-            className="h-24 w-auto object-contain" 
-          />
-        </div>
+      <div className="flex justify-center items-center mb-12">
+        <img 
+          src="/lovable-uploads/fd172af6-f943-482c-83b6-31f71b116df9.png" 
+          alt="Cayena" 
+          className="h-24 w-auto object-contain mx-auto" 
+        />
       </div>
 
       <div className="max-w-6xl w-full space-y-12">
