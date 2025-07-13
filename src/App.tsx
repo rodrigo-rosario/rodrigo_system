@@ -20,7 +20,6 @@ import Configuracao from "./pages/Configuracao";
 import ActionPlanning from "./pages/ActionPlanning";
 import NotFound from "./pages/NotFound";
 import Templates from "./pages/Templates";
-import ManualData from "./pages/ManualData";
 
 const queryClient = new QueryClient();
 
@@ -36,7 +35,6 @@ const App = () => (
               <Routes>
                 <Route path="/" element={<Dashboard />} />
                 <Route path="/import" element={<ImportData />} />
-                <Route path="/manual-data" element={<ManualData />} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/data" element={<DataView />} />
                 <Route path="/hygiene" element={<Hygiene />} />

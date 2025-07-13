@@ -14,6 +14,8 @@ import type { ImportData as ImportDataType } from "@/types/data";
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
 import { useNavigate } from "react-router-dom";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import ManualDataTab from "@/components/ManualDataTab";
 export default function ImportData() {
   const [isUploading, setIsUploading] = useState(false);
   const [fileName, setFileName] = useState("");
@@ -484,10 +486,12 @@ export default function ImportData() {
         description: "Não há base de disparos processada para estornar.",
         variant: "destructive"
       });
-    }
   };
+
   const requiredFields = importType === "disparos" ? ["ATRASO", "CPF/CNPJ", "CLIENTE", "CONTRATO", "VENCIMENTO", "VALOR", "RISCO TOTAL", "SCORE WHATSAPP", "TELEFONE", "VALOR ATUALIZADO", "VALOR ATUALIZADO RISCO TOTAL", "CPF/CNPJ DISPARO", "VALOR -30%", "RISCO TOTAL -30%"] : ["HSM NOME DO TEMPLATE", "NÚMERO DE TELEFONE DO SOLICITANTE", "HSM STATUS", "HSM DATA", "HSM HORA", "TICKETS DISPARO ATIVO"];
-  return <div className="space-y-6">
+
+  return (
+    <div className="space-y-6">
       {/* Navigation Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -500,190 +504,200 @@ export default function ImportData() {
             Home
           </Button>
         </div>
-        
       </div>
 
       {/* Header */}
       <div>
-        
-        
+        <h1 className="text-3xl font-bold">Gestão de Dados</h1>
+        <p className="text-muted-foreground">
+          Importe planilhas ou cadastre dados manualmente
+        </p>
       </div>
 
-      {/* Filtros */}
-      <Card className="bg-gradient-card border-0 shadow-custom-sm">
+      {/* Tabs para dividir importação e dados manuais */}
+      <Tabs defaultValue="import" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="import">Importar Planilhas</TabsTrigger>
+          <TabsTrigger value="manual">Dados Manuais</TabsTrigger>
+        </TabsList>
         
-        
-      </Card>
-
-      {/* Upload Area */}
-      <Card className="bg-gradient-card border-0 shadow-custom-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Upload className="h-5 w-5" />
-            Upload de Planilha
-          </CardTitle>
-          <CardDescription>
-            Selecione um arquivo CSV ou Excel com os dados
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="import-type">Tipo de importação</Label>
-            <Select value={importType} onValueChange={(value: "disparos" | "retorno") => setImportType(value)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione o tipo" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="disparos">Base de disparos</SelectItem>
-                <SelectItem value="retorno">Retorno de disparos (status)</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="file-upload">Arquivo de dados</Label>
-            <Input id="file-upload" type="file" accept=".csv,.xlsx,.xls" onChange={handleFileUpload} disabled={isUploading} ref={fileInputRef} className="cursor-pointer" />
-          </div>
-          
-          {fileName && <div className="flex items-center gap-2 p-3 bg-success-light rounded-lg">
-              <FileSpreadsheet className="h-4 w-4 text-success" />
-              <span className="text-sm font-medium">{fileName}</span>
-               <Badge variant="secondary" className="ml-auto">
-                 {importType === "disparos" ? importedData.length : localReturnData.length} registros
-               </Badge>
-            </div>}
-
-          {isUploading && <div className="flex items-center gap-2 p-3 bg-primary/10 rounded-lg">
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
-              <span className="text-sm">Processando arquivo...</span>
-            </div>}
-        </CardContent>
-      </Card>
-
-      {/* Data Summary */}
-      {(fileName || importedData.length > 0 || localReturnData.length > 0) && <Card className="bg-gradient-card border-0 shadow-custom-sm">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <CheckCircle className="h-5 w-5 text-success" />
-              {importType === "disparos" ? "Dados Importados" : "Retorno Processado"}
-            </CardTitle>
-            <CardDescription>
-              {importType === "disparos" ? "Resumo dos dados carregados no sistema" : "Status das mensagens atualizadas com base no arquivo de retorno"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {importType === "disparos" ? <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="text-center p-3 bg-background/50 rounded-lg">
-                  <p className="text-2xl font-bold text-primary">{importedData.length}</p>
-                  <p className="text-sm text-muted-foreground">Total de registros</p>
-                </div>
-                <div className="text-center p-3 bg-background/50 rounded-lg">
-                  <p className="text-2xl font-bold text-success">
-                    {importedData.filter(d => d.telefone && d.telefone.trim() !== '').length}
-                  </p>
-                  <p className="text-sm text-muted-foreground">Com telefone</p>
-                </div>
-                <div className="text-center p-3 bg-background/50 rounded-lg">
-                  <p className="text-2xl font-bold text-warning">
-                    {(() => {
-                // Buscar contacts bloqueados do localStorage
-                const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
-                const blockedNumbers = new Set(blockedContacts.map((contact: any) => normalizePhone(contact.telefone || '')));
-
-                // Contar registros bloqueados (por blocklist=sim OU telefone na block list)
-                return importedData.filter(d => d.blocklist === "sim" || blockedNumbers.has(normalizePhone(d.telefone || ''))).length;
-              })()}
-                  </p>
-                  <p className="text-sm text-muted-foreground">Bloqueados</p>
-                </div>
-                <div className="text-center p-3 bg-background/50 rounded-lg">
-                  <p className="text-2xl font-bold text-foreground">
-                    R$ {importedData.reduce((sum, item) => sum + item.valor, 0).toLocaleString('pt-BR', {
-                minimumFractionDigits: 2
-              })}
-                  </p>
-                  <p className="text-sm text-muted-foreground">Valor total</p>
-                </div>
-              </div> : <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                <div className="text-center p-3 bg-background/50 rounded-lg">
-                  <p className="text-2xl font-bold text-primary">{localReturnData.length}</p>
-                  <p className="text-sm text-muted-foreground">Registros carregados</p>
-                </div>
-                <div className="text-center p-3 bg-background/50 rounded-lg">
-                  <p className="text-2xl font-bold text-success">
-                    {localReturnData.filter(r => {
-                const status = (r.status || '').toLowerCase().trim();
-                return status.includes('delivered') || status.includes('entregue') || status === 'ok';
-              }).length}
-                  </p>
-                  <p className="text-sm text-muted-foreground">Entregues</p>
-                </div>
-                <div className="text-center p-3 bg-background/50 rounded-lg">
-                  <p className="text-2xl font-bold text-destructive">
-                    {localReturnData.filter(r => {
-                const status = r.status.toLowerCase();
-                return status === 'failed' || status === 'falha' || status === 'error';
-              }).length}
-                  </p>
-                  <p className="text-sm text-muted-foreground">Falhas</p>
-                </div>
-              </div>}
-
-            <Separator />
-
-            <div className="flex flex-col sm:flex-row gap-3">
-              {importType === "disparos" && <Button onClick={handleProcessData} className="flex-1" disabled={importedData.length === 0}>
-                  <CheckCircle className="h-4 w-4 mr-2" />
-                  Processar Base de Mensagens
-                </Button>}
-              {importType === "retorno" && <Button onClick={handleProcessReturn} className="flex-1" disabled={localReturnData.length === 0}>
-                  <CheckCircle className="h-4 w-4 mr-2" />
-                  Processar Retorno
-                </Button>}
+        <TabsContent value="import" className="space-y-6">
+          {/* Upload Area */}
+          <Card className="bg-gradient-card border-0 shadow-custom-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Upload className="h-5 w-5" />
+                Upload de Planilha
+              </CardTitle>
+              <CardDescription>
+                Selecione um arquivo CSV ou Excel com os dados
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="import-type">Tipo de importação</Label>
+                <Select value={importType} onValueChange={(value: "disparos" | "retorno") => setImportType(value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione o tipo" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="disparos">Base de disparos</SelectItem>
+                    <SelectItem value="retorno">Retorno de disparos (status)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
               
-              {/* Botão Cruzar Dados */}
-              <Button 
-                onClick={() => {
-                  crossReferenceData();
-                  toast({
-                    title: "Cruzamento realizado!",
-                    description: "Dados processados com sucesso. Navegue para o Dashboard para ver os resultados.",
-                  });
-                }}
-                disabled={messagesSent.length === 0 || returnData.length === 0}
-                className="flex-1 bg-gradient-primary hover:scale-105 transition-all duration-300"
-              >
-                <GitMerge className="h-4 w-4 mr-2" />
-                Cruzar Dados
-              </Button>
+              <div className="space-y-2">
+                <Label htmlFor="file-upload">Arquivo de dados</Label>
+                <Input id="file-upload" type="file" accept=".csv,.xlsx,.xls" onChange={handleFileUpload} disabled={isUploading} ref={fileInputRef} className="cursor-pointer" />
+              </div>
               
-              <Button variant="outline" onClick={handleClearData} className={importType === "disparos" ? "flex-1 sm:flex-initial" : "flex-1"}>
-                <Trash2 className="h-4 w-4 mr-2" />
-                Limpar Dados
-              </Button>
-            </div>
-          </CardContent>
-        </Card>}
+              {fileName && <div className="flex items-center gap-2 p-3 bg-success-light rounded-lg">
+                  <FileSpreadsheet className="h-4 w-4 text-success" />
+                  <span className="text-sm font-medium">{fileName}</span>
+                   <Badge variant="secondary" className="ml-auto">
+                     {importType === "disparos" ? importedData.length : localReturnData.length} registros
+                   </Badge>
+                 </div>}
 
-      {/* Required Fields */}
-      <Card className="bg-gradient-card border-0 shadow-custom-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-warning" />
-            Campos Obrigatórios
-          </CardTitle>
-          <CardDescription>
-            Certifique-se de que sua planilha contém todos os campos necessários
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-            {requiredFields.map((field, index) => <div key={index} className="flex items-center gap-2 p-2 bg-background/30 rounded">
-                <CheckCircle className="h-3 w-3 text-success" />
-                <span className="text-sm font-mono">{field}</span>
-              </div>)}
-          </div>
-        </CardContent>
-      </Card>
-    </div>;
+              {isUploading && <div className="flex items-center gap-2 p-3 bg-primary/10 rounded-lg">
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
+                  <span className="text-sm">Processando arquivo...</span>
+                </div>}
+            </CardContent>
+          </Card>
+
+          {/* Data Summary */}
+          {(fileName || importedData.length > 0 || localReturnData.length > 0) && <Card className="bg-gradient-card border-0 shadow-custom-sm">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <CheckCircle className="h-5 w-5 text-success" />
+                  {importType === "disparos" ? "Dados Importados" : "Retorno Processado"}
+                </CardTitle>
+                <CardDescription>
+                  {importType === "disparos" ? "Resumo dos dados carregados no sistema" : "Status das mensagens atualizadas com base no arquivo de retorno"}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {importType === "disparos" ? <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="text-center p-3 bg-background/50 rounded-lg">
+                      <p className="text-2xl font-bold text-primary">{importedData.length}</p>
+                      <p className="text-sm text-muted-foreground">Total de registros</p>
+                    </div>
+                    <div className="text-center p-3 bg-background/50 rounded-lg">
+                      <p className="text-2xl font-bold text-success">
+                        {importedData.filter(d => d.telefone && d.telefone.trim() !== '').length}
+                      </p>
+                      <p className="text-sm text-muted-foreground">Com telefone</p>
+                    </div>
+                    <div className="text-center p-3 bg-background/50 rounded-lg">
+                      <p className="text-2xl font-bold text-warning">
+                        {(() => {
+                    // Buscar contacts bloqueados do localStorage
+                    const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
+                    const blockedNumbers = new Set(blockedContacts.map((contact: any) => normalizePhone(contact.telefone || '')));
+
+                    // Contar registros bloqueados (por blocklist=sim OU telefone na block list)
+                    return importedData.filter(d => d.blocklist === "sim" || blockedNumbers.has(normalizePhone(d.telefone || ''))).length;
+                  })()}
+                      </p>
+                      <p className="text-sm text-muted-foreground">Bloqueados</p>
+                    </div>
+                    <div className="text-center p-3 bg-background/50 rounded-lg">
+                      <p className="text-2xl font-bold text-foreground">
+                        R$ {importedData.reduce((sum, item) => sum + item.valor, 0).toLocaleString('pt-BR', {
+                    minimumFractionDigits: 2
+                  })}
+                      </p>
+                      <p className="text-sm text-muted-foreground">Valor total</p>
+                    </div>
+                  </div> : <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <div className="text-center p-3 bg-background/50 rounded-lg">
+                      <p className="text-2xl font-bold text-primary">{localReturnData.length}</p>
+                      <p className="text-sm text-muted-foreground">Registros carregados</p>
+                    </div>
+                    <div className="text-center p-3 bg-background/50 rounded-lg">
+                      <p className="text-2xl font-bold text-success">
+                        {localReturnData.filter(r => {
+                    const status = (r.status || '').toLowerCase().trim();
+                    return status.includes('delivered') || status.includes('entregue') || status === 'ok';
+                  }).length}
+                      </p>
+                      <p className="text-sm text-muted-foreground">Entregues</p>
+                    </div>
+                    <div className="text-center p-3 bg-background/50 rounded-lg">
+                      <p className="text-2xl font-bold text-destructive">
+                        {localReturnData.filter(r => {
+                    const status = r.status.toLowerCase();
+                    return status === 'failed' || status === 'falha' || status === 'error';
+                  }).length}
+                      </p>
+                      <p className="text-sm text-muted-foreground">Falhas</p>
+                    </div>
+                  </div>}
+
+                <Separator />
+
+                <div className="flex flex-col sm:flex-row gap-3">
+                  {importType === "disparos" && <Button onClick={handleProcessData} className="flex-1" disabled={importedData.length === 0}>
+                      <CheckCircle className="h-4 w-4 mr-2" />
+                      Processar Base de Mensagens
+                    </Button>}
+                  {importType === "retorno" && <Button onClick={handleProcessReturn} className="flex-1" disabled={localReturnData.length === 0}>
+                      <CheckCircle className="h-4 w-4 mr-2" />
+                      Processar Retorno
+                    </Button>}
+                  
+                  {/* Botão Cruzar Dados */}
+                  <Button 
+                    onClick={() => {
+                      crossReferenceData();
+                      toast({
+                        title: "Cruzamento realizado!",
+                        description: "Dados processados com sucesso. Navegue para o Dashboard para ver os resultados.",
+                      });
+                    }}
+                    disabled={messagesSent.length === 0 || returnData.length === 0}
+                    className="flex-1 bg-gradient-primary hover:scale-105 transition-all duration-300"
+                  >
+                    <GitMerge className="h-4 w-4 mr-2" />
+                    Cruzar Dados
+                  </Button>
+                  
+                  <Button variant="outline" onClick={handleClearData} className={importType === "disparos" ? "flex-1 sm:flex-initial" : "flex-1"}>
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Limpar Dados
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>}
+
+          {/* Required Fields */}
+          <Card className="bg-gradient-card border-0 shadow-custom-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <AlertTriangle className="h-5 w-5 text-warning" />
+                Campos Obrigatórios
+              </CardTitle>
+              <CardDescription>
+                Certifique-se de que sua planilha contém todos os campos necessários
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                {requiredFields.map((field, index) => <div key={index} className="flex items-center gap-2 p-2 bg-background/30 rounded">
+                    <CheckCircle className="h-3 w-3 text-success" />
+                    <span className="text-sm font-mono">{field}</span>
+                  </div>)}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="manual">
+          <ManualDataTab />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
 }
