@@ -118,18 +118,18 @@ function MaioresValoresSidebar() {
   return (
     <Sidebar className={collapsed ? "w-14" : "w-72"} collapsible="offcanvas">
       <SidebarContent className={`bg-card/95 backdrop-blur-xl border-r border-border/50 shadow-glass transition-all duration-300`}>
-        {/* Modern Header */}
+        {/* Modern Header específico para Maiores Valores */}
         <div className="p-6 border-b border-border/20 bg-slate-50">
           <div className="flex items-center gap-4">
             <div className="relative">
               <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-3xl flex items-center justify-center shadow-custom-lg transform transition-all duration-300 hover:scale-105 p-1.5">
-                <img src="/lovable-uploads/fe61eb0a-0c6c-4229-8f47-1116c30d7c57.png" alt="WhatsApp" className="w-9 h-9 object-contain" />
+                <DollarSign className="w-6 h-6 text-primary" />
               </div>
               <div className="absolute -top-1 -right-1 w-4 h-4 bg-success rounded-full border-2 border-card shadow-sm animate-pulse"></div>
             </div>
             {!collapsed && (
               <div className="space-y-1">
-                <h2 className="font-bold text-lg text-foreground tracking-tight">WhatsApp</h2>
+                <h2 className="font-bold text-lg text-foreground tracking-tight">Maiores Valores</h2>
               </div>
             )}
           </div>
