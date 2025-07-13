@@ -127,6 +127,25 @@ export default function Dashboard() {
   // Calcular clientes que entraram na base recentemente
   const currentPeriodClients = new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size;
 
+  // Filtrar indicadores manuais por data antes de usar nos gráficos
+  const filteredManualByDate = manualIndicators.filter(indicator => {
+    if (!dateFilter.start && !dateFilter.end) return true;
+    
+    const indicatorDate = new Date(indicator.date);
+    const startDateOnly = dateFilter.start ? new Date(dateFilter.start.getFullYear(), dateFilter.start.getMonth(), dateFilter.start.getDate()) : null;
+    const endDateOnly = dateFilter.end ? new Date(dateFilter.end.getFullYear(), dateFilter.end.getMonth(), dateFilter.end.getDate()) : null;
+    
+    return (!startDateOnly || indicatorDate >= startDateOnly) && (!endDateOnly || indicatorDate <= endDateOnly);
+  });
+
+  // Calcular total de cliques dos dados manuais filtrados por data
+  const totalButtonClicksFiltered = filteredManualByDate.reduce((total, indicator) => {
+    return total + indicator.button_clicks.reduce((clickSum, click) => {
+      const clickCount = parseInt(click.split(': ')[1]) || 0;
+      return clickSum + Math.round(clickCount * filterRatio);
+    }, 0);
+  }, 0);
+
   // Para calcular variação, precisamos dos dados do período anterior
   // Assumindo que queremos comparar com o mesmo período de dias anteriores
   const startDate = dateFilter.start;
@@ -224,10 +243,10 @@ export default function Dashboard() {
     }];
   })();
 
-  // Cards de desempenho baseados nos dados manuais filtrados
+  // Cards de desempenho baseados nos dados manuais filtrados por data
   const performanceCards = [{
     title: "Enviadas",
-    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_sent, 0).toLocaleString(),
+    value: filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_sent * filterRatio), 0).toLocaleString(),
     description: "Total de mensagens",
     icon: Send,
     color: "text-primary",
@@ -235,7 +254,7 @@ export default function Dashboard() {
     clickable: false
   }, {
     title: "Entregues",
-    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0).toLocaleString(),
+    value: filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_delivered * filterRatio), 0).toLocaleString(),
     description: "Mensagens entregues",
     icon: CheckCircle,
     color: "text-success",
@@ -243,7 +262,7 @@ export default function Dashboard() {
     clickable: false
   }, {
     title: "Lidas",
-    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_read, 0).toLocaleString(),
+    value: filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_read * filterRatio), 0).toLocaleString(),
     description: "Mensagens lidas",
     icon: Eye,
     color: "text-info",
@@ -251,7 +270,7 @@ export default function Dashboard() {
     clickable: false
   }, {
     title: "Cliques no botão",
-    value: totalButtonClicks.toLocaleString(),
+    value: totalButtonClicksFiltered.toLocaleString(),
     description: "Clique para detalhes",
     icon: MousePointer,
     color: "text-warning",
@@ -259,7 +278,7 @@ export default function Dashboard() {
     clickable: true
   }, {
     title: "Falhas",
-    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_error, 0).toLocaleString(),
+    value: filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_error * filterRatio), 0).toLocaleString(),
     description: "Mensagens falhadas",
     icon: AlertTriangle,
     color: "text-destructive",
@@ -268,31 +287,31 @@ export default function Dashboard() {
     hasInfo: true
   }];
 
-  // Dados para gráficos - análise de disparo por dia (filtrados)
-  const dispatchByDay = filteredManualIndicators.map(item => ({
+  // Dados para gráficos - análise de disparo por dia (filtrados por data)
+  const dispatchByDay = filteredManualByDate.map(item => ({
     date: new Date(item.date).toLocaleDateString('pt-BR'),
-    enviadas: item.messages_sent,
-    entregues: item.messages_delivered,
-    lidas: item.messages_read,
-    falhas: item.messages_error
+    enviadas: Math.round(item.messages_sent * filterRatio),
+    entregues: Math.round(item.messages_delivered * filterRatio),
+    lidas: Math.round(item.messages_read * filterRatio),
+    falhas: Math.round(item.messages_error * filterRatio)
   }));
 
-  // Dados para gráfico de rosca - distribuição de status com cores enviadas (filtrados)
+  // Dados para gráfico de rosca - distribuição de status com cores enviadas (filtrados por data)
   const pieData = [{
     name: 'Mensagens Enviadas',
-    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_sent, 0),
+    value: filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_sent * filterRatio), 0),
     color: '#10344e'
   }, {
     name: 'Mensagens Entregues',
-    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0),
+    value: filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_delivered * filterRatio), 0),
     color: '#4d7c9e'
   }, {
     name: 'Mensagens Lidas',
-    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_read, 0),
+    value: filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_read * filterRatio), 0),
     color: '#2d8bba'
   }, {
     name: 'Mensagens com Falha',
-    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_error, 0),
+    value: filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_error * filterRatio), 0),
     color: '#506e9a'
   }];
 
@@ -341,31 +360,31 @@ export default function Dashboard() {
     }
   });
 
-  // Dados para gráfico de linhas - performance ao longo do tempo (filtrados)
-  const lineChartData = filteredManualIndicators.map(item => ({
+  // Dados para gráfico de linhas - performance ao longo do tempo (filtrados por data)
+  const lineChartData = filteredManualByDate.map(item => ({
     date: new Date(item.date).toLocaleDateString('pt-BR'),
-    'Mensagens Enviadas': item.messages_sent,
-    'Mensagens Entregues': item.messages_delivered,
-    'Mensagens Lidas': item.messages_read,
-    'Respostas': totalButtonClicks // Usando total de cliques filtrado como proxy para respostas
+    'Mensagens Enviadas': Math.round(item.messages_sent * filterRatio),
+    'Mensagens Entregues': Math.round(item.messages_delivered * filterRatio),
+    'Mensagens Lidas': Math.round(item.messages_read * filterRatio),
+    'Respostas': Math.round(totalButtonClicksFiltered / Math.max(filteredManualByDate.length, 1)) // Distribuir cliques por dia
   }));
 
-  // Dados para o funil (filtrados)
+  // Dados para o funil (filtrados por data)
   const funnelData = [{
     name: "Disparos",
-    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_sent, 0),
+    value: filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_sent * filterRatio), 0),
     color: "#10344e"
   }, {
     name: "Entregues",
-    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0),
+    value: filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_delivered * filterRatio), 0),
     color: "#4d7c9e"
   }, {
     name: "Lidas",
-    value: filteredManualIndicators.reduce((sum, item) => sum + item.messages_read, 0),
+    value: filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_read * filterRatio), 0),
     color: "#2d8bba"
   }, {
     name: "Cliques",
-    value: totalButtonClicks,
+    value: totalButtonClicksFiltered,
     color: "#506e9a"
   }];
   return <div className="space-y-6">
