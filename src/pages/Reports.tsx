@@ -218,15 +218,20 @@ export default function Reports() {
       const headers = ["Atraso", "CNPJ/CPF", "Nome", "Telefone", "Coordenador", "Supervisor", "Vendedor"];
       const data = [
         headers,
-        ...blockedMessages.map(msg => [
-          msg.atraso,
-          msg.cpfCnpjDisparo,
-          msg.cliente,
-          msg.telefone,
-          "N/A", // coordenador
-          "N/A", // supervisor
-          "N/A"  // vendedor
-        ])
+        ...blockedMessages.map(msg => {
+          // Buscar os dados do contato bloqueado no arquivo de block list
+          const blockedContact = blockedContacts.find((contact: any) => contact.telefone === msg.telefone);
+          
+          return [
+            msg.atraso,
+            msg.cpfCnpjDisparo,
+            msg.cliente,
+            msg.telefone,
+            blockedContact?.coordenador || "N/A",
+            blockedContact?.supervisor || "N/A",
+            blockedContact?.vendedor || "N/A"
+          ];
+        })
       ];
 
       const ws = XLSX.utils.aoa_to_sheet(data);
