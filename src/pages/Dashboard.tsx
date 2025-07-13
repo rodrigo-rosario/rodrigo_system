@@ -425,9 +425,13 @@ export default function Dashboard() {
                 <XAxis dataKey="range" />
                 <YAxis yAxisId="left" orientation="left" />
                 <YAxis yAxisId="right" orientation="right" />
-                <Tooltip formatter={(value, name) => [name === 'count' ? value : `R$ ${Number(value).toLocaleString('pt-BR', {
-                minimumFractionDigits: 2
-              })}`, name === 'count' ? 'Quantidade' : 'Valor']} />
+                <Tooltip formatter={(value, name) => {
+                  if (name === 'Quantidade') {
+                    return [value.toLocaleString(), 'Quantidade'];
+                  } else {
+                    return [`R$ ${Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, 'Valor'];
+                  }
+                }} />
                 <Legend />
                 <Bar yAxisId="left" dataKey="count" fill="#10344e" name="Quantidade" />
                 <Bar yAxisId="right" dataKey="value" fill="#4d7c9e" name="Valor" />
