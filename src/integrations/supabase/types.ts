@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      maiores_valores_data: {
+        Row: {
+          cliente: string
+          cpf_cnpj: string
+          created_at: string
+          data_importacao: string
+          id: string
+          imported_by: string | null
+          nota_fiscal: string
+          parcela: string | null
+          tipo_base: string
+          updated_at: string
+          valor: number
+          vencimento: string
+        }
+        Insert: {
+          cliente: string
+          cpf_cnpj: string
+          created_at?: string
+          data_importacao?: string
+          id?: string
+          imported_by?: string | null
+          nota_fiscal: string
+          parcela?: string | null
+          tipo_base: string
+          updated_at?: string
+          valor: number
+          vencimento: string
+        }
+        Update: {
+          cliente?: string
+          cpf_cnpj?: string
+          created_at?: string
+          data_importacao?: string
+          id?: string
+          imported_by?: string | null
+          nota_fiscal?: string
+          parcela?: string | null
+          tipo_base?: string
+          updated_at?: string
+          valor?: number
+          vencimento?: string
+        }
+        Relationships: []
+      }
       manual_indicators: {
         Row: {
           button_clicks: string[] | null
