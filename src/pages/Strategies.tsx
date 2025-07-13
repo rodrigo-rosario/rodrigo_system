@@ -44,6 +44,8 @@ const Strategies = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
   const [isFiltersCollapsed, setIsFiltersCollapsed] = useState(false);
+  const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
+  const [newStrategyName, setNewStrategyName] = useState("");
   const itemsPerPage = 20;
   const { toast } = useToast();
   const { importedData, messagesSent } = useData();
@@ -67,9 +69,13 @@ const Strategies = () => {
     }
   };
 
+  const openSaveDialog = () => {
+    setIsSaveDialogOpen(true);
+    setNewStrategyName("");
+  };
+
   const saveStrategy = async () => {
-    const name = prompt("Digite o nome da estratégia:");
-    if (!name?.trim()) {
+    if (!newStrategyName.trim()) {
       toast({
         title: "Erro",
         description: "Nome da estratégia é obrigatório",
@@ -83,7 +89,7 @@ const Strategies = () => {
       const { error } = await supabase
         .from('saved_strategies')
         .insert({
-          name: name,
+          name: newStrategyName,
           selected_filters: selectedFilters,
           filter_values: filterValues,
           valor_minimo: valorMinimo,
@@ -97,9 +103,11 @@ const Strategies = () => {
 
       toast({
         title: "Estratégia salva!",
-        description: `"${name}" foi salva com sucesso`
+        description: `"${newStrategyName}" foi salva com sucesso`
       });
 
+      setIsSaveDialogOpen(false);
+      setNewStrategyName("");
       loadSavedStrategies();
     } catch (error) {
       console.error('Erro ao salvar estratégia:', error);
@@ -444,10 +452,54 @@ const Strategies = () => {
             </DialogContent>
           </Dialog>
           
-          <Button variant="outline" onClick={saveStrategy} disabled={isLoading}>
-            <Save className="w-4 h-4 mr-2" />
-            {isLoading ? "Salvando..." : "Salvar estratégia"}
-          </Button>
+          <Dialog open={isSaveDialogOpen} onOpenChange={setIsSaveDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" onClick={openSaveDialog}>
+                <Save className="w-4 h-4 mr-2" />
+                Salvar estratégia
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Salvar Estratégia</DialogTitle>
+                <DialogDescription>
+                  Digite um nome para salvar sua estratégia personalizada
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="strategy-name">Nome da Estratégia</Label>
+                  <Input
+                    id="strategy-name"
+                    placeholder="Ex: Estratégia Atraso Alto"
+                    value={newStrategyName}
+                    onChange={(e) => setNewStrategyName(e.target.value)}
+                    className="mt-1"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        saveStrategy();
+                      }
+                    }}
+                  />
+                </div>
+                <div className="flex justify-end gap-2">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setIsSaveDialogOpen(false)}
+                  >
+                    Cancelar
+                  </Button>
+                  <Button 
+                    onClick={saveStrategy} 
+                    disabled={isLoading || !newStrategyName.trim()}
+                    className="bg-gradient-primary text-white"
+                  >
+                    {isLoading ? "Salvando..." : "Salvar"}
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
           
           <Button variant="outline" onClick={clearAllFilters} className="text-muted-foreground hover:text-foreground">
             <RotateCcw className="w-4 h-4 mr-2" />
