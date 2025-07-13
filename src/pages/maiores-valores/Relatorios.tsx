@@ -63,6 +63,8 @@ export default function MaioresValoresRelatorios() {
     faixa22a30: 71537.81,
     percentual: 56
   });
+  const [editingManual, setEditingManual] = useState(false);
+  const [tempDadosManuais, setTempDadosManuais] = useState(dadosManuais);
   
   if (!user) {
     return null;
@@ -230,6 +232,32 @@ export default function MaioresValoresRelatorios() {
       title: "Cor atualizada",
       description: `Cores do status "${statusName}" foram atualizadas`
     });
+  };
+
+  const handleEditManual = () => {
+    setEditingManual(true);
+    setTempDadosManuais(dadosManuais);
+  };
+
+  const handleSaveManual = () => {
+    setDadosManuais(tempDadosManuais);
+    setEditingManual(false);
+    toast({
+      title: "Dados atualizados",
+      description: "As informações manuais foram salvas com sucesso"
+    });
+  };
+
+  const handleCancelEditManual = () => {
+    setEditingManual(false);
+    setTempDadosManuais(dadosManuais);
+  };
+
+  const updateTempManual = (field: keyof typeof dadosManuais, value: string) => {
+    setTempDadosManuais(prev => ({
+      ...prev,
+      [field]: field === 'clientes' || field === 'percentual' ? parseInt(value) || 0 : parseFloat(value) || 0
+    }));
   };
 
   return (
@@ -601,7 +629,28 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
       {filtroVisao === "cayena" && (
         <Card>
           <CardHeader>
-            <CardTitle>Informações Manuais - Clientes com saldo menor que 10k</CardTitle>
+            <div className="flex justify-between items-center">
+              <CardTitle>Informações Manuais - Clientes com saldo menor que 10k</CardTitle>
+              <div className="flex gap-2">
+                {editingManual ? (
+                  <>
+                    <Button size="sm" onClick={handleSaveManual}>
+                      <Save className="w-4 h-4 mr-2" />
+                      Salvar
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={handleCancelEditManual}>
+                      <X className="w-4 h-4 mr-2" />
+                      Cancelar
+                    </Button>
+                  </>
+                ) : (
+                  <Button size="sm" variant="outline" onClick={handleEditManual}>
+                    <Edit2 className="w-4 h-4 mr-2" />
+                    Editar
+                  </Button>
+                )}
+              </div>
+            </div>
           </CardHeader>
           <CardContent>
             <Table>
@@ -619,25 +668,98 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
               <TableBody>
                 <TableRow>
                   <TableCell className="font-medium">
-                    ({dadosManuais.clientes} clientes) com vencidos total menor que 10k
+                    {editingManual ? (
+                      <div className="flex items-center gap-2">
+                        (<Input 
+                          type="number"
+                          value={tempDadosManuais.clientes}
+                          onChange={(e) => updateTempManual('clientes', e.target.value)}
+                          className="w-20 text-sm"
+                        /> clientes) com vencidos total menor que 10k
+                      </div>
+                    ) : (
+                      `(${dadosManuais.clientes} clientes) com vencidos total menor que 10k`
+                    )}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    {dadosManuais.faixa1a7.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    {editingManual ? (
+                      <Input 
+                        type="number"
+                        step="0.01"
+                        value={tempDadosManuais.faixa1a7}
+                        onChange={(e) => updateTempManual('faixa1a7', e.target.value)}
+                        className="w-32 text-sm text-right"
+                      />
+                    ) : (
+                      dadosManuais.faixa1a7.toLocaleString('pt-BR', { minimumFractionDigits: 2 })
+                    )}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    {dadosManuais.faixa8a14.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    {editingManual ? (
+                      <Input 
+                        type="number"
+                        step="0.01"
+                        value={tempDadosManuais.faixa8a14}
+                        onChange={(e) => updateTempManual('faixa8a14', e.target.value)}
+                        className="w-32 text-sm text-right"
+                      />
+                    ) : (
+                      dadosManuais.faixa8a14.toLocaleString('pt-BR', { minimumFractionDigits: 2 })
+                    )}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    {dadosManuais.faixa15a21.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    {editingManual ? (
+                      <Input 
+                        type="number"
+                        step="0.01"
+                        value={tempDadosManuais.faixa15a21}
+                        onChange={(e) => updateTempManual('faixa15a21', e.target.value)}
+                        className="w-32 text-sm text-right"
+                      />
+                    ) : (
+                      dadosManuais.faixa15a21.toLocaleString('pt-BR', { minimumFractionDigits: 2 })
+                    )}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    {dadosManuais.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    {editingManual ? (
+                      <Input 
+                        type="number"
+                        step="0.01"
+                        value={tempDadosManuais.faixa22a30}
+                        onChange={(e) => updateTempManual('faixa22a30', e.target.value)}
+                        className="w-32 text-sm text-right"
+                      />
+                    ) : (
+                      dadosManuais.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 })
+                    )}
                   </TableCell>
                   <TableCell className="text-right font-mono font-bold">
-                    {dadosManuais.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    {editingManual ? (
+                      <Input 
+                        type="number"
+                        step="0.01"
+                        value={tempDadosManuais.totalGeral}
+                        onChange={(e) => updateTempManual('totalGeral', e.target.value)}
+                        className="w-32 text-sm text-right font-bold"
+                      />
+                    ) : (
+                      dadosManuais.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })
+                    )}
                   </TableCell>
                   <TableCell className="text-right font-bold">
-                    {dadosManuais.percentual}%
+                    {editingManual ? (
+                      <div className="flex items-center justify-end gap-1">
+                        <Input 
+                          type="number"
+                          value={tempDadosManuais.percentual}
+                          onChange={(e) => updateTempManual('percentual', e.target.value)}
+                          className="w-16 text-sm text-right"
+                        />
+                        <span>%</span>
+                      </div>
+                    ) : (
+                      `${dadosManuais.percentual}%`
+                    )}
                   </TableCell>
                 </TableRow>
               </TableBody>
