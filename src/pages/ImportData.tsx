@@ -445,7 +445,7 @@ export default function ImportData() {
                 <div className="flex flex-col sm:flex-row gap-3">
                   <Button onClick={handleProcessData} className="flex-1" disabled={importedData.length === 0}>
                     <CheckCircle className="h-4 w-4 mr-2" />
-                    Processar Base de Mensagens
+                    Processar Arquivo
                   </Button>
                   
                   <Button variant="outline" onClick={handleClearData} className="flex-1 sm:flex-initial">
