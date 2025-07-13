@@ -5,6 +5,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { BarChart3, TrendingUp, Users, DollarSign, AlertTriangle, MessageSquare, Check, CheckCheck, Reply, CalendarIcon, Filter, X } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
+import { useMaioresValores } from "@/contexts/MaioresValoresContext";
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,8 @@ export default function Analytics() {
     setDateFilter,
     getFilteredMessages
   } = useData();
+
+  const { data: maioresValoresData, getStats } = useMaioresValores();
 
   const [startDate, setStartDate] = useState<Date | undefined>(dateFilter.start || undefined);
   const [endDate, setEndDate] = useState<Date | undefined>(dateFilter.end || undefined);
@@ -210,6 +213,9 @@ export default function Analytics() {
 
   const stats = combinedStats();
   const clientesComErro = getFilteredMessages().filter(m => m.status === 'Falha');
+  
+  // Obter estatísticas dos maiores valores
+  const maioresValoresStats = getStats();
 
   const statCards = [{
     title: "Total de Mensagens",
@@ -617,5 +623,72 @@ export default function Analytics() {
             </div>
           </CardContent>
         </Card>}
+
+      {/* Dados Importados - Maiores Valores */}
+      {maioresValoresData.length > 0 && (
+        <Card className="bg-gradient-card border-0 shadow-custom-sm">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <DollarSign className="h-5 w-5 text-success" />
+              Dados Importados - Maiores Valores
+            </CardTitle>
+            <CardDescription>
+              Resumo dos dados importados no sistema de maiores valores
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="text-center p-4 bg-background/60 rounded-lg border border-border/40">
+                <p className="text-2xl font-bold text-primary">{maioresValoresStats.totalRegistros}</p>
+                <p className="text-xs text-muted-foreground mt-1">Total de Registros</p>
+              </div>
+              <div className="text-center p-4 bg-background/60 rounded-lg border border-border/40">
+                <p className="text-2xl font-bold text-success">R$ {maioresValoresStats.totalImportado.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground mt-1">Valor Total</p>
+              </div>
+              <div className="text-center p-4 bg-background/60 rounded-lg border border-border/40">
+                <p className="text-2xl font-bold text-warning">R$ {maioresValoresStats.valorMedio.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground mt-1">Valor Médio</p>
+              </div>
+              <div className="text-center p-4 bg-background/60 rounded-lg border border-border/40">
+                <p className="text-2xl font-bold text-info">{maioresValoresStats.clientesUnicos}</p>
+                <p className="text-xs text-muted-foreground mt-1">Clientes Únicos</p>
+              </div>
+            </div>
+            
+            <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 bg-background/60 rounded-lg border border-border/40">
+                <h4 className="font-semibold text-sm text-muted-foreground mb-3">Distribuição por Base</h4>
+                <div className="space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm">Cayena</span>
+                    <Badge variant="default">{maioresValoresStats.distribucaoTipoBases.cayena}</Badge>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm">Outros</span>
+                    <Badge variant="secondary">{maioresValoresStats.distribucaoTipoBases.outros}</Badge>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="p-4 bg-background/60 rounded-lg border border-border/40">
+                <h4 className="font-semibold text-sm text-muted-foreground mb-3">Status</h4>
+                <div className="space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm">Dados carregados</span>
+                    <Badge variant="default" className="bg-green-100 text-green-800">Ativo</Badge>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm">Última atualização</span>
+                    <span className="text-xs text-muted-foreground">
+                      {maioresValoresData.length > 0 && new Date(maioresValoresData[0].created_at).toLocaleDateString('pt-BR')}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>;
 }
