@@ -27,6 +27,7 @@ import ActionPlanning from "./pages/ActionPlanning";
 import NotFound from "./pages/NotFound";
 import Templates from "./pages/Templates";
 import Auth from "./pages/Auth";
+import Profile from "./pages/Profile";
 
 const queryClient = new QueryClient();
 
@@ -61,6 +62,7 @@ const App = () => (
                     <Route path="gestao-acesso" element={<GestaoAcesso />} />
                   </Route>
                   <Route path="/planning" element={<ActionPlanning />} />
+                  <Route path="/profile" element={<Profile />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Layout>
