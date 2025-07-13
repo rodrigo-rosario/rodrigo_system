@@ -11,7 +11,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, LineChart, Line, Legend } from "recharts";
 import DateFilterButton from "@/components/DateFilterButton";
-import UpdateDateTime from "@/components/UpdateDateTime";
+import GestaoAcoesUpdateDateTime from "@/components/GestaoAcoesUpdateDateTime";
 import ClientListModal from "@/components/ClientListModal";
 import ChartTableToggle from "@/components/ChartTableToggle";
 import NavigationButtons from "@/components/NavigationButtons";
@@ -411,9 +411,9 @@ export default function Dashboard() {
             </p>
           </div>
           
-          {/* Data de atualização no canto superior */}
+          {/* Data de atualização independente para Gestão de Ações */}
           <div className="flex flex-col items-end gap-2">
-            <UpdateDateTime />
+            <GestaoAcoesUpdateDateTime />
           </div>
         </div>
         

@@ -149,42 +149,27 @@ export function AppSidebar() {
         {/* Modern Footer */}
         {!collapsed && (
           <div className="mt-auto p-6 border-t border-border/20 space-y-3">
-            {/* Botão de Atualização de Data/Hora - apenas no módulo Maiores Valores */}
-            {location.pathname.startsWith('/maiores-valores') && (
-              <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button variant="outline" className="w-full justify-start" size="sm">
-                    <Clock className="w-4 h-4 mr-2" />
-                    Atualizar Data/Hora
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Atualizar Data e Hora do Sistema</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-4">
-                    <p className="text-sm text-muted-foreground">
-                      Esta data e hora será exibida no módulo Maiores Valores para indicar quando os dados foram atualizados.
-                    </p>
-                    <Button 
-                      onClick={() => {
-                        setLastUpdateDateTime(new Date());
-                        setDialogOpen(false);
-                        // Adicionar toast para confirmar
-                        import("@/hooks/use-toast").then(({ toast }) => {
-                          toast({
-                            title: "Data atualizada",
-                            description: "Data e hora de atualização definida com sucesso"
-                          });
-                        });
-                      }}
-                      className="w-full"
-                    >
-                      Definir para Agora
-                    </Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
+            {/* Botão de Atualização de Data/Hora para Gestão de Ações */}
+            {location.pathname === '/gestao-acoes' && (
+              <Button 
+                variant="outline" 
+                className="w-full justify-start" 
+                size="sm"
+                onClick={() => {
+                  // Disparar evento para atualizar a data de Gestão de Ações
+                  window.dispatchEvent(new CustomEvent('gestao-acoes-update-datetime'));
+                  
+                  import("@/hooks/use-toast").then(({ toast }) => {
+                    toast({
+                      title: "Data atualizada",
+                      description: "Data e hora de atualização definida com sucesso"
+                    });
+                  });
+                }}
+              >
+                <Clock className="w-4 h-4 mr-2" />
+                Atualizar Data/Hora
+              </Button>
             )}
 
             <div className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-muted/50 to-muted/30 backdrop-blur-sm">

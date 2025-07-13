@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMaioresValores } from "@/contexts/MaioresValoresContext";
+import { useUpdateDateTime } from "@/contexts/UpdateDateTimeContext";
 import UpdateDateTime from "@/components/UpdateDateTime";
 import { 
   FileUp, 
@@ -72,6 +73,7 @@ function MaioresValoresSidebar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { state } = useSidebar();
+  const { setLastUpdateDateTime } = useUpdateDateTime();
   const currentPath = location.pathname;
   const collapsed = state === "collapsed";
 
@@ -80,6 +82,16 @@ function MaioresValoresSidebar() {
       return currentPath === "/maiores-valores";
     }
     return currentPath.startsWith(path);
+  };
+
+  const handleUpdateDateTime = () => {
+    setLastUpdateDateTime(new Date());
+    import("@/hooks/use-toast").then(({ toast }) => {
+      toast({
+        title: "Data atualizada",
+        description: "Data e hora de atualização definida com sucesso"
+      });
+    });
   };
 
   return (
@@ -167,7 +179,18 @@ function MaioresValoresSidebar() {
         
         {/* Modern Footer */}
         {!collapsed && (
-          <div className="mt-auto p-6 border-t border-border/20">
+          <div className="mt-auto p-6 border-t border-border/20 space-y-3">
+            {/* Botão de Atualização de Data/Hora específico do módulo */}
+            <Button 
+              variant="outline" 
+              className="w-full justify-start" 
+              size="sm"
+              onClick={handleUpdateDateTime}
+            >
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Atualizar Data/Hora
+            </Button>
+
             <div className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-muted/50 to-muted/30 backdrop-blur-sm">
               <div className="w-8 h-8 bg-gradient-primary rounded-xl flex items-center justify-center">
                 <DollarSign className="w-4 h-4 text-white" />
