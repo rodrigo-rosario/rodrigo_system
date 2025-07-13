@@ -130,6 +130,24 @@ const LayoutContent = ({
             {children}
           </div>
         </main>
+
+        {/* Footer */}
+        <footer className="border-t border-border/50 bg-card/80 backdrop-blur-xl">
+          <div className="max-w-7xl mx-auto px-6 py-4">
+            <div className="flex flex-col sm:flex-row justify-between items-center gap-2 text-sm text-muted-foreground">
+              <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
+                <span>© 2025 Cayena - Soluções inteligentes para gestão de cobrança</span>
+                <span className="hidden sm:inline">•</span>
+                <span>v1.0.0</span>
+                <span className="hidden sm:inline">•</span>
+                <span>Ambiente de Produção</span>
+              </div>
+              <div>
+                <span>Desenvolvido por Paulo Brenner Souza</span>
+              </div>
+            </div>
+          </div>
+        </footer>
       </div>
     </div>;
 };
