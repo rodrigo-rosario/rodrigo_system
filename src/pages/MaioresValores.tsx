@@ -166,14 +166,14 @@ export default function MaioresValores() {
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full">
+      <div className="min-h-screen flex w-full bg-gradient-hero">
         <MaioresValoresSidebar />
         
         <main className="flex-1 p-6">
-          {/* Header */}
+          {/* Header específico do módulo */}
           <div className="flex items-center gap-4 mb-6">
             <div className="flex items-center gap-2">
-              <SidebarTrigger />
+              <SidebarTrigger className="p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm" />
               <Button variant="ghost" onClick={handleVoltar} className="flex items-center gap-2">
                 <ArrowLeft className="w-4 h-4" />
                 Voltar
@@ -191,7 +191,6 @@ export default function MaioresValores() {
 
           {/* Conteúdo principal - Dashboard direto na página inicial */}
           {isMainPage ? (
-            // Importar o conteúdo do dashboard aqui
             <MaioresValoresDashboardContent />
           ) : null}
         </main>
