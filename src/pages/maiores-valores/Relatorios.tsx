@@ -15,13 +15,15 @@ import { toast } from "@/hooks/use-toast";
 // Tipo para os dados do cliente
 interface ClienteData {
   id: string;
-  cnpj: string;
-  nome: string;
-  faixaAtraso: string;
-  totalRisco: number;
-  percentual: number;
   status: string;
-  parecer: string;
+  cliente: string;
+  faixa1a7: number;
+  faixa8a14: number;
+  faixa15a21: number;
+  faixa22a30: number;
+  totalGeral: number;
+  percentual: number;
+  parecerCayena: string;
 }
 
 // Interface para configuração de status
@@ -55,58 +57,68 @@ export default function MaioresValoresRelatorios() {
     return null;
   }
 
-  // Dados mockados baseados na imagem
+  // Dados mockados baseados na estrutura da imagem
   useEffect(() => {
     const dadosMockados: ClienteData[] = [
       {
         id: "1",
-        cnpj: "12.345.678/0001-90",
-        nome: "WMS SUPERMERCADOS DO BRASIL LTDA",
-        faixaAtraso: "1 a 7",
-        totalRisco: 387202.59,
-        percentual: 30,
         status: "Atraso Cbaas",
-        parecer: "Boleto teve alteração de vencimento para 14/07 e não fomos informados"
+        cliente: "WMS SUPERMERCADOS DO BRASIL LTDA",
+        faixa1a7: 387202.59,
+        faixa8a14: 0,
+        faixa15a21: 0,
+        faixa22a30: 0,
+        totalGeral: 387202.59,
+        percentual: 30,
+        parecerCayena: "Boleto teve alteração de vencimento para 14/07 e não fomos informados"
       },
       {
         id: "2", 
-        cnpj: "98.765.432/0001-10",
-        nome: "UNIAO - COMERCIO ATACADISTA LTDA",
-        faixaAtraso: "8 a 14",
-        totalRisco: 128234.40,
-        percentual: 10,
         status: "Alteração Boleto",
-        parecer: "Verificando sobre abatimento e repasse"
+        cliente: "UNIAO - COMERCIO ATACADISTA LTDA",
+        faixa1a7: 0,
+        faixa8a14: 128234.40,
+        faixa15a21: 0,
+        faixa22a30: 0,
+        totalGeral: 128234.40,
+        percentual: 10,
+        parecerCayena: "Verificando sobre abatimento e repasse"
       },
       {
         id: "3",
-        cnpj: "11.222.333/0001-44",
-        nome: "ATACADAO S.A.",
-        faixaAtraso: "15 a 21",
-        totalRisco: 118197.22,
-        percentual: 9,
         status: "Atraso Cbaas",
-        parecer: "Cliente encaminhou um áudio informando o pagamento para hoje"
+        cliente: "ATACADAO S.A.",
+        faixa1a7: 0,
+        faixa8a14: 0,
+        faixa15a21: 118197.22,
+        faixa22a30: 0,
+        totalGeral: 118197.22,
+        percentual: 9,
+        parecerCayena: "Cliente encaminhou um áudio informando o pagamento para hoje"
       },
       {
         id: "4",
-        cnpj: "44.555.666/0001-77",
-        nome: "J.F ADEGA E MERCEARIA EIRELI",
-        faixaAtraso: "22 a 30",
-        totalRisco: 69997.43,
-        percentual: 5,
         status: "Promessa PG",
-        parecer: "Solicitado suporte comercial do grupo"
+        cliente: "J.F ADEGA E MERCEARIA EIRELI",
+        faixa1a7: 0,
+        faixa8a14: 0,
+        faixa15a21: 0,
+        faixa22a30: 69997.43,
+        totalGeral: 69997.43,
+        percentual: 5,
+        parecerCayena: "Solicitado suporte comercial do grupo"
       },
       {
         id: "5",
-        cnpj: "77.888.999/0001-11",
-        nome: "RDD COMERCIO DE ALIMENTOS LTDA",
-        faixaAtraso: "8 a 14",
-        totalRisco: 65840.00,
-        percentual: 5,
         status: "Validando",
-        parecer: "Isenção de juros"
+        cliente: "RDD COMERCIO DE ALIMENTOS LTDA",
+        faixa1a7: 0,
+        faixa8a14: 65840.00,
+        faixa15a21: 0,
+        faixa22a30: 0,
+        totalGeral: 65840.00,
+        percentual: 5,
+        parecerCayena: "Isenção de juros"
       }
     ];
     setDados(dadosMockados);
@@ -119,7 +131,7 @@ export default function MaioresValoresRelatorios() {
 
   const handleSaveParecer = (id: string) => {
     setDados(prev => prev.map(item => 
-      item.id === id ? { ...item, parecer: tempParecer } : item
+      item.id === id ? { ...item, parecerCayena: tempParecer } : item
     ));
     setEditingParecer(null);
     setTempParecer("");
@@ -288,13 +300,15 @@ export default function MaioresValoresRelatorios() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>STATUS</TableHead>
-                <TableHead>CNPJ</TableHead>
-                <TableHead>NOME</TableHead>
-                <TableHead>FAIXA ATRASO</TableHead>
-                <TableHead className="text-right">TOTAL RISCO</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Cliente</TableHead>
+                <TableHead className="text-right">1 a 7</TableHead>
+                <TableHead className="text-right">8 a 14</TableHead>
+                <TableHead className="text-right">15 a 21</TableHead>
+                <TableHead className="text-right">22 a 30</TableHead>
+                <TableHead className="text-right">Total Geral</TableHead>
                 <TableHead className="text-right">%TT</TableHead>
-                <TableHead>PARECER</TableHead>
+                <TableHead>Parecer Cayena</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -387,17 +401,25 @@ export default function MaioresValoresRelatorios() {
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="font-mono text-sm">{cliente.cnpj}</TableCell>
                   <TableCell className="max-w-xs">
-                    <div className="truncate" title={cliente.nome}>
-                      {cliente.nome}
+                    <div className="truncate" title={cliente.cliente}>
+                      {cliente.cliente}
                     </div>
                   </TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{cliente.faixaAtraso}</Badge>
+                  <TableCell className="text-right font-mono">
+                    {cliente.faixa1a7 > 0 ? `R$ ${cliente.faixa1a7.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '-'}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    R$ {cliente.totalRisco.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    {cliente.faixa8a14 > 0 ? `R$ ${cliente.faixa8a14.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '-'}
+                  </TableCell>
+                  <TableCell className="text-right font-mono">
+                    {cliente.faixa15a21 > 0 ? `R$ ${cliente.faixa15a21.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '-'}
+                  </TableCell>
+                  <TableCell className="text-right font-mono">
+                    {cliente.faixa22a30 > 0 ? `R$ ${cliente.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '-'}
+                  </TableCell>
+                  <TableCell className="text-right font-mono font-bold">
+                    R$ {cliente.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                   </TableCell>
                   <TableCell className="text-right font-bold">
                     {cliente.percentual}%
@@ -421,9 +443,9 @@ export default function MaioresValoresRelatorios() {
                     ) : (
                       <div 
                         className="text-sm cursor-pointer hover:bg-muted p-1 rounded flex items-center gap-2"
-                        onClick={() => handleEditParecer(cliente.id, cliente.parecer)}
+                        onClick={() => handleEditParecer(cliente.id, cliente.parecerCayena)}
                       >
-                        <span className="truncate">{cliente.parecer}</span>
+                        <span className="truncate">{cliente.parecerCayena}</span>
                         <Edit2 className="w-3 h-3 text-muted-foreground" />
                       </div>
                     )}
