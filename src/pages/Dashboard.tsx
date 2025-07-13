@@ -372,26 +372,26 @@ export default function Dashboard() {
       </Card>
 
       {/* Gráficos */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-        {/* Gráfico de Pizza */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Distribuição de Mensagens */}
         <Card className="bg-gradient-card border-0 shadow-custom-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <BarChart3 className="h-5 w-5" />
-              📊 Gráfico de Pizza
+              Distribuição de Mensagens
             </CardTitle>
             <CardDescription>
-              Categorias de mensagens
+              Status das mensagens por categoria
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
+            <ResponsiveContainer width="100%" height={350}>
               <PieChart>
                 <Pie
                   data={pieData}
                   cx="50%"
                   cy="50%"
-                  outerRadius={80}
+                  outerRadius={100}
                   fill="#8884d8"
                   dataKey="value"
                   label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
@@ -406,19 +406,19 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* Gráfico de Barras - Análise de Aging */}
+        {/* Análise de Faixa de Atraso */}
         <Card className="bg-gradient-card border-0 shadow-custom-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <BarChart3 className="h-5 w-5" />
-              📊 Análise de Faixa de Atraso (Aging)
+              Análise de Faixa de Atraso
             </CardTitle>
             <CardDescription>
-              Quantidade x Valor por faixa
+              Quantidade e valor por faixa de dias
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
+            <ResponsiveContainer width="100%" height={350}>
               <BarChart data={agingData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="range" />
@@ -437,37 +437,37 @@ export default function Dashboard() {
             </ResponsiveContainer>
           </CardContent>
         </Card>
-
-        {/* Gráfico de Linhas - Performance */}
-        <Card className="bg-gradient-card border-0 shadow-custom-sm xl:col-span-1">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5" />
-              📈 Gráfico de Desempenho
-            </CardTitle>
-            <CardDescription>
-              Performance ao longo do tempo
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={lineChartData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="date" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Line type="monotone" dataKey="Mensagens Enviadas" stroke="#10344e" strokeWidth={2} />
-                <Line type="monotone" dataKey="Mensagens Entregues" stroke="#4d7c9e" strokeWidth={2} />
-                <Line type="monotone" dataKey="Mensagens Lidas" stroke="#2d8bba" strokeWidth={2} />
-                <Line type="monotone" dataKey="Respostas" stroke="#506e9a" strokeWidth={2} />
-              </LineChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
       </div>
 
-      {/* Gráfico de Barras - Análise de Disparo por Dia */}
+      {/* Performance ao Longo do Tempo */}
+      <Card className="bg-gradient-card border-0 shadow-custom-sm">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BarChart3 className="h-5 w-5" />
+            Performance ao Longo do Tempo
+          </CardTitle>
+          <CardDescription>
+            Evolução das métricas de mensagens por data
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ResponsiveContainer width="100%" height={400}>
+            <LineChart data={lineChartData}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="date" />
+              <YAxis />
+              <Tooltip />
+              <Legend />
+              <Line type="monotone" dataKey="Mensagens Enviadas" stroke="#10344e" strokeWidth={2} />
+              <Line type="monotone" dataKey="Mensagens Entregues" stroke="#4d7c9e" strokeWidth={2} />
+              <Line type="monotone" dataKey="Mensagens Lidas" stroke="#2d8bba" strokeWidth={2} />
+              <Line type="monotone" dataKey="Respostas" stroke="#506e9a" strokeWidth={2} />
+            </LineChart>
+          </ResponsiveContainer>
+        </CardContent>
+      </Card>
+
+      {/* Análise de Disparo por Dia */}
       <Card className="bg-gradient-card border-0 shadow-custom-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
