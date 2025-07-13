@@ -24,8 +24,8 @@ export default function ChartTableToggle({
 
   return (
     <div className="space-y-4">
-      {/* Toggle Buttons */}
-      <div className="flex justify-center">
+      {/* Toggle Buttons - positioned in top right */}
+      <div className="flex justify-end">
         <div className="inline-flex rounded-lg border p-1 bg-background">
           <Button
             variant={viewMode === 'chart' ? 'default' : 'ghost'}
