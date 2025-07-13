@@ -342,12 +342,6 @@ export default function Auth() {
             </Tabs>
           </CardContent>
         </Card>
-        
-        <div className="text-center mt-6">
-          <Button variant="ghost" onClick={() => navigate('/')}>
-            Voltar ao início
-          </Button>
-        </div>
       </div>
     </div>
   );

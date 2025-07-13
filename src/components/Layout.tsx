@@ -51,6 +51,15 @@ const LayoutContent = ({ children }: LayoutProps) => {
     navigate('/auth');
   };
 
+  // Se estiver na página de auth, renderizar apenas o conteúdo sem layout
+  if (isAuthPage) {
+    return (
+      <div className="min-h-screen w-full">
+        {children}
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex w-full bg-gradient-hero">
       <AppSidebar />
