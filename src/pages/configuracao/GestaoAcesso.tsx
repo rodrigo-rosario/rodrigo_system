@@ -22,27 +22,27 @@ interface UserRole {
   assigned_at: string;
 }
 
-interface UserProfile {
+interface UserWithRoles {
   user_id: string;
+  email: string;
   full_name: string | null;
   avatar_url: string | null;
+  created_at: string;
+  roles: string[];
 }
 
-interface UserWithRoles {
-  id: string;
-  email: string;
-  profile: {
-    full_name: string | null;
-    avatar_url: string | null;
-  } | null;
-  roles: ('admin' | 'manager' | 'user')[];
+interface UserStats {
+  total_users: number;
+  admin_count: number;
+  manager_count: number;
+  user_count: number;
 }
 
 export default function GestaoAcesso() {
   const { toast } = useToast();
   const { user } = useAuth();
   const [users, setUsers] = useState<UserWithRoles[]>([]);
-  const [userRoles, setUserRoles] = useState<UserRole[]>([]);
+  const [userStats, setUserStats] = useState<UserStats>({ total_users: 0, admin_count: 0, manager_count: 0, user_count: 0 });
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [selectedUser, setSelectedUser] = useState<UserWithRoles | null>(null);
@@ -71,60 +71,27 @@ export default function GestaoAcesso() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      // Buscar todos os perfis com seus dados de auth
-      const { data: profilesData, error: profilesError } = await supabase
-        .from('profiles')
-        .select(`
-          user_id,
-          full_name,
-          avatar_url
-        `);
+      // Buscar todos os usuários com suas roles usando RPC
+      const { data: usersData, error: usersError } = await supabase
+        .rpc('get_all_users_with_roles');
 
-      if (profilesError) throw profilesError;
+      if (usersError) throw usersError;
 
-      // Buscar todas as roles de usuário
-      const { data: rolesData, error: rolesError } = await supabase
-        .from('user_roles')
-        .select(`
-          id,
-          user_id,
-          role,
-          assigned_by,
-          assigned_at
-        `);
+      // Buscar estatísticas de usuários
+      const { data: statsData, error: statsError } = await supabase
+        .rpc('get_user_stats');
 
-      if (rolesError) throw rolesError;
+      if (statsError) throw statsError;
 
-      setUserRoles(rolesData || []);
-
-      // Buscar dados de email dos usuários da tabela auth (usando RPC se necessário)
-      // Como não podemos acessar auth.users diretamente, vamos usar os dados que temos
-      const usersMap = new Map<string, UserWithRoles>();
-
-      // Adicionar usuários dos perfis
-      profilesData?.forEach(profile => {
-        if (!usersMap.has(profile.user_id)) {
-          usersMap.set(profile.user_id, {
-            id: profile.user_id,
-            email: '', // Será preenchido depois
-            profile: {
-              full_name: profile.full_name,
-              avatar_url: profile.avatar_url
-            },
-            roles: []
-          });
-        }
-      });
-
-      // Adicionar roles aos usuários
-      rolesData?.forEach(userRole => {
-        const userData = usersMap.get(userRole.user_id);
-        if (userData && !userData.roles.includes(userRole.role)) {
-          userData.roles.push(userRole.role);
-        }
-      });
-
-      setUsers(Array.from(usersMap.values()));
+      setUsers(usersData || []);
+      if (statsData && statsData.length > 0) {
+        setUserStats({
+          total_users: Number(statsData[0].total_users),
+          admin_count: Number(statsData[0].admin_count),
+          manager_count: Number(statsData[0].manager_count),
+          user_count: Number(statsData[0].user_count)
+        });
+      }
     } catch (error) {
       console.error('Erro ao buscar dados:', error);
       toast({
@@ -144,7 +111,7 @@ export default function GestaoAcesso() {
       const { error } = await supabase
         .from('user_roles')
         .insert({
-          user_id: selectedUser.id,
+          user_id: selectedUser.user_id,
           role: selectedRole,
           assigned_by: user?.id
         });
@@ -283,7 +250,7 @@ export default function GestaoAcesso() {
             <div className="flex items-center gap-3">
               <Users className="h-8 w-8 text-primary" />
               <div>
-                <p className="text-2xl font-bold">{users.length}</p>
+                <p className="text-2xl font-bold">{userStats.total_users}</p>
                 <p className="text-xs text-muted-foreground">Total de Usuários</p>
               </div>
             </div>
@@ -294,9 +261,7 @@ export default function GestaoAcesso() {
             <div className="flex items-center gap-3">
               <Crown className="h-8 w-8 text-red-500" />
               <div>
-                <p className="text-2xl font-bold">
-                  {users.filter(u => u.roles.includes('admin')).length}
-                </p>
+                <p className="text-2xl font-bold">{userStats.admin_count}</p>
                 <p className="text-xs text-muted-foreground">Administradores</p>
               </div>
             </div>
@@ -307,9 +272,7 @@ export default function GestaoAcesso() {
             <div className="flex items-center gap-3">
               <Shield className="h-8 w-8 text-yellow-500" />
               <div>
-                <p className="text-2xl font-bold">
-                  {users.filter(u => u.roles.includes('manager')).length}
-                </p>
+                <p className="text-2xl font-bold">{userStats.manager_count}</p>
                 <p className="text-xs text-muted-foreground">Gerentes</p>
               </div>
             </div>
@@ -345,19 +308,19 @@ export default function GestaoAcesso() {
                   <div className="space-y-2">
                     <Label>Usuário</Label>
                     <Select 
-                      value={selectedUser?.id || ''} 
+                      value={selectedUser?.user_id || ''} 
                       onValueChange={(value) => {
-                        const user = users.find(u => u.id === value);
-                        setSelectedUser(user || null);
+                        const foundUser = users.find(u => u.user_id === value);
+                        setSelectedUser(foundUser || null);
                       }}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Selecione um usuário" />
                       </SelectTrigger>
                       <SelectContent>
-                        {users.map((user) => (
-                          <SelectItem key={user.id} value={user.id}>
-                            {user.profile?.full_name || user.email || 'Usuário sem nome'}
+                        {users.map((userData) => (
+                          <SelectItem key={userData.user_id} value={userData.user_id}>
+                            {userData.full_name || userData.email || 'Usuário sem nome'}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -403,18 +366,18 @@ export default function GestaoAcesso() {
               </TableHeader>
               <TableBody>
                 {users.map((userData) => (
-                  <TableRow key={userData.id}>
+                  <TableRow key={userData.user_id}>
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <Avatar className="h-8 w-8">
-                          <AvatarImage src={userData.profile?.avatar_url || ''} />
+                          <AvatarImage src={userData.avatar_url || ''} />
                           <AvatarFallback>
-                            {userData.profile?.full_name?.charAt(0) || 'U'}
+                            {userData.full_name?.charAt(0) || userData.email?.charAt(0) || 'U'}
                           </AvatarFallback>
                         </Avatar>
                         <div>
                           <p className="font-medium">
-                            {userData.profile?.full_name || 'Nome não informado'}
+                            {userData.full_name || 'Nome não informado'}
                           </p>
                         </div>
                       </div>
@@ -451,7 +414,7 @@ export default function GestaoAcesso() {
                             key={role}
                             variant="ghost"
                             size="sm"
-                            onClick={() => removeRole(userData.id, role)}
+                            onClick={() => removeRole(userData.user_id, role as 'admin' | 'manager' | 'user')}
                             className="h-7 w-7 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
                           >
                             <UserX className="h-3 w-3" />

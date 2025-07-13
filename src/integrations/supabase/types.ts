@@ -164,6 +164,26 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
       }
+      get_all_users_with_roles: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          user_id: string
+          email: string
+          full_name: string
+          avatar_url: string
+          created_at: string
+          roles: string[]
+        }[]
+      }
+      get_user_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          total_users: number
+          admin_count: number
+          manager_count: number
+          user_count: number
+        }[]
+      }
       has_role: {
         Args: {
           _user_id: string
