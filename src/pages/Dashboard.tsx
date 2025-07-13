@@ -10,6 +10,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, 
 import DateFilterButton from "@/components/DateFilterButton";
 import UpdateDateTime from "@/components/UpdateDateTime";
 import ClientListModal from "@/components/ClientListModal";
+import ChartTableToggle from "@/components/ChartTableToggle";
 import { useState, useEffect } from "react";
 import type { MessageSent } from "@/types/data";
 export default function Dashboard() {
@@ -434,27 +435,42 @@ export default function Dashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={450}>
-              <PieChart>
-                <Pie 
-                  data={pieData} 
-                  cx="50%" 
-                  cy="50%" 
-                  innerRadius={80} 
-                  outerRadius={150} 
-                  fill="#8884d8" 
-                  dataKey="value"
-                >
-                  {pieData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
-                </Pie>
-                <Tooltip formatter={(value) => [value.toLocaleString(), 'Mensagens']} />
-                <Legend 
-                  verticalAlign="bottom" 
-                  height={36}
-                  formatter={(value, entry) => `${value}: ${((entry.payload.value / pieData.reduce((a, b) => a + b.value, 0)) * 100).toFixed(0)}%`}
-                />
-              </PieChart>
-            </ResponsiveContainer>
+            <ChartTableToggle
+              title="Distribuição de Mensagens"
+              chartComponent={
+                <ResponsiveContainer width="100%" height={450}>
+                  <PieChart>
+                    <Pie 
+                      data={pieData} 
+                      cx="50%" 
+                      cy="50%" 
+                      innerRadius={80} 
+                      outerRadius={150} 
+                      fill="#8884d8" 
+                      dataKey="value"
+                    >
+                      {pieData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
+                    </Pie>
+                    <Tooltip formatter={(value) => [value.toLocaleString(), 'Mensagens']} />
+                    <Legend 
+                      verticalAlign="bottom" 
+                      height={36}
+                      formatter={(value, entry) => `${value}: ${((entry.payload.value / pieData.reduce((a, b) => a + b.value, 0)) * 100).toFixed(0)}%`}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              }
+              tableData={pieData}
+              tableColumns={[
+                { key: 'name', label: 'Categoria' },
+                { key: 'value', label: 'Quantidade', formatter: (value) => value.toLocaleString() },
+                { 
+                  key: 'value', 
+                  label: 'Percentual', 
+                  formatter: (value) => `${((value / pieData.reduce((a, b) => a + b.value, 0)) * 100).toFixed(1)}%`
+                }
+              ]}
+            />
           </CardContent>
         </Card>
 
@@ -470,24 +486,39 @@ export default function Dashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={350}>
-              <BarChart data={agingData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="range" />
-                <YAxis yAxisId="left" orientation="left" />
-                <YAxis yAxisId="right" orientation="right" />
-                <Tooltip formatter={(value, name) => {
-                  if (name === 'Quantidade') {
-                    return [value.toLocaleString(), 'Quantidade'];
-                  } else {
-                    return [`R$ ${Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, 'Valor'];
-                  }
-                }} />
-                <Legend />
-                <Bar yAxisId="left" dataKey="count" fill="#10344e" name="Quantidade" />
-                <Bar yAxisId="right" dataKey="value" fill="#4d7c9e" name="Valor" />
-              </BarChart>
-            </ResponsiveContainer>
+            <ChartTableToggle
+              title="Análise de Faixa de Atraso"
+              chartComponent={
+                <ResponsiveContainer width="100%" height={350}>
+                  <BarChart data={agingData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="range" />
+                    <YAxis yAxisId="left" orientation="left" />
+                    <YAxis yAxisId="right" orientation="right" />
+                    <Tooltip formatter={(value, name) => {
+                      if (name === 'Quantidade') {
+                        return [value.toLocaleString(), 'Quantidade'];
+                      } else {
+                        return [`R$ ${Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, 'Valor'];
+                      }
+                    }} />
+                    <Legend />
+                    <Bar yAxisId="left" dataKey="count" fill="#10344e" name="Quantidade" />
+                    <Bar yAxisId="right" dataKey="value" fill="#4d7c9e" name="Valor" />
+                  </BarChart>
+                </ResponsiveContainer>
+              }
+              tableData={agingData}
+              tableColumns={[
+                { key: 'range', label: 'Faixa de Dias' },
+                { key: 'count', label: 'Quantidade', formatter: (value) => value.toLocaleString() },
+                { 
+                  key: 'value', 
+                  label: 'Valor Total', 
+                  formatter: (value) => `R$ ${Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`
+                }
+              ]}
+            />
           </CardContent>
         </Card>
       </div>
@@ -504,26 +535,74 @@ export default function Dashboard() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={400}>
-            <LineChart data={lineChartData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="date" />
-              <YAxis />
-              <Tooltip />
-              <Legend />
-              <Line type="basis" dataKey="Mensagens Enviadas" stroke="#10344e" strokeWidth={3} />
-              <Line type="basis" dataKey="Mensagens Entregues" stroke="#4d7c9e" strokeWidth={3} />
-              <Line type="basis" dataKey="Mensagens Lidas" stroke="#2d8bba" strokeWidth={3} />
-              <Line type="basis" dataKey="Respostas" stroke="#506e9a" strokeWidth={3} />
-            </LineChart>
-          </ResponsiveContainer>
+          <ChartTableToggle
+            title="Performance ao Longo do Tempo"
+            chartComponent={
+              <ResponsiveContainer width="100%" height={400}>
+                <LineChart data={lineChartData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="date" />
+                  <YAxis />
+                  <Tooltip />
+                  <Legend />
+                  <Line type="basis" dataKey="Mensagens Enviadas" stroke="#10344e" strokeWidth={3} />
+                  <Line type="basis" dataKey="Mensagens Entregues" stroke="#4d7c9e" strokeWidth={3} />
+                  <Line type="basis" dataKey="Mensagens Lidas" stroke="#2d8bba" strokeWidth={3} />
+                  <Line type="basis" dataKey="Respostas" stroke="#506e9a" strokeWidth={3} />
+                </LineChart>
+              </ResponsiveContainer>
+            }
+            tableData={lineChartData}
+            tableColumns={[
+              { key: 'date', label: 'Data' },
+              { key: 'Mensagens Enviadas', label: 'Enviadas', formatter: (value) => value.toLocaleString() },
+              { key: 'Mensagens Entregues', label: 'Entregues', formatter: (value) => value.toLocaleString() },
+              { key: 'Mensagens Lidas', label: 'Lidas', formatter: (value) => value.toLocaleString() },
+              { key: 'Respostas', label: 'Respostas', formatter: (value) => value.toLocaleString() }
+            ]}
+          />
         </CardContent>
       </Card>
 
       {/* Análise de Disparo por Dia */}
       <Card className="bg-gradient-card border-0 shadow-custom-sm">
-        
-        
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Send className="h-5 w-5" />
+            Análise de Disparo por Dia
+          </CardTitle>
+          <CardDescription>
+            Detalhamento de disparos por data
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ChartTableToggle
+            title="Análise de Disparo por Dia"
+            chartComponent={
+              <ResponsiveContainer width="100%" height={350}>
+                <BarChart data={dispatchByDay}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="date" />
+                  <YAxis />
+                  <Tooltip formatter={(value) => [value.toLocaleString(), 'Mensagens']} />
+                  <Legend />
+                  <Bar dataKey="enviadas" fill="#10344e" name="Enviadas" />
+                  <Bar dataKey="entregues" fill="#4d7c9e" name="Entregues" />
+                  <Bar dataKey="lidas" fill="#2d8bba" name="Lidas" />
+                  <Bar dataKey="falhas" fill="#506e9a" name="Falhas" />
+                </BarChart>
+              </ResponsiveContainer>
+            }
+            tableData={dispatchByDay}
+            tableColumns={[
+              { key: 'date', label: 'Data' },
+              { key: 'enviadas', label: 'Enviadas', formatter: (value) => value.toLocaleString() },
+              { key: 'entregues', label: 'Entregues', formatter: (value) => value.toLocaleString() },
+              { key: 'lidas', label: 'Lidas', formatter: (value) => value.toLocaleString() },
+              { key: 'falhas', label: 'Falhas', formatter: (value) => value.toLocaleString() }
+            ]}
+          />
+        </CardContent>
       </Card>
 
       {/* Top 10 Maiores Clientes */}
