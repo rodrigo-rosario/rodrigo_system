@@ -72,7 +72,7 @@ export default function Home() {
               </p>
               <Button 
                 onClick={handleGestaoAcoes} 
-                className="w-full bg-[#ed4a62] hover:bg-[#d63850] text-white" 
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white" 
                 size="lg"
               >
                 Acessar
