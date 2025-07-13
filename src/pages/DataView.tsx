@@ -87,7 +87,7 @@ export default function DataView() {
             <Input placeholder="Buscar por cliente, CPF/CNPJ ou contrato..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="pl-10" />
           </div>
           <Button className="w-full bg-gradient-primary text-white shadow-custom-md hover:scale-105 transition-all duration-300">
-            Cruzamento com Retorno
+            Pesquisar
           </Button>
         </CardContent>
       </Card>
