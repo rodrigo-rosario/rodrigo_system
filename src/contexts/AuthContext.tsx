@@ -20,8 +20,8 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
   updateProfile: (fullName: string, avatarFile?: File) => Promise<{ error: any }>;
-  hasRole: (role: 'admin' | 'manager' | 'user') => Promise<boolean>;
-  getUserRoles: () => Promise<('admin' | 'manager' | 'user')[]>;
+  hasRole: (role: 'admin' | 'manager' | 'user' | 'master') => Promise<boolean>;
+  getUserRoles: () => Promise<('admin' | 'manager' | 'user' | 'master')[]>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -175,7 +175,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const hasRole = async (role: 'admin' | 'manager' | 'user'): Promise<boolean> => {
+  const hasRole = async (role: 'admin' | 'manager' | 'user' | 'master'): Promise<boolean> => {
     if (!user) return false;
     
     try {
@@ -190,7 +190,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const getUserRoles = async (): Promise<('admin' | 'manager' | 'user')[]> => {
+  const getUserRoles = async (): Promise<('admin' | 'manager' | 'user' | 'master')[]> => {
     if (!user) return [];
     
     try {

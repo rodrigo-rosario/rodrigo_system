@@ -13,12 +13,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Users, Shield, UserCheck, UserX, Crown, Settings, AlertTriangle, Key } from "lucide-react";
+import { Users, Shield, UserCheck, UserX, Crown, Settings, AlertTriangle, Key, Star } from "lucide-react";
 
 interface UserRole {
   id: string;
   user_id: string;
-  role: 'admin' | 'manager' | 'user';
+  role: 'admin' | 'manager' | 'user' | 'master';
   assigned_by: string | null;
   assigned_at: string;
 }
@@ -37,6 +37,7 @@ interface UserStats {
   admin_count: number;
   manager_count: number;
   user_count: number;
+  master_count: number;
 }
 
 type SystemPermission = 'import_data' | 'import_manual_data' | 'hygiene' | 'delete_strategies' | 'delete_templates' | 'update_date' | 'clear_data';
@@ -63,11 +64,11 @@ export default function GestaoAcesso() {
   const { toast } = useToast();
   const { user } = useAuth();
   const [users, setUsers] = useState<UserWithRoles[]>([]);
-  const [userStats, setUserStats] = useState<UserStats>({ total_users: 0, admin_count: 0, manager_count: 0, user_count: 0 });
+  const [userStats, setUserStats] = useState<UserStats>({ total_users: 0, admin_count: 0, manager_count: 0, user_count: 0, master_count: 0 });
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [selectedUser, setSelectedUser] = useState<UserWithRoles | null>(null);
-  const [selectedRole, setSelectedRole] = useState<'admin' | 'manager' | 'user'>('user');
+  const [selectedRole, setSelectedRole] = useState<'admin' | 'manager' | 'user' | 'master'>('user');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [permissionsDialogOpen, setPermissionsDialogOpen] = useState(false);
   const [userPermissions, setUserPermissions] = useState<UserPermission[]>([]);
@@ -113,7 +114,8 @@ export default function GestaoAcesso() {
           total_users: Number(statsData[0].total_users),
           admin_count: Number(statsData[0].admin_count),
           manager_count: Number(statsData[0].manager_count),
-          user_count: Number(statsData[0].user_count)
+          user_count: Number(statsData[0].user_count),
+          master_count: Number(statsData[0].master_count || 0)
         });
       }
     } catch (error) {
@@ -169,7 +171,7 @@ export default function GestaoAcesso() {
     }
   };
 
-  const removeRole = async (userId: string, role: 'admin' | 'manager' | 'user') => {
+  const removeRole = async (userId: string, role: 'admin' | 'manager' | 'user' | 'master') => {
     if (!isAdmin) return;
 
     try {
@@ -275,6 +277,8 @@ export default function GestaoAcesso() {
 
   const getRoleColor = (role: string) => {
     switch (role) {
+      case 'master':
+        return 'bg-purple-100 text-purple-800 border-purple-200';
       case 'admin':
         return 'bg-red-100 text-red-800 border-red-200';
       case 'manager':
@@ -288,6 +292,8 @@ export default function GestaoAcesso() {
 
   const getRoleIcon = (role: string) => {
     switch (role) {
+      case 'master':
+        return <Star className="w-3 h-3" />;
       case 'admin':
         return <Crown className="w-3 h-3" />;
       case 'manager':
@@ -344,7 +350,7 @@ export default function GestaoAcesso() {
       </div>
 
       {/* Estatísticas */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
@@ -352,6 +358,17 @@ export default function GestaoAcesso() {
               <div>
                 <p className="text-2xl font-bold">{userStats.total_users}</p>
                 <p className="text-xs text-muted-foreground">Total de Usuários</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <Star className="h-8 w-8 text-purple-500" />
+              <div>
+                <p className="text-2xl font-bold">{userStats.master_count}</p>
+                <p className="text-xs text-muted-foreground">Masters</p>
               </div>
             </div>
           </CardContent>
@@ -433,11 +450,12 @@ export default function GestaoAcesso() {
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="user">Usuário</SelectItem>
-                        <SelectItem value="manager">Gerente</SelectItem>
-                        <SelectItem value="admin">Administrador</SelectItem>
-                      </SelectContent>
+                       <SelectContent>
+                         <SelectItem value="user">Usuário</SelectItem>
+                         <SelectItem value="manager">Gerente</SelectItem>
+                         <SelectItem value="admin">Administrador</SelectItem>
+                         <SelectItem value="master">Master</SelectItem>
+                       </SelectContent>
                     </Select>
                   </div>
                   
@@ -528,7 +546,7 @@ export default function GestaoAcesso() {
                             key={role}
                             variant="ghost"
                             size="sm"
-                            onClick={() => removeRole(userData.user_id, role as 'admin' | 'manager' | 'user')}
+                            onClick={() => removeRole(userData.user_id, role as 'admin' | 'manager' | 'user' | 'master')}
                             className="h-7 w-7 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
                           >
                             <UserX className="h-3 w-3" />
