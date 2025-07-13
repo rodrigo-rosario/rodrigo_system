@@ -299,7 +299,24 @@ export default function ActionPlanning() {
                   {defaultTags.filter(tag => tag.type === 'delay').map((tag) => (
                     <Badge
                       key={tag.id}
-                      className={`${tag.color} cursor-grab hover:scale-105 transition-transform w-full justify-center py-2`}
+                      className="cursor-grab hover:scale-105 transition-transform w-full justify-center py-2 border"
+                      style={{
+                        backgroundColor: tag.color.includes('blue') ? '#3b82f6' + '20' :
+                                       tag.color.includes('green') ? '#10b981' + '20' :
+                                       tag.color.includes('orange') ? '#f59e0b' + '20' :
+                                       tag.color.includes('red') ? '#ef4444' + '20' :
+                                       '#8b5cf6' + '20',
+                        color: tag.color.includes('blue') ? '#3b82f6' :
+                               tag.color.includes('green') ? '#10b981' :
+                               tag.color.includes('orange') ? '#f59e0b' :
+                               tag.color.includes('red') ? '#ef4444' :
+                               '#8b5cf6',
+                        borderColor: tag.color.includes('blue') ? '#3b82f6' + '40' :
+                                    tag.color.includes('green') ? '#10b981' + '40' :
+                                    tag.color.includes('orange') ? '#f59e0b' + '40' :
+                                    tag.color.includes('red') ? '#ef4444' + '40' :
+                                    '#8b5cf6' + '40'
+                      }}
                       draggable
                       onDragStart={() => handleDragStart(tag)}
                     >
@@ -315,9 +332,9 @@ export default function ActionPlanning() {
                   <h4 className="font-medium text-sm">Campanhas</h4>
                   <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
                     <DialogTrigger asChild>
-                      <Button variant="outline" size="sm" className="h-7">
-                        <Plus className="w-3 h-3 mr-1" />
-                        Criar Tag
+                      <Button variant="outline" size="sm" className="h-6 text-xs px-2">
+                        <Plus className="w-2.5 h-2.5 mr-1" />
+                        Criar
                       </Button>
                     </DialogTrigger>
                     <DialogContent>
@@ -419,20 +436,27 @@ export default function ActionPlanning() {
                 <div className="space-y-2">
                   {/* Campanhas customizadas */}
                   {customTags.map((tag) => (
-                    <Badge
-                      key={tag.id}
-                      className="cursor-grab hover:scale-105 transition-transform w-full justify-center py-2 border"
-                      style={{
-                        backgroundColor: tag.color + '20', // Adiciona transparência
-                        color: tag.color,
-                        borderColor: tag.color + '40'
-                      }}
-                      draggable
-                      onDragStart={() => handleDragStart(tag)}
-                    >
-                      <MessageSquare className="w-3 h-3 mr-1" />
-                      {tag.label}
-                    </Badge>
+                    <div key={tag.id} className="relative group">
+                      <Badge
+                        className="cursor-grab hover:scale-105 transition-transform w-full justify-center py-2 border pr-8"
+                        style={{
+                          backgroundColor: tag.color + '20',
+                          color: tag.color,
+                          borderColor: tag.color + '40'
+                        }}
+                        draggable
+                        onDragStart={() => handleDragStart(tag)}
+                      >
+                        <MessageSquare className="w-3 h-3 mr-1" />
+                        {tag.label}
+                      </Badge>
+                      <button
+                        onClick={() => setCustomTags(customTags.filter(t => t.id !== tag.id))}
+                        className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-destructive transition-colors opacity-0 group-hover:opacity-100"
+                      >
+                        ×
+                      </button>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -525,14 +549,26 @@ export default function ActionPlanning() {
                             className={`text-xs cursor-pointer transition-all duration-200 hover:scale-105 shadow-sm px-3 py-1.5 font-medium border-0`}
                             style={{
                               backgroundColor: typeof tag.color === 'string' && tag.color.startsWith('#') 
-                                ? tag.color + '25' 
-                                : undefined,
+                                ? tag.color + '25'
+                                : tag.color.includes('blue') ? '#3b82f6' + '25' :
+                                  tag.color.includes('green') ? '#10b981' + '25' :
+                                  tag.color.includes('orange') ? '#f59e0b' + '25' :
+                                  tag.color.includes('red') ? '#ef4444' + '25' :
+                                  '#8b5cf6' + '25',
                               color: typeof tag.color === 'string' && tag.color.startsWith('#') 
-                                ? tag.color 
-                                : undefined,
+                                ? tag.color
+                                : tag.color.includes('blue') ? '#3b82f6' :
+                                  tag.color.includes('green') ? '#10b981' :
+                                  tag.color.includes('orange') ? '#f59e0b' :
+                                  tag.color.includes('red') ? '#ef4444' :
+                                  '#8b5cf6',
                               borderColor: typeof tag.color === 'string' && tag.color.startsWith('#') 
-                                ? tag.color + '40' 
-                                : undefined
+                                ? tag.color + '40'
+                                : tag.color.includes('blue') ? '#3b82f6' + '40' :
+                                  tag.color.includes('green') ? '#10b981' + '40' :
+                                  tag.color.includes('orange') ? '#f59e0b' + '40' :
+                                  tag.color.includes('red') ? '#ef4444' + '40' :
+                                  '#8b5cf6' + '40'
                             }}
                             onClick={(e) => {
                               e.stopPropagation();
