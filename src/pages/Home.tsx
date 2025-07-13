@@ -117,15 +117,15 @@ export default function Home() {
           </Card>
 
           {/* Gestão de Maiores Valores */}
-          <Card className="group hover:shadow-2xl transition-all duration-500 cursor-pointer border-0 bg-gradient-to-br from-green-50 to-green-100/50 hover:from-green-100 hover:to-green-200/50 backdrop-blur-sm" onClick={handleMaioresValores}>
+          <Card className="group hover:shadow-2xl transition-all duration-500 cursor-pointer border-0 bg-gradient-to-br from-pink-50 to-pink-100/50 hover:from-pink-100 hover:to-pink-200/50 backdrop-blur-sm" onClick={handleMaioresValores}>
             <CardHeader className="text-center pb-6 pt-8">
               <div className="mx-auto mb-6 relative">
-                <div className="absolute inset-0 bg-green-500 rounded-2xl blur-lg opacity-20 group-hover:opacity-30 transition-opacity duration-300"></div>
-                <div className="relative w-20 h-20 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform duration-300">
+                <div className="absolute inset-0 bg-pink-500 rounded-2xl blur-lg opacity-20 group-hover:opacity-30 transition-opacity duration-300"></div>
+                <div className="relative w-20 h-20 bg-gradient-to-br from-pink-500 to-pink-600 rounded-2xl flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform duration-300">
                   <DollarSign className="w-10 h-10 text-white" />
                 </div>
               </div>
-              <CardTitle className="text-2xl font-bold text-gray-800 group-hover:text-green-700 transition-colors">
+              <CardTitle className="text-2xl font-bold text-gray-800 group-hover:text-pink-700 transition-colors">
                 Maiores Valores
               </CardTitle>
             </CardHeader>
@@ -137,22 +137,22 @@ export default function Home() {
               {/* Features */}
               <div className="space-y-2 text-sm text-gray-500">
                 <div className="flex items-center justify-center gap-2">
-                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                  <div className="w-2 h-2 bg-pink-400 rounded-full"></div>
                   <span>Clientes prioritários</span>
                 </div>
                 <div className="flex items-center justify-center gap-2">
-                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                  <div className="w-2 h-2 bg-pink-400 rounded-full"></div>
                   <span>Histórico de pareceres</span>
                 </div>
                 <div className="flex items-center justify-center gap-2">
-                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                  <div className="w-2 h-2 bg-pink-400 rounded-full"></div>
                   <span>Relatórios executivos</span>
                 </div>
               </div>
 
               <Button 
                 onClick={handleMaioresValores} 
-                className="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:from-gray-400 disabled:to-gray-500 disabled:hover:scale-100" 
+                className="w-full bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:from-gray-400 disabled:to-gray-500 disabled:hover:scale-100" 
                 size="lg"
                 disabled={!canAccessMaioresValores}
               >
