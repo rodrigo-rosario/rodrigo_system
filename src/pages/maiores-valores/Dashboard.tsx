@@ -2,11 +2,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Users, TrendingUp, DollarSign, AlertTriangle } from "lucide-react";
+import { Users, TrendingUp, DollarSign, AlertTriangle, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 export default function MaioresValoresDashboard() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   
   if (!user) {
     return null;
@@ -58,13 +60,20 @@ export default function MaioresValoresDashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-foreground mb-2">
-          Dashboard Executivo - Maiores Valores
-        </h1>
-        <p className="text-muted-foreground">
-          Visão estratégica da concentração de maiores valores
-        </p>
+      {/* Header com botão voltar */}
+      <div className="flex items-center gap-4">
+        <Button variant="ghost" onClick={() => navigate('/maiores-valores')} className="flex items-center gap-2">
+          <ArrowLeft className="w-4 h-4" />
+          Voltar
+        </Button>
+        <div>
+          <h1 className="text-3xl font-bold text-foreground mb-2">
+            Dashboard Executivo - Maiores Valores
+          </h1>
+          <p className="text-muted-foreground">
+            Visão estratégica da concentração de maiores valores
+          </p>
+        </div>
       </div>
 
       {/* KPIs */}

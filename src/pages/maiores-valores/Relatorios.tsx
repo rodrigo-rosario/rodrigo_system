@@ -1,12 +1,14 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FileText, Download, Eye, Filter } from "lucide-react";
+import { FileText, Download, Eye, Filter, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 export default function MaioresValoresRelatorios() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [tipoRelatorio, setTipoRelatorio] = useState<string>("");
   const [periodo, setPeriodo] = useState<string>("");
   
@@ -39,13 +41,20 @@ export default function MaioresValoresRelatorios() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-foreground mb-2">
-          Relatórios Especializados - Maiores Valores
-        </h1>
-        <p className="text-muted-foreground">
-          Gere relatórios específicos para análise de maiores valores
-        </p>
+      {/* Header com botão voltar */}
+      <div className="flex items-center gap-4">
+        <Button variant="ghost" onClick={() => navigate('/maiores-valores')} className="flex items-center gap-2">
+          <ArrowLeft className="w-4 h-4" />
+          Voltar
+        </Button>
+        <div>
+          <h1 className="text-3xl font-bold text-foreground mb-2">
+            Relatórios Especializados - Maiores Valores
+          </h1>
+          <p className="text-muted-foreground">
+            Gere relatórios específicos para análise de maiores valores
+          </p>
+        </div>
       </div>
 
       {/* Filtros */}
