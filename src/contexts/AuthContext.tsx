@@ -44,8 +44,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setTimeout(() => {
             fetchUserProfile(session.user.id);
           }, 0);
+          
+          // Log de login apenas quando for um login real (não refresh)
+          if (event === 'SIGNED_IN') {
+            setTimeout(async () => {
+              try {
+                await supabase.rpc('log_system_action', {
+                  _action: 'LOGIN',
+                  _description: 'Usuário fez login no sistema',
+                  _details: null
+                });
+              } catch (error) {
+                console.error('Erro ao registrar log de login:', error);
+              }
+            }, 1000);
+          }
         } else {
           setProfile(null);
+          
+          // Log de logout
+          if (event === 'SIGNED_OUT') {
+            setTimeout(async () => {
+              try {
+                await supabase.rpc('log_system_action', {
+                  _action: 'LOGOUT',
+                  _description: 'Usuário fez logout do sistema',
+                  _details: null
+                });
+              } catch (error) {
+                console.error('Erro ao registrar log de logout:', error);
+              }
+            }, 100);
+          }
         }
         
         setLoading(false);

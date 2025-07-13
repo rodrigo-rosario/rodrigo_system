@@ -125,6 +125,39 @@ export type Database = {
         }
         Relationships: []
       }
+      system_logs: {
+        Row: {
+          action: string
+          created_at: string
+          description: string | null
+          details: Json | null
+          id: string
+          ip_address: unknown | null
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          description?: string | null
+          details?: Json | null
+          id?: string
+          ip_address?: unknown | null
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          description?: string | null
+          details?: Json | null
+          id?: string
+          ip_address?: unknown | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_permissions: {
         Row: {
           created_at: string
@@ -228,6 +261,26 @@ export type Database = {
           roles: string[]
         }[]
       }
+      get_system_logs: {
+        Args: {
+          _limit?: number
+          _offset?: number
+          _action_filter?: string
+          _user_filter?: string
+          _date_from?: string
+          _date_to?: string
+        }
+        Returns: {
+          id: string
+          user_id: string
+          user_name: string
+          user_email: string
+          action: string
+          description: string
+          details: Json
+          created_at: string
+        }[]
+      }
       get_user_stats: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -244,6 +297,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
         }
         Returns: boolean
+      }
+      log_system_action: {
+        Args: { _action: string; _description?: string; _details?: Json }
+        Returns: string
       }
       user_has_permission: {
         Args: {

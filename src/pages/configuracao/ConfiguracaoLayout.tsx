@@ -3,7 +3,7 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Settings, Clock, Shield, List, Database, Users, ChevronRight } from "lucide-react";
+import { Settings, Clock, Shield, List, Database, Users, ChevronRight, Activity } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const menuItems = [
@@ -46,6 +46,14 @@ const menuItems = [
     icon: Users,
     path: "/configuracao/gestao-acesso",
     color: "from-purple-500 to-purple-600"
+  },
+  {
+    id: "logs",
+    title: "Logs do Sistema",
+    description: "Histórico de ações realizadas",
+    icon: Activity,
+    path: "/configuracao/logs",
+    color: "from-green-500 to-green-600"
   }
 ];
 

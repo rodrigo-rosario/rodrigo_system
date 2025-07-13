@@ -23,6 +23,7 @@ import ApiLemit from "./pages/configuracao/ApiLemit";
 import BlockList from "./pages/configuracao/BlockList";
 import RegistroDados from "./pages/configuracao/RegistroDados";
 import GestaoAcesso from "./pages/configuracao/GestaoAcesso";
+import Logs from "./pages/configuracao/Logs";
 import ActionPlanning from "./pages/ActionPlanning";
 import NotFound from "./pages/NotFound";
 import Templates from "./pages/Templates";
@@ -60,6 +61,7 @@ const App = () => (
                     <Route path="block-list" element={<BlockList />} />
                     <Route path="registro-dados" element={<RegistroDados />} />
                     <Route path="gestao-acesso" element={<GestaoAcesso />} />
+                    <Route path="logs" element={<Logs />} />
                   </Route>
                   <Route path="/planning" element={<ActionPlanning />} />
                   <Route path="/profile" element={<Profile />} />
