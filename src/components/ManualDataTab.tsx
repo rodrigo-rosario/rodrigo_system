@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import ConfirmationDialog from '@/components/ConfirmationDialog';
 
 const buttonOptions = [
   'Receber 2ª via',
@@ -77,6 +78,8 @@ const ManualDataTab = () => {
   const [filterDate, setFilterDate] = useState<Date | null>(null);
   const [filterDaysLate, setFilterDaysLate] = useState<string>('');
   const [selectedButtons, setSelectedButtons] = useState<Record<string, number>>({});
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -232,15 +235,20 @@ const ManualDataTab = () => {
     setDialogOpen(true);
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Tem certeza que deseja excluir este registro?')) return;
+  const openDeleteConfirmation = (id: string) => {
+    setDeleteId(id);
+    setConfirmDeleteOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!deleteId) return;
 
     try {
       setLoading(true);
       const { error } = await supabase
         .from('manual_indicators')
         .delete()
-        .eq('id', id);
+        .eq('id', deleteId);
 
       if (error) throw error;
       
@@ -258,6 +266,7 @@ const ManualDataTab = () => {
       });
     } finally {
       setLoading(false);
+      setDeleteId(null);
     }
   };
 
@@ -636,7 +645,7 @@ const ManualDataTab = () => {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => handleDelete(indicator.id)}
+                          onClick={() => openDeleteConfirmation(indicator.id)}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -649,6 +658,14 @@ const ManualDataTab = () => {
           </Table>
         </CardContent>
       </Card>
+
+      <ConfirmationDialog
+        open={confirmDeleteOpen}
+        onOpenChange={setConfirmDeleteOpen}
+        onConfirm={handleDelete}
+        title="Deseja excluir?"
+        description="Este registro será excluído permanentemente."
+      />
     </div>
   );
 };

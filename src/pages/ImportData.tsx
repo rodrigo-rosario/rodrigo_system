@@ -15,6 +15,7 @@ import * as XLSX from 'xlsx';
 import { useNavigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ManualDataTab from "@/components/ManualDataTab";
+import ConfirmationDialog from "@/components/ConfirmationDialog";
 
 export default function ImportData() {
   const [isUploading, setIsUploading] = useState(false);
@@ -24,6 +25,7 @@ export default function ImportData() {
   const [filterStatus, setFilterStatus] = useState("todos");
   const [dateFrom, setDateFrom] = useState<Date | null>(null);
   const [dateTo, setDateTo] = useState<Date | null>(null);
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const {
@@ -487,7 +489,7 @@ export default function ImportData() {
                     Processar Arquivo
                   </Button>
                   
-                  <Button variant="outline" onClick={handleClearData} className="flex-1 sm:flex-initial">
+                  <Button variant="outline" onClick={() => setConfirmClearOpen(true)} className="flex-1 sm:flex-initial">
                     <Trash2 className="h-4 w-4 mr-2" />
                     Limpar Dados
                   </Button>
@@ -524,6 +526,14 @@ export default function ImportData() {
           <ManualDataTab />
         </TabsContent>
       </Tabs>
+
+      <ConfirmationDialog
+        open={confirmClearOpen}
+        onOpenChange={setConfirmClearOpen}
+        onConfirm={handleClearData}
+        title="Deseja excluir?"
+        description="Todos os dados importados serão removidos permanentemente."
+      />
     </div>
   );
 }

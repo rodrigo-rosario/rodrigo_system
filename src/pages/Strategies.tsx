@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useData } from "@/contexts/DataContext";
 import { supabase } from "@/integrations/supabase/client";
 import * as XLSX from 'xlsx';
+import ConfirmationDialog from "@/components/ConfirmationDialog";
 
 const availableFilters = [
   { id: "atraso", label: "Atraso", required: false },
@@ -46,6 +47,9 @@ const Strategies = () => {
   const [isFiltersCollapsed, setIsFiltersCollapsed] = useState(false);
   const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
   const [newStrategyName, setNewStrategyName] = useState("");
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [strategyToDelete, setStrategyToDelete] = useState<{id: string, name: string} | null>(null);
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const itemsPerPage = 20;
   const { toast } = useToast();
   const { importedData, messagesSent } = useData();
@@ -136,18 +140,25 @@ const Strategies = () => {
     });
   };
 
-  const deleteStrategy = async (id: string, name: string) => {
+  const openDeleteConfirmation = (id: string, name: string) => {
+    setStrategyToDelete({ id, name });
+    setConfirmDeleteOpen(true);
+  };
+
+  const handleDeleteStrategy = async () => {
+    if (!strategyToDelete) return;
+
     try {
       const { error } = await supabase
         .from('saved_strategies')
         .delete()
-        .eq('id', id);
+        .eq('id', strategyToDelete.id);
 
       if (error) throw error;
 
       toast({
         title: "Estratégia excluída",
-        description: `"${name}" foi excluída com sucesso`
+        description: `"${strategyToDelete.name}" foi excluída com sucesso`
       });
 
       loadSavedStrategies();
@@ -158,6 +169,8 @@ const Strategies = () => {
         description: "Não foi possível excluir a estratégia",
         variant: "destructive"
       });
+    } finally {
+      setStrategyToDelete(null);
     }
   };
 
@@ -434,7 +447,7 @@ const Strategies = () => {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => deleteStrategy(strategy.id, strategy.name)}
+                          onClick={() => openDeleteConfirmation(strategy.id, strategy.name)}
                           className="text-destructive hover:bg-destructive/10"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -501,7 +514,7 @@ const Strategies = () => {
             </DialogContent>
           </Dialog>
           
-          <Button variant="outline" onClick={clearAllFilters} className="text-muted-foreground hover:text-foreground">
+          <Button variant="outline" onClick={() => setConfirmClearOpen(true)} className="text-muted-foreground hover:text-foreground">
             <RotateCcw className="w-4 h-4 mr-2" />
             Limpar Filtros
           </Button>
@@ -900,6 +913,23 @@ const Strategies = () => {
           </Card>
         </div>
       </div>
+
+      <ConfirmationDialog
+        open={confirmDeleteOpen}
+        onOpenChange={setConfirmDeleteOpen}
+        onConfirm={handleDeleteStrategy}
+        title="Deseja excluir?"
+        description={`A estratégia "${strategyToDelete?.name}" será excluída permanentemente.`}
+      />
+
+      <ConfirmationDialog
+        open={confirmClearOpen}
+        onOpenChange={setConfirmClearOpen}
+        onConfirm={clearAllFilters}
+        title="Deseja limpar os filtros?"
+        description="Todos os filtros configurados serão removidos."
+        variant="default"
+      />
     </div>
   );
 };
