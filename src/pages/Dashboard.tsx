@@ -21,7 +21,7 @@ export default function Dashboard() {
   const [modalStatusType, setModalStatusType] = useState<'entregues' | 'enviadas' | 'falhas'>('entregues');
   const [buttonClicksModalOpen, setButtonClicksModalOpen] = useState(false);
   const [funnelModalOpen, setFunnelModalOpen] = useState(false);
-  
+
   // Estados para controlar visualização dos gráficos
   const [pieChartView, setPieChartView] = useState<'chart' | 'table'>('chart');
   const [agingChartView, setAgingChartView] = useState<'chart' | 'table'>('chart');
@@ -125,17 +125,15 @@ export default function Dashboard() {
 
   // Calcular clientes que entraram na base recentemente
   const currentPeriodClients = new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size;
-  
+
   // Para calcular variação, precisamos dos dados do período anterior
   // Assumindo que queremos comparar com o mesmo período de dias anteriores
   const startDate = dateFilter.start;
   const endDate = dateFilter.end;
   const periodDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-  
   const previousStartDate = new Date(startDate);
   previousStartDate.setDate(previousStartDate.getDate() - periodDays);
   const previousEndDate = new Date(startDate);
-  
   const previousPeriodMessages = messagesSent.filter(msg => {
     const msgDate = new Date(msg.dataEnvio);
     return msgDate >= previousStartDate && msgDate < previousEndDate;
@@ -148,13 +146,10 @@ export default function Dashboard() {
     }
     return true;
   });
-  
   const previousPeriodClients = new Set(previousPeriodMessages.map(m => m.cpfCnpjDisparo)).size;
-  
+
   // Calcular variação percentual
-  const clientsVariation = previousPeriodClients > 0 
-    ? ((currentPeriodClients - previousPeriodClients) / previousPeriodClients * 100) 
-    : 0;
+  const clientsVariation = previousPeriodClients > 0 ? (currentPeriodClients - previousPeriodClients) / previousPeriodClients * 100 : 0;
 
   // Cards de dados da base (dados importados)
   const baseDataCards = [{
@@ -443,63 +438,36 @@ export default function Dashboard() {
                 </CardDescription>
               </div>
               <div className="inline-flex rounded-lg border p-0.5 bg-background">
-                <Button
-                  variant={pieChartView === 'chart' ? 'default' : 'ghost'}
-                  size="sm"
-                  className="h-7 px-2 text-xs"
-                  onClick={() => setPieChartView('chart')}
-                >
+                <Button variant={pieChartView === 'chart' ? 'default' : 'ghost'} size="sm" className="h-7 px-2 text-xs" onClick={() => setPieChartView('chart')}>
                   Gráfico
                 </Button>
-                <Button
-                  variant={pieChartView === 'table' ? 'default' : 'ghost'}
-                  size="sm"
-                  className="h-7 px-2 text-xs"
-                  onClick={() => setPieChartView('table')}
-                >
+                <Button variant={pieChartView === 'table' ? 'default' : 'ghost'} size="sm" className="h-7 px-2 text-xs" onClick={() => setPieChartView('table')}>
                   Tabela
                 </Button>
               </div>
             </div>
           </CardHeader>
           <CardContent>
-            <ChartTableToggle
-              title=""
-              viewMode={pieChartView}
-              chartComponent={
-                <ResponsiveContainer width="100%" height={450}>
+            <ChartTableToggle title="" viewMode={pieChartView} chartComponent={<ResponsiveContainer width="100%" height={450}>
                   <PieChart>
-                    <Pie 
-                      data={pieData} 
-                      cx="50%" 
-                      cy="50%" 
-                      innerRadius={80} 
-                      outerRadius={150} 
-                      fill="#8884d8" 
-                      dataKey="value"
-                    >
+                    <Pie data={pieData} cx="50%" cy="50%" innerRadius={80} outerRadius={150} fill="#8884d8" dataKey="value">
                       {pieData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
                     </Pie>
-                    <Tooltip formatter={(value) => [value.toLocaleString(), 'Mensagens']} />
-                    <Legend 
-                      verticalAlign="bottom" 
-                      height={36}
-                      formatter={(value, entry) => `${value}: ${((entry.payload.value / pieData.reduce((a, b) => a + b.value, 0)) * 100).toFixed(0)}%`}
-                    />
+                    <Tooltip formatter={value => [value.toLocaleString(), 'Mensagens']} />
+                    <Legend verticalAlign="bottom" height={36} formatter={(value, entry) => `${value}: ${(entry.payload.value / pieData.reduce((a, b) => a + b.value, 0) * 100).toFixed(0)}%`} />
                   </PieChart>
-                </ResponsiveContainer>
-              }
-              tableData={pieData}
-              tableColumns={[
-                { key: 'name', label: 'Categoria' },
-                { key: 'value', label: 'Quantidade', formatter: (value) => value.toLocaleString() },
-                { 
-                  key: 'value', 
-                  label: 'Percentual', 
-                  formatter: (value) => `${((value / pieData.reduce((a, b) => a + b.value, 0)) * 100).toFixed(1)}%`
-                }
-              ]}
-            />
+                </ResponsiveContainer>} tableData={pieData} tableColumns={[{
+            key: 'name',
+            label: 'Categoria'
+          }, {
+            key: 'value',
+            label: 'Quantidade',
+            formatter: value => value.toLocaleString()
+          }, {
+            key: 'value',
+            label: 'Percentual',
+            formatter: value => `${(value / pieData.reduce((a, b) => a + b.value, 0) * 100).toFixed(1)}%`
+          }]} />
           </CardContent>
         </Card>
 
@@ -517,60 +485,49 @@ export default function Dashboard() {
                 </CardDescription>
               </div>
               <div className="inline-flex rounded-lg border p-0.5 bg-background">
-                <Button
-                  variant={agingChartView === 'chart' ? 'default' : 'ghost'}
-                  size="sm"
-                  className="h-7 px-2 text-xs"
-                  onClick={() => setAgingChartView('chart')}
-                >
+                <Button variant={agingChartView === 'chart' ? 'default' : 'ghost'} size="sm" className="h-7 px-2 text-xs" onClick={() => setAgingChartView('chart')}>
                   Gráfico
                 </Button>
-                <Button
-                  variant={agingChartView === 'table' ? 'default' : 'ghost'}
-                  size="sm"
-                  className="h-7 px-2 text-xs"
-                  onClick={() => setAgingChartView('table')}
-                >
+                <Button variant={agingChartView === 'table' ? 'default' : 'ghost'} size="sm" className="h-7 px-2 text-xs" onClick={() => setAgingChartView('table')}>
                   Tabela
                 </Button>
               </div>
             </div>
           </CardHeader>
           <CardContent>
-            <ChartTableToggle
-              title=""
-              viewMode={agingChartView}
-              chartComponent={
-                <ResponsiveContainer width="100%" height={350}>
+            <ChartTableToggle title="" viewMode={agingChartView} chartComponent={<ResponsiveContainer width="100%" height={350}>
                   <BarChart data={agingData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="range" />
                     <YAxis yAxisId="left" orientation="left" />
                     <YAxis yAxisId="right" orientation="right" />
                     <Tooltip formatter={(value, name) => {
-                      if (name === 'Quantidade') {
-                        return [value.toLocaleString(), 'Quantidade'];
-                      } else {
-                        return [`R$ ${Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, 'Valor'];
-                      }
-                    }} />
+                if (name === 'Quantidade') {
+                  return [value.toLocaleString(), 'Quantidade'];
+                } else {
+                  return [`R$ ${Number(value).toLocaleString('pt-BR', {
+                    minimumFractionDigits: 2
+                  })}`, 'Valor'];
+                }
+              }} />
                     <Legend />
                     <Bar yAxisId="left" dataKey="count" fill="#10344e" name="Quantidade" />
                     <Bar yAxisId="right" dataKey="value" fill="#4d7c9e" name="Valor" />
                   </BarChart>
-                </ResponsiveContainer>
-              }
-              tableData={agingData}
-              tableColumns={[
-                { key: 'range', label: 'Faixa de Dias' },
-                { key: 'count', label: 'Quantidade', formatter: (value) => value.toLocaleString() },
-                { 
-                  key: 'value', 
-                  label: 'Valor Total', 
-                  formatter: (value) => `R$ ${Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`
-                }
-              ]}
-            />
+                </ResponsiveContainer>} tableData={agingData} tableColumns={[{
+            key: 'range',
+            label: 'Faixa de Dias'
+          }, {
+            key: 'count',
+            label: 'Quantidade',
+            formatter: value => value.toLocaleString()
+          }, {
+            key: 'value',
+            label: 'Valor Total',
+            formatter: value => `R$ ${Number(value).toLocaleString('pt-BR', {
+              minimumFractionDigits: 2
+            })}`
+          }]} />
           </CardContent>
         </Card>
       </div>
@@ -589,31 +546,17 @@ export default function Dashboard() {
               </CardDescription>
             </div>
             <div className="inline-flex rounded-lg border p-0.5 bg-background">
-              <Button
-                variant={lineChartView === 'chart' ? 'default' : 'ghost'}
-                size="sm"
-                className="h-7 px-2 text-xs"
-                onClick={() => setLineChartView('chart')}
-              >
+              <Button variant={lineChartView === 'chart' ? 'default' : 'ghost'} size="sm" className="h-7 px-2 text-xs" onClick={() => setLineChartView('chart')}>
                 Gráfico
               </Button>
-              <Button
-                variant={lineChartView === 'table' ? 'default' : 'ghost'}
-                size="sm"
-                className="h-7 px-2 text-xs"
-                onClick={() => setLineChartView('table')}
-              >
+              <Button variant={lineChartView === 'table' ? 'default' : 'ghost'} size="sm" className="h-7 px-2 text-xs" onClick={() => setLineChartView('table')}>
                 Tabela
               </Button>
             </div>
           </div>
         </CardHeader>
         <CardContent>
-          <ChartTableToggle
-            title=""
-            viewMode={lineChartView}
-            chartComponent={
-              <ResponsiveContainer width="100%" height={400}>
+          <ChartTableToggle title="" viewMode={lineChartView} chartComponent={<ResponsiveContainer width="100%" height={400}>
                 <LineChart data={lineChartData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="date" />
@@ -625,82 +568,33 @@ export default function Dashboard() {
                   <Line type="basis" dataKey="Mensagens Lidas" stroke="#2d8bba" strokeWidth={3} />
                   <Line type="basis" dataKey="Respostas" stroke="#506e9a" strokeWidth={3} />
                 </LineChart>
-              </ResponsiveContainer>
-            }
-            tableData={lineChartData}
-            tableColumns={[
-              { key: 'date', label: 'Data' },
-              { key: 'Mensagens Enviadas', label: 'Enviadas', formatter: (value) => value.toLocaleString() },
-              { key: 'Mensagens Entregues', label: 'Entregues', formatter: (value) => value.toLocaleString() },
-              { key: 'Mensagens Lidas', label: 'Lidas', formatter: (value) => value.toLocaleString() },
-              { key: 'Respostas', label: 'Respostas', formatter: (value) => value.toLocaleString() }
-            ]}
-          />
+              </ResponsiveContainer>} tableData={lineChartData} tableColumns={[{
+          key: 'date',
+          label: 'Data'
+        }, {
+          key: 'Mensagens Enviadas',
+          label: 'Enviadas',
+          formatter: value => value.toLocaleString()
+        }, {
+          key: 'Mensagens Entregues',
+          label: 'Entregues',
+          formatter: value => value.toLocaleString()
+        }, {
+          key: 'Mensagens Lidas',
+          label: 'Lidas',
+          formatter: value => value.toLocaleString()
+        }, {
+          key: 'Respostas',
+          label: 'Respostas',
+          formatter: value => value.toLocaleString()
+        }]} />
         </CardContent>
       </Card>
 
       {/* Análise de Disparo por Dia */}
       <Card className="bg-gradient-card border-0 shadow-custom-sm">
-        <CardHeader>
-          <div className="flex justify-between items-center">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <Send className="h-5 w-5" />
-                Análise de Disparo por Dia
-              </CardTitle>
-              <CardDescription>
-                Detalhamento de disparos por data
-              </CardDescription>
-            </div>
-            <div className="inline-flex rounded-lg border p-0.5 bg-background">
-              <Button
-                variant={dispatchChartView === 'chart' ? 'default' : 'ghost'}
-                size="sm"
-                className="h-7 px-2 text-xs"
-                onClick={() => setDispatchChartView('chart')}
-              >
-                Gráfico
-              </Button>
-              <Button
-                variant={dispatchChartView === 'table' ? 'default' : 'ghost'}
-                size="sm"
-                className="h-7 px-2 text-xs"
-                onClick={() => setDispatchChartView('table')}
-              >
-                Tabela
-              </Button>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <ChartTableToggle
-            title=""
-            viewMode={dispatchChartView}
-            chartComponent={
-              <ResponsiveContainer width="100%" height={350}>
-                <BarChart data={dispatchByDay}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="date" />
-                  <YAxis />
-                  <Tooltip formatter={(value) => [value.toLocaleString(), 'Mensagens']} />
-                  <Legend />
-                  <Bar dataKey="enviadas" fill="#10344e" name="Enviadas" />
-                  <Bar dataKey="entregues" fill="#4d7c9e" name="Entregues" />
-                  <Bar dataKey="lidas" fill="#2d8bba" name="Lidas" />
-                  <Bar dataKey="falhas" fill="#506e9a" name="Falhas" />
-                </BarChart>
-              </ResponsiveContainer>
-            }
-            tableData={dispatchByDay}
-            tableColumns={[
-              { key: 'date', label: 'Data' },
-              { key: 'enviadas', label: 'Enviadas', formatter: (value) => value.toLocaleString() },
-              { key: 'entregues', label: 'Entregues', formatter: (value) => value.toLocaleString() },
-              { key: 'lidas', label: 'Lidas', formatter: (value) => value.toLocaleString() },
-              { key: 'falhas', label: 'Falhas', formatter: (value) => value.toLocaleString() }
-            ]}
-          />
-        </CardContent>
+        
+        
       </Card>
 
       {/* Top 10 Maiores Clientes */}
