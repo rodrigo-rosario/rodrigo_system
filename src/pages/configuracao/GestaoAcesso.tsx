@@ -13,7 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Users, Shield, UserCheck, UserX, Crown, Settings, AlertTriangle, Key, Star } from "lucide-react";
+import { Users, Shield, UserCheck, UserX, Crown, Settings, AlertTriangle, Key, Star, User } from "lucide-react";
 
 interface UserRole {
   id: string;
@@ -275,6 +275,21 @@ export default function GestaoAcesso() {
     fetchUserPermissions(userData.user_id);
   };
 
+  const getRoleDisplayName = (role: string) => {
+    switch (role) {
+      case 'master':
+        return 'Super Administrador';
+      case 'admin':
+        return 'Administrador';
+      case 'manager':
+        return 'Usuário Padrão';
+      case 'user':
+        return 'Convidado';
+      default:
+        return role;
+    }
+  };
+
   const getRoleColor = (role: string) => {
     switch (role) {
       case 'master':
@@ -299,7 +314,7 @@ export default function GestaoAcesso() {
       case 'manager':
         return <Shield className="w-3 h-3" />;
       case 'user':
-        return <UserCheck className="w-3 h-3" />;
+        return <User className="w-3 h-3" />;
       default:
         return <Users className="w-3 h-3" />;
     }
@@ -368,7 +383,7 @@ export default function GestaoAcesso() {
               <Star className="h-8 w-8 text-purple-500" />
               <div>
                 <p className="text-2xl font-bold">{userStats.master_count}</p>
-                <p className="text-xs text-muted-foreground">Masters</p>
+                <p className="text-xs text-muted-foreground">Super Administradores</p>
               </div>
             </div>
           </CardContent>
@@ -390,7 +405,7 @@ export default function GestaoAcesso() {
               <Shield className="h-8 w-8 text-yellow-500" />
               <div>
                 <p className="text-2xl font-bold">{userStats.manager_count}</p>
-                <p className="text-xs text-muted-foreground">Gerentes</p>
+                <p className="text-xs text-muted-foreground">Usuários Padrão</p>
               </div>
             </div>
           </CardContent>
@@ -451,10 +466,10 @@ export default function GestaoAcesso() {
                         <SelectValue />
                       </SelectTrigger>
                        <SelectContent>
-                         <SelectItem value="user">Usuário</SelectItem>
-                         <SelectItem value="manager">Gerente</SelectItem>
+                         <SelectItem value="user">Convidado</SelectItem>
+                         <SelectItem value="manager">Usuário Padrão</SelectItem>
                          <SelectItem value="admin">Administrador</SelectItem>
-                         <SelectItem value="master">Master</SelectItem>
+                         <SelectItem value="master">Super Administrador</SelectItem>
                        </SelectContent>
                     </Select>
                   </div>
@@ -519,8 +534,8 @@ export default function GestaoAcesso() {
                               variant="outline" 
                               className={`flex items-center gap-1 ${getRoleColor(role)}`}
                             >
-                              {getRoleIcon(role)}
-                              {role}
+                               {getRoleIcon(role)}
+                               {getRoleDisplayName(role)}
                             </Badge>
                           ))
                         ) : (
