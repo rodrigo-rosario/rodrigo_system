@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Filter, Download, Play, Phone, Settings, DollarSign, MessageCircle, Clock, RotateCcw, Save, FolderOpen, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Filter, Download, Play, Phone, Settings, DollarSign, MessageCircle, Clock, RotateCcw, Save, FolderOpen, Trash2, ChevronLeft, ChevronRight, ChevronUp, ChevronDown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useData } from "@/contexts/DataContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,6 +43,7 @@ const Strategies = () => {
   const [savedStrategies, setSavedStrategies] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
+  const [isFiltersCollapsed, setIsFiltersCollapsed] = useState(false);
   const itemsPerPage = 20;
   const { toast } = useToast();
   const { importedData, messagesSent } = useData();
@@ -466,255 +467,279 @@ const Strategies = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className={`grid gap-6 transition-all duration-300 ${isFiltersCollapsed ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-3'}`}>
         {/* Configuração de Filtros */}
-        <div className="lg:col-span-1">
-          <Card className="bg-card/80 backdrop-blur-xl border-border/50">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Filter className="w-5 h-5" />
-                Configurar Filtros
-              </CardTitle>
-              <CardDescription>
-                Selecione os campos para o relatório personalizado
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-            <div>
-              <Label htmlFor="strategy-name">Nome da Estratégia</Label>
-              <Input
-                id="strategy-name"
-                placeholder="Ex: Estratégia Atraso Alto"
-                value={strategyName}
-                onChange={(e) => setStrategyName(e.target.value)}
-                className="mt-1"
-              />
-            </div>
-
-            <Separator />
-
-            {/* Filtros Numéricos */}
-            <div className="space-y-4">
-              <h3 className="font-semibold text-lg">Filtros de Valores</h3>
-              
-              {/* Filtro de Valor */}
-              <Card className="p-4 bg-muted/20">
-                <div className="flex items-center gap-2 mb-3">
-                  <DollarSign className="w-4 h-4 text-green-600" />
-                  <h4 className="font-medium">Valor do Débito</h4>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label htmlFor="valor-minimo" className="text-xs">Mínimo (R$)</Label>
-                    <Input
-                      id="valor-minimo"
-                      type="number"
-                      placeholder="1000"
-                      value={valorMinimo}
-                      onChange={(e) => setValorMinimo(e.target.value)}
-                      className="mt-1"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="valor-maximo" className="text-xs">Máximo (R$)</Label>
-                    <Input
-                      id="valor-maximo"
-                      type="number"
-                      placeholder="5000"
-                      value={valorMaximo}
-                      onChange={(e) => setValorMaximo(e.target.value)}
-                      className="mt-1"
-                    />
-                  </div>
-                </div>
-                {(valorMinimo || valorMaximo) && (
-                  <Badge variant="secondary" className="flex items-center gap-1 w-fit mt-2">
-                    <DollarSign className="w-3 h-3" />
-                    {valorMinimo && valorMaximo 
-                      ? `R$ ${valorMinimo} - R$ ${valorMaximo}`
-                      : valorMinimo 
-                        ? `Acima de R$ ${valorMinimo}`
-                        : `Até R$ ${valorMaximo}`
-                    }
-                  </Badge>
-                )}
-              </Card>
-
-              {/* Filtro de Atraso */}
-              <Card className="p-4 bg-muted/20">
-                <div className="flex items-center gap-2 mb-3">
-                  <Clock className="w-4 h-4 text-orange-600" />
-                  <h4 className="font-medium">Dias de Atraso</h4>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label htmlFor="atraso-minimo" className="text-xs">Mínimo (dias)</Label>
-                    <Input
-                      id="atraso-minimo"
-                      type="number"
-                      placeholder="30"
-                      value={atrasoMinimo}
-                      onChange={(e) => setAtrasoMinimo(e.target.value)}
-                      className="mt-1"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="atraso-maximo" className="text-xs">Máximo (dias)</Label>
-                    <Input
-                      id="atraso-maximo"
-                      type="number"
-                      placeholder="90"
-                      value={atrasoMaximo}
-                      onChange={(e) => setAtrasoMaximo(e.target.value)}
-                      className="mt-1"
-                    />
-                  </div>
-                </div>
-                {(atrasoMinimo || atrasoMaximo) && (
-                  <Badge variant="secondary" className="flex items-center gap-1 w-fit mt-2">
-                    <Clock className="w-3 h-3" />
-                    {atrasoMinimo && atrasoMaximo 
-                      ? `${atrasoMinimo} - ${atrasoMaximo} dias`
-                      : atrasoMinimo 
-                        ? `Acima de ${atrasoMinimo} dias`
-                        : `Até ${atrasoMaximo} dias`
-                    }
-                  </Badge>
-                )}
-              </Card>
-            </div>
-
-            <Separator />
-
-            {/* Filtro WhatsApp */}
-            <div>
-              <h3 className="font-semibold text-lg mb-3">Filtros de Contato</h3>
-              <Card className="p-4 bg-muted/20">
-                <div className="flex items-center space-x-3">
-                  <Checkbox
-                    id="apenas-whatsapp"
-                    checked={apenasComWhatsapp}
-                    onCheckedChange={(checked) => setApenasComWhatsapp(checked === true)}
-                  />
-                  <div className="flex items-center gap-2">
-                    <MessageCircle className="w-4 h-4 text-green-600" />
-                    <Label htmlFor="apenas-whatsapp" className="text-sm font-medium">
-                      Apenas clientes com WhatsApp ativo
-                    </Label>
-                  </div>
-                </div>
-                {apenasComWhatsapp && (
-                  <Badge variant="secondary" className="flex items-center gap-1 w-fit mt-3">
-                    <MessageCircle className="w-3 h-3" />
-                    WhatsApp ativo
-                  </Badge>
-                )}
-              </Card>
-            </div>
-
-            <Separator />
-
-            {/* Campos da Planilha */}
-            <div>
-              <h3 className="font-semibold text-lg mb-3">Campos do Relatório</h3>
-              <div className="space-y-2 max-h-48 overflow-y-auto">
-                {availableFilters.map((filter) => (
-                  <Card key={filter.id} className="p-3 bg-muted/10">
-                    <div className="flex items-center space-x-3">
-                      <Checkbox
-                        id={filter.id}
-                        checked={selectedFilters.includes(filter.id)}
-                        onCheckedChange={() => handleFilterToggle(filter.id)}
-                        disabled={filter.required}
-                      />
-                      <Label
-                        htmlFor={filter.id}
-                        className={`text-sm flex-1 ${filter.required ? 'font-semibold text-primary' : ''}`}
-                      >
-                        {filter.label}
-                      </Label>
-                      {filter.required && (
-                        <Badge variant="destructive" className="text-xs">
-                          <Phone className="w-3 h-3 mr-1" />
-                          Obrigatório
-                        </Badge>
-                      )}
-                    </div>
-                  </Card>
-                ))}
+        {!isFiltersCollapsed && (
+          <div className="lg:col-span-1">
+            <Card className="bg-card/80 backdrop-blur-xl border-border/50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Filter className="w-5 h-5" />
+                  Configurar Filtros
+                </CardTitle>
+                <CardDescription>
+                  Selecione os campos para o relatório personalizado
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+              <div>
+                <Label htmlFor="strategy-name">Nome da Estratégia</Label>
+                <Input
+                  id="strategy-name"
+                  placeholder="Ex: Estratégia Atraso Alto"
+                  value={strategyName}
+                  onChange={(e) => setStrategyName(e.target.value)}
+                  className="mt-1"
+                />
               </div>
-            </div>
 
-            <Separator />
+              <Separator />
 
-            {/* Resumo dos Filtros Ativos */}
-            <div>
-              <h3 className="font-semibold text-lg mb-3">Resumo dos Filtros</h3>
-              <div className="space-y-2">
-                <div className="flex flex-wrap gap-2">
-                  {selectedFilters.map((filterId) => {
-                    const filter = availableFilters.find(f => f.id === filterId);
-                    return filter ? (
-                      <Badge
-                        key={filterId}
-                        variant={filter.required ? "default" : "outline"}
-                        className={`text-xs ${filter.required ? "bg-primary text-primary-foreground" : ""}`}
-                      >
-                        {filter.label}
-                        {filter.required && <Phone className="w-3 h-3 ml-1" />}
-                      </Badge>
-                    ) : null;
-                  })}
-                </div>
+              {/* Filtros Numéricos */}
+              <div className="space-y-4">
+                <h3 className="font-semibold text-lg">Filtros de Valores</h3>
                 
-                {/* Filtros de Valor e Atraso */}
-                <div className="flex flex-wrap gap-2">
+                {/* Filtro de Valor */}
+                <Card className="p-4 bg-muted/20">
+                  <div className="flex items-center gap-2 mb-3">
+                    <DollarSign className="w-4 h-4 text-green-600" />
+                    <h4 className="font-medium">Valor do Débito</h4>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label htmlFor="valor-minimo" className="text-xs">Mínimo (R$)</Label>
+                      <Input
+                        id="valor-minimo"
+                        type="number"
+                        placeholder="1000"
+                        value={valorMinimo}
+                        onChange={(e) => setValorMinimo(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="valor-maximo" className="text-xs">Máximo (R$)</Label>
+                      <Input
+                        id="valor-maximo"
+                        type="number"
+                        placeholder="5000"
+                        value={valorMaximo}
+                        onChange={(e) => setValorMaximo(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
+                  </div>
                   {(valorMinimo || valorMaximo) && (
-                    <Badge variant="secondary" className="text-xs">
-                      <DollarSign className="w-3 h-3 mr-1" />
+                    <Badge variant="secondary" className="flex items-center gap-1 w-fit mt-2">
+                      <DollarSign className="w-3 h-3" />
                       {valorMinimo && valorMaximo 
                         ? `R$ ${valorMinimo} - R$ ${valorMaximo}`
                         : valorMinimo 
-                          ? `> R$ ${valorMinimo}`
-                          : `< R$ ${valorMaximo}`
+                          ? `Acima de R$ ${valorMinimo}`
+                          : `Até R$ ${valorMaximo}`
                       }
                     </Badge>
                   )}
+                </Card>
+
+                {/* Filtro de Atraso */}
+                <Card className="p-4 bg-muted/20">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Clock className="w-4 h-4 text-orange-600" />
+                    <h4 className="font-medium">Dias de Atraso</h4>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label htmlFor="atraso-minimo" className="text-xs">Mínimo (dias)</Label>
+                      <Input
+                        id="atraso-minimo"
+                        type="number"
+                        placeholder="30"
+                        value={atrasoMinimo}
+                        onChange={(e) => setAtrasoMinimo(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="atraso-maximo" className="text-xs">Máximo (dias)</Label>
+                      <Input
+                        id="atraso-maximo"
+                        type="number"
+                        placeholder="90"
+                        value={atrasoMaximo}
+                        onChange={(e) => setAtrasoMaximo(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
+                  </div>
                   {(atrasoMinimo || atrasoMaximo) && (
-                    <Badge variant="secondary" className="text-xs">
-                      <Clock className="w-3 h-3 mr-1" />
+                    <Badge variant="secondary" className="flex items-center gap-1 w-fit mt-2">
+                      <Clock className="w-3 h-3" />
                       {atrasoMinimo && atrasoMaximo 
-                        ? `${atrasoMinimo}-${atrasoMaximo} dias`
+                        ? `${atrasoMinimo} - ${atrasoMaximo} dias`
                         : atrasoMinimo 
-                          ? `>${atrasoMinimo} dias`
-                          : `<${atrasoMaximo} dias`
+                          ? `Acima de ${atrasoMinimo} dias`
+                          : `Até ${atrasoMaximo} dias`
                       }
                     </Badge>
                   )}
+                </Card>
+              </div>
+
+              <Separator />
+
+              {/* Filtro WhatsApp */}
+              <div>
+                <h3 className="font-semibold text-lg mb-3">Filtros de Contato</h3>
+                <Card className="p-4 bg-muted/20">
+                  <div className="flex items-center space-x-3">
+                    <Checkbox
+                      id="apenas-whatsapp"
+                      checked={apenasComWhatsapp}
+                      onCheckedChange={(checked) => setApenasComWhatsapp(checked === true)}
+                    />
+                    <div className="flex items-center gap-2">
+                      <MessageCircle className="w-4 h-4 text-green-600" />
+                      <Label htmlFor="apenas-whatsapp" className="text-sm font-medium">
+                        Apenas clientes com WhatsApp ativo
+                      </Label>
+                    </div>
+                  </div>
                   {apenasComWhatsapp && (
-                    <Badge variant="secondary" className="text-xs">
-                      <MessageCircle className="w-3 h-3 mr-1" />
+                    <Badge variant="secondary" className="flex items-center gap-1 w-fit mt-3">
+                      <MessageCircle className="w-3 h-3" />
                       WhatsApp ativo
                     </Badge>
                   )}
+                </Card>
+              </div>
+
+              <Separator />
+
+              {/* Campos da Planilha */}
+              <div>
+                <h3 className="font-semibold text-lg mb-3">Campos do Relatório</h3>
+                <div className="space-y-2 max-h-48 overflow-y-auto">
+                  {availableFilters.map((filter) => (
+                    <Card key={filter.id} className="p-3 bg-muted/10">
+                      <div className="flex items-center space-x-3">
+                        <Checkbox
+                          id={filter.id}
+                          checked={selectedFilters.includes(filter.id)}
+                          onCheckedChange={() => handleFilterToggle(filter.id)}
+                          disabled={filter.required}
+                        />
+                        <Label
+                          htmlFor={filter.id}
+                          className={`text-sm flex-1 ${filter.required ? 'font-semibold text-primary' : ''}`}
+                        >
+                          {filter.label}
+                        </Label>
+                        {filter.required && (
+                          <Badge variant="destructive" className="text-xs">
+                            <Phone className="w-3 h-3 mr-1" />
+                            Obrigatório
+                          </Badge>
+                        )}
+                      </div>
+                    </Card>
+                  ))}
                 </div>
               </div>
-            </div>
-            </CardContent>
-          </Card>
-        </div>
+
+              <Separator />
+
+              {/* Resumo dos Filtros Ativos */}
+              <div>
+                <h3 className="font-semibold text-lg mb-3">Resumo dos Filtros</h3>
+                <div className="space-y-2">
+                  <div className="flex flex-wrap gap-2">
+                    {selectedFilters.map((filterId) => {
+                      const filter = availableFilters.find(f => f.id === filterId);
+                      return filter ? (
+                        <Badge
+                          key={filterId}
+                          variant={filter.required ? "default" : "outline"}
+                          className={`text-xs ${filter.required ? "bg-primary text-primary-foreground" : ""}`}
+                        >
+                          {filter.label}
+                          {filter.required && <Phone className="w-3 h-3 ml-1" />}
+                        </Badge>
+                      ) : null;
+                    })}
+                  </div>
+                  
+                  {/* Filtros de Valor e Atraso */}
+                  <div className="flex flex-wrap gap-2">
+                    {(valorMinimo || valorMaximo) && (
+                      <Badge variant="secondary" className="text-xs">
+                        <DollarSign className="w-3 h-3 mr-1" />
+                        {valorMinimo && valorMaximo 
+                          ? `R$ ${valorMinimo} - R$ ${valorMaximo}`
+                          : valorMinimo 
+                            ? `> R$ ${valorMinimo}`
+                            : `< R$ ${valorMaximo}`
+                        }
+                      </Badge>
+                    )}
+                    {(atrasoMinimo || atrasoMaximo) && (
+                      <Badge variant="secondary" className="text-xs">
+                        <Clock className="w-3 h-3 mr-1" />
+                        {atrasoMinimo && atrasoMaximo 
+                          ? `${atrasoMinimo}-${atrasoMaximo} dias`
+                          : atrasoMinimo 
+                            ? `>${atrasoMinimo} dias`
+                            : `<${atrasoMaximo} dias`
+                        }
+                      </Badge>
+                    )}
+                    {apenasComWhatsapp && (
+                      <Badge variant="secondary" className="text-xs">
+                        <MessageCircle className="w-3 h-3 mr-1" />
+                        WhatsApp ativo
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
 
         {/* Visualização do Relatório */}
-        <div className="lg:col-span-2">
+        <div className={`${isFiltersCollapsed ? 'col-span-1' : 'lg:col-span-2'}`}>
           <Card className="bg-card/80 backdrop-blur-xl border-border/50">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Settings className="w-5 h-5" />
-                Prévia do Relatório
-              </CardTitle>
-              <CardDescription>
-                Visualização dos dados com os filtros selecionados
-              </CardDescription>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Settings className="w-5 h-5" />
+                  <div>
+                    <CardTitle>Prévia do Relatório</CardTitle>
+                    <CardDescription>
+                      Visualização dos dados com os filtros selecionados
+                    </CardDescription>
+                  </div>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsFiltersCollapsed(!isFiltersCollapsed)}
+                  className="flex items-center gap-2"
+                >
+                  {isFiltersCollapsed ? (
+                    <>
+                      <ChevronRight className="h-4 w-4" />
+                      Mostrar Filtros
+                    </>
+                  ) : (
+                    <>
+                      <ChevronLeft className="h-4 w-4" />
+                      Recolher Filtros
+                    </>
+                  )}
+                </Button>
+              </div>
             </CardHeader>
             <CardContent>
                 {getSelectedFilterData().length > 0 ? (
