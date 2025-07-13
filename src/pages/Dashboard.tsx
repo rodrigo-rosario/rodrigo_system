@@ -43,7 +43,7 @@ export default function Dashboard() {
     if (walletFilter === 'cayena') {
       return atraso >= 1 && atraso <= 7;
     } else if (walletFilter === 'versuo') {
-      return atraso >= 8;
+      return atraso >= 8 && atraso <= 99999;
     }
     return true; // 'all' - sem filtro de carteira
   });
