@@ -1,6 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BarChart3, TrendingUp, Users, DollarSign, AlertTriangle, MessageSquare } from "lucide-react";
+import { BarChart3, TrendingUp, Users, DollarSign, AlertTriangle, MessageSquare, Check, CheckCheck, Reply } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useEffect } from "react";
 import type { DelayRange } from "@/types/data";
@@ -315,17 +315,17 @@ export default function Analytics() {
                           <p className="text-xs text-muted-foreground">Enviadas</p>
                         </div>
                         <div className="text-center p-4 bg-green-50 dark:bg-green-950/30 rounded-lg border border-green-200 dark:border-green-800">
-                          <TrendingUp className="h-6 w-6 text-green-600 mx-auto mb-2" />
+                          <Check className="h-6 w-6 text-green-600 mx-auto mb-2" />
                           <p className="text-xl font-bold text-green-600">{range.messagesDelivered}</p>
                           <p className="text-xs text-muted-foreground">Entregues</p>
                         </div>
                         <div className="text-center p-4 bg-indigo-50 dark:bg-indigo-950/30 rounded-lg border border-indigo-200 dark:border-indigo-800">
-                          <Users className="h-6 w-6 text-indigo-600 mx-auto mb-2" />
+                          <CheckCheck className="h-6 w-6 text-indigo-600 mx-auto mb-2" />
                           <p className="text-xl font-bold text-indigo-600">{range.messagesRead}</p>
                           <p className="text-xs text-muted-foreground">Lidas</p>
                         </div>
                         <div className="text-center p-4 bg-orange-50 dark:bg-orange-950/30 rounded-lg border border-orange-200 dark:border-orange-800">
-                          <DollarSign className="h-6 w-6 text-orange-600 mx-auto mb-2" />
+                          <Reply className="h-6 w-6 text-orange-600 mx-auto mb-2" />
                           <p className="text-xl font-bold text-orange-600">{range.buttonClicks}</p>
                           <p className="text-xs text-muted-foreground">Respostas</p>
                         </div>
