@@ -116,9 +116,38 @@ export default function Dashboard() {
     return acc;
   }, {} as Record<string, number>);
 
-  // Calcular % de telefones válidos
-  const validPhones = filteredMessages.filter(m => m.telefone && m.telefone.trim() !== '').length;
-  const validPhonePercentage = totalMessages > 0 ? validPhones / totalMessages * 100 : 0;
+  // Calcular clientes que entraram na base recentemente
+  const currentPeriodClients = new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size;
+  
+  // Para calcular variação, precisamos dos dados do período anterior
+  // Assumindo que queremos comparar com o mesmo período de dias anteriores
+  const startDate = dateFilter.start;
+  const endDate = dateFilter.end;
+  const periodDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+  
+  const previousStartDate = new Date(startDate);
+  previousStartDate.setDate(previousStartDate.getDate() - periodDays);
+  const previousEndDate = new Date(startDate);
+  
+  const previousPeriodMessages = messagesSent.filter(msg => {
+    const msgDate = new Date(msg.dataEnvio);
+    return msgDate >= previousStartDate && msgDate < previousEndDate;
+  }).filter(msg => {
+    const atraso = msg.atraso || 0;
+    if (walletFilter === 'cayena') {
+      return atraso >= 1 && atraso <= 7;
+    } else if (walletFilter === 'versuo') {
+      return atraso >= 8 && atraso <= 99999;
+    }
+    return true;
+  });
+  
+  const previousPeriodClients = new Set(previousPeriodMessages.map(m => m.cpfCnpjDisparo)).size;
+  
+  // Calcular variação percentual
+  const clientsVariation = previousPeriodClients > 0 
+    ? ((currentPeriodClients - previousPeriodClients) / previousPeriodClients * 100) 
+    : 0;
 
   // Cards de dados da base (dados importados)
   const baseDataCards = [{
@@ -144,11 +173,11 @@ export default function Dashboard() {
     icon: TrendingUp,
     color: "text-info"
   }, {
-    title: "Telefones Válidos",
-    value: `${validPhonePercentage.toFixed(1)}%`,
-    description: "Percentual válido",
+    title: "Clientes Recentes",
+    value: currentPeriodClients.toLocaleString(),
+    description: `${clientsVariation >= 0 ? '+' : ''}${clientsVariation.toFixed(1)}% vs período anterior`,
     icon: CheckCircle,
-    color: "text-warning"
+    color: clientsVariation >= 0 ? "text-success" : "text-destructive"
   }];
 
   // Cards de desempenho baseados nos dados manuais filtrados
