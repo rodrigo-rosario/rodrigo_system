@@ -342,7 +342,7 @@ export default function MaioresValoresRelatorios() {
       }
     });
 
-    // Dados manuais se filtro for Cayena
+    // Dados manuais se filtro for Cayena - formatados como Excel
     if (filtroVisao === "cayena") {
       const finalY = (doc as any).lastAutoTable.finalY + 20;
       
@@ -350,12 +350,12 @@ export default function MaioresValoresRelatorios() {
       doc.text('Informações Manuais - Clientes com saldo menor que 10k', 14, finalY);
       
       const manualData = [[
-        `(${dadosManuais.clientes} clientes) com vencidos total menor que 10k`,
-        dadosManuais.faixa1a7.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
-        dadosManuais.faixa8a14.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
-        dadosManuais.faixa15a21.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
-        dadosManuais.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
-        dadosManuais.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
+        `${dadosManuais.clientes} clientes com vencidos total menor que 10k`,
+        `R$ ${dadosManuais.faixa1a7.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+        `R$ ${dadosManuais.faixa8a14.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+        `R$ ${dadosManuais.faixa15a21.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+        `R$ ${dadosManuais.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+        `R$ ${dadosManuais.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
         `${dadosManuais.percentual}%`
       ]];
 
@@ -409,36 +409,37 @@ export default function MaioresValoresRelatorios() {
   const exportToExcel = () => {
     const wb = XLSX.utils.book_new();
     
-    // Dados principais
+    // Dados principais - formato organizado como Excel
     const wsData = [
-      ['Status', 'Cliente', '1 a 7', '8 a 14', '15 a 21', '22 a 30', 'Total Geral', '%TT', 'Parecer Cayena'],
+      ['Status', 'Cliente', 'CPF/CNPJ', '1 a 7 dias', '8 a 14 dias', '15 a 21 dias', '22 a 30 dias', 'Total Geral', '%TT', 'Parecer Cayena'],
       ...dados.map(item => [
-        item.status,
-        item.cliente,
-        item.faixa1a7,
-        item.faixa8a14,
-        item.faixa15a21,
-        item.faixa22a30,
-        item.totalGeral,
-        item.percentual,
-        item.parecerCayena
+        item.status || '',
+        item.cliente || '',
+        item.cpf_cnpj || '',
+        item.faixa1a7 > 0 ? item.faixa1a7 : 0,
+        item.faixa8a14 > 0 ? item.faixa8a14 : 0,
+        item.faixa15a21 > 0 ? item.faixa15a21 : 0,
+        item.faixa22a30 > 0 ? item.faixa22a30 : 0,
+        item.totalGeral || 0,
+        item.percentual || 0,
+        item.parecerCayena || ''
       ])
     ];
 
-    // Adicionar dados manuais se filtro for Cayena
+    // Adicionar dados manuais se filtro for Cayena - organizados como Excel
     if (filtroVisao === "cayena") {
       wsData.push(
         [],
         ['Informações Manuais - Clientes com saldo menor que 10k'],
-        ['Descrição', '1 a 7', '8 a 14', '15 a 21', '22 a 30', 'Total Geral', '%TT'],
+        ['Descrição', '1 a 7 dias', '8 a 14 dias', '15 a 21 dias', '22 a 30 dias', 'Total Geral', '%TT'],
         [
-          `(${dadosManuais.clientes} clientes) com vencidos total menor que 10k`,
-          dadosManuais.faixa1a7,
-          dadosManuais.faixa8a14,
-          dadosManuais.faixa15a21,
-          dadosManuais.faixa22a30,
-          dadosManuais.totalGeral,
-          dadosManuais.percentual
+          `${dadosManuais.clientes} clientes com vencidos total menor que 10k`,
+          dadosManuais.faixa1a7 || 0,
+          dadosManuais.faixa8a14 || 0,
+          dadosManuais.faixa15a21 || 0,
+          dadosManuais.faixa22a30 || 0,
+          dadosManuais.totalGeral || 0,
+          dadosManuais.percentual || 0
         ]
       );
     }

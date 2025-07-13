@@ -168,6 +168,13 @@ export function AppSidebar() {
                     onClick={() => {
                       setLastUpdateDateTime(new Date());
                       setDialogOpen(false);
+                      // Adicionar toast para confirmar
+                      import("@/hooks/use-toast").then(({ toast }) => {
+                        toast({
+                          title: "Data atualizada",
+                          description: "Data e hora de atualização definida com sucesso"
+                        });
+                      });
                     }}
                     className="w-full"
                   >

@@ -696,13 +696,13 @@ export default function FichaCliente() {
                                  {format(new Date(relatorio.data_inclusao), "dd/MM/yyyy", { locale: ptBR })}
                                </span>
                                <div className="flex gap-1">
-                                 <Button size="sm" variant="ghost" onClick={() => visualizarRelatorio(relatorio)}>
+                                 <Button size="sm" variant="ghost" onClick={() => visualizarRelatorio(relatorio)} title="Visualizar">
                                    <Eye className="h-3 w-3" />
                                  </Button>
-                                 <Button size="sm" variant="ghost" onClick={() => editarRelatorio(relatorio)}>
+                                 <Button size="sm" variant="ghost" onClick={() => editarRelatorio(relatorio)} title="Editar">
                                    <Edit3 className="h-3 w-3" />
                                  </Button>
-                                 <Button size="sm" variant="ghost" onClick={() => deletarRelatorio(relatorio.id)}>
+                                 <Button size="sm" variant="ghost" onClick={() => deletarRelatorio(relatorio.id)} title="Deletar">
                                    <Trash2 className="h-3 w-3" />
                                  </Button>
                                </div>
