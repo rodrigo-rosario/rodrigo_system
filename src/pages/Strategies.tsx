@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Filter, Download, Play, Phone, Settings, DollarSign, MessageCircle, Clock, RotateCcw, Save, FolderOpen, Trash2 } from "lucide-react";
+import { Filter, Download, Play, Phone, Settings, DollarSign, MessageCircle, Clock, RotateCcw, Save, FolderOpen, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useData } from "@/contexts/DataContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -42,6 +42,8 @@ const Strategies = () => {
   const [apenasComWhatsapp, setApenasComWhatsapp] = useState(false);
   const [savedStrategies, setSavedStrategies] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(0);
+  const itemsPerPage = 20;
   const { toast } = useToast();
   const { importedData, messagesSent } = useData();
 
@@ -756,38 +758,69 @@ const Strategies = () => {
                       </div>
                     </div>
 
-                  <div className="overflow-x-auto">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          {selectedFilters.map((filterId) => {
-                            const filter = availableFilters.find(f => f.id === filterId);
-                            return filter ? (
-                              <TableHead key={filterId} className="whitespace-nowrap">
-                                {filter.label}
-                                {filter.required && <span className="text-primary ml-1">*</span>}
-                              </TableHead>
-                            ) : null;
-                          })}
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {getSelectedFilterData().map((row, index) => (
-                          <TableRow key={index}>
-                            {Object.values(row).map((value, cellIndex) => (
-                              <TableCell key={cellIndex} className="whitespace-nowrap">
-                                {typeof value === 'number' && value > 1000 
-                                  ? value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-                                  : value
-                                }
-                              </TableCell>
-                            ))}
+                    <div className="overflow-x-auto">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            {selectedFilters.map((filterId) => {
+                              const filter = availableFilters.find(f => f.id === filterId);
+                              return filter ? (
+                                <TableHead key={filterId} className="whitespace-nowrap">
+                                  {filter.label}
+                                  {filter.required && <span className="text-primary ml-1">*</span>}
+                                </TableHead>
+                              ) : null;
+                            })}
                           </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
+                        </TableHeader>
+                        <TableBody>
+                          {getSelectedFilterData()
+                            .slice(currentPage * itemsPerPage, (currentPage + 1) * itemsPerPage)
+                            .map((row, index) => (
+                            <TableRow key={index}>
+                              {Object.values(row).map((value, cellIndex) => (
+                                <TableCell key={cellIndex} className="whitespace-nowrap">
+                                  {typeof value === 'number' && value > 1000 
+                                    ? value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+                                    : value
+                                  }
+                                </TableCell>
+                              ))}
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+
+                    {/* Navigation */}
+                    {Math.ceil(getSelectedFilterData().length / itemsPerPage) > 1 && (
+                      <div className="flex items-center justify-center gap-4 pt-4">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setCurrentPage(prev => Math.max(0, prev - 1))}
+                          disabled={currentPage === 0}
+                          className="flex items-center gap-2"
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                          Anterior
+                        </Button>
+                        <span className="text-sm text-muted-foreground">
+                          Página {currentPage + 1} de {Math.ceil(getSelectedFilterData().length / itemsPerPage)}
+                        </span>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setCurrentPage(prev => Math.min(Math.ceil(getSelectedFilterData().length / itemsPerPage) - 1, prev + 1))}
+                          disabled={currentPage === Math.ceil(getSelectedFilterData().length / itemsPerPage) - 1}
+                          className="flex items-center gap-2"
+                        >
+                          Próxima
+                          <ChevronRight className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    )}
                   </div>
-                </div>
               ) : (
                 <div className="text-center py-8 text-muted-foreground">
                   {importedData.length === 0 && messagesSent.length === 0 
