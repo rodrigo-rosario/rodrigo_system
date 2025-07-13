@@ -60,10 +60,6 @@ export default function Home() {
         {/* Header Elegante */}
         <div className="text-center space-y-8">
           <div className="space-y-4">
-            <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-green-600 bg-clip-text text-transparent">
-              Sistema Cayena
-            </h1>
-            <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-green-500 mx-auto rounded-full"></div>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
               Plataforma integrada para gestão inteligente de cobrança e relacionamento com clientes
             </p>
@@ -168,20 +164,6 @@ export default function Home() {
           </Card>
         </div>
 
-        {/* Footer com informações */}
-        <div className="text-center space-y-4 pt-8">
-          <div className="w-full h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent"></div>
-          <p className="text-sm text-gray-500">
-            © 2024 Cayena - Soluções inteligentes para gestão de cobrança
-          </p>
-          <div className="flex justify-center items-center gap-4 text-xs text-gray-400">
-            <span>v2.0.0</span>
-            <div className="w-1 h-1 bg-gray-400 rounded-full"></div>
-            <span>Ambiente de Produção</span>
-            <div className="w-1 h-1 bg-gray-400 rounded-full"></div>
-            <span>Suporte 24/7</span>
-          </div>
-        </div>
       </div>
     </div>
   );
