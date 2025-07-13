@@ -213,14 +213,13 @@ export default function ActionPlanning() {
       return;
     }
 
-    // Converter cor selecionada para classes CSS
-    const colorClasses = `bg-[${selectedColor}]/10 text-[${selectedColor}] border-[${selectedColor}]/20`;
+    // Usar inline styles para garantir que a cor seja aplicada corretamente
     
     const newTag: ScheduledTag = {
       id: `custom-${Date.now()}`,
       label: newCampaignName,
       type: 'campaign',
-      color: colorClasses
+      color: selectedColor // Agora guardamos apenas a cor hex
     };
 
     setCustomTags([...customTags, newTag]);
@@ -406,7 +405,12 @@ export default function ActionPlanning() {
                   {customTags.map((tag) => (
                     <Badge
                       key={tag.id}
-                      className={`${tag.color} cursor-grab hover:scale-105 transition-transform w-full justify-center py-2`}
+                      className="cursor-grab hover:scale-105 transition-transform w-full justify-center py-2 border"
+                      style={{
+                        backgroundColor: tag.color + '20', // Adiciona transparência
+                        color: tag.color,
+                        borderColor: tag.color + '40'
+                      }}
                       draggable
                       onDragStart={() => handleDragStart(tag)}
                     >
