@@ -16,7 +16,11 @@ import Messages from "./pages/Messages";
 import Strategies from "./pages/Strategies";
 import Reports from "./pages/Reports";
 import Analytics from "./pages/Analytics";
-import Configuracao from "./pages/Configuracao";
+import ConfiguracaoLayout from "./pages/configuracao/ConfiguracaoLayout";
+import DataAtualizacao from "./pages/configuracao/DataAtualizacao";
+import ApiLemit from "./pages/configuracao/ApiLemit";
+import BlockList from "./pages/configuracao/BlockList";
+import RegistroDados from "./pages/configuracao/RegistroDados";
 import ActionPlanning from "./pages/ActionPlanning";
 import NotFound from "./pages/NotFound";
 import Templates from "./pages/Templates";
@@ -44,7 +48,12 @@ const App = () => (
                 <Route path="/templates" element={<Templates />} />
                 <Route path="/reports" element={<Reports />} />
                 <Route path="/analytics" element={<Analytics />} />
-                <Route path="/configuracao" element={<Configuracao />} />
+                <Route path="/configuracao/*" element={<ConfiguracaoLayout />}>
+                  <Route path="data-atualizacao" element={<DataAtualizacao />} />
+                  <Route path="api-lemit" element={<ApiLemit />} />
+                  <Route path="block-list" element={<BlockList />} />
+                  <Route path="registro-dados" element={<RegistroDados />} />
+                </Route>
                 <Route path="/planning" element={<ActionPlanning />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
