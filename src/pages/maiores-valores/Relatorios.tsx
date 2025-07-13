@@ -5,7 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FileText, Download, Eye, Filter, ArrowLeft, Edit2, Save, X, Plus, Palette } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { FileText, Download, Eye, Filter, ArrowLeft, Edit2, Save, X, Plus, Palette, Share2, FileSpreadsheet, ImageIcon, FileType } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -52,6 +53,16 @@ export default function MaioresValoresRelatorios() {
     { name: "Cob. Interno", color: "outline", bgColor: "#10b981", textColor: "#ffffff" }
   ]);
   const [managingColors, setManagingColors] = useState(false);
+  const [filtroVisao, setFiltroVisao] = useState<string>("cayena");
+  const [dadosManuais, setDadosManuais] = useState({
+    clientes: 668,
+    totalGeral: 1022557.12,
+    faixa1a7: 714004.86,
+    faixa8a14: 143081.04,
+    faixa15a21: 93933.41,
+    faixa22a30: 71537.81,
+    percentual: 56
+  });
   
   if (!user) {
     return null;
@@ -239,6 +250,29 @@ export default function MaioresValoresRelatorios() {
         </div>
       </div>
 
+      {/* Cards de resumo */}
+      <div className="grid md:grid-cols-2 gap-6">
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg font-medium">Clientes</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold">{dados.length}</div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg font-medium">Valor Total</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold">
+              {dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Filtros */}
       <Card>
         <CardHeader>
@@ -248,7 +282,17 @@ export default function MaioresValoresRelatorios() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid md:grid-cols-5 gap-4">
+          <div className="grid md:grid-cols-6 gap-4">
+            <Select value={filtroVisao} onValueChange={setFiltroVisao}>
+              <SelectTrigger>
+                <SelectValue placeholder="Visão" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="cayena">Maiores valores Cayena</SelectItem>
+                <SelectItem value="outros">Outros</SelectItem>
+              </SelectContent>
+            </Select>
+
             <Select>
               <SelectTrigger>
                 <SelectValue placeholder="Todas as faixas" />
@@ -311,12 +355,101 @@ export default function MaioresValoresRelatorios() {
       <Card>
         <CardHeader>
           <div className="flex justify-between items-center">
-            <CardTitle>Ranking de Maiores Valores</CardTitle>
+            <CardTitle>Parecer dos 10 maiores valores</CardTitle>
             <div className="flex gap-2">
-              <Button variant="outline" size="sm">
-                <Download className="w-4 h-4 mr-2" />
-                Exportar
-              </Button>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    <Download className="w-4 h-4 mr-2" />
+                    Exportar
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Exportar Relatório</DialogTitle>
+                  </DialogHeader>
+                  <div className="grid grid-cols-3 gap-4">
+                    <Button variant="outline" className="flex flex-col items-center p-6 h-auto">
+                      <FileType className="w-8 h-8 mb-2" />
+                      <span>PDF</span>
+                    </Button>
+                    <Button variant="outline" className="flex flex-col items-center p-6 h-auto">
+                      <ImageIcon className="w-8 h-8 mb-2" />
+                      <span>PNG</span>
+                    </Button>
+                    <Button variant="outline" className="flex flex-col items-center p-6 h-auto">
+                      <FileSpreadsheet className="w-8 h-8 mb-2" />
+                      <span>Excel</span>
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    <Share2 className="w-4 h-4 mr-2" />
+                    Compartilhar WhatsApp
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Compartilhar no WhatsApp</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <Textarea 
+                      readOnly
+                      value={`📈 Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
+Total geral: ${dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+Distribuição por faixa de atraso:
+
+1 a 7 dias: ${dados.reduce((acc, curr) => acc + curr.faixa1a7, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+8 a 14 dias: ${dados.reduce((acc, curr) => acc + curr.faixa8a14, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+15 a 21 dias: ${dados.reduce((acc, curr) => acc + curr.faixa15a21, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+22 a 30 dias: ${dados.reduce((acc, curr) => acc + curr.faixa22a30, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+📤 Foram enviadas mensagens para todos os clientes com saldo acima de R$ 30 mil, e foi solicitado suporte comercial para os clientes com saldo acima de R$ 10 mil.
+
+⚠️ Casos com suspeita de fraude foram excluídos da análise.`}
+                      className="min-h-[200px]"
+                    />
+                    <Button 
+                      onClick={() => {
+                        const texto = `📈 Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
+Total geral: ${dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+Distribuição por faixa de atraso:
+
+1 a 7 dias: ${dados.reduce((acc, curr) => acc + curr.faixa1a7, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+8 a 14 dias: ${dados.reduce((acc, curr) => acc + curr.faixa8a14, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+15 a 21 dias: ${dados.reduce((acc, curr) => acc + curr.faixa15a21, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+22 a 30 dias: ${dados.reduce((acc, curr) => acc + curr.faixa22a30, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+
+📤 Foram enviadas mensagens para todos os clientes com saldo acima de R$ 30 mil, e foi solicitado suporte comercial para os clientes com saldo acima de R$ 10 mil.
+
+⚠️ Casos com suspeita de fraude foram excluídos da análise.`;
+                        
+                        const url = `https://wa.me/?text=${encodeURIComponent(texto)}`;
+                        window.open(url, '_blank');
+                      }}
+                      className="w-full"
+                    >
+                      Abrir WhatsApp
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
           </div>
         </CardHeader>
@@ -463,6 +596,55 @@ export default function MaioresValoresRelatorios() {
           </Table>
         </CardContent>
       </Card>
+
+      {/* Seção de Dados Manuais - apenas quando filtro é Cayena */}
+      {filtroVisao === "cayena" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Informações Manuais - Clientes com saldo menor que 10k</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Descrição</TableHead>
+                  <TableHead className="text-right">1 a 7</TableHead>
+                  <TableHead className="text-right">8 a 14</TableHead>
+                  <TableHead className="text-right">15 a 21</TableHead>
+                  <TableHead className="text-right">22 a 30</TableHead>
+                  <TableHead className="text-right">Total Geral</TableHead>
+                  <TableHead className="text-right">%TT</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell className="font-medium">
+                    ({dadosManuais.clientes} clientes) com vencidos total menor que 10k
+                  </TableCell>
+                  <TableCell className="text-right font-mono">
+                    {dadosManuais.faixa1a7.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </TableCell>
+                  <TableCell className="text-right font-mono">
+                    {dadosManuais.faixa8a14.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </TableCell>
+                  <TableCell className="text-right font-mono">
+                    {dadosManuais.faixa15a21.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </TableCell>
+                  <TableCell className="text-right font-mono">
+                    {dadosManuais.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </TableCell>
+                  <TableCell className="text-right font-mono font-bold">
+                    {dadosManuais.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </TableCell>
+                  <TableCell className="text-right font-bold">
+                    {dadosManuais.percentual}%
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
