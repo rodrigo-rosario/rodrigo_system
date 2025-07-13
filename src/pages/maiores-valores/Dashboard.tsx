@@ -95,9 +95,10 @@ export default function MaioresValoresDashboard() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-background to-muted/20 p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
       {/* Header com botão voltar */}
-      <div className="flex items-center gap-4">
+      <div className="flex flex-col lg:flex-row items-start lg:items-center gap-4">
         <Button variant="ghost" onClick={() => navigate('/maiores-valores')} className="flex items-center gap-2">
           <ArrowLeft className="w-4 h-4" />
           Voltar
@@ -113,9 +114,9 @@ export default function MaioresValoresDashboard() {
       </div>
 
       {/* KPIs */}
-      <div className="grid md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
         {kpis.map((kpi, index) => (
-          <Card key={index}>
+          <Card key={index} className="bg-card/50 backdrop-blur-sm">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
                 {kpi.title}
@@ -138,15 +139,16 @@ export default function MaioresValoresDashboard() {
       </div>
 
       {/* Ranking Top Clientes */}
-      <Card>
+      <Card className="bg-card/50 backdrop-blur-sm">
         <CardHeader>
           <CardTitle>Ranking - Top 5 Maiores Valores</CardTitle>
           <CardDescription>
             Clientes com maior concentração de valores em aberto
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <Table>
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <Table className="min-w-full">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-16">Pos.</TableHead>
@@ -184,8 +186,10 @@ export default function MaioresValoresDashboard() {
               ))}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }

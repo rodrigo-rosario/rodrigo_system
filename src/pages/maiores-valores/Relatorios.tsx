@@ -6,8 +6,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { FileText, Download, Eye, Filter, ArrowLeft, Edit2, Save, X, Plus, Palette, Share2, FileSpreadsheet, ImageIcon, FileType } from "lucide-react";
+import { FileText, Download, Eye, Filter, ArrowLeft, Edit2, Save, X, Plus, Palette, Share2, FileSpreadsheet, ImageIcon, FileType, Trash2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useMaioresValores } from "@/contexts/MaioresValoresContext";
 import { useNavigate } from "react-router-dom";
 import NavigationButtons from "@/components/NavigationButtons";
 import { useState, useEffect, useRef } from "react";
@@ -23,6 +24,7 @@ interface ClienteData {
   id: string;
   status: string;
   cliente: string;
+  cpf_cnpj: string;
   faixa1a7: number;
   faixa8a14: number;
   faixa15a21: number;
@@ -42,6 +44,7 @@ interface StatusConfig {
 
 export default function MaioresValoresRelatorios() {
   const { user } = useAuth();
+  const { data, updateHistoricoItem, deleteHistoricoItem, addHistoricoItem } = useMaioresValores();
   const navigate = useNavigate();
   const [dados, setDados] = useState<ClienteData[]>([]);
   const [editingParecer, setEditingParecer] = useState<string | null>(null);
@@ -77,73 +80,89 @@ export default function MaioresValoresRelatorios() {
   if (!user) {
     return null;
   }
-
-  // Dados mockados baseados na estrutura da imagem
+  
+  // Processar dados de importação para gerar relatório
   useEffect(() => {
-    const dadosMockados: ClienteData[] = [
-      {
-        id: "1",
-        status: "Atraso Cbaas",
-        cliente: "WMS SUPERMERCADOS DO BRASIL LTDA",
-        faixa1a7: 387202.59,
-        faixa8a14: 0,
-        faixa15a21: 0,
-        faixa22a30: 0,
-        totalGeral: 387202.59,
-        percentual: 30,
-        parecerCayena: "Boleto teve alteração de vencimento para 14/07 e não fomos informados"
-      },
-      {
-        id: "2", 
-        status: "Alteração Boleto",
-        cliente: "UNIAO - COMERCIO ATACADISTA LTDA",
-        faixa1a7: 0,
-        faixa8a14: 128234.40,
-        faixa15a21: 0,
-        faixa22a30: 0,
-        totalGeral: 128234.40,
-        percentual: 10,
-        parecerCayena: "Verificando sobre abatimento e repasse"
-      },
-      {
-        id: "3",
-        status: "Atraso Cbaas",
-        cliente: "ATACADAO S.A.",
-        faixa1a7: 0,
-        faixa8a14: 0,
-        faixa15a21: 118197.22,
-        faixa22a30: 0,
-        totalGeral: 118197.22,
-        percentual: 9,
-        parecerCayena: "Cliente encaminhou um áudio informando o pagamento para hoje"
-      },
-      {
-        id: "4",
-        status: "Promessa PG",
-        cliente: "J.F ADEGA E MERCEARIA EIRELI",
-        faixa1a7: 0,
-        faixa8a14: 0,
-        faixa15a21: 0,
-        faixa22a30: 69997.43,
-        totalGeral: 69997.43,
-        percentual: 5,
-        parecerCayena: "Solicitado suporte comercial do grupo"
-      },
-      {
-        id: "5",
-        status: "Validando",
-        cliente: "RDD COMERCIO DE ALIMENTOS LTDA",
-        faixa1a7: 0,
-        faixa8a14: 65840.00,
-        faixa15a21: 0,
-        faixa22a30: 0,
-        totalGeral: 65840.00,
-        percentual: 5,
-        parecerCayena: "Isenção de juros"
-      }
-    ];
-    setDados(dadosMockados);
-  }, []);
+    if (data && data.length > 0) {
+      // Agrupar dados por cliente
+      const clientesAgrupados = data.reduce((acc, item) => {
+        const key = `${item.cpf_cnpj}|${item.cliente}`;
+        if (!acc[key]) {
+          acc[key] = {
+            id: key,
+            status: "", // Status inicial em branco conforme solicitado
+            cliente: item.cliente,
+            cpf_cnpj: item.cpf_cnpj,
+            faixa1a7: 0,
+            faixa8a14: 0,
+            faixa15a21: 0,
+            faixa22a30: 0,
+            totalGeral: 0,
+            percentual: 0,
+            parecerCayena: ""
+          };
+        }
+        
+        // Calcular dias de atraso baseado no vencimento
+        const vencimento = new Date(item.vencimento);
+        const hoje = new Date();
+        const diasAtraso = Math.floor((hoje.getTime() - vencimento.getTime()) / (1000 * 60 * 60 * 24));
+        
+        // Distribuir valores por faixa de atraso
+        if (diasAtraso >= 1 && diasAtraso <= 7) {
+          acc[key].faixa1a7 += item.valor;
+        } else if (diasAtraso >= 8 && diasAtraso <= 14) {
+          acc[key].faixa8a14 += item.valor;
+        } else if (diasAtraso >= 15 && diasAtraso <= 21) {
+          acc[key].faixa15a21 += item.valor;
+        } else if (diasAtraso >= 22 && diasAtraso <= 30) {
+          acc[key].faixa22a30 += item.valor;
+        }
+        
+        acc[key].totalGeral += item.valor;
+        return acc;
+      }, {} as Record<string, ClienteData>);
+      
+      // Converter para array e calcular percentuais
+      const totalGeral = Object.values(clientesAgrupados).reduce((sum, cliente) => sum + cliente.totalGeral, 0);
+      const dadosProcessados = Object.values(clientesAgrupados)
+        .filter(cliente => cliente.totalGeral > 0) // Filtrar apenas clientes com valores
+        .map(cliente => ({
+          ...cliente,
+          percentual: totalGeral > 0 ? Math.round((cliente.totalGeral / totalGeral) * 100) : 0
+        }))
+        .sort((a, b) => b.totalGeral - a.totalGeral) // Ordenar por valor decrescente
+        .slice(0, 20); // Pegar apenas os 20 maiores
+      
+      setDados(dadosProcessados);
+    }
+  }, [data]);
+
+  const handleDeleteCliente = async (clienteId: string) => {
+    try {
+      setDados(prev => {
+        const novosDados = prev.filter(item => item.id !== clienteId);
+        const novoTotal = novosDados.reduce((sum, item) => sum + item.totalGeral, 0);
+        
+        // Recalcular percentuais
+        return novosDados.map(item => ({
+          ...item,
+          percentual: novoTotal > 0 ? Math.round((item.totalGeral / novoTotal) * 100) : 0
+        }));
+      });
+      
+      toast({
+        title: "Cliente removido",
+        description: "Cliente removido do relatório e totais atualizados"
+      });
+    } catch (error) {
+      toast({
+        title: "Erro",
+        description: "Não foi possível remover o cliente",
+        variant: "destructive"
+      });
+    }
+  };
 
   const handleEditParecer = (id: string, parecer: string) => {
     setEditingParecer(id);
@@ -410,11 +429,12 @@ export default function MaioresValoresRelatorios() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-background to-muted/20 p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
       <NavigationButtons />
       
       {/* Header */}
-      <div>
+      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <h1 className="text-3xl font-bold text-foreground mb-2">
           Relatório de Maiores Valores
         </h1>
@@ -424,8 +444,8 @@ export default function MaioresValoresRelatorios() {
       </div>
 
       {/* Cards de resumo */}
-      <div className="grid md:grid-cols-2 gap-6">
-        <Card>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
+        <Card className="bg-card/50 backdrop-blur-sm">
           <CardHeader className="pb-3">
             <CardTitle className="text-lg font-medium">Clientes</CardTitle>
           </CardHeader>
@@ -434,28 +454,29 @@ export default function MaioresValoresRelatorios() {
           </CardContent>
         </Card>
         
-        <Card>
+        <Card className="bg-card/50 backdrop-blur-sm">
           <CardHeader className="pb-3">
             <CardTitle className="text-lg font-medium">Valor Total</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">
               {dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-            </div>
-          </CardContent>
-        </Card>
+          </div>
+        </CardContent>
+      </Card>
       </div>
+    </div>
 
       {/* Filtros */}
-      <Card>
-        <CardHeader>
+      <Card className="bg-card/50 backdrop-blur-sm">
+        <CardHeader className="pb-4">
           <CardTitle className="flex items-center gap-2">
             <Filter className="w-5 h-5" />
             Filtros
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="grid md:grid-cols-6 gap-4">
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
             <Select value={filtroVisao} onValueChange={setFiltroVisao}>
               <SelectTrigger>
                 <SelectValue placeholder="Visão" />
@@ -490,9 +511,9 @@ export default function MaioresValoresRelatorios() {
               </SelectContent>
             </Select>
 
-            <Input placeholder="Buscar por Cliente" />
+            <Input placeholder="Buscar por Cliente" className="col-span-1 sm:col-span-2 lg:col-span-1" />
             
-            <Button className="w-full">
+            <Button className="w-full col-span-1 sm:col-span-2 lg:col-span-1">
               <Filter className="w-4 h-4 mr-2" />
               Aplicar Filtros
             </Button>
@@ -525,11 +546,11 @@ export default function MaioresValoresRelatorios() {
       </Card>
 
       {/* Tabela Principal */}
-      <Card>
-        <CardHeader>
+      <Card className="bg-card/50 backdrop-blur-sm">
+        <CardHeader className="pb-4">
           <div className="flex justify-between items-center">
             <CardTitle>Parecer dos Maiores Valores</CardTitle>
-            <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
               <Dialog>
                 <DialogTrigger asChild>
                   <Button variant="outline" size="sm">
@@ -726,6 +747,7 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
                 <TableHead className="text-right">Total Geral</TableHead>
                 <TableHead className="text-right">%TT</TableHead>
                 <TableHead>Parecer Cayena</TableHead>
+                <TableHead className="text-center">Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -850,6 +872,17 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
                       </div>
                     )}
                   </TableCell>
+                  <TableCell className="text-center">
+                    <Button 
+                      size="sm" 
+                      variant="destructive"
+                      onClick={() => handleDeleteCliente(cliente.id)}
+                      className="h-8 w-8 p-0"
+                      title="Excluir cliente do relatório"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))}
               {/* Linha de totais */}
@@ -874,6 +907,9 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
                 </TableCell>
                 <TableCell className="text-right font-bold">
                   {Math.round(dados.reduce((acc, curr) => acc + curr.percentual, 0))}%
+                </TableCell>
+                <TableCell className="text-center font-bold">
+                  -
                 </TableCell>
                 <TableCell className="text-center font-bold">
                   -

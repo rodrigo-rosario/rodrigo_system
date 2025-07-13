@@ -27,6 +27,7 @@ import { ptBR } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useMaioresValores } from "@/contexts/MaioresValoresContext";
 import NavigationButtons from "@/components/NavigationButtons";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
@@ -59,8 +60,14 @@ interface ConsolidadoItem {
 }
 
 export default function MaioresValoresHistorico() {
-  const [historico, setHistorico] = useState<HistoricoItem[]>([]);
-  const [consolidado, setConsolidado] = useState<ConsolidadoItem[]>([]);
+  const { 
+    historico, 
+    consolidado, 
+    addHistoricoItem, 
+    fetchHistorico, 
+    fetchConsolidado,
+    loading: contextLoading 
+  } = useMaioresValores();
   const [loading, setLoading] = useState(false);
   const [filtroCliente, setFiltroCliente] = useState("");
   const [filtroDataInicio, setFiltroDataInicio] = useState<Date | undefined>();
@@ -91,75 +98,15 @@ export default function MaioresValoresHistorico() {
     quantidade_clientes: 668
   };
 
-  useEffect(() => {
-    buscarHistorico();
-    buscarConsolidado();
-  }, []);
-
-  const buscarHistorico = async () => {
-    try {
-      setLoading(true);
-      let query = supabase
-        .from('maiores_valores_historico')
-        .select('*')
-        .order('data_inclusao', { ascending: false });
-
-      if (filtroCliente) {
-        query = query.ilike('cliente', `%${filtroCliente}%`);
-      }
-
-      if (filtroDataInicio) {
-        query = query.gte('data_inclusao', format(filtroDataInicio, 'yyyy-MM-dd'));
-      }
-
-      if (filtroDataFim) {
-        query = query.lte('data_inclusao', format(filtroDataFim, 'yyyy-MM-dd'));
-      }
-
-      const { data, error } = await query;
-
-      if (error) throw error;
-      setHistorico(data || []);
-    } catch (error) {
-      console.error('Erro ao buscar histórico:', error);
-      toast({
-        title: "Erro",
-        description: "Não foi possível carregar o histórico",
-        variant: "destructive"
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const buscarConsolidado = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('maiores_valores_consolidado')
-        .select('*')
-        .order('data_referencia', { ascending: false });
-
-      if (error) throw error;
-      setConsolidado(data || []);
-    } catch (error) {
-      console.error('Erro ao buscar consolidado:', error);
-    }
-  };
-
   const salvarItem = async () => {
     if (!user) return;
 
     try {
       setLoading(true);
-      const { error } = await supabase
-        .from('maiores_valores_historico')
-        .insert([{
-          ...novoItem,
-          data_inclusao: format(novoItem.data_inclusao, 'yyyy-MM-dd'),
-          created_by: user.id
-        }]);
-
-      if (error) throw error;
+      await addHistoricoItem({
+        ...novoItem,
+        data_inclusao: format(novoItem.data_inclusao, 'yyyy-MM-dd')
+      });
 
       toast({
         title: "Sucesso",
@@ -177,7 +124,6 @@ export default function MaioresValoresHistorico() {
         parecer: "",
         observacoes: ""
       });
-      buscarHistorico();
     } catch (error) {
       console.error('Erro ao salvar:', error);
       toast({
@@ -188,6 +134,10 @@ export default function MaioresValoresHistorico() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const buscarHistoricoFiltrado = async () => {
+    fetchHistorico(); // Usar a função do contexto
   };
 
   const exportarPDF = async () => {
@@ -295,11 +245,12 @@ export default function MaioresValoresHistorico() {
   };
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="min-h-screen bg-gradient-to-br from-background to-muted/20 p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
       <NavigationButtons />
       
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-foreground mb-2 flex items-center gap-2">
             <History className="h-8 w-8" />
@@ -309,7 +260,7 @@ export default function MaioresValoresHistorico() {
             Histórico completo de pareceres por data de inclusão
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button onClick={exportarImagem} variant="outline">
             <ImageIcon className="h-4 w-4 mr-2" />
             Exportar Imagem
@@ -442,7 +393,7 @@ export default function MaioresValoresHistorico() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <Label>Cliente</Label>
               <div className="relative">
@@ -494,7 +445,7 @@ export default function MaioresValoresHistorico() {
               </Popover>
             </div>
             <div className="flex items-end">
-              <Button onClick={buscarHistorico} className="w-full">
+              <Button onClick={buscarHistoricoFiltrado} className="w-full">
                 Aplicar Filtros
               </Button>
             </div>
@@ -613,6 +564,7 @@ export default function MaioresValoresHistorico() {
             </div>
           </CardContent>
         </Card>
+      </div>
       </div>
     </div>
   );
