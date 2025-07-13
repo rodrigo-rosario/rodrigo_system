@@ -465,9 +465,9 @@ export default function ActionPlanning() {
             <CardContent>
               {/* Cabeçalho dos dias da semana - apenas para visualização semanal e mensal */}
               {viewMode !== 'day' && viewMode !== 'year' && (
-                <div className="grid grid-cols-7 gap-2 mb-2">
+                <div className="grid grid-cols-7 gap-4 mb-6">
                   {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => (
-                    <div key={day} className="text-center text-sm font-medium text-muted-foreground p-2">
+                    <div key={day} className="text-center text-sm font-semibold text-muted-foreground/80 py-3 border-b border-muted/30">
                       {day}
                     </div>
                   ))}
@@ -475,10 +475,10 @@ export default function ActionPlanning() {
               )}
 
               {/* Grade do calendário */}
-              <div className={`grid gap-2 ${
-                viewMode === 'day' ? 'grid-cols-1' : 
-                viewMode === 'year' ? 'grid-cols-3' : 
-                'grid-cols-7'
+              <div className={`grid ${
+                viewMode === 'day' ? 'grid-cols-1 gap-6' : 
+                viewMode === 'year' ? 'grid-cols-3 gap-6' : 
+                'grid-cols-7 gap-4'
               }`}>
                 {viewData.map((dayInfo, index) => {
                   const dateKey = formatDateKey(dayInfo.date);
@@ -490,30 +490,50 @@ export default function ActionPlanning() {
                     <div
                       key={index}
                       className={`
-                        min-h-[100px] p-2 border rounded-lg cursor-pointer transition-all duration-200
-                        ${dayInfo.isCurrentMonth ? 'bg-background hover:bg-muted/50' : 'bg-muted/20 text-muted-foreground'}
-                        ${isToday ? 'ring-2 ring-primary' : ''}
-                        ${isSelected ? 'bg-primary/10 border-primary' : 'border-border'}
-                        ${draggedTag ? 'hover:bg-primary/5 hover:border-primary/50' : ''}
+                        ${viewMode === 'year' ? 'min-h-[140px]' : 'min-h-[120px]'} 
+                        p-4 rounded-xl cursor-pointer transition-all duration-300 
+                        border-0 shadow-sm hover:shadow-md group relative overflow-hidden
+                        ${dayInfo.isCurrentMonth 
+                          ? 'bg-gradient-to-br from-white to-gray-50/50 hover:from-primary/5 hover:to-primary/10 dark:from-gray-900 dark:to-gray-800/50 dark:hover:from-primary/10 dark:hover:to-primary/5' 
+                          : 'bg-gradient-to-br from-gray-100/50 to-gray-200/30 text-muted-foreground dark:from-gray-800/30 dark:to-gray-700/20'
+                        }
+                        ${isToday ? 'ring-2 ring-primary/60 shadow-lg shadow-primary/20 bg-gradient-to-br from-primary/5 to-primary/10' : ''}
+                        ${isSelected ? 'ring-2 ring-primary shadow-xl shadow-primary/30 scale-[1.02]' : ''}
+                        ${draggedTag ? 'hover:ring-2 hover:ring-primary/40 hover:shadow-lg hover:scale-[1.01]' : ''}
                       `}
                       onDragOver={handleDragOver}
                       onDrop={(e) => handleDrop(e, dayInfo.date)}
                       onClick={() => setSelectedDay(isSelected ? null : dateKey)}
                     >
-                      <div className="text-sm font-medium mb-1">
+                      {/* Efeito de brilho sutil */}
+                      <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                      
+                      <div className={`text-lg font-bold mb-3 relative z-10 ${
+                        isToday ? 'text-primary' : dayInfo.isCurrentMonth ? 'text-foreground' : 'text-muted-foreground'
+                      }`}>
                         {viewMode === 'year' 
-                          ? dayInfo.date.toLocaleDateString('pt-BR', { month: 'long' })
+                          ? dayInfo.date.toLocaleDateString('pt-BR', { month: 'long' }).charAt(0).toUpperCase() + dayInfo.date.toLocaleDateString('pt-BR', { month: 'long' }).slice(1)
                           : dayInfo.date.getDate()
                         }
                       </div>
                       
                       {/* Tags agendadas */}
-                      <div className="space-y-1">
+                      <div className="space-y-2 relative z-10">
                         {dayData?.scheduledTags.map((tag, tagIndex) => (
                           <Badge
                             key={tagIndex}
-                            variant="secondary"
-                            className={`${tag.color} text-xs cursor-pointer`}
+                            className={`text-xs cursor-pointer transition-all duration-200 hover:scale-105 shadow-sm px-3 py-1.5 font-medium border-0`}
+                            style={{
+                              backgroundColor: typeof tag.color === 'string' && tag.color.startsWith('#') 
+                                ? tag.color + '25' 
+                                : undefined,
+                              color: typeof tag.color === 'string' && tag.color.startsWith('#') 
+                                ? tag.color 
+                                : undefined,
+                              borderColor: typeof tag.color === 'string' && tag.color.startsWith('#') 
+                                ? tag.color + '40' 
+                                : undefined
+                            }}
                             onClick={(e) => {
                               e.stopPropagation();
                               removeTagFromDay(dateKey, tag.id);
@@ -526,8 +546,11 @@ export default function ActionPlanning() {
                       
                       {/* Indicador de comentários */}
                       {dayData?.comments && (
-                        <div className="mt-1">
-                          <MessageSquare className="w-3 h-3 text-primary" />
+                        <div className="mt-3 relative z-10">
+                          <div className="inline-flex items-center gap-1 px-2 py-1 bg-primary/10 rounded-full">
+                            <MessageSquare className="w-3 h-3 text-primary" />
+                            <span className="text-xs text-primary font-medium">Nota</span>
+                          </div>
                         </div>
                       )}
                     </div>
