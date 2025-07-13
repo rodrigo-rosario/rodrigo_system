@@ -4,9 +4,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye, BarChart3, TrendingUp, Send, Filter, MousePointer } from "lucide-react";
+import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye, BarChart3, TrendingUp, Send, Filter, MousePointer, Info } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useData } from "@/contexts/DataContext";
-import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LineChart, Line, Legend } from "recharts";
+import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, LineChart, Line, Legend } from "recharts";
 import DateFilterButton from "@/components/DateFilterButton";
 import UpdateDateTime from "@/components/UpdateDateTime";
 import ClientListModal from "@/components/ClientListModal";
@@ -222,7 +223,8 @@ export default function Dashboard() {
     icon: AlertTriangle,
     color: "text-destructive",
     onClick: () => {},
-    clickable: false
+    clickable: false,
+    hasInfo: true
   }];
 
   // Dados para gráficos - análise de disparo por dia (filtrados)
@@ -409,16 +411,35 @@ export default function Dashboard() {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-            {performanceCards.map((card, index) => <div key={index} className={`p-6 rounded-lg border bg-background/50 transition-all duration-200 ${card.clickable ? "cursor-pointer hover:bg-muted/50 hover:shadow-sm" : ""}`} onClick={card.clickable ? card.onClick : undefined}>
-                <div className="flex items-center gap-2 mb-2 w-full">
-                  <card.icon className={`h-4 w-4 ${card.color}`} />
-                  <span className="font-medium text-sm text-foreground">{card.title}</span>
-                </div>
-                <p className={`text-2xl font-bold mb-1 ${card.color}`}>{card.value}</p>
-                <p className="text-xs text-muted-foreground">{card.description}</p>
-              </div>)}
-          </div>
+          <TooltipProvider>
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+              {performanceCards.map((card, index) => <div key={index} className={`p-6 rounded-lg border bg-background/50 transition-all duration-200 ${card.clickable ? "cursor-pointer hover:bg-muted/50 hover:shadow-sm" : ""}`} onClick={card.clickable ? card.onClick : undefined}>
+                  <div className="flex items-center gap-2 mb-2 w-full">
+                    <card.icon className={`h-4 w-4 ${card.color}`} />
+                    <span className="font-medium text-sm text-foreground">{card.title}</span>
+                    {card.hasInfo && (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Info className="h-3 w-3 text-muted-foreground ml-auto cursor-help" />
+                        </TooltipTrigger>
+                        <TooltipContent side="top" className="max-w-xs">
+                          <div className="text-sm">
+                            <p className="font-medium mb-2">Motivos pela não entrega:</p>
+                            <ul className="space-y-1 text-xs">
+                              <li>• Destinatários que não aceitaram os Termos de Serviço e a Política de Privacidade da Meta.</li>
+                              <li>• Destinatários utilizando versões desatualizadas do WhatsApp.</li>
+                              <li>• Mensagens bloqueadas para manter a integridade do engajamento no ecossistema.</li>
+                            </ul>
+                          </div>
+                        </TooltipContent>
+                      </Tooltip>
+                    )}
+                  </div>
+                  <p className={`text-2xl font-bold mb-1 ${card.color}`}>{card.value}</p>
+                  <p className="text-xs text-muted-foreground">{card.description}</p>
+                </div>)}
+            </div>
+          </TooltipProvider>
         </CardContent>
       </Card>
 
@@ -453,7 +474,7 @@ export default function Dashboard() {
                     <Pie data={pieData} cx="50%" cy="50%" innerRadius={80} outerRadius={150} fill="#8884d8" dataKey="value">
                       {pieData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
                     </Pie>
-                    <Tooltip formatter={value => [value.toLocaleString(), 'Mensagens']} />
+                    <RechartsTooltip formatter={value => [value.toLocaleString(), 'Mensagens']} />
                     <Legend verticalAlign="bottom" height={36} formatter={(value, entry) => `${value}: ${(entry.payload.value / pieData.reduce((a, b) => a + b.value, 0) * 100).toFixed(0)}%`} />
                   </PieChart>
                 </ResponsiveContainer>} tableData={pieData} tableColumns={[{
@@ -501,7 +522,7 @@ export default function Dashboard() {
                     <XAxis dataKey="range" />
                     <YAxis yAxisId="left" orientation="left" />
                     <YAxis yAxisId="right" orientation="right" />
-                    <Tooltip formatter={(value, name) => {
+                    <RechartsTooltip formatter={(value, name) => {
                 if (name === 'Quantidade') {
                   return [value.toLocaleString(), 'Quantidade'];
                 } else {
@@ -561,7 +582,7 @@ export default function Dashboard() {
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="date" />
                   <YAxis />
-                  <Tooltip />
+                  <RechartsTooltip />
                   <Legend />
                   <Line type="basis" dataKey="Mensagens Enviadas" stroke="#10344e" strokeWidth={3} />
                   <Line type="basis" dataKey="Mensagens Entregues" stroke="#4d7c9e" strokeWidth={3} />
