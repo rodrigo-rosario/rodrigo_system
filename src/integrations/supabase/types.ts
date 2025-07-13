@@ -190,6 +190,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assign_master_to_paulo: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       current_user_has_permission: {
         Args: { _permission: Database["public"]["Enums"]["system_permission"] }
         Returns: boolean
