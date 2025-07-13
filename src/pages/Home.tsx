@@ -148,7 +148,7 @@ export default function Home() {
 
               <Button 
                 onClick={handleMaioresValores} 
-                className="w-full bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:from-gray-400 disabled:to-gray-500 disabled:hover:scale-100" 
+                className="w-full bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:from-pink-300 disabled:to-pink-400 disabled:hover:scale-100" 
                 size="lg"
                 disabled={!canAccessMaioresValores}
               >
