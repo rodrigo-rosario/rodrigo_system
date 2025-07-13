@@ -31,64 +31,25 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const menuSections = [
   {
-    title: "INÍCIO",
+    title: "",
     items: [
       { 
-        title: "Início", 
+        title: "Dashboard", 
         url: "/maiores-valores", 
         icon: Home,
-        description: "Página inicial"
-      }
-    ]
-  },
-  {
-    title: "GESTÃO DE DADOS",
-    items: [
+        description: "Dashboard principal"
+      },
+      { 
+        title: "Relatórios", 
+        url: "/maiores-valores/relatorios", 
+        icon: FileText,
+        description: "Relatórios especializados"
+      },
       { 
         title: "Importar Dados", 
         url: "/maiores-valores/importacao", 
         icon: FileUp,
-        description: "Importe dados de clientes para análise"
-      },
-      { 
-        title: "Base de Dados", 
-        url: "/maiores-valores/base-dados", 
-        icon: Users,
-        description: "Visualize a base de clientes"
-      },
-      { 
-        title: "Pesquisa Individual", 
-        url: "/maiores-valores/pesquisa", 
-        icon: Search,
-        description: "Pesquise clientes individualmente"
-      }
-    ]
-  },
-  {
-    title: "OPERAÇÕES",
-    items: [
-      { 
-        title: "Higienização", 
-        url: "/maiores-valores/higienizacao", 
-        icon: Droplets,
-        description: "Higienização dos dados"
-      },
-      { 
-        title: "Disparo", 
-        url: "/maiores-valores/disparo", 
-        icon: Send,
-        description: "Disparo de comunicações"
-      }
-    ]
-  },
-  {
-    title: "ESTRATÉGIA & ANÁLISE",
-    items: [
-      { 
-        title: "Estratégias", 
-        url: "/maiores-valores/relatorios", 
-        icon: FileText,
-        description: "Estratégias e relatórios"
+        description: "Importe dados de clientes"
       }
     ]
   }
