@@ -260,19 +260,19 @@ export default function Dashboard() {
   const funnelData = [{
     name: "Disparos",
     value: manualIndicators.reduce((sum, item) => sum + item.messages_sent, 0),
-    color: "#3b82f6"
+    color: "#10344e"
   }, {
     name: "Entregues",
     value: manualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0),
-    color: "#10b981"
+    color: "#4d7c9e"
   }, {
     name: "Lidas",
     value: manualIndicators.reduce((sum, item) => sum + item.messages_read, 0),
-    color: "#8b5cf6"
+    color: "#2d8bba"
   }, {
     name: "Cliques",
     value: totalButtonClicks,
-    color: "#f59e0b"
+    color: "#506e9a"
   }];
   return <div className="space-y-6">
       {/* Header com data atualizada */}
