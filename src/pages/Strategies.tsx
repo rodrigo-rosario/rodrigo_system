@@ -13,6 +13,7 @@ import { Filter, Download, Play, Phone, Settings, DollarSign, MessageCircle, Clo
 import { useToast } from "@/hooks/use-toast";
 import { useData } from "@/contexts/DataContext";
 import { supabase } from "@/integrations/supabase/client";
+import * as XLSX from 'xlsx';
 
 const availableFilters = [
   { id: "atraso", label: "Atraso", required: false },
@@ -187,35 +188,59 @@ const Strategies = () => {
       return;
     }
 
-    try {
-      // Converter dados para CSV
-      const headers = Object.keys(filteredData[0]);
-      const csvContent = [
-        headers.join(','), // Cabeçalho
-        ...filteredData.map(row => 
-          headers.map(header => {
-            const value = row[header];
-            // Adicionar aspas se o valor contém vírgula ou quebra de linha
-            if (typeof value === 'string' && (value.includes(',') || value.includes('\n'))) {
-              return `"${value.replace(/"/g, '""')}"`;
-            }
-            return value;
-          }).join(',')
-        )
-      ].join('\n');
+    const format = prompt("Escolha o formato: Digite 'xlsx' para Excel ou 'csv' para CSV:");
+    if (!format || !['xlsx', 'csv'].includes(format.toLowerCase())) {
+      toast({
+        title: "Erro na exportação",
+        description: "Formato inválido. Digite 'xlsx' ou 'csv'.",
+        variant: "destructive"
+      });
+      return;
+    }
 
-      // Criar e baixar arquivo
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
+    try {
+      const headers = Object.keys(filteredData[0]);
       
-      if (link.download !== undefined) {
-        const url = URL.createObjectURL(blob);
-        link.setAttribute('href', url);
-        link.setAttribute('download', `${fileName.replace(/[^a-zA-Z0-9]/g, '_')}.csv`);
-        link.style.visibility = 'hidden';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+      if (format.toLowerCase() === 'xlsx') {
+        // Exportar como XLSX
+        const worksheet = XLSX.utils.json_to_sheet(filteredData);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Estratégia");
+        XLSX.writeFile(workbook, `${fileName.replace(/[^a-zA-Z0-9]/g, '_')}.xlsx`);
+        
+        toast({
+          title: "Arquivo exportado!",
+          description: `${filteredData.length} registros exportados para "${fileName}.xlsx"`
+        });
+      } else {
+        // Exportar como CSV
+        const csvContent = [
+          headers.join(','), // Cabeçalho
+          ...filteredData.map(row => 
+            headers.map(header => {
+              const value = row[header];
+              // Adicionar aspas se o valor contém vírgula ou quebra de linha
+              if (typeof value === 'string' && (value.includes(',') || value.includes('\n'))) {
+                return `"${value.replace(/"/g, '""')}"`;
+              }
+              return value;
+            }).join(',')
+          )
+        ].join('\n');
+
+        // Criar e baixar arquivo CSV
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        
+        if (link.download !== undefined) {
+          const url = URL.createObjectURL(blob);
+          link.setAttribute('href', url);
+          link.setAttribute('download', `${fileName.replace(/[^a-zA-Z0-9]/g, '_')}.csv`);
+          link.style.visibility = 'hidden';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        }
         
         toast({
           title: "Arquivo exportado!",
@@ -455,13 +480,12 @@ const Strategies = () => {
                     </div>
                   </div>
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
                     onClick={() => setIsFiltersCollapsed(!isFiltersCollapsed)}
-                    className="flex items-center gap-2"
+                    className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
                   >
-                    <ChevronLeft className="h-4 w-4" />
-                    Recolher
+                    <ChevronLeft className="h-3 w-3" />
                   </Button>
                 </div>
               </CardHeader>
