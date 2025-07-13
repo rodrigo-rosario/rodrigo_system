@@ -33,7 +33,7 @@ const defaultTags: ScheduledTag[] = [
 
 export default function ActionPlanning() {
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [viewMode, setViewMode] = useState<'day' | 'week' | 'month'>('month');
+  const [viewMode, setViewMode] = useState<'day' | 'week' | 'month' | 'year'>('month');
   const [draggedTag, setDraggedTag] = useState<ScheduledTag | null>(null);
   const [monthData, setMonthData] = useState<Record<string, DayData>>({});
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
@@ -54,7 +54,7 @@ export default function ActionPlanning() {
   ];
 
   // Gerar dados para visualização
-  const getViewData = (date: Date, mode: 'day' | 'week' | 'month') => {
+  const getViewData = (date: Date, mode: 'day' | 'week' | 'month' | 'year') => {
     const year = date.getFullYear();
     const month = date.getMonth();
     
@@ -77,6 +77,16 @@ export default function ActionPlanning() {
         });
       }
       return days;
+    }
+    
+    if (mode === 'year') {
+      // Year view - retorna os 12 meses do ano
+      const months = [];
+      for (let month = 0; month < 12; month++) {
+        const monthDate = new Date(year, month, 1);
+        months.push({ date: monthDate, isCurrentMonth: true });
+      }
+      return months;
     }
     
     // Month view
@@ -173,6 +183,8 @@ export default function ActionPlanning() {
       newDate.setDate(newDate.getDate() + (direction === 'prev' ? -1 : 1));
     } else if (viewMode === 'week') {
       newDate.setDate(newDate.getDate() + (direction === 'prev' ? -7 : 7));
+    } else if (viewMode === 'year') {
+      newDate.setFullYear(newDate.getFullYear() + (direction === 'prev' ? -1 : 1));
     } else {
       newDate.setMonth(newDate.getMonth() + (direction === 'prev' ? -1 : 1));
     }
@@ -199,6 +211,9 @@ export default function ActionPlanning() {
       endOfWeek.setDate(startOfWeek.getDate() + 6);
       
       return `${startOfWeek.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })} - ${endOfWeek.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    }
+    if (viewMode === 'year') {
+      return currentDate.getFullYear().toString();
     }
     return currentDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
   };
@@ -250,7 +265,7 @@ export default function ActionPlanning() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Select value={viewMode} onValueChange={(value: 'day' | 'week' | 'month') => setViewMode(value)}>
+          <Select value={viewMode} onValueChange={(value: 'day' | 'week' | 'month' | 'year') => setViewMode(value)}>
             <SelectTrigger className="w-32">
               <SelectValue />
             </SelectTrigger>
@@ -258,6 +273,7 @@ export default function ActionPlanning() {
               <SelectItem value="day">Por Dia</SelectItem>
               <SelectItem value="week">Por Semana</SelectItem>
               <SelectItem value="month">Por Mês</SelectItem>
+              <SelectItem value="year">Por Ano</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -448,7 +464,7 @@ export default function ActionPlanning() {
             </CardHeader>
             <CardContent>
               {/* Cabeçalho dos dias da semana - apenas para visualização semanal e mensal */}
-              {viewMode !== 'day' && (
+              {viewMode !== 'day' && viewMode !== 'year' && (
                 <div className="grid grid-cols-7 gap-2 mb-2">
                   {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => (
                     <div key={day} className="text-center text-sm font-medium text-muted-foreground p-2">
@@ -459,7 +475,11 @@ export default function ActionPlanning() {
               )}
 
               {/* Grade do calendário */}
-              <div className={`grid gap-2 ${viewMode === 'day' ? 'grid-cols-1' : 'grid-cols-7'}`}>
+              <div className={`grid gap-2 ${
+                viewMode === 'day' ? 'grid-cols-1' : 
+                viewMode === 'year' ? 'grid-cols-3' : 
+                'grid-cols-7'
+              }`}>
                 {viewData.map((dayInfo, index) => {
                   const dateKey = formatDateKey(dayInfo.date);
                   const dayData = monthData[dateKey];
@@ -481,7 +501,10 @@ export default function ActionPlanning() {
                       onClick={() => setSelectedDay(isSelected ? null : dateKey)}
                     >
                       <div className="text-sm font-medium mb-1">
-                        {dayInfo.date.getDate()}
+                        {viewMode === 'year' 
+                          ? dayInfo.date.toLocaleDateString('pt-BR', { month: 'long' })
+                          : dayInfo.date.getDate()
+                        }
                       </div>
                       
                       {/* Tags agendadas */}
