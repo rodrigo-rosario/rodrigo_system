@@ -9,9 +9,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { FileText, Download, Eye, Filter, ArrowLeft, Edit2, Save, X, Plus, Palette, Share2, FileSpreadsheet, ImageIcon, FileType } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import html2canvas from 'html2canvas';
+import * as XLSX from 'xlsx';
 
 // Tipo para os dados do cliente
 interface ClienteData {
@@ -65,6 +69,7 @@ export default function MaioresValoresRelatorios() {
   });
   const [editingManual, setEditingManual] = useState(false);
   const [tempDadosManuais, setTempDadosManuais] = useState(dadosManuais);
+  const tableRef = useRef<HTMLDivElement>(null);
   
   if (!user) {
     return null;
@@ -260,6 +265,147 @@ export default function MaioresValoresRelatorios() {
     }));
   };
 
+  const exportToPDF = () => {
+    const doc = new jsPDF();
+    
+    // Título
+    doc.setFontSize(18);
+    doc.text('Relatório de Maiores Valores', 14, 20);
+    doc.setFontSize(12);
+    doc.text(`Gerado em: ${new Date().toLocaleDateString('pt-BR')}`, 14, 30);
+
+    // Tabela principal
+    const tableData = dados.map(item => [
+      item.status,
+      item.cliente,
+      item.faixa1a7 > 0 ? item.faixa1a7.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-',
+      item.faixa8a14 > 0 ? item.faixa8a14.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-',
+      item.faixa15a21 > 0 ? item.faixa15a21.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-',
+      item.faixa22a30 > 0 ? item.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-',
+      item.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
+      `${item.percentual}%`,
+      item.parecerCayena
+    ]);
+
+    autoTable(doc, {
+      startY: 40,
+      head: [['Status', 'Cliente', '1 a 7', '8 a 14', '15 a 21', '22 a 30', 'Total Geral', '%TT', 'Parecer Cayena']],
+      body: tableData,
+      styles: { fontSize: 8, cellPadding: 2 },
+      columnStyles: {
+        1: { cellWidth: 40 },
+        8: { cellWidth: 30 }
+      }
+    });
+
+    // Dados manuais se filtro for Cayena
+    if (filtroVisao === "cayena") {
+      const finalY = (doc as any).lastAutoTable.finalY + 20;
+      
+      doc.setFontSize(14);
+      doc.text('Informações Manuais - Clientes com saldo menor que 10k', 14, finalY);
+      
+      const manualData = [[
+        `(${dadosManuais.clientes} clientes) com vencidos total menor que 10k`,
+        dadosManuais.faixa1a7.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
+        dadosManuais.faixa8a14.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
+        dadosManuais.faixa15a21.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
+        dadosManuais.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
+        dadosManuais.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
+        `${dadosManuais.percentual}%`
+      ]];
+
+      autoTable(doc, {
+        startY: finalY + 10,
+        head: [['Descrição', '1 a 7', '8 a 14', '15 a 21', '22 a 30', 'Total Geral', '%TT']],
+        body: manualData,
+        styles: { fontSize: 8, cellPadding: 2 }
+      });
+    }
+
+    doc.save(`relatorio-maiores-valores-${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.pdf`);
+    
+    toast({
+      title: "PDF exportado",
+      description: "Relatório exportado com sucesso!"
+    });
+  };
+
+  const exportToPNG = async () => {
+    if (tableRef.current) {
+      try {
+        const canvas = await html2canvas(tableRef.current, {
+          backgroundColor: 'white',
+          scale: 2
+        });
+        
+        const link = document.createElement('a');
+        link.download = `relatorio-maiores-valores-${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.png`;
+        link.href = canvas.toDataURL();
+        link.click();
+        
+        toast({
+          title: "PNG exportado",
+          description: "Imagem exportada com sucesso!"
+        });
+      } catch (error) {
+        toast({
+          title: "Erro na exportação",
+          description: "Não foi possível exportar a imagem.",
+          variant: "destructive"
+        });
+      }
+    }
+  };
+
+  const exportToExcel = () => {
+    const wb = XLSX.utils.book_new();
+    
+    // Dados principais
+    const wsData = [
+      ['Status', 'Cliente', '1 a 7', '8 a 14', '15 a 21', '22 a 30', 'Total Geral', '%TT', 'Parecer Cayena'],
+      ...dados.map(item => [
+        item.status,
+        item.cliente,
+        item.faixa1a7,
+        item.faixa8a14,
+        item.faixa15a21,
+        item.faixa22a30,
+        item.totalGeral,
+        item.percentual,
+        item.parecerCayena
+      ])
+    ];
+
+    // Adicionar dados manuais se filtro for Cayena
+    if (filtroVisao === "cayena") {
+      wsData.push(
+        [],
+        ['Informações Manuais - Clientes com saldo menor que 10k'],
+        ['Descrição', '1 a 7', '8 a 14', '15 a 21', '22 a 30', 'Total Geral', '%TT'],
+        [
+          `(${dadosManuais.clientes} clientes) com vencidos total menor que 10k`,
+          dadosManuais.faixa1a7,
+          dadosManuais.faixa8a14,
+          dadosManuais.faixa15a21,
+          dadosManuais.faixa22a30,
+          dadosManuais.totalGeral,
+          dadosManuais.percentual
+        ]
+      );
+    }
+
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
+    XLSX.utils.book_append_sheet(wb, ws, 'Maiores Valores');
+    
+    XLSX.writeFile(wb, `relatorio-maiores-valores-${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.xlsx`);
+    
+    toast({
+      title: "Excel exportado",
+      description: "Planilha exportada com sucesso!"
+    });
+  };
+
   return (
     <div className="space-y-6">
       {/* Header com botão voltar */}
@@ -383,7 +529,7 @@ export default function MaioresValoresRelatorios() {
       <Card>
         <CardHeader>
           <div className="flex justify-between items-center">
-            <CardTitle>Parecer dos 10 maiores valores</CardTitle>
+            <CardTitle>Parecer dos Maiores Valores</CardTitle>
             <div className="flex gap-2">
               <Dialog>
                 <DialogTrigger asChild>
@@ -397,15 +543,27 @@ export default function MaioresValoresRelatorios() {
                     <DialogTitle>Exportar Relatório</DialogTitle>
                   </DialogHeader>
                   <div className="grid grid-cols-3 gap-4">
-                    <Button variant="outline" className="flex flex-col items-center p-6 h-auto">
+                    <Button 
+                      variant="outline" 
+                      className="flex flex-col items-center p-6 h-auto"
+                      onClick={exportToPDF}
+                    >
                       <FileType className="w-8 h-8 mb-2" />
                       <span>PDF</span>
                     </Button>
-                    <Button variant="outline" className="flex flex-col items-center p-6 h-auto">
+                    <Button 
+                      variant="outline" 
+                      className="flex flex-col items-center p-6 h-auto"
+                      onClick={exportToPNG}
+                    >
                       <ImageIcon className="w-8 h-8 mb-2" />
                       <span>PNG</span>
                     </Button>
-                    <Button variant="outline" className="flex flex-col items-center p-6 h-auto">
+                    <Button 
+                      variant="outline" 
+                      className="flex flex-col items-center p-6 h-auto"
+                      onClick={exportToExcel}
+                    >
                       <FileSpreadsheet className="w-8 h-8 mb-2" />
                       <span>Excel</span>
                     </Button>
@@ -481,7 +639,7 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
             </div>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent ref={tableRef}>
           <Table>
             <TableHeader>
               <TableRow>
