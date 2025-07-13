@@ -166,7 +166,12 @@ export default function Dashboard() {
       }];
     }
 
-    // Calcular com as datas válidas
+    // Calcular com as datas válidas - garantir que não são null
+    if (!startDate || !endDate) {
+      // Fallback - esse código nunca deveria executar aqui devido ao check acima
+      throw new Error("Datas não deveriam ser null neste ponto");
+    }
+    
     const periodDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
     const previousStartDate = new Date(startDate);
     previousStartDate.setDate(previousStartDate.getDate() - periodDays);
