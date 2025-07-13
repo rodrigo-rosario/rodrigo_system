@@ -111,6 +111,9 @@ export default function DateFilter() {
                   onSelect={setStartDate}
                   initialFocus
                   className="pointer-events-auto"
+                  fromYear={1900}
+                  toYear={2030}
+                  captionLayout="dropdown-buttons"
                 />
               </PopoverContent>
             </Popover>
@@ -139,6 +142,9 @@ export default function DateFilter() {
                   onSelect={setEndDate}
                   initialFocus
                   className="pointer-events-auto"
+                  fromYear={1900}
+                  toYear={2030}
+                  captionLayout="dropdown-buttons"
                 />
               </PopoverContent>
             </Popover>

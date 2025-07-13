@@ -66,7 +66,7 @@ export default function ImportData() {
       // Ajustar para o bug do Excel (1900 não é bissexto mas o Excel considera)
       const adjustedValue = value > 59 ? value - 1 : value;
       const date = new Date(excelEpoch.getTime() + (adjustedValue - 1) * 24 * 60 * 60 * 1000);
-      console.log('Data convertida:', date.toISOString());
+      console.log('Data convertida de número Excel:', date.toISOString(), 'Ano:', date.getFullYear());
       return date.toISOString();
     }
     
@@ -81,26 +81,37 @@ export default function ImportData() {
         const excelEpoch = new Date(1900, 0, 1);
         const adjustedValue = excelSerial > 59 ? excelSerial - 1 : excelSerial;
         const date = new Date(excelEpoch.getTime() + (adjustedValue - 1) * 24 * 60 * 60 * 1000);
-        console.log('Data convertida de string numérica:', date.toISOString());
+        console.log('Data convertida de string numérica:', date.toISOString(), 'Ano:', date.getFullYear());
         return date.toISOString();
       }
       
-      // Tentar parsear como data normal (dd/mm/yyyy, yyyy-mm-dd, etc)
-      const parsedDate = new Date(trimmedValue);
-      if (!isNaN(parsedDate.getTime())) {
-        console.log('Data parseada normalmente:', parsedDate.toISOString());
-        return parsedDate.toISOString();
-      }
-      
-      // Tentar formatos brasileiros dd/mm/yyyy
+      // Tentar formatos brasileiros dd/mm/yyyy PRIMEIRO (prioridade)
       const brDateMatch = trimmedValue.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
       if (brDateMatch) {
         const [, day, month, year] = brDateMatch;
         const brDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
         if (!isNaN(brDate.getTime())) {
-          console.log('Data brasileira convertida:', brDate.toISOString());
+          console.log('Data brasileira convertida:', trimmedValue, '->', brDate.toISOString(), 'Ano:', brDate.getFullYear());
           return brDate.toISOString();
         }
+      }
+      
+      // Tentar formato yyyy-mm-dd
+      const isoDateMatch = trimmedValue.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (isoDateMatch) {
+        const [, year, month, day] = isoDateMatch;
+        const isoDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+        if (!isNaN(isoDate.getTime())) {
+          console.log('Data ISO convertida:', trimmedValue, '->', isoDate.toISOString(), 'Ano:', isoDate.getFullYear());
+          return isoDate.toISOString();
+        }
+      }
+      
+      // Tentar parsear como data normal (ÚLTIMO RECURSO)
+      const parsedDate = new Date(trimmedValue);
+      if (!isNaN(parsedDate.getTime())) {
+        console.log('Data parseada normalmente:', trimmedValue, '->', parsedDate.toISOString(), 'Ano:', parsedDate.getFullYear());
+        return parsedDate.toISOString();
       }
       
       console.log('String não pôde ser convertida:', trimmedValue);
