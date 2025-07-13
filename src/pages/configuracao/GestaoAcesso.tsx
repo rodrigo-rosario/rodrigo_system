@@ -13,7 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Users, Shield, UserCheck, UserX, Crown, Settings, AlertTriangle, Key, Star, User } from "lucide-react";
+import { Users, Shield, UserCheck, UserX, Crown, Settings, AlertTriangle, Key, Star, User, RotateCcw, Trash2 } from "lucide-react";
 
 interface UserRole {
   id: string;
@@ -73,6 +73,9 @@ export default function GestaoAcesso() {
   const [permissionsDialogOpen, setPermissionsDialogOpen] = useState(false);
   const [userPermissions, setUserPermissions] = useState<UserPermission[]>([]);
   const [loadingPermissions, setLoadingPermissions] = useState(false);
+  const [resetPasswordDialogOpen, setResetPasswordDialogOpen] = useState(false);
+  const [deleteUserDialogOpen, setDeleteUserDialogOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -273,6 +276,72 @@ export default function GestaoAcesso() {
     setSelectedUser(userData);
     setPermissionsDialogOpen(true);
     fetchUserPermissions(userData.user_id);
+  };
+
+  const openResetPasswordDialog = (userData: UserWithRoles) => {
+    setSelectedUser(userData);
+    setNewPassword('');
+    setResetPasswordDialogOpen(true);
+  };
+
+  const openDeleteUserDialog = (userData: UserWithRoles) => {
+    setSelectedUser(userData);
+    setDeleteUserDialogOpen(true);
+  };
+
+  const resetUserPassword = async () => {
+    if (!selectedUser || !isAdmin || !newPassword.trim()) return;
+
+    try {
+      const { data, error } = await supabase.rpc('admin_reset_user_password', {
+        target_user_id: selectedUser.user_id,
+        new_password: newPassword
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Senha resetada",
+        description: `Senha do usuário ${selectedUser.full_name || selectedUser.email} foi resetada com sucesso`
+      });
+
+      setResetPasswordDialogOpen(false);
+      setNewPassword('');
+    } catch (error: any) {
+      console.error('Erro ao resetar senha:', error);
+      toast({
+        title: "Erro ao resetar senha",
+        description: error.message || "Não foi possível resetar a senha do usuário",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const deleteUser = async () => {
+    if (!selectedUser || !isAdmin) return;
+
+    try {
+      const { data, error } = await supabase.rpc('admin_delete_user', {
+        target_user_id: selectedUser.user_id
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Usuário excluído",
+        description: `Usuário ${selectedUser.full_name || selectedUser.email} foi excluído com sucesso`
+      });
+
+      setDeleteUserDialogOpen(false);
+      fetchData(); // Recarregar a lista de usuários
+    } catch (error: any) {
+      console.error('Erro ao excluir usuário:', error);
+      toast({
+        title: "Erro ao excluir usuário",
+        description: error.message || "Não foi possível excluir o usuário",
+        variant: "destructive"
+      });
+    }
   };
 
   const getRoleDisplayName = (role: string) => {
@@ -545,30 +614,58 @@ export default function GestaoAcesso() {
                         )}
                       </div>
                     </TableCell>
-                    <TableCell>
-                      <div className="flex gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => openPermissionsDialog(userData)}
-                          className="h-7 px-2 text-blue-500 hover:text-blue-700 hover:bg-blue-50"
-                        >
-                          <Key className="h-3 w-3 mr-1" />
-                          Permissões
-                        </Button>
-                        {userData.roles.map((role) => (
-                          <Button
-                            key={role}
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => removeRole(userData.user_id, role as 'admin' | 'manager' | 'user' | 'master')}
-                            className="h-7 w-7 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
-                          >
-                            <UserX className="h-3 w-3" />
-                          </Button>
-                        ))}
-                      </div>
-                    </TableCell>
+                     <TableCell>
+                       <div className="flex flex-wrap gap-1">
+                         <Button
+                           variant="ghost"
+                           size="sm"
+                           onClick={() => openPermissionsDialog(userData)}
+                           className="h-7 px-2 text-blue-500 hover:text-blue-700 hover:bg-blue-50"
+                         >
+                           <Key className="h-3 w-3 mr-1" />
+                           Permissões
+                         </Button>
+                         
+                         {/* Botão de resetar senha - apenas para outros usuários */}
+                         {userData.user_id !== user?.id && (
+                           <Button
+                             variant="ghost"
+                             size="sm"
+                             onClick={() => openResetPasswordDialog(userData)}
+                             className="h-7 px-2 text-orange-500 hover:text-orange-700 hover:bg-orange-50"
+                           >
+                             <RotateCcw className="h-3 w-3 mr-1" />
+                             Reset
+                           </Button>
+                         )}
+                         
+                         {/* Botão de excluir usuário - apenas para outros usuários */}
+                         {userData.user_id !== user?.id && (
+                           <Button
+                             variant="ghost"
+                             size="sm"
+                             onClick={() => openDeleteUserDialog(userData)}
+                             className="h-7 px-2 text-red-600 hover:text-red-800 hover:bg-red-50"
+                           >
+                             <Trash2 className="h-3 w-3 mr-1" />
+                             Excluir
+                           </Button>
+                         )}
+                         
+                         {userData.roles.map((role) => (
+                           <Button
+                             key={role}
+                             variant="ghost"
+                             size="sm"
+                             onClick={() => removeRole(userData.user_id, role as 'admin' | 'manager' | 'user' | 'master')}
+                             className="h-7 w-7 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+                             title={`Remover role ${getRoleDisplayName(role)}`}
+                           >
+                             <UserX className="h-3 w-3" />
+                           </Button>
+                         ))}
+                       </div>
+                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -636,6 +733,83 @@ export default function GestaoAcesso() {
           <div className="flex justify-end">
             <Button variant="outline" onClick={() => setPermissionsDialogOpen(false)}>
               Fechar
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog para resetar senha */}
+      <Dialog open={resetPasswordDialogOpen} onOpenChange={setResetPasswordDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <RotateCcw className="w-5 h-5" />
+              Resetar Senha
+            </DialogTitle>
+            <DialogDescription>
+              Defina uma nova senha para o usuário "{selectedUser?.full_name || selectedUser?.email}"
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="newPassword">Nova Senha</Label>
+              <Input
+                id="newPassword"
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Digite a nova senha"
+              />
+            </div>
+            
+            <div className="flex justify-end space-x-2">
+              <Button variant="outline" onClick={() => setResetPasswordDialogOpen(false)}>
+                Cancelar
+              </Button>
+              <Button 
+                onClick={resetUserPassword}
+                disabled={!newPassword.trim()}
+                variant="default"
+              >
+                <RotateCcw className="w-4 h-4 mr-2" />
+                Resetar Senha
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog para excluir usuário */}
+      <Dialog open={deleteUserDialogOpen} onOpenChange={setDeleteUserDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Trash2 className="w-5 h-5 text-red-600" />
+              Excluir Usuário
+            </DialogTitle>
+            <DialogDescription>
+              Esta ação é irreversível. Tem certeza que deseja excluir o usuário "{selectedUser?.full_name || selectedUser?.email}"?
+            </DialogDescription>
+          </DialogHeader>
+          
+          <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertDescription>
+              Todos os dados, permissões e configurações deste usuário serão permanentemente removidos.
+            </AlertDescription>
+          </Alert>
+          
+          <div className="flex justify-end space-x-2">
+            <Button variant="outline" onClick={() => setDeleteUserDialogOpen(false)}>
+              Cancelar
+            </Button>
+            <Button 
+              onClick={deleteUser}
+              variant="destructive"
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              Excluir Usuário
             </Button>
           </div>
         </DialogContent>

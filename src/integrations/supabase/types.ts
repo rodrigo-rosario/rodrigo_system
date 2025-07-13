@@ -193,6 +193,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_delete_user: {
+        Args: { target_user_id: string }
+        Returns: boolean
+      }
+      admin_reset_user_password: {
+        Args: { target_user_id: string; new_password: string }
+        Returns: boolean
+      }
       assign_master_to_paulo: {
         Args: Record<PropertyKey, never>
         Returns: undefined
