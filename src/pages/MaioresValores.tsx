@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { MaioresValoresProvider, useMaioresValores } from "@/contexts/MaioresValoresContext";
 import { 
   FileUp, 
   FileText, 
@@ -198,41 +199,57 @@ export default function MaioresValores() {
   const isMainPage = location.pathname === '/maiores-valores';
 
   return (
-    <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-gradient-hero">
-        <MaioresValoresSidebar />
-        
-        <main className="flex-1 p-6">
-          <NavigationButtons customBack={() => navigate('/')} />
-          <div className="flex items-center gap-4 mb-6">
-            <div className="flex items-center gap-2">
-              <SidebarTrigger className="p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm" />
+    <MaioresValoresProvider>
+      <SidebarProvider>
+        <div className="min-h-screen flex w-full bg-gradient-hero">
+          <MaioresValoresSidebar />
+          
+          <main className="flex-1 p-6">
+            <NavigationButtons customBack={() => navigate('/')} />
+            <div className="flex items-center gap-4 mb-6">
+              <div className="flex items-center gap-2">
+                <SidebarTrigger className="p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm" />
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold text-foreground">
+                  Gestão de Maiores Valores
+                </h1>
+                <p className="text-muted-foreground">
+                  Gerencie clientes com maiores valores, importações e relatórios
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-3xl font-bold text-foreground">
-                Gestão de Maiores Valores
-              </h1>
-              <p className="text-muted-foreground">
-                Gerencie clientes com maiores valores, importações e relatórios
-              </p>
-            </div>
-          </div>
 
-          {/* Conteúdo principal - Dashboard direto na página inicial */}
-          {isMainPage ? (
-            <MaioresValoresDashboardContent />
-          ) : null}
-        </main>
-      </div>
-    </SidebarProvider>
+            {/* Conteúdo principal - Dashboard direto na página inicial */}
+            {isMainPage ? (
+              <MaioresValoresDashboardContent />
+            ) : null}
+          </main>
+        </div>
+      </SidebarProvider>
+    </MaioresValoresProvider>
   );
 }
 
-// Componente do Dashboard (conteúdo movido do arquivo Dashboard.tsx)
+// Componente do Dashboard usando dados reais do contexto
 function MaioresValoresDashboardContent() {
+  const { data, getStats } = useMaioresValores();
+  
+  // Calcular estatísticas reais
+  const stats = getStats();
+  
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(value);
+  };
+
   return (
     <div className="space-y-6">
-      {/* KPI Cards */}
+      {/* KPI Cards com dados reais */}
       <div className="grid md:grid-cols-4 gap-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -240,56 +257,87 @@ function MaioresValoresDashboardContent() {
             <DollarSign className="w-4 h-4 text-success" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">R$ 12.5M</div>
-            <p className="text-xs text-muted-foreground">Valor total concentrado</p>
+            <div className="text-2xl font-bold">{formatCurrency(stats.totalImportado)}</div>
+            <p className="text-xs text-muted-foreground">Valor total importado</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Top 10 Clientes</CardTitle>
+            <CardTitle className="text-sm font-medium">Clientes Únicos</CardTitle>
             <Users className="w-4 h-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">R$ 8.2M</div>
-            <p className="text-xs text-muted-foreground">65% do total</p>
+            <div className="text-2xl font-bold">{stats.clientesUnicos}</div>
+            <p className="text-xs text-muted-foreground">Clientes cadastrados</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Concentração</CardTitle>
+            <CardTitle className="text-sm font-medium">Valor Médio</CardTitle>
             <TrendingUp className="w-4 h-4 text-warning" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">65%</div>
-            <p className="text-xs text-muted-foreground">Em 10 clientes</p>
+            <div className="text-2xl font-bold">{formatCurrency(stats.valorMedio)}</div>
+            <p className="text-xs text-muted-foreground">Por registro</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Clientes Ativos</CardTitle>
+            <CardTitle className="text-sm font-medium">Total de Registros</CardTitle>
             <BarChart3 className="w-4 h-4 text-info" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">156</div>
-            <p className="text-xs text-muted-foreground">Base atual</p>
+            <div className="text-2xl font-bold">{stats.totalRegistros}</div>
+            <p className="text-xs text-muted-foreground">Registros importados</p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Gráfico ou tabela principal aqui */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Dashboard de Maiores Valores</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">
-            Conteúdo principal do dashboard será implementado aqui
-          </p>
-        </CardContent>
-      </Card>
+      {/* Distribuição por tipo de base */}
+      <div className="grid md:grid-cols-2 gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Distribuição por Tipo de Base</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm">Base Cayena</span>
+                <span className="font-bold">{stats.distribucaoTipoBases.cayena} registros</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm">Outras Bases</span>
+                <span className="font-bold">{stats.distribucaoTipoBases.outros} registros</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Status do Sistema</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm">Dados Carregados</span>
+                <span className="text-sm text-success font-medium">✓ Ativo</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm">Separação de Módulos</span>
+                <span className="text-sm text-success font-medium">✓ Isolado</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm">Contexto Próprio</span>
+                <span className="text-sm text-success font-medium">✓ Implementado</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

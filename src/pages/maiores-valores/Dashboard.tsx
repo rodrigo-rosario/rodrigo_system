@@ -4,58 +4,94 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Users, TrendingUp, DollarSign, AlertTriangle, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useMaioresValores } from "@/contexts/MaioresValoresContext";
 import { useNavigate } from "react-router-dom";
 
 export default function MaioresValoresDashboard() {
   const { user } = useAuth();
+  const { data, getStats } = useMaioresValores();
   const navigate = useNavigate();
   
   if (!user) {
     return null;
   }
 
-  // Dados mockados para demonstração
+  // Dados reais do contexto
+  const stats = getStats();
+  
+  // Analisar dados por cliente
+  const clienteStats = data.reduce((acc, item) => {
+    const key = `${item.cpf_cnpj}|${item.cliente}`;
+    if (!acc[key]) {
+      acc[key] = {
+        cliente: item.cliente,
+        cpf_cnpj: item.cpf_cnpj,
+        valor: 0,
+        registros: 0
+      };
+    }
+    acc[key].valor += item.valor;
+    acc[key].registros += 1;
+    return acc;
+  }, {} as Record<string, { cliente: string; cpf_cnpj: string; valor: number; registros: number }>);
+
+  const topClientes = Object.values(clienteStats)
+    .sort((a, b) => b.valor - a.valor)
+    .slice(0, 5)
+    .map((cliente, index) => ({
+      posicao: index + 1,
+      cliente: cliente.cliente,
+      valor: cliente.valor,
+      percentual: stats.totalImportado > 0 ? (cliente.valor / stats.totalImportado) * 100 : 0,
+      risco: cliente.valor > 500000 ? "Alto" : cliente.valor > 100000 ? "Médio" : "Baixo",
+      registros: cliente.registros
+    }));
+
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(value);
+  };
+  const top10Total = topClientes.slice(0, 10).reduce((sum, cliente) => sum + cliente.valor, 0);
+  const concentracao = stats.totalImportado > 0 ? (top10Total / stats.totalImportado) * 100 : 0;
+  const clientesRiscoAlto = topClientes.filter(cliente => cliente.risco === "Alto").length;
+
   const kpis = [
     {
       title: "Total em Maiores Valores",
-      value: "R$ 12.5M",
+      value: formatCurrency(stats.totalImportado),
       description: "Valor total concentrado",
       icon: DollarSign,
       color: "text-success",
-      trend: "+5.2%"
+      trend: `${stats.totalRegistros} registros`
     },
     {
-      title: "Top 10 Clientes",
-      value: "R$ 8.2M",
-      description: "65% do total",
+      title: "Clientes Únicos",
+      value: stats.clientesUnicos.toString(),
+      description: "Total de clientes",
       icon: Users,
       color: "text-primary",
-      trend: "+2.1%"
+      trend: `${stats.distribucaoTipoBases.cayena} Cayena | ${stats.distribucaoTipoBases.outros} Outros`
     },
     {
-      title: "Concentração",
-      value: "65%",
-      description: "Em 10 clientes",
+      title: "Valor Médio",
+      value: formatCurrency(stats.valorMedio),
+      description: "Por registro",
       icon: TrendingUp,
       color: "text-warning",
-      trend: "+1.8%"
+      trend: `Concentração: ${concentracao.toFixed(1)}%`
     },
     {
       title: "Risco Alto",
-      value: "23",
+      value: clientesRiscoAlto.toString(),
       description: "Clientes acima R$ 500k",
       icon: AlertTriangle,
       color: "text-destructive",
-      trend: "+3"
+      trend: `${topClientes.length} no ranking`
     }
-  ];
-
-  const topClientes = [
-    { posicao: 1, cliente: "Empresa Alpha Ltda", valor: 1250000, percentual: 10.0, risco: "Alto" },
-    { posicao: 2, cliente: "Beta Incorporações S/A", valor: 980000, percentual: 7.8, risco: "Alto" },
-    { posicao: 3, cliente: "Gamma Construções", valor: 750000, percentual: 6.0, risco: "Médio" },
-    { posicao: 4, cliente: "Delta Engenharia", valor: 650000, percentual: 5.2, risco: "Alto" },
-    { posicao: 5, cliente: "Epsilon Holdings", valor: 580000, percentual: 4.6, risco: "Médio" },
   ];
 
   return (
