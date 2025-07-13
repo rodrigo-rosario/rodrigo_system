@@ -99,7 +99,7 @@ export default function DateFilterButton({ onDateRangeChange, className }: DateF
           variant="outline"
           size="sm"
           onClick={() => handlePresetClick(range.getValue)}
-          className="whitespace-nowrap"
+          className="whitespace-nowrap bg-card/50 hover:bg-card/80 backdrop-blur-sm border-border/50 text-foreground hover:text-primary transition-all duration-300 hover:scale-105 shadow-sm"
         >
           {range.label}
         </Button>
@@ -107,15 +107,19 @@ export default function DateFilterButton({ onDateRangeChange, className }: DateF
       
       <Popover open={isCustomOpen} onOpenChange={setIsCustomOpen}>
         <PopoverTrigger asChild>
-          <Button variant="outline" size="sm" className="whitespace-nowrap">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="whitespace-nowrap bg-card/50 hover:bg-card/80 backdrop-blur-sm border-border/50 text-foreground hover:text-primary transition-all duration-300 hover:scale-105 shadow-sm"
+          >
             <CalendarIcon className="mr-2 h-4 w-4" />
             Personalizado
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
+        <PopoverContent className="w-auto p-0 bg-card/95 backdrop-blur-xl border-border/50 shadow-glass" align="start">
           <div className="p-4 space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium">Data inicial:</label>
+              <label className="text-sm font-medium text-foreground">Data inicial:</label>
               <Calendar
                 mode="single"
                 selected={customRange.from}
@@ -126,7 +130,7 @@ export default function DateFilterButton({ onDateRangeChange, className }: DateF
             </div>
             
             <div className="space-y-2">
-              <label className="text-sm font-medium">Data final:</label>
+              <label className="text-sm font-medium text-foreground">Data final:</label>
               <Calendar
                 mode="single"
                 selected={customRange.to}
@@ -141,6 +145,7 @@ export default function DateFilterButton({ onDateRangeChange, className }: DateF
                 onClick={handleCustomRangeSelect}
                 disabled={!customRange.from || !customRange.to}
                 size="sm"
+                className="bg-gradient-primary text-white hover:scale-105 transition-all duration-300"
               >
                 Aplicar
               </Button>
@@ -148,6 +153,7 @@ export default function DateFilterButton({ onDateRangeChange, className }: DateF
                 variant="outline" 
                 onClick={() => setIsCustomOpen(false)}
                 size="sm"
+                className="bg-card/50 hover:bg-card/80 backdrop-blur-sm border-border/50"
               >
                 Cancelar
               </Button>
@@ -156,7 +162,12 @@ export default function DateFilterButton({ onDateRangeChange, className }: DateF
         </PopoverContent>
       </Popover>
 
-      <Button variant="ghost" size="sm" onClick={clearFilters}>
+      <Button 
+        variant="ghost" 
+        size="sm" 
+        onClick={clearFilters}
+        className="bg-card/30 hover:bg-card/60 backdrop-blur-sm text-muted-foreground hover:text-foreground transition-all duration-300 hover:scale-105 border border-border/30"
+      >
         Limpar Filtros
       </Button>
     </div>
