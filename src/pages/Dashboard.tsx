@@ -102,11 +102,47 @@ export default function Dashboard() {
     return acc;
   }, {} as Record<string, number>);
 
-  // Cards de desempenho baseados nos dados manuais
+  // Calcular % de telefones válidos
+  const validPhones = filteredMessages.filter(m => m.telefone && m.telefone.trim() !== '').length;
+  const validPhonePercentage = totalMessages > 0 ? (validPhones / totalMessages) * 100 : 0;
+
+  // Cards de dados da base (dados importados)
+  const baseDataCards = [
+    {
+      title: "Clientes",
+      value: uniqueClients.toLocaleString(),
+      description: "Clientes únicos",
+      icon: Users,
+      color: "text-primary"
+    },
+    {
+      title: "Valor",
+      value: `R$ ${totalValue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+      description: "Valor total",
+      icon: FileText,
+      color: "text-success"
+    },
+    {
+      title: "Ticket Médio",
+      value: `R$ ${avgTicket.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+      description: "Valor por cliente",
+      icon: TrendingUp,
+      color: "text-info"
+    },
+    {
+      title: "Telefones Válidos",
+      value: `${validPhonePercentage.toFixed(1)}%`,
+      description: "Percentual válido",
+      icon: CheckCircle,
+      color: "text-warning"
+    }
+  ];
+
+  // Cards de desempenho baseados apenas nos dados manuais
   const performanceCards = [
     {
       title: "Enviadas",
-      value: combinedStats.totalMessages.toLocaleString(),
+      value: manualIndicators.reduce((sum, item) => sum + item.messages_sent, 0).toLocaleString(),
       description: "Total de mensagens",
       icon: Send,
       color: "text-primary",
@@ -115,7 +151,7 @@ export default function Dashboard() {
     },
     {
       title: "Entregues", 
-      value: combinedStats.delivered.toLocaleString(),
+      value: manualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0).toLocaleString(),
       description: "Mensagens entregues",
       icon: CheckCircle,
       color: "text-success",
@@ -124,7 +160,7 @@ export default function Dashboard() {
     },
     {
       title: "Lidas",
-      value: combinedStats.read.toLocaleString(),
+      value: manualIndicators.reduce((sum, item) => sum + item.messages_read, 0).toLocaleString(),
       description: "Mensagens lidas",
       icon: Eye,
       color: "text-info",
@@ -142,7 +178,7 @@ export default function Dashboard() {
     },
     {
       title: "Falhas",
-      value: combinedStats.failed.toLocaleString(),
+      value: manualIndicators.reduce((sum, item) => sum + item.messages_error, 0).toLocaleString(),
       description: "Mensagens falhadas",
       icon: AlertTriangle,
       color: "text-destructive",
@@ -151,12 +187,28 @@ export default function Dashboard() {
     }
   ];
 
+  // Dados para gráficos - análise de disparo por dia
+  const dispatchByDay = manualIndicators.map(item => ({
+    date: new Date(item.date).toLocaleDateString('pt-BR'),
+    enviadas: item.messages_sent,
+    entregues: item.messages_delivered,
+    lidas: item.messages_read,
+    falhas: item.messages_error
+  }));
+
+  // Dados para gráfico pizza - distribuição de status
+  const pieData = [
+    { name: 'Entregues', value: manualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0), color: '#10b981' },
+    { name: 'Lidas', value: manualIndicators.reduce((sum, item) => sum + item.messages_read, 0), color: '#8b5cf6' },
+    { name: 'Falhas', value: manualIndicators.reduce((sum, item) => sum + item.messages_error, 0), color: '#ef4444' }
+  ];
+
   // Dados para o funil
   const funnelData = [
-    { name: "Disparos", value: combinedStats.totalMessages, color: "#3b82f6" },
-    { name: "Entregues", value: combinedStats.delivered, color: "#10b981" },
-    { name: "Lidas", value: combinedStats.read, color: "#8b5cf6" },
-    { name: "Cliques", value: 20, color: "#f59e0b" } // Placeholder - seria calculado dos dados manuais
+    { name: "Disparos", value: manualIndicators.reduce((sum, item) => sum + item.messages_sent, 0), color: "#3b82f6" },
+    { name: "Entregues", value: manualIndicators.reduce((sum, item) => sum + item.messages_delivered, 0), color: "#10b981" },
+    { name: "Lidas", value: manualIndicators.reduce((sum, item) => sum + item.messages_read, 0), color: "#8b5cf6" },
+    { name: "Cliques", value: totalButtonClicks, color: "#f59e0b" }
   ];
 
   return (
@@ -198,6 +250,36 @@ export default function Dashboard() {
           </Select>
         </div>
       </div>
+
+      {/* Cards de Dados da Base */}
+      <Card className="bg-gradient-card border-0 shadow-custom-sm">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BarChart3 className="h-5 w-5" />
+            Dados da Base
+          </CardTitle>
+          <CardDescription>
+            Informações dos dados importados
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            {baseDataCards.map((card, index) => (
+              <div
+                key={index}
+                className="p-6 rounded-lg border bg-background/50"
+              >
+                <div className="flex items-center gap-2 mb-2 w-full">
+                  <card.icon className={`h-4 w-4 ${card.color}`} />
+                  <span className="font-medium text-sm text-foreground">{card.title}</span>
+                </div>
+                <p className={`text-2xl font-bold mb-1 ${card.color}`}>{card.value}</p>
+                <p className="text-xs text-muted-foreground">{card.description}</p>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Cards de Desempenho com botão de funil */}
       <Card className="bg-gradient-card border-0 shadow-custom-sm">
@@ -246,6 +328,70 @@ export default function Dashboard() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Gráficos */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Gráfico de Pizza */}
+        <Card className="bg-gradient-card border-0 shadow-custom-sm">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <BarChart3 className="h-5 w-5" />
+              Distribuição de Status
+            </CardTitle>
+            <CardDescription>
+              Status das mensagens
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  data={pieData}
+                  cx="50%"
+                  cy="50%"
+                  outerRadius={80}
+                  fill="#8884d8"
+                  dataKey="value"
+                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                >
+                  {pieData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        {/* Gráfico de Barras - Análise de Disparo por Dia */}
+        <Card className="bg-gradient-card border-0 shadow-custom-sm">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <BarChart3 className="h-5 w-5" />
+              Análise de Disparo por Dia
+            </CardTitle>
+            <CardDescription>
+              Evolução dos disparos ao longo do tempo
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={dispatchByDay}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="date" />
+                <YAxis />
+                <Tooltip />
+                <Legend />
+                <Bar dataKey="enviadas" fill="#3b82f6" name="Enviadas" />
+                <Bar dataKey="entregues" fill="#10b981" name="Entregues" />
+                <Bar dataKey="lidas" fill="#8b5cf6" name="Lidas" />
+                <Bar dataKey="falhas" fill="#ef4444" name="Falhas" />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Top 10 Maiores Clientes */}
       <Card className="bg-gradient-card border-0 shadow-custom-sm">
