@@ -231,7 +231,7 @@ export default function MaioresValores() {
         
         <main className="flex-1 p-6">
           <NavigationButtons customBack={() => navigate('/')} />
-            <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <SidebarTrigger className="p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm" />
@@ -245,9 +245,6 @@ export default function MaioresValores() {
                 </p>
               </div>
             </div>
-            
-            {/* Data/Hora de Atualização */}
-            <UpdateDateTime />
           </div>
 
           {/* Conteúdo principal - Dashboard direto na página inicial */}
