@@ -63,8 +63,7 @@ export default function GestaoAcesso() {
       setIsCayenaUser(!error && roleData !== null);
     } catch (error) {
       console.error('Erro ao verificar status Cayena:', error);
-      // Temporariamente permitir acesso para debug
-      setIsCayenaUser(true);
+      setIsCayenaUser(false);
     }
   };
 
@@ -197,16 +196,44 @@ export default function GestaoAcesso() {
       }
 
       toast({
-        title: "Usuário promovido",
+        title: "Tipo alterado",
         description: "Usuário agora é um Usuário Cayena"
       });
 
       fetchData(); // Recarregar dados
     } catch (error) {
-      console.error('Erro ao promover usuário:', error);
+      console.error('Erro ao alterar tipo de usuário:', error);
       toast({
-        title: "Erro ao promover usuário",
-        description: "Não foi possível promover o usuário",
+        title: "Erro ao alterar tipo",
+        description: "Não foi possível alterar o tipo de usuário",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const removeUserCayena = async (userId: string) => {
+    if (!isCayenaUser) return;
+
+    try {
+      const { error } = await supabase
+        .from('user_roles')
+        .delete()
+        .eq('user_id', userId)
+        .eq('role', 'cayena_user');
+
+      if (error) throw error;
+
+      toast({
+        title: "Tipo alterado",
+        description: "Usuário agora é um Usuário Externo"
+      });
+
+      fetchData(); // Recarregar dados
+    } catch (error) {
+      console.error('Erro ao alterar tipo de usuário:', error);
+      toast({
+        title: "Erro ao alterar tipo",
+        description: "Não foi possível alterar o tipo de usuário",
         variant: "destructive"
       });
     }
@@ -352,7 +379,7 @@ export default function GestaoAcesso() {
                           className={isCayenaUser ? "bg-blue-100 text-blue-800 border-blue-200" : ""}
                         >
                           <Building2 className="w-3 h-3 mr-1" />
-                          {isCayenaUser ? "Usuário Cayena" : "Usuário Comum"}
+                          {isCayenaUser ? "Usuário Cayena" : "Usuário Externo"}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -365,8 +392,8 @@ export default function GestaoAcesso() {
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
-                          {/* Botão para tornar Usuário Cayena */}
-                          {!isCayenaUser && (
+                          {/* Botões para alterar tipo de usuário */}
+                          {!isCayenaUser ? (
                             <Button
                               variant="ghost"
                               size="sm"
@@ -375,6 +402,16 @@ export default function GestaoAcesso() {
                             >
                               <Building2 className="h-3 w-3 mr-1" />
                               Tornar Cayena
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => removeUserCayena(userData.user_id)}
+                              className="h-7 px-2 text-orange-500 hover:text-orange-700 hover:bg-orange-50"
+                            >
+                              <Building2 className="h-3 w-3 mr-1" />
+                              Tornar Externo
                             </Button>
                           )}
                           
