@@ -79,37 +79,14 @@ export default function SearchPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header com navegação */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-2"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Voltar
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigate('/')}
-            className="flex items-center gap-2"
-          >
-            <Home className="h-4 w-4" />
-            Home
-          </Button>
-        </div>
-        
-        <div>
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            Pesquisa Individual
-          </h1>
-          <p className="text-muted-foreground">
-            Busque informações por CPF/CNPJ ou telefone
-          </p>
-        </div>
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-bold text-foreground mb-2">
+          Pesquisa Individual
+        </h1>
+        <p className="text-muted-foreground">
+          Busque informações por CPF/CNPJ ou telefone
+        </p>
       </div>
 
       {/* Campo de busca */}

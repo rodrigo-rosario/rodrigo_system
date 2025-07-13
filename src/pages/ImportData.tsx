@@ -333,20 +333,6 @@ export default function ImportData() {
 
   return (
     <div className="space-y-6">
-      {/* Navigation Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Button variant="outline" size="sm" onClick={() => navigate(-1)} className="flex items-center gap-2">
-            <ArrowLeft className="h-4 w-4" />
-            Voltar
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => navigate('/')} className="flex items-center gap-2">
-            <Home className="h-4 w-4" />
-            Home
-          </Button>
-        </div>
-      </div>
-
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold">Gestão de Dados</h1>
