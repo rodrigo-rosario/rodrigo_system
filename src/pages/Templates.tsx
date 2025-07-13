@@ -18,9 +18,11 @@ import {
   FileText,
   Calendar,
   Link2,
-  Check
+  Check,
+  Send
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import MessagePreviewModal from "@/components/MessagePreviewModal";
 
 interface Template {
   id: string;
@@ -45,6 +47,8 @@ const Templates = () => {
   const [activeTab, setActiveTab] = useState("lista");
   const [editingTemplate, setEditingTemplate] = useState<Template | null>(null);
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
+  const [previewModalOpen, setPreviewModalOpen] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -228,6 +232,51 @@ const Templates = () => {
     }
   };
 
+  // Função para testar template
+  const testTemplate = (template: Template) => {
+    setSelectedTemplate(template);
+    setPreviewModalOpen(true);
+  };
+
+  // Função para testar template atual (em edição)
+  const testCurrentTemplate = () => {
+    if (!formData.mensagem.trim()) {
+      toast({
+        title: "Mensagem obrigatória",
+        description: "Digite uma mensagem para testar",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const currentTemplate: Template = {
+      id: "preview",
+      nome: formData.nome || "Template em edição",
+      diasAtraso: {
+        minimo: parseInt(formData.diasAtrasoMin) || 0,
+        maximo: parseInt(formData.diasAtrasoMax) || 999
+      },
+      mensagem: formData.mensagem,
+      possuiImagem: formData.possuiImagem,
+      imagemUrl: formData.possuiImagem ? formData.imagemUrl : undefined,
+      linkUrl: formData.linkUrl,
+      botoes: formData.botoes.filter(botao => botao.label.trim()),
+      criadoEm: new Date()
+    };
+
+    setSelectedTemplate(currentTemplate);
+    setPreviewModalOpen(true);
+  };
+
+  // Simular envio de mensagem
+  const handleSendMessage = (message: string) => {
+    console.log("Mensagem sendo enviada:", message);
+    toast({
+      title: "Teste de envio",
+      description: "Esta é uma simulação. Em produção, a mensagem seria enviada via WhatsApp.",
+    });
+  };
+
   const renderPreview = () => {
     const mensagemPreview = formData.mensagem.replace(/{{(\w+)}}/g, (match, variable) => {
       const variables: Record<string, string> = {
@@ -356,6 +405,15 @@ const Templates = () => {
                         </div>
                       </div>
                       <div className="flex gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => testTemplate(template)}
+                          className="h-8 w-8 text-green-600 hover:bg-green-50"
+                          title="Testar mensagem"
+                        >
+                          <Send className="w-3 h-3" />
+                        </Button>
                         <Button
                           variant="ghost"
                           size="icon"
@@ -611,14 +669,43 @@ const Templates = () => {
                     Veja como a mensagem aparecerá para o cliente
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="p-0">
+                <CardContent className="p-0 space-y-3">
                   {renderPreview()}
+                  <Button 
+                    onClick={testCurrentTemplate}
+                    variant="outline"
+                    className="w-full"
+                    disabled={!formData.mensagem.trim()}
+                  >
+                    <Send className="w-4 h-4 mr-2" />
+                    Testar Mensagem
+                  </Button>
                 </CardContent>
               </Card>
             </div>
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Modal de Pré-visualização da Mensagem */}
+      {selectedTemplate && (
+        <MessagePreviewModal
+          isOpen={previewModalOpen}
+          onClose={() => {
+            setPreviewModalOpen(false);
+            setSelectedTemplate(null);
+          }}
+          originalMessage={selectedTemplate.mensagem}
+          clientData={{
+            nome: "João Silva",
+            telefone: "21999887766",
+            valor: "R$ 1.250,00",
+            atraso: "45 dias",
+            contrato: "123456"
+          }}
+          onSendMessage={handleSendMessage}
+        />
+      )}
     </div>
   );
 };
