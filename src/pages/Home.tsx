@@ -70,7 +70,11 @@ export default function Home() {
               <p className="text-muted-foreground">
                 Acesse o dashboard analítico completo com dados de disparos, entregas, leituras e performance do sistema.
               </p>
-              <Button onClick={handleGestaoAcoes} className="w-full" size="lg">
+              <Button 
+                onClick={handleGestaoAcoes} 
+                className="w-full bg-[#ed4a62] hover:bg-[#d63850] text-white" 
+                size="lg"
+              >
                 Acessar
               </Button>
             </CardContent>
@@ -90,7 +94,7 @@ export default function Home() {
               </p>
               <Button 
                 onClick={handleMaioresValores} 
-                className="w-full" 
+                className="w-full bg-[#ed4a62] hover:bg-[#d63850] text-white disabled:bg-gray-400 disabled:text-gray-600" 
                 size="lg"
                 disabled={!canAccessMaioresValores}
               >
