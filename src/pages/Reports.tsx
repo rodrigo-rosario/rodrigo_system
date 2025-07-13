@@ -627,7 +627,7 @@ export default function Reports() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <ReportTable data={report1Data} title="relatorio_1_7_dias" />
+              <ReportTable data={report1Data} title="Relatório 1 - 7 dias" />
             </CardContent>
           </Card>
         </TabsContent>
@@ -644,7 +644,7 @@ export default function Reports() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <ReportTable data={report2Data} title="relatorio_8_30_dias" />
+              <ReportTable data={report2Data} title="Relatório 8 - 30 dias" />
             </CardContent>
           </Card>
         </TabsContent>
@@ -661,7 +661,7 @@ export default function Reports() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <ReportTable data={report3Data} title="relatorio_31_365_dias" />
+              <ReportTable data={report3Data} title="Relatório 31 - 365+ dias" />
             </CardContent>
           </Card>
         </TabsContent>
