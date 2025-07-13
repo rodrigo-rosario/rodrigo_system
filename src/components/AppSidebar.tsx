@@ -45,11 +45,6 @@ const menuGroups = [
         title: "Disparo",
         url: "/dispatch",
         icon: Send
-      },
-      {
-        title: "Mensagens",
-        url: "/messages",
-        icon: MessageSquare
       }
     ]
   },
