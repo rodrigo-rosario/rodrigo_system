@@ -499,6 +499,63 @@ export type Database = {
         }
         Relationships: []
       }
+      solicitacoes_campanhas: {
+        Row: {
+          arquivo_url: string
+          created_at: string
+          criado_por: string
+          data_envio_campanha: string | null
+          email_usuario: string
+          faixa_atraso: string
+          foto_usuario: string | null
+          id: string
+          motivo_envio: string | null
+          motivo_status: string | null
+          nome_campanha: string
+          nome_usuario: string
+          observacoes: string | null
+          status: string
+          updated_at: string
+          valor: number
+        }
+        Insert: {
+          arquivo_url: string
+          created_at?: string
+          criado_por: string
+          data_envio_campanha?: string | null
+          email_usuario: string
+          faixa_atraso: string
+          foto_usuario?: string | null
+          id?: string
+          motivo_envio?: string | null
+          motivo_status?: string | null
+          nome_campanha: string
+          nome_usuario: string
+          observacoes?: string | null
+          status?: string
+          updated_at?: string
+          valor: number
+        }
+        Update: {
+          arquivo_url?: string
+          created_at?: string
+          criado_por?: string
+          data_envio_campanha?: string | null
+          email_usuario?: string
+          faixa_atraso?: string
+          foto_usuario?: string | null
+          id?: string
+          motivo_envio?: string | null
+          motivo_status?: string | null
+          nome_campanha?: string
+          nome_usuario?: string
+          observacoes?: string | null
+          status?: string
+          updated_at?: string
+          valor?: number
+        }
+        Relationships: []
+      }
       system_logs: {
         Row: {
           action: string

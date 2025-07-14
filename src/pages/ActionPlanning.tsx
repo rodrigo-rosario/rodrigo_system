@@ -8,11 +8,13 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Calendar, ChevronLeft, ChevronRight, Clock, MessageSquare, Target, Plus, Edit2, Trash2 } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Calendar, ChevronLeft, ChevronRight, Clock, MessageSquare, Target, Plus, Edit2, Trash2, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useActionPlanning } from "@/contexts/ActionPlanningContext";
 import { createDateKeyInSaoPaulo, formatDateInSaoPaulo } from "@/lib/timezone-utils";
+import { SolicitarCampanha } from "@/components/SolicitarCampanha";
 
 interface ScheduledTag {
   id: string;
@@ -294,20 +296,34 @@ export default function ActionPlanning() {
             Organize suas campanhas e faixas de atraso por dia
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Select value={viewMode} onValueChange={(value: 'day' | 'week' | 'month' | 'year') => setViewMode(value)}>
-            <SelectTrigger className="w-32">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="day">Por Dia</SelectItem>
-              <SelectItem value="week">Por Semana</SelectItem>
-              <SelectItem value="month">Por Mês</SelectItem>
-              <SelectItem value="year">Por Ano</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
       </div>
+
+      <Tabs defaultValue="calendario" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="calendario" className="flex items-center gap-2">
+            <Calendar className="h-4 w-4" />
+            Calendário
+          </TabsTrigger>
+          <TabsTrigger value="solicitar" className="flex items-center gap-2">
+            <FileText className="h-4 w-4" />
+            Solicitar Campanha
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="calendario" className="space-y-6 mt-6">
+          <div className="flex items-center gap-2 justify-end">
+            <Select value={viewMode} onValueChange={(value: 'day' | 'week' | 'month' | 'year') => setViewMode(value)}>
+              <SelectTrigger className="w-32">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="day">Por Dia</SelectItem>
+                <SelectItem value="week">Por Semana</SelectItem>
+                <SelectItem value="month">Por Mês</SelectItem>
+                <SelectItem value="year">Por Ano</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Tags Arrastáveis */}
@@ -720,6 +736,12 @@ export default function ActionPlanning() {
           </Card>
         </div>
       </div>
+        </TabsContent>
+
+        <TabsContent value="solicitar" className="space-y-6 mt-6">
+          <SolicitarCampanha />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
