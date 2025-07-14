@@ -271,9 +271,9 @@ function MaioresValoresDashboardContent() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-6xl mx-auto space-y-8">
       {/* KPI Cards com dados reais */}
-      <div className="grid md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 justify-center">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total em Maiores Valores</CardTitle>
@@ -320,7 +320,7 @@ function MaioresValoresDashboardContent() {
       </div>
 
       {/* Distribuição por tipo de base */}
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-4xl mx-auto">
         <Card>
           <CardHeader>
             <CardTitle>Distribuição por Tipo de Base</CardTitle>
