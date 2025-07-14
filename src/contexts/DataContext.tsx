@@ -51,6 +51,12 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [dateFilter, setDateFilter] = useState<{ start: Date | null; end: Date | null }>({ start: null, end: null });
   const [manualIndicators, setManualIndicators] = useState<ManualIndicator[]>([]);
 
+  // Carregar dados do Supabase ao inicializar
+  React.useEffect(() => {
+    loadImportedDataFromSupabase();
+    loadMessagesSentFromSupabase();
+  }, []);
+
   const processDataFromImported = (dataToProcess: ImportData[] = importedData) => {
     // Processar dados importados e gerar mensagens enviadas
     const processed: MessageSent[] = [];
@@ -103,26 +109,184 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     console.log('=== PROCESSAMENTO CONCLUÍDO ===');
     console.log('Total processados:', processed.length);
     console.log('Amostra de datas processadas:', processed.slice(0, 5).map(p => ({ cliente: p.cliente, dataEnvio: p.dataEnvio })));
+    
     setMessagesSent(processed);
+    
+    // Salvar mensagens processadas no Supabase
+    if (processed.length > 0) {
+      saveMessagesSentToSupabase(processed).catch(error => {
+        console.error('Erro ao salvar mensagens processadas no Supabase:', error);
+      });
+    }
   };
 
   const processData = () => {
     processDataFromImported();
   };
 
-  const setImportedDataWithLog = (data: ImportData[]) => {
-    // Registrar importação
+  // Carregar dados importados do Supabase
+  const loadImportedDataFromSupabase = async () => {
+    console.log('🔄 Carregando dados importados do Supabase - TODOS OS DADOS');
+    try {
+      const { data, error } = await supabase
+        .from('imported_data_records')
+        .select('*')
+        .order('imported_at', { ascending: false });
+
+      if (error) {
+        console.error('❌ Erro ao carregar dados importados:', error);
+        return;
+      }
+
+      console.log('✅ Dados importados carregados:', data?.length || 0, 'registros');
+      const transformedData: ImportData[] = (data || []).map(record => ({
+        dataEnvio: record.data_envio,
+        atraso: record.atraso,
+        cpfCnpj: record.cpf_cnpj,
+        cliente: record.cliente,
+        contrato: record.contrato,
+        vencimento: record.vencimento,
+        valor: record.valor,
+        riscoTotal: record.risco_total,
+        scoreWhatsapp: record.score_whatsapp,
+        telefone: record.telefone,
+        valorAtualizado: record.valor_atualizado,
+        valorAtualizadoRiscoTotal: record.valor_atualizado_risco_total,
+        cpfCnpjDisparo: record.cpf_cnpj_disparo,
+        valorMenos30: record.valor_menos30,
+        riscoTotalMenos30: record.risco_total_menos30,
+        blocklist: record.blocklist,
+        isBlocked: record.is_blocked
+      }));
+      
+      setImportedData(transformedData);
+    } catch (error) {
+      console.error('Erro ao carregar dados importados:', error);
+    }
+  };
+
+  // Carregar mensagens enviadas do Supabase
+  const loadMessagesSentFromSupabase = async () => {
+    console.log('🔄 Carregando mensagens enviadas do Supabase - TODOS OS DADOS');
+    try {
+      const { data, error } = await supabase
+        .from('messages_sent_records')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('❌ Erro ao carregar mensagens enviadas:', error);
+        return;
+      }
+
+      console.log('✅ Mensagens enviadas carregadas:', data?.length || 0, 'registros');
+      const transformedMessages: MessageSent[] = (data || []).map(record => ({
+        id: record.message_id,
+        cliente: record.cliente,
+        cpfCnpjDisparo: record.cpf_cnpj_disparo,
+        contrato: record.contrato,
+        telefone: record.telefone,
+        scoreWhatsapp: record.score_whatsapp,
+        atraso: record.atraso,
+        valorAtualizado: record.valor_atualizado,
+        dataEnvio: record.data_envio,
+        status: (record.status as "Entregue" | "Lida" | "Falha" | "Enviado") || 'Enviado',
+        statusEntrega: record.status_entrega as "Entregue" | "Lida" | "Falha" | undefined
+      }));
+      
+      setMessagesSent(transformedMessages);
+    } catch (error) {
+      console.error('Erro ao carregar mensagens enviadas:', error);
+    }
+  };
+
+  // Salvar dados importados no Supabase
+  const saveImportedDataToSupabase = async (data: ImportData[]) => {
+    console.log('💾 Salvando dados importados no Supabase:', data.length, 'registros');
+    try {
+      const recordsToInsert = data.map(item => ({
+        data_envio: item.dataEnvio,
+        atraso: item.atraso,
+        cpf_cnpj: item.cpfCnpj,
+        cliente: item.cliente,
+        contrato: item.contrato,
+        vencimento: item.vencimento,
+        valor: item.valor,
+        risco_total: item.riscoTotal,
+        score_whatsapp: item.scoreWhatsapp,
+        telefone: item.telefone,
+        valor_atualizado: item.valorAtualizado,
+        valor_atualizado_risco_total: item.valorAtualizadoRiscoTotal,
+        cpf_cnpj_disparo: item.cpfCnpjDisparo,
+        valor_menos30: item.valorMenos30,
+        risco_total_menos30: item.riscoTotalMenos30,
+        blocklist: item.blocklist,
+        is_blocked: item.isBlocked || false
+      }));
+
+      const { error } = await supabase
+        .from('imported_data_records')
+        .insert(recordsToInsert);
+
+      if (error) {
+        console.error('❌ Erro ao salvar dados importados:', error);
+        throw error;
+      }
+
+      console.log('✅ Dados importados salvos no Supabase com sucesso');
+    } catch (error) {
+      console.error('Erro ao salvar dados importados:', error);
+      throw error;
+    }
+  };
+
+  // Salvar mensagens enviadas no Supabase
+  const saveMessagesSentToSupabase = async (messages: MessageSent[]) => {
+    console.log('💾 Salvando mensagens enviadas no Supabase:', messages.length, 'registros');
+    try {
+      const recordsToInsert = messages.map(message => ({
+        message_id: message.id,
+        cliente: message.cliente,
+        cpf_cnpj_disparo: message.cpfCnpjDisparo,
+        contrato: message.contrato,
+        telefone: message.telefone,
+        score_whatsapp: message.scoreWhatsapp,
+        atraso: message.atraso,
+        valor_atualizado: message.valorAtualizado,
+        data_envio: message.dataEnvio,
+        status: message.status,
+        status_entrega: message.statusEntrega
+      }));
+
+      const { error } = await supabase
+        .from('messages_sent_records')
+        .insert(recordsToInsert);
+
+      if (error) {
+        console.error('❌ Erro ao salvar mensagens enviadas:', error);
+        throw error;
+      }
+
+      console.log('✅ Mensagens enviadas salvas no Supabase com sucesso');
+    } catch (error) {
+      console.error('Erro ao salvar mensagens enviadas:', error);
+      throw error;
+    }
+  };
+
+  const setImportedDataWithLog = async (data: ImportData[]) => {
+    // Registrar importação no localStorage (histórico)
     const now = getCurrentDateInSaoPaulo();
     const importRecord = {
       data: formatDateInSaoPaulo(now),
       hora: getCurrentTimeInSaoPaulo(),
-      arquivo: 'dados_importados.xlsx', // Você pode melhorar isso passando o nome do arquivo
+      arquivo: 'dados_importados.xlsx',
       registros: data.length
     };
 
     const existingRecords = JSON.parse(localStorage.getItem('importRecords') || '[]');
     existingRecords.unshift(importRecord);
-    localStorage.setItem('importRecords', JSON.stringify(existingRecords.slice(0, 50))); // Manter apenas 50 registros
+    localStorage.setItem('importRecords', JSON.stringify(existingRecords.slice(0, 50)));
 
     // Verificar block list
     const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
@@ -137,6 +301,13 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }));
 
     setImportedData(dataWithBlockCheck);
+    
+    // Salvar no Supabase
+    try {
+      await saveImportedDataToSupabase(dataWithBlockCheck);
+    } catch (error) {
+      console.error('Erro ao persistir dados no Supabase:', error);
+    }
     
     // Processar dados automaticamente após importação
     setTimeout(() => {
@@ -438,11 +609,31 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     );
   };
 
-  const clearData = () => {
+  const clearData = async () => {
+    console.log('🧹 Limpando todos os dados do sistema');
+    
+    // Limpar dados do Supabase
+    try {
+      console.log('💾 Limpando dados do Supabase...');
+      
+      // Limpar dados importados
+      await supabase.from('imported_data_records').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      
+      // Limpar mensagens enviadas
+      await supabase.from('messages_sent_records').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      
+      console.log('✅ Dados do Supabase limpos com sucesso');
+    } catch (error) {
+      console.error('❌ Erro ao limpar dados do Supabase:', error);
+    }
+    
+    // Limpar estado local
     setImportedData([]);
     setMessagesSent([]);
     setDateFilter({ start: null, end: null });
     setManualIndicators([]);
+    
+    console.log('✅ Limpeza completa finalizada');
   };
 
   return (

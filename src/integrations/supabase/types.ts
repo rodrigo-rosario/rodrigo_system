@@ -124,6 +124,78 @@ export type Database = {
           },
         ]
       }
+      imported_data_records: {
+        Row: {
+          atraso: number
+          blocklist: string
+          cliente: string
+          contrato: string
+          cpf_cnpj: string
+          cpf_cnpj_disparo: string
+          created_at: string
+          data_envio: string
+          id: string
+          imported_at: string
+          is_blocked: boolean
+          risco_total: number
+          risco_total_menos30: number
+          score_whatsapp: number
+          telefone: string
+          updated_at: string
+          valor: number
+          valor_atualizado: number
+          valor_atualizado_risco_total: number
+          valor_menos30: number
+          vencimento: string
+        }
+        Insert: {
+          atraso?: number
+          blocklist?: string
+          cliente: string
+          contrato: string
+          cpf_cnpj: string
+          cpf_cnpj_disparo: string
+          created_at?: string
+          data_envio: string
+          id?: string
+          imported_at?: string
+          is_blocked?: boolean
+          risco_total?: number
+          risco_total_menos30?: number
+          score_whatsapp?: number
+          telefone: string
+          updated_at?: string
+          valor?: number
+          valor_atualizado?: number
+          valor_atualizado_risco_total?: number
+          valor_menos30?: number
+          vencimento: string
+        }
+        Update: {
+          atraso?: number
+          blocklist?: string
+          cliente?: string
+          contrato?: string
+          cpf_cnpj?: string
+          cpf_cnpj_disparo?: string
+          created_at?: string
+          data_envio?: string
+          id?: string
+          imported_at?: string
+          is_blocked?: boolean
+          risco_total?: number
+          risco_total_menos30?: number
+          score_whatsapp?: number
+          telefone?: string
+          updated_at?: string
+          valor?: number
+          valor_atualizado?: number
+          valor_atualizado_risco_total?: number
+          valor_menos30?: number
+          vencimento?: string
+        }
+        Relationships: []
+      }
       maiores_valores_consolidado: {
         Row: {
           created_at: string
@@ -304,6 +376,57 @@ export type Database = {
           messages_sent?: number
           source?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      messages_sent_records: {
+        Row: {
+          atraso: number
+          cliente: string
+          contrato: string
+          cpf_cnpj_disparo: string
+          created_at: string
+          data_envio: string
+          id: string
+          message_id: string
+          score_whatsapp: number
+          status: string
+          status_entrega: string | null
+          telefone: string
+          updated_at: string
+          valor_atualizado: number
+        }
+        Insert: {
+          atraso?: number
+          cliente: string
+          contrato: string
+          cpf_cnpj_disparo: string
+          created_at?: string
+          data_envio: string
+          id?: string
+          message_id: string
+          score_whatsapp?: number
+          status?: string
+          status_entrega?: string | null
+          telefone: string
+          updated_at?: string
+          valor_atualizado?: number
+        }
+        Update: {
+          atraso?: number
+          cliente?: string
+          contrato?: string
+          cpf_cnpj_disparo?: string
+          created_at?: string
+          data_envio?: string
+          id?: string
+          message_id?: string
+          score_whatsapp?: number
+          status?: string
+          status_entrega?: string | null
+          telefone?: string
+          updated_at?: string
+          valor_atualizado?: number
         }
         Relationships: []
       }

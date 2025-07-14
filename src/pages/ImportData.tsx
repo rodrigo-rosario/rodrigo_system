@@ -16,6 +16,7 @@ import { useNavigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ManualDataTab from "@/components/ManualDataTab";
 import ConfirmationDialog from "@/components/ConfirmationDialog";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function ImportData() {
   const [isUploading, setIsUploading] = useState(false);
@@ -298,14 +299,22 @@ export default function ImportData() {
       return;
     }
 
-    // Verificar se já existem dados importados
-    if (importedData.length > 0) {
-      toast({
-        title: "Base já contém dados",
-        description: "A base precisa ser limpa antes de importar novos dados. Use o botão 'Limpar Dados' primeiro.",
-        variant: "destructive"
-      });
-      return;
+    // Verificar se já existem dados importados no banco
+    try {
+      const { data: existingData } = await supabase
+        .from('imported_data_records')
+        .select('id', { count: 'exact', head: true });
+
+      if (existingData && existingData.length > 0) {
+        toast({
+          title: "Base já contém dados",
+          description: "A base precisa ser limpa antes de importar novos dados. Use o botão 'Limpar Dados' primeiro.",
+          variant: "destructive"
+        });
+        return;
+      }
+    } catch (error) {
+      console.error('Erro ao verificar dados existentes:', error);
     }
 
     setIsUploading(true);
@@ -336,15 +345,23 @@ export default function ImportData() {
     }
   };
 
-  const handleProcessData = () => {
-    // Verificar se já existem mensagens processadas
-    if (messagesSent.length > 0) {
-      toast({
-        title: "Base já processada",
-        description: "A base já foi processada. Use 'Limpar Dados' para reprocessar.",
-        variant: "destructive"
-      });
-      return;
+  const handleProcessData = async () => {
+    // Verificar se já existem mensagens processadas no banco
+    try {
+      const { data: existingMessages } = await supabase
+        .from('messages_sent_records')
+        .select('id', { count: 'exact', head: true });
+
+      if (existingMessages && existingMessages.length > 0) {
+        toast({
+          title: "Base já processada",
+          description: "A base já foi processada. Use 'Limpar Dados' para reprocessar.",
+          variant: "destructive"
+        });
+        return;
+      }
+    } catch (error) {
+      console.error('Erro ao verificar mensagens existentes:', error);
     }
 
     processData();
