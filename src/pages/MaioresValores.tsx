@@ -230,9 +230,13 @@ export default function MaioresValores() {
       <div className="min-h-screen flex w-full bg-white">
         <MaioresValoresSidebar />
         
-        <main className="flex-1 p-6">
-          <NavigationButtons customBack={() => navigate('/')} />
-          <div className="flex justify-center mb-6">
+        <main className="flex-1">
+          <div className="p-6">
+            <NavigationButtons customBack={() => navigate('/')} />
+          </div>
+          
+          {/* Header centralizado */}
+          <div className="flex justify-center mb-8">
             <div className="text-center">
               <h1 className="text-3xl font-bold text-foreground">
                 Gestão de Maiores Valores
@@ -243,7 +247,7 @@ export default function MaioresValores() {
             </div>
           </div>
 
-          {/* Conteúdo principal - Dashboard direto na página inicial */}
+          {/* Conteúdo principal - Dashboard centralizado */}
           {isMainPage ? (
             <MaioresValoresDashboardContent />
           ) : null}
@@ -271,9 +275,9 @@ function MaioresValoresDashboardContent() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-start pt-16 space-y-8 px-4">
-      {/* KPI Cards com dados reais - centralizados no topo */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-5xl justify-items-center">
+    <div className="px-6 pb-6">
+      {/* KPI Cards com dados reais - centralizados */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto mb-8">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total em Maiores Valores</CardTitle>
