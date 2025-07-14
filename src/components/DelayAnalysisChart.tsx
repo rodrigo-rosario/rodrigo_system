@@ -255,30 +255,6 @@ export default function DelayAnalysisChart({ data, viewMode, onViewModeChange }:
             </CardDescription>
           </div>
           <div className="flex items-center gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-7 px-2 text-xs"
-                  title="Escolher formato de download"
-                >
-                  <Download className="h-3 w-3 mr-1" />
-                  Baixar
-                  <ChevronDown className="h-3 w-3 ml-1" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={downloadAsPNG} className="flex items-center gap-2">
-                  <FileImage className="h-4 w-4" />
-                  Baixar PNG
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={downloadAsPDF} className="flex items-center gap-2">
-                  <FileText className="h-4 w-4" />
-                  Baixar PDF
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
             <div className="inline-flex rounded-lg border p-0.5 bg-background">
               <Button
                 variant={viewMode === 'chart' ? 'default' : 'ghost'}
@@ -302,55 +278,113 @@ export default function DelayAnalysisChart({ data, viewMode, onViewModeChange }:
           </div>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="relative">
         {viewMode === 'chart' ? (
-          <ResponsiveContainer width="100%" height={350}>
-            <BarChart data={data}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="range" />
-              <YAxis yAxisId="left" orientation="left" />
-              <YAxis yAxisId="right" orientation="right" />
-              <RechartsTooltip
-                formatter={(value, name) => {
-                  if (name === 'Quantidade') {
-                    return [value.toLocaleString(), 'Quantidade'];
-                  } else {
-                    return [`R$ ${Number(value).toLocaleString('pt-BR', {
-                      minimumFractionDigits: 2
-                    })}`, 'Valor'];
-                  }
-                }}
-              />
-              <Legend />
-              <Bar yAxisId="left" dataKey="count" fill="#10344e" name="Quantidade" />
-              <Bar yAxisId="right" dataKey="value" fill="#4d7c9e" name="Valor" />
-            </BarChart>
-          </ResponsiveContainer>
-        ) : (
-          <div className="max-h-96 overflow-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Faixa de Dias</TableHead>
-                  <TableHead className="text-right">Quantidade</TableHead>
-                  <TableHead className="text-right">Valor Total</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.map((item, index) => (
-                  <TableRow key={index}>
-                    <TableCell className="font-medium">{item.range}</TableCell>
-                    <TableCell className="text-right">{item.count.toLocaleString()}</TableCell>
-                    <TableCell className="text-right">
-                      R$ {Number(item.value).toLocaleString('pt-BR', {
+          <>
+            <ResponsiveContainer width="100%" height={350}>
+              <BarChart data={data}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="range" />
+                <YAxis yAxisId="left" orientation="left" />
+                <YAxis yAxisId="right" orientation="right" />
+                <RechartsTooltip
+                  formatter={(value, name) => {
+                    if (name === 'Quantidade') {
+                      return [value.toLocaleString(), 'Quantidade'];
+                    } else {
+                      return [`R$ ${Number(value).toLocaleString('pt-BR', {
                         minimumFractionDigits: 2
-                      })}
-                    </TableCell>
+                      })}`, 'Valor'];
+                    }
+                  }}
+                />
+                <Legend />
+                <Bar yAxisId="left" dataKey="count" fill="#10344e" name="Quantidade" />
+                <Bar yAxisId="right" dataKey="value" fill="#4d7c9e" name="Valor" />
+              </BarChart>
+            </ResponsiveContainer>
+            {/* Botão de download no rodapé direito */}
+            <div className="absolute bottom-4 right-4">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 px-3 text-xs shadow-md"
+                    title="Escolher formato de download"
+                  >
+                    <Download className="h-3 w-3 mr-1" />
+                    Baixar
+                    <ChevronDown className="h-3 w-3 ml-1" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={downloadAsPNG} className="flex items-center gap-2">
+                    <FileImage className="h-4 w-4" />
+                    Baixar PNG
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={downloadAsPDF} className="flex items-center gap-2">
+                    <FileText className="h-4 w-4" />
+                    Baixar PDF
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="max-h-96 overflow-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Faixa de Dias</TableHead>
+                    <TableHead className="text-right">Quantidade</TableHead>
+                    <TableHead className="text-right">Valor Total</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {data.map((item, index) => (
+                    <TableRow key={index}>
+                      <TableCell className="font-medium">{item.range}</TableCell>
+                      <TableCell className="text-right">{item.count.toLocaleString()}</TableCell>
+                      <TableCell className="text-right">
+                        R$ {Number(item.value).toLocaleString('pt-BR', {
+                          minimumFractionDigits: 2
+                        })}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            {/* Botão de download no rodapé direito da tabela */}
+            <div className="absolute bottom-4 right-4">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 px-3 text-xs shadow-md"
+                    title="Escolher formato de download"
+                  >
+                    <Download className="h-3 w-3 mr-1" />
+                    Baixar
+                    <ChevronDown className="h-3 w-3 ml-1" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={downloadAsPNG} className="flex items-center gap-2">
+                    <FileImage className="h-4 w-4" />
+                    Baixar PNG
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={downloadAsPDF} className="flex items-center gap-2">
+                    <FileText className="h-4 w-4" />
+                    Baixar PDF
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </>
         )}
       </CardContent>
     </Card>
