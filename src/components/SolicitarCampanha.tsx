@@ -36,15 +36,6 @@ interface SolicitacaoCampanha {
   updated_at: string;
 }
 
-const faixasAtraso = [
-  "1-7 dias",
-  "8-14 dias", 
-  "15-30 dias",
-  "31-60 dias",
-  "61-90 dias",
-  "Mais de 90 dias"
-];
-
 const statusMap = {
   em_analise: { label: "Em Análise", variant: "secondary" as const },
   aprovado: { label: "Aprovado", variant: "default" as const },
@@ -62,8 +53,10 @@ export function SolicitarCampanha() {
   
   // Form state
   const [nomeCampanha, setNomeCampanha] = useState("");
-  const [faixaAtraso, setFaixaAtraso] = useState("");
-  const [valor, setValor] = useState("");
+  const [atrasoMinimo, setAtrasoMinimo] = useState("");
+  const [atrasoMaximo, setAtrasoMaximo] = useState("");
+  const [valorMinimo, setValorMinimo] = useState("");
+  const [valorMaximo, setValorMaximo] = useState("");
   const [observacoes, setObservacoes] = useState("");
   const [arquivo, setArquivo] = useState<File | null>(null);
   
@@ -128,7 +121,7 @@ export function SolicitarCampanha() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!nomeCampanha || !faixaAtraso || !valor || !arquivo) {
+    if (!nomeCampanha || !atrasoMinimo || !atrasoMaximo || !valorMinimo || !valorMaximo || !arquivo) {
       toast({
         title: "Erro",
         description: "Preencha todos os campos obrigatórios",
@@ -143,12 +136,15 @@ export function SolicitarCampanha() {
       const arquivoUrl = await uploadFile(arquivo);
       
       // Criar solicitação
+      const faixaAtrasoFormatted = `${atrasoMinimo}-${atrasoMaximo} dias`;
+      const valorFormatted = parseFloat(valorMinimo) + parseFloat(valorMaximo); // Soma dos valores como valor total
+      
       const { error } = await supabase
         .from('solicitacoes_campanhas')
         .insert({
           nome_campanha: nomeCampanha,
-          faixa_atraso: faixaAtraso,
-          valor: parseFloat(valor),
+          faixa_atraso: faixaAtrasoFormatted,
+          valor: valorFormatted,
           observacoes: observacoes || null,
           arquivo_url: arquivoUrl,
           criado_por: user?.id,
@@ -166,8 +162,10 @@ export function SolicitarCampanha() {
 
       // Reset form
       setNomeCampanha("");
-      setFaixaAtraso("");
-      setValor("");
+      setAtrasoMinimo("");
+      setAtrasoMaximo("");
+      setValorMinimo("");
+      setValorMaximo("");
       setObservacoes("");
       setArquivo(null);
       const fileInput = document.getElementById('arquivo') as HTMLInputElement;
@@ -295,31 +293,66 @@ export function SolicitarCampanha() {
                 />
               </div>
               <div>
-                <Label htmlFor="faixaAtraso">Faixa de Atraso *</Label>
-                <Select value={faixaAtraso} onValueChange={setFaixaAtraso} required>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione a faixa de atraso" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {faixasAtraso.map((faixa) => (
-                      <SelectItem key={faixa} value={faixa}>{faixa}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Label>Faixa de Atraso (dias) *</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <Label htmlFor="atrasoMinimo" className="text-sm text-muted-foreground">Mínimo</Label>
+                    <Input
+                      id="atrasoMinimo"
+                      type="number"
+                      min="0"
+                      value={atrasoMinimo}
+                      onChange={(e) => setAtrasoMinimo(e.target.value)}
+                      placeholder="Ex: 1"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="atrasoMaximo" className="text-sm text-muted-foreground">Máximo</Label>
+                    <Input
+                      id="atrasoMaximo"
+                      type="number"
+                      min="0"
+                      value={atrasoMaximo}
+                      onChange={(e) => setAtrasoMaximo(e.target.value)}
+                      placeholder="Ex: 30"
+                      required
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
             <div>
-              <Label htmlFor="valor">Valor Estimado (R$) *</Label>
-              <Input
-                id="valor"
-                type="number"
-                step="0.01"
-                value={valor}
-                onChange={(e) => setValor(e.target.value)}
-                placeholder="0,00"
-                required
-              />
+              <Label>Valor (R$) *</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Label htmlFor="valorMinimo" className="text-sm text-muted-foreground">Mínimo</Label>
+                  <Input
+                    id="valorMinimo"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={valorMinimo}
+                    onChange={(e) => setValorMinimo(e.target.value)}
+                    placeholder="0,00"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="valorMaximo" className="text-sm text-muted-foreground">Máximo</Label>
+                  <Input
+                    id="valorMaximo"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={valorMaximo}
+                    onChange={(e) => setValorMaximo(e.target.value)}
+                    placeholder="0,00"
+                    required
+                  />
+                </div>
+              </div>
             </div>
 
             <div>
