@@ -23,10 +23,6 @@ const getAllMenuGroups = () => [{
     title: "Gestão de Pessoas",
     url: "/gestao-pessoas",
     icon: Users
-  }, {
-    title: "Aniversários",
-    url: "/gestao-pessoas/aniversarios",
-    icon: Calendar
   }],
   requiresInternalUser: true
 }, {
