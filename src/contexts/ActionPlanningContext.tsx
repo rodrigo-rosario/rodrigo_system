@@ -112,17 +112,17 @@ export const ActionPlanningProvider: React.FC<ActionPlanningProviderProps> = ({ 
     }
   };
 
-  // Criar campanha
+  // Criar campanha - DADOS GLOBAIS - não vinculados a usuário específico
   const createCampaign = async (campaign: Omit<ActionCampaign, 'id' | 'created_by' | 'created_at' | 'updated_at'>): Promise<ActionCampaign | null> => {
     if (!user) return null;
 
-    console.log('📝 Criando nova campanha:', campaign);
+    console.log('📝 Criando nova campanha (COLABORATIVA):', campaign);
     try {
       const { data, error } = await supabase
         .from('action_campaigns')
         .insert({
           ...campaign,
-          created_by: user.id
+          created_by: null // DADOS GLOBAIS - não vinculados a usuário específico
         })
         .select()
         .single();
@@ -178,17 +178,17 @@ export const ActionPlanningProvider: React.FC<ActionPlanningProviderProps> = ({ 
     }
   };
 
-  // Adicionar agendamento
+  // Adicionar agendamento - DADOS GLOBAIS - não vinculados a usuário específico
   const addScheduleItem = async (item: Omit<ActionScheduleItem, 'id' | 'created_by' | 'created_at'>): Promise<ActionScheduleItem | null> => {
     if (!user) return null;
 
-    console.log('📅 Adicionando agendamento:', item);
+    console.log('📅 Adicionando agendamento (COLABORATIVO):', item);
     try {
       const { data, error } = await supabase
         .from('action_schedule')
         .insert({
           ...item,
-          created_by: user.id
+          created_by: null // DADOS GLOBAIS - não vinculados a usuário específico
         })
         .select()
         .single();
@@ -288,18 +288,18 @@ export const ActionPlanningProvider: React.FC<ActionPlanningProviderProps> = ({ 
     }
   };
 
-  // Adicionar comentário
+  // Adicionar comentário - DADOS GLOBAIS - comentários públicos para todos
   const addComment = async (date: string, content: string): Promise<ActionComment | null> => {
     if (!user) return null;
 
-    console.log('💬 Adicionando comentário:', { date, content });
+    console.log('💬 Adicionando comentário (PÚBLICO/COLABORATIVO):', { date, content });
     try {
       const { data, error } = await supabase
         .from('action_comments')
         .insert({
           date,
           content,
-          author_id: user.id
+          author_id: user.id // Mantém author_id apenas para mostrar quem comentou, mas dados são públicos
         })
         .select()
         .single();
@@ -413,17 +413,15 @@ export const ActionPlanningProvider: React.FC<ActionPlanningProviderProps> = ({ 
     return comments.filter(comment => comment.date === date);
   };
 
-  // Carregar dados iniciais
+  // Carregar dados iniciais - ACESSO COLABORATIVO TOTAL
   useEffect(() => {
-    if (user) {
-      setLoading(true);
-      Promise.all([
-        loadCampaigns(),
-        loadScheduleItems(),
-        loadComments()
-      ]).finally(() => setLoading(false));
-    }
-  }, [user]);
+    setLoading(true);
+    Promise.all([
+      loadCampaigns(),
+      loadScheduleItems(),
+      loadComments()
+    ]).finally(() => setLoading(false));
+  }, []); // Remove dependência do user - dados são acessíveis para todos usuários autenticados
 
   return (
     <ActionPlanningContext.Provider
