@@ -271,8 +271,8 @@ function MaioresValoresDashboardContent() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)] space-y-8 px-4">
-      {/* KPI Cards com dados reais - centralizados */}
+    <div className="flex flex-col items-center justify-start pt-16 space-y-8 px-4">
+      {/* KPI Cards com dados reais - centralizados no topo */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-5xl justify-items-center">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
