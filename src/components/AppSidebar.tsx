@@ -7,7 +7,7 @@ import { useUpdateDateTime } from "@/contexts/UpdateDateTimeContext";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 const getAllMenuGroups = () => [{
-  label: "Módulos",
+  label: "Pessoas",
   items: [{
     title: "Início",
     url: "/",
@@ -18,7 +18,7 @@ const getAllMenuGroups = () => [{
     icon: BarChart3
   }]
 }, {
-  label: "Pessoas",
+  label: "Gestão",
   items: [{
     title: "Pessoas",
     url: "/gestao-pessoas",
