@@ -575,17 +575,15 @@ export function FichaPessoa() {
         </Card>
       </div>
 
-      {showImageCropper && selectedImage && (
-        <ImageCropper
-          imageSrc={selectedImage}
-          onCropComplete={handleImageCropped}
-          onCancel={() => {
-            setShowImageCropper(false);
-            setSelectedImage(null);
-          }}
-          aspectRatio={1}
-        />
-      )}
+      <ImageCropper
+        open={showImageCropper}
+        onOpenChange={(open) => {
+          setShowImageCropper(open);
+          if (!open) setSelectedImage(null);
+        }}
+        imageSrc={selectedImage || ''}
+        onCropComplete={handleImageCropped}
+      />
     </div>
   );
 }

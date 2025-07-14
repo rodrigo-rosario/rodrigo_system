@@ -14,6 +14,7 @@ import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import AnalyticsDashboard from "./pages/AnalyticsDashboard";
 import MaioresValores from "./pages/MaioresValores";
+import GestaoPessoas from "./pages/GestaoPessoas";
 import MaioresValoresImportacao from "./pages/maiores-valores/Importacao";
 import MaioresValoresRelatorios from "./pages/maiores-valores/Relatorios";
 import MaioresValoresHistorico from "./pages/maiores-valores/Historico";
@@ -72,6 +73,7 @@ const App = () => (
                       </Routes>
                     </ProtectedRoute>
                   } />
+                  <Route path="/gestao-pessoas/*" element={<GestaoPessoas />} />
                   <Route path="/import" element={<ImportData />} />
                   <Route path="/search" element={<Search />} />
                   <Route path="/data" element={<DataView />} />
