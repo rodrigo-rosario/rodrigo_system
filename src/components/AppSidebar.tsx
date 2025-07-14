@@ -18,14 +18,6 @@ const getAllMenuGroups = () => [{
     icon: BarChart3
   }]
 }, {
-  label: "Pessoas",
-  items: [{
-    title: "Gestão de Pessoas",
-    url: "/gestao-pessoas",
-    icon: Users
-  }],
-  requiresInternalUser: true
-}, {
   label: "Maiores Valores",
   items: [{
     title: "Dashboard",
