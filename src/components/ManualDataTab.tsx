@@ -160,8 +160,12 @@ const ManualDataTab = () => {
         ([buttonName, count]) => `${buttonName}: ${count}`
       );
       
+      // Garantir que a data seja formatada corretamente no fuso horário local
+      const localDate = new Date(data.date.getTime() - (data.date.getTimezoneOffset() * 60000));
+      const dateString = localDate.toISOString().split('T')[0];
+      
       const payload = {
-        date: `${data.date.getFullYear()}-${String(data.date.getMonth() + 1).padStart(2, '0')}-${String(data.date.getDate()).padStart(2, '0')}`,
+        date: dateString,
         days_late: data.days_late,
         messages_sent: data.messages_sent,
         messages_delivered: data.messages_delivered,
@@ -271,7 +275,13 @@ const ManualDataTab = () => {
   };
 
   const filteredIndicators = indicators.filter(indicator => {
-    const matchesDate = !filterDate || indicator.date === `${filterDate.getFullYear()}-${String(filterDate.getMonth() + 1).padStart(2, '0')}-${String(filterDate.getDate()).padStart(2, '0')}`;
+    let matchesDate = true;
+    if (filterDate) {
+      // Garantir que a comparação de data seja feita corretamente 
+      const localDate = new Date(filterDate.getTime() - (filterDate.getTimezoneOffset() * 60000));
+      const dateString = localDate.toISOString().split('T')[0];
+      matchesDate = indicator.date === dateString;
+    }
     const matchesDaysLate = !filterDaysLate || indicator.days_late.toString().includes(filterDaysLate);
     return matchesDate && matchesDaysLate;
   });
