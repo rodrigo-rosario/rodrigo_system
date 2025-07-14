@@ -12,9 +12,11 @@ export default function ApiLemit() {
   const [lemitUserId, setLemitUserId] = useState(localStorage.getItem('lemit_user_id') || '');
 
   const handleSaveLemitApi = () => {
-    if (lemitApiKey && lemitUserId) {
+    if (lemitApiKey) {
       localStorage.setItem('lemit_api_key', lemitApiKey);
-      localStorage.setItem('lemit_user_id', lemitUserId);
+      if (lemitUserId) {
+        localStorage.setItem('lemit_user_id', lemitUserId);
+      }
       toast({
         title: "Credenciais salvas!",
         description: "Configuração da API Lemit foi salva com sucesso"
@@ -22,7 +24,7 @@ export default function ApiLemit() {
     } else {
       toast({
         title: "Erro",
-        description: "Preencha tanto a API Key quanto o User ID",
+        description: "Preencha a API Key para continuar",
         variant: "destructive"
       });
     }
@@ -86,16 +88,16 @@ export default function ApiLemit() {
             <div className="space-y-2">
               <Label htmlFor="lemit-user-id" className="flex items-center gap-2">
                 <User className="h-4 w-4" />
-                User ID
+                User ID (Opcional)
               </Label>
               <Input
                 id="lemit-user-id"
-                placeholder="Seu User ID da Lemit"
+                placeholder="Seu User ID da Lemit (opcional)"
                 value={lemitUserId}
                 onChange={(e) => setLemitUserId(e.target.value)}
               />
               <p className="text-xs text-muted-foreground">
-                Identificador do usuário na plataforma Lemit
+                Identificador do usuário na plataforma Lemit (não obrigatório para esta API)
               </p>
             </div>
           </div>
@@ -109,7 +111,7 @@ export default function ApiLemit() {
       </Card>
 
       {/* Status da Configuração */}
-      {(lemitApiKey && lemitUserId) && (
+      {lemitApiKey && (
         <Card className="bg-green-50 dark:bg-green-950/30 border-green-200 dark:border-green-800">
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
@@ -143,7 +145,7 @@ export default function ApiLemit() {
               <div>
                 <h4 className="font-medium">Configure as credenciais</h4>
                 <p className="text-sm text-muted-foreground">
-                  Insira sua API Key e User ID fornecidos pela Lemit
+                  Insira sua API Key fornecida pela Lemit (User ID é opcional)
                 </p>
               </div>
             </div>
