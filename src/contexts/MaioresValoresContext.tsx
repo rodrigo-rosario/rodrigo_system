@@ -186,7 +186,7 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
 
     const { error } = await supabase
       .from('maiores_valores_historico')
-      .insert([{ ...item, created_by: user.id }]);
+      .insert([{ ...item, created_by: null }]); // DADOS GLOBAIS - não vinculados a usuário específico
 
     if (error) throw error;
     await fetchHistorico();
@@ -307,7 +307,7 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
 
     const { error } = await supabase
       .from('maiores_valores_consolidado')
-      .insert([{ ...item, created_by: user.id }]);
+      .insert([{ ...item, created_by: null }]); // DADOS GLOBAIS - não vinculados a usuário específico
 
     if (error) throw error;
     await fetchConsolidado();
