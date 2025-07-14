@@ -1,7 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FileUp, Upload, Download, ArrowLeft, FileText, CheckCircle, AlertCircle } from "lucide-react";
+import { FileUp, Upload, Download, ArrowLeft, FileText, CheckCircle, AlertCircle, Trash2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMaioresValores } from "@/contexts/MaioresValoresContext";
 import { useNavigate } from "react-router-dom";
@@ -13,7 +13,7 @@ import Papa from "papaparse";
 
 export default function MaioresValoresImportacao() {
   const { user } = useAuth();
-  const { fetchData } = useMaioresValores();
+  const { fetchData, clearAllData } = useMaioresValores();
   const navigate = useNavigate();
   const [tipoBase, setTipoBase] = useState<string>("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -257,18 +257,48 @@ export default function MaioresValoresImportacao() {
     }
   };
 
+  const handleClearData = async () => {
+    if (!confirm('Tem certeza que deseja limpar todos os dados importados? Esta ação não pode ser desfeita.')) {
+      return;
+    }
+
+    try {
+      await clearAllData();
+      toast({
+        title: "Dados limpos com sucesso",
+        description: "Todos os dados do módulo Maiores Valores foram removidos",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Erro ao limpar dados",
+        description: error.message || "Erro desconhecido",
+        variant: "destructive"
+      });
+    }
+  };
+
   return (
     <div className="space-y-6">
       <NavigationButtons />
       
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-foreground mb-2">
-          Importação de Dados - Maiores Valores
-        </h1>
-        <p className="text-muted-foreground">
-          Importe dados específicos para análise de maiores valores
-        </p>
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-3xl font-bold text-foreground mb-2">
+            Importação de Dados - Maiores Valores
+          </h1>
+          <p className="text-muted-foreground">
+            Importe dados específicos para análise de maiores valores
+          </p>
+        </div>
+        <Button 
+          variant="destructive"
+          onClick={handleClearData}
+          className="flex items-center gap-2"
+        >
+          <Trash2 className="w-4 h-4" />
+          Limpar Dados
+        </Button>
       </div>
 
       {/* Seleção do Tipo de Base */}
