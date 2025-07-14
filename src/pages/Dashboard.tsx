@@ -15,6 +15,7 @@ import GestaoAcoesUpdateDateTime from "@/components/GestaoAcoesUpdateDateTime";
 import ClientListModal from "@/components/ClientListModal";
 import ChartTableToggle from "@/components/ChartTableToggle";
 import NavigationButtons from "@/components/NavigationButtons";
+import DelayAnalysisChart from "@/components/DelayAnalysisChart";
 import { useState, useEffect } from "react";
 import type { MessageSent } from "@/types/data";
 
@@ -564,64 +565,11 @@ export default function Dashboard() {
         </Card>
 
         {/* Análise de Faixa de Atraso */}
-        <Card className="bg-gradient-card border-0 shadow-custom-sm">
-          <CardHeader>
-            <div className="flex justify-between items-center">
-              <div>
-                <CardTitle className="flex items-center gap-2">
-                  <Clock className="h-5 w-5" />
-                  Análise de Faixa de Atraso
-                </CardTitle>
-                <CardDescription>
-                  Quantidade e valor por faixa de dias
-                </CardDescription>
-              </div>
-              <div className="inline-flex rounded-lg border p-0.5 bg-background">
-                <Button variant={agingChartView === 'chart' ? 'default' : 'ghost'} size="sm" className="h-7 px-2 text-xs" onClick={() => setAgingChartView('chart')}>
-                  Gráfico
-                </Button>
-                <Button variant={agingChartView === 'table' ? 'default' : 'ghost'} size="sm" className="h-7 px-2 text-xs" onClick={() => setAgingChartView('table')}>
-                  Tabela
-                </Button>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <ChartTableToggle title="" viewMode={agingChartView} chartComponent={<ResponsiveContainer width="100%" height={350}>
-                  <BarChart data={agingData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="range" />
-                    <YAxis yAxisId="left" orientation="left" />
-                    <YAxis yAxisId="right" orientation="right" />
-                    <RechartsTooltip formatter={(value, name) => {
-                if (name === 'Quantidade') {
-                  return [value.toLocaleString(), 'Quantidade'];
-                } else {
-                  return [`R$ ${Number(value).toLocaleString('pt-BR', {
-                    minimumFractionDigits: 2
-                  })}`, 'Valor'];
-                }
-              }} />
-                    <Legend />
-                    <Bar yAxisId="left" dataKey="count" fill="#10344e" name="Quantidade" />
-                    <Bar yAxisId="right" dataKey="value" fill="#4d7c9e" name="Valor" />
-                  </BarChart>
-                </ResponsiveContainer>} tableData={agingData} tableColumns={[{
-            key: 'range',
-            label: 'Faixa de Dias'
-          }, {
-            key: 'count',
-            label: 'Quantidade',
-            formatter: value => value.toLocaleString()
-          }, {
-            key: 'value',
-            label: 'Valor Total',
-            formatter: value => `R$ ${Number(value).toLocaleString('pt-BR', {
-              minimumFractionDigits: 2
-            })}`
-          }]} />
-          </CardContent>
-        </Card>
+        <DelayAnalysisChart 
+          data={agingData} 
+          viewMode={agingChartView} 
+          onViewModeChange={setAgingChartView} 
+        />
       </div>
 
       {/* Performance ao Longo do Tempo */}
