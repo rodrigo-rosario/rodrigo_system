@@ -18,6 +18,7 @@ interface DataContextType {
   getDispatchStats: () => { date: string; count: number }[];
   manualIndicators: ManualIndicator[];
   getManualIndicators: () => Promise<void>;
+  updateClientData: (oldClient: MessageSent, newClient: MessageSent) => void;
   getCombinedStats: () => {
     totalMessages: number;
     delivered: number;
@@ -428,6 +429,15 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     };
   };
 
+  // Atualizar dados de um cliente específico
+  const updateClientData = (oldClient: MessageSent, newClient: MessageSent) => {
+    setMessagesSent(prevMessages => 
+      prevMessages.map(message => 
+        message.id === oldClient.id ? { ...message, ...newClient } : message
+      )
+    );
+  };
+
   const clearData = () => {
     setImportedData([]);
     setMessagesSent([]);
@@ -452,6 +462,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         getDispatchStats,
         manualIndicators,
         getManualIndicators,
+        updateClientData,
         getCombinedStats
       }}
     >

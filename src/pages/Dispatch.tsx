@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Search, Filter, Download, Send } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
+import BlockListAlert from "@/components/BlockListAlert";
 
 // Configuração detalhada por dia individual
 const dispatchConfigByDay = [{
@@ -257,6 +258,9 @@ const Dispatch = () => {
     return colors[param as keyof typeof colors] || "bg-gray-100 text-gray-800 border-gray-200";
   };
   return <div className="p-6 space-y-6">
+      {/* Alerta de Block List */}
+      <BlockListAlert />
+
       <div className="flex justify-between items-start">
         <div>
           <h1 className="text-3xl font-bold text-foreground mb-2">Configuração de Disparo</h1>
