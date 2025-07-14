@@ -34,6 +34,7 @@ import RegistroDados from "./pages/configuracao/RegistroDados";
 import GestaoAcesso from "./pages/configuracao/GestaoAcesso";
 import Logs from "./pages/configuracao/Logs";
 import ActionPlanning from "./pages/ActionPlanning";
+import ActionPlanningDashboard from "./pages/ActionPlanningDashboard";
 import NotFound from "./pages/NotFound";
 import Templates from "./pages/Templates";
 import Auth from "./pages/Auth";
@@ -57,7 +58,7 @@ const App = () => (
                 <Routes>
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/" element={<Home />} />
-                  <Route path="/gestao-acoes" element={<Dashboard />} />
+                  <Route path="/gestao-acoes" element={<ActionPlanningDashboard />} />
                   <Route path="/maiores-valores/*" element={
                     <Routes>
                       <Route index element={<MaioresValores />} />
@@ -85,7 +86,7 @@ const App = () => (
                     <Route path="gestao-acesso" element={<GestaoAcesso />} />
                     <Route path="logs" element={<Logs />} />
                   </Route>
-                  <Route path="/planning" element={<ActionPlanning />} />
+                  <Route path="/action-planning" element={<ActionPlanning />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>

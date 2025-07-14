@@ -49,10 +49,16 @@ export default function Dashboard() {
     getManualIndicators,
     manualIndicators
   } = useData();
+  
+  // Detectar se estamos na gestão de ações e usar dados diferentes
+  const isActionPlanningDashboard = window.location.pathname === '/action-planning';
 
-  // Carregar indicadores manuais ao montar o componente
+  // Carregar indicadores manuais APENAS se não estivermos no contexto de Action Planning
   useEffect(() => {
-    getManualIndicators();
+    // Só carregar se estivermos no dashboard principal (não no de gestão de ações)
+    if (window.location.pathname === '/dashboard' || window.location.pathname === '/') {
+      getManualIndicators();
+    }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Filtrar mensagens primeiro por data, depois por carteira
@@ -103,7 +109,8 @@ export default function Dashboard() {
   const filterRatio = totalImportedMessages > 0 ? filteredImportedMessages / totalImportedMessages : 1;
 
   // Aplicar proporção de filtro aos indicadores manuais
-  const filteredManualIndicators = manualIndicators.map(indicator => ({
+  // Se estivermos no dashboard de gestão de ações, usar dados vazios
+  const filteredManualIndicators = isActionPlanningDashboard ? [] : manualIndicators.map(indicator => ({
     ...indicator,
     messages_sent: Math.round(indicator.messages_sent * filterRatio),
     messages_delivered: Math.round(indicator.messages_delivered * filterRatio),
@@ -139,7 +146,8 @@ export default function Dashboard() {
   const currentPeriodClients = new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size;
 
   // Filtrar indicadores manuais por data antes de usar nos gráficos
-  const filteredManualByDate = manualIndicators.filter(indicator => {
+  // Se estivermos no dashboard de gestão de ações, usar dados vazios para não mostrar dados de maiores valores
+  const filteredManualByDate = isActionPlanningDashboard ? [] : manualIndicators.filter(indicator => {
     if (!dateFilter.start && !dateFilter.end) return true;
     
     const indicatorDate = new Date(indicator.date);
