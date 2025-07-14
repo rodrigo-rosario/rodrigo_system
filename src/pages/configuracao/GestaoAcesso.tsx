@@ -7,9 +7,20 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { useUserType } from "@/hooks/useUserType";
-import { Users, Settings, Building2, UserCheck, UserX } from "lucide-react";
+
+import { Users, Settings, Building2, UserCheck, UserX, Trash2 } from "lucide-react";
 import { CreateUserDialog } from "@/components/CreateUserDialog";
+import { 
+  AlertDialog, 
+  AlertDialogAction, 
+  AlertDialogCancel, 
+  AlertDialogContent, 
+  AlertDialogDescription, 
+  AlertDialogFooter, 
+  AlertDialogHeader, 
+  AlertDialogTitle, 
+  AlertDialogTrigger 
+} from "@/components/ui/alert-dialog";
 
 interface UserWithRoles {
   user_id: string;
@@ -31,7 +42,7 @@ interface UserStats {
 export default function GestaoAcesso() {
   const { toast } = useToast();
   const { user } = useAuth();
-  const { isCayenaUser, loading } = useUserType();
+  
   const [users, setUsers] = useState<UserWithRoles[]>([]);
   const [userStats, setUserStats] = useState<UserStats>({ total_users: 0, admin_count: 0, manager_count: 0, user_count: 0, master_count: 0 });
   const [loadingData, setLoadingData] = useState(true);
@@ -171,7 +182,36 @@ export default function GestaoAcesso() {
     }
   };
 
-  if (loading || loadingData) {
+  const deleteUser = async (userId: string, userName: string) => {
+    try {
+      const { error } = await supabase.rpc('admin_delete_user', {
+        target_user_id: userId
+      });
+
+      if (error) throw error;
+
+      // Remover da interface
+      setUsers(prevUsers => prevUsers.filter(user => user.user_id !== userId));
+      
+      toast({
+        title: "Usuário excluído",
+        description: `${userName} foi excluído do sistema`
+      });
+      
+      // Atualizar dados
+      fetchData();
+      
+    } catch (error) {
+      console.error('Erro ao excluir usuário:', error);
+      toast({
+        title: "Erro ao excluir usuário",
+        description: "Não foi possível excluir o usuário",
+        variant: "destructive"
+      });
+    }
+  };
+
+  if (loadingData) {
     return (
       <div className="flex items-center justify-center p-8">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -189,10 +229,10 @@ export default function GestaoAcesso() {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-foreground">Gestão de Usuários</h1>
-            <p className="text-muted-foreground">Gerenciar usuários do sistema</p>
+            <p className="text-muted-foreground">Controle de quantidade de usuários - Todos possuem acesso global</p>
           </div>
         </div>
-        {isCayenaUser && <CreateUserDialog onUserCreated={fetchData} />}
+        <CreateUserDialog onUserCreated={fetchData} />
       </div>
 
       {/* Estatísticas */}
@@ -226,7 +266,7 @@ export default function GestaoAcesso() {
         <CardHeader>
           <CardTitle>Lista de Usuários</CardTitle>
           <CardDescription>
-            Todos os usuários cadastrados no sistema
+            Todos os usuários possuem acesso global ao sistema. Gestão serve apenas para controle de quantidade.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -287,35 +327,62 @@ export default function GestaoAcesso() {
                         </span>
                       </TableCell>
                        <TableCell>
-                         {isCayenaUser ? (
-                           <div className="flex gap-2">
-                             {!userData.roles.includes('cayena_user') ? (
-                               <Button
-                                 variant="ghost"
-                                 size="sm"
-                                 onClick={() => makeUserCayena(userData.user_id)}
-                                 className="h-8 px-3 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                               >
-                                 <Building2 className="h-4 w-4 mr-1" />
-                                 Tornar Cayena
-                               </Button>
-                             ) : (
-                               <Button
-                                 variant="ghost"
-                                 size="sm"
-                                 onClick={() => removeUserCayena(userData.user_id)}
-                                 className="h-8 px-3 text-orange-600 hover:text-orange-700 hover:bg-orange-50"
-                               >
-                                 <UserX className="h-4 w-4 mr-1" />
-                                 Tornar Externo
-                               </Button>
-                             )}
-                           </div>
-                         ) : (
-                           <Badge variant="outline" className="text-xs">
-                             Apenas Usuários Cayena podem editar
-                           </Badge>
-                         )}
+                         <div className="flex gap-2">
+                           {!userData.roles.includes('cayena_user') ? (
+                             <Button
+                               variant="ghost"
+                               size="sm"
+                               onClick={() => makeUserCayena(userData.user_id)}
+                               className="h-8 px-3 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                             >
+                               <Building2 className="h-4 w-4 mr-1" />
+                               Tornar Cayena
+                             </Button>
+                           ) : (
+                             <Button
+                               variant="ghost"
+                               size="sm"
+                               onClick={() => removeUserCayena(userData.user_id)}
+                               className="h-8 px-3 text-orange-600 hover:text-orange-700 hover:bg-orange-50"
+                             >
+                               <UserX className="h-4 w-4 mr-1" />
+                               Tornar Externo
+                             </Button>
+                           )}
+                           
+                           {userData.user_id !== user?.id && (
+                             <AlertDialog>
+                               <AlertDialogTrigger asChild>
+                                 <Button
+                                   variant="ghost"
+                                   size="sm"
+                                   className="h-8 px-3 text-red-600 hover:text-red-700 hover:bg-red-50"
+                                 >
+                                   <Trash2 className="h-4 w-4 mr-1" />
+                                   Excluir
+                                 </Button>
+                               </AlertDialogTrigger>
+                               <AlertDialogContent>
+                                 <AlertDialogHeader>
+                                   <AlertDialogTitle>Confirmar Exclusão</AlertDialogTitle>
+                                   <AlertDialogDescription>
+                                     Tem certeza que deseja excluir o usuário "{userData.full_name || userData.email}"? 
+                                     Esta ação não pode ser desfeita.
+                                   </AlertDialogDescription>
+                                 </AlertDialogHeader>
+                                 <AlertDialogFooter>
+                                   <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                   <AlertDialogAction 
+                                     onClick={() => deleteUser(userData.user_id, userData.full_name || userData.email)}
+                                     className="bg-red-600 hover:bg-red-700"
+                                   >
+                                     Excluir
+                                   </AlertDialogAction>
+                                 </AlertDialogFooter>
+                               </AlertDialogContent>
+                             </AlertDialog>
+                           )}
+                         </div>
                        </TableCell>
                     </TableRow>
                   );
