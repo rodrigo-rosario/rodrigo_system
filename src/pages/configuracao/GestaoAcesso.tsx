@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useUserType } from "@/hooks/useUserType";
 import { Users, Settings, Building2, UserCheck, UserX } from "lucide-react";
 import { CreateUserDialog } from "@/components/CreateUserDialog";
 
@@ -30,9 +31,10 @@ interface UserStats {
 export default function GestaoAcesso() {
   const { toast } = useToast();
   const { user } = useAuth();
+  const { isCayenaUser, loading } = useUserType();
   const [users, setUsers] = useState<UserWithRoles[]>([]);
   const [userStats, setUserStats] = useState<UserStats>({ total_users: 0, admin_count: 0, manager_count: 0, user_count: 0, master_count: 0 });
-  const [loading, setLoading] = useState(true);
+  const [loadingData, setLoadingData] = useState(true);
 
   useEffect(() => {
     if (user) {
@@ -41,7 +43,7 @@ export default function GestaoAcesso() {
   }, [user]);
 
   const fetchData = async () => {
-    setLoading(true);
+    setLoadingData(true);
     try {
       // Buscar usuários
       const { data: usersData, error: usersError } = await supabase
@@ -75,7 +77,7 @@ export default function GestaoAcesso() {
         variant: "destructive"
       });
     } finally {
-      setLoading(false);
+      setLoadingData(false);
     }
   };
 
@@ -169,7 +171,7 @@ export default function GestaoAcesso() {
     }
   };
 
-  if (loading) {
+  if (loading || loadingData) {
     return (
       <div className="flex items-center justify-center p-8">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -190,7 +192,7 @@ export default function GestaoAcesso() {
             <p className="text-muted-foreground">Gerenciar usuários do sistema</p>
           </div>
         </div>
-        <CreateUserDialog onUserCreated={fetchData} />
+        {isCayenaUser && <CreateUserDialog onUserCreated={fetchData} />}
       </div>
 
       {/* Estatísticas */}
@@ -241,7 +243,7 @@ export default function GestaoAcesso() {
               </TableHeader>
               <TableBody>
                 {users.map((userData) => {
-                  const isCayenaUser = userData.roles.includes('cayena_user');
+                  const isUserCayena = userData.roles.includes('cayena_user');
                   
                   return (
                     <TableRow key={userData.user_id} className={userData.user_id === user?.id ? "bg-muted/50" : ""}>
@@ -272,11 +274,11 @@ export default function GestaoAcesso() {
                       </TableCell>
                       <TableCell>
                         <Badge 
-                          variant={isCayenaUser ? "default" : "outline"}
-                          className={isCayenaUser ? "bg-blue-100 text-blue-800 border-blue-200" : ""}
+                          variant={isUserCayena ? "default" : "outline"}
+                          className={isUserCayena ? "bg-blue-100 text-blue-800 border-blue-200" : ""}
                         >
                           <Settings className="w-3 h-3 mr-1" />
-                          {isCayenaUser ? "Usuário Cayena" : "Usuário Externo"}
+                          {isUserCayena ? "Usuário Cayena" : "Usuário Externo"}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -284,31 +286,37 @@ export default function GestaoAcesso() {
                           {new Date(userData.created_at).toLocaleDateString('pt-BR')}
                         </span>
                       </TableCell>
-                      <TableCell>
-                        <div className="flex gap-2">
-                          {!isCayenaUser ? (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => makeUserCayena(userData.user_id)}
-                              className="h-8 px-3 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                            >
-                              <Building2 className="h-4 w-4 mr-1" />
-                              Tornar Cayena
-                            </Button>
-                          ) : (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => removeUserCayena(userData.user_id)}
-                              className="h-8 px-3 text-orange-600 hover:text-orange-700 hover:bg-orange-50"
-                            >
-                              <UserX className="h-4 w-4 mr-1" />
-                              Tornar Externo
-                            </Button>
-                          )}
-                        </div>
-                      </TableCell>
+                       <TableCell>
+                         {isCayenaUser ? (
+                           <div className="flex gap-2">
+                             {!userData.roles.includes('cayena_user') ? (
+                               <Button
+                                 variant="ghost"
+                                 size="sm"
+                                 onClick={() => makeUserCayena(userData.user_id)}
+                                 className="h-8 px-3 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                               >
+                                 <Building2 className="h-4 w-4 mr-1" />
+                                 Tornar Cayena
+                               </Button>
+                             ) : (
+                               <Button
+                                 variant="ghost"
+                                 size="sm"
+                                 onClick={() => removeUserCayena(userData.user_id)}
+                                 className="h-8 px-3 text-orange-600 hover:text-orange-700 hover:bg-orange-50"
+                               >
+                                 <UserX className="h-4 w-4 mr-1" />
+                                 Tornar Externo
+                               </Button>
+                             )}
+                           </div>
+                         ) : (
+                           <Badge variant="outline" className="text-xs">
+                             Apenas Usuários Cayena podem editar
+                           </Badge>
+                         )}
+                       </TableCell>
                     </TableRow>
                   );
                 })}

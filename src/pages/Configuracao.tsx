@@ -7,8 +7,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Calendar, Upload, Database, Download, AlertTriangle, Settings, Clock, Shield, List } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useUserType } from "@/hooks/useUserType";
-import { AccessRestricted } from "@/components/AccessRestricted";
 import * as XLSX from 'xlsx';
 
 interface BlockedContact {
@@ -27,7 +25,6 @@ interface ImportRecord {
 
 export default function Configuracao() {
   const { toast } = useToast();
-  const { isCayenaUser, loading } = useUserType();
   const [updateDate, setUpdateDate] = useState(localStorage.getItem('updateDate') || '');
   const [updateTime, setUpdateTime] = useState(localStorage.getItem('updateTime') || '');
   const [lemitApiKey, setLemitApiKey] = useState(localStorage.getItem('lemit_api_key') || '');
@@ -38,25 +35,6 @@ export default function Configuracao() {
   const [importRecords, setImportRecords] = useState<ImportRecord[]>(
     JSON.parse(localStorage.getItem('importRecords') || '[]')
   );
-
-  // Mostrar loading enquanto verifica o tipo de usuário
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
-
-  // Se não for usuário Cayena, mostrar página de acesso restrito
-  if (!isCayenaUser) {
-    return (
-      <AccessRestricted 
-        title="Configurações - Acesso Restrito"
-        message="As configurações do sistema estão disponíveis apenas para Usuários Cayena. Entre em contato com um administrador para obter acesso."
-      />
-    );
-  }
   
   // Paginação para Block List
   const [blockListPage, setBlockListPage] = useState(1);

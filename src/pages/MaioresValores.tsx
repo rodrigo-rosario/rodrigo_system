@@ -3,8 +3,6 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMaioresValores } from "@/contexts/MaioresValoresContext";
 import { useUpdateDateTime } from "@/contexts/UpdateDateTimeContext";
-import { useUserType } from "@/hooks/useUserType";
-import { AccessRestricted } from "@/components/AccessRestricted";
 import UpdateDateTime from "@/components/UpdateDateTime";
 import { 
   FileUp, 
@@ -215,30 +213,10 @@ export default function MaioresValores() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const location = useLocation();
-  const { isCayenaUser, loading } = useUserType();
   
   // Se não estiver autenticado, será redirecionado pelo Layout
   if (!user) {
     return null;
-  }
-
-  // Mostrar loading enquanto verifica o tipo de usuário
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
-
-  // Se não for usuário Cayena, mostrar página de acesso restrito
-  if (!isCayenaUser) {
-    return (
-      <AccessRestricted 
-        title="Maiores Valores - Acesso Restrito"
-        message="O módulo de Maiores Valores está disponível apenas para Usuários Cayena. Entre em contato com um administrador para obter acesso."
-      />
-    );
   }
 
   const handleVoltar = () => {
