@@ -209,7 +209,8 @@ export default function ImportData() {
               riscoTotal: Number(String(rowData.riscoTotal || '').replace(/[^0-9.-]/g, '')) || 0,
               scoreWhatsapp: Number(rowData.scoreWhatsapp) || 0,
               telefone: normalizePhone(String(rowData.telefone || '')),
-              valorAtualizado: Number(String(rowData.valorAtualizado || '').replace(/[^0-9.-]/g, '')) || 0,
+              // Usar risco total (coluna H) como valor principal
+              valorAtualizado: Number(String(rowData.riscoTotal || '').replace(/[^0-9.-]/g, '')) || 0,
               valorAtualizadoRiscoTotal: Number(String(rowData.valorAtualizadoRiscoTotal || '').replace(/[^0-9.-]/g, '')) || 0,
               cpfCnpjDisparo: formatCpfCnpj(rowData.cpfCnpjDisparo || ''),
               valorMenos30: Number(String(rowData.valorMenos30 || '').replace(/[^0-9.-]/g, '')) || 0,
@@ -265,7 +266,8 @@ export default function ImportData() {
                 riscoTotal: Number(getFieldValue(['risco total']).toString().replace(/[^0-9.-]/g, '')) || 0,
                 scoreWhatsapp: Number(getFieldValue(['score whatsapp'])) || 0,
                 telefone: normalizePhone(String(getFieldValue(['telefone']))),
-                valorAtualizado: Number(getFieldValue(['valor atualizado']).toString().replace(/[^0-9.-]/g, '')) || 0,
+                // Usar risco total como valor principal para CSV também
+                valorAtualizado: Number(getFieldValue(['risco total']).toString().replace(/[^0-9.-]/g, '')) || 0,
                 valorAtualizadoRiscoTotal: Number(getFieldValue(['valor atualizado risco']).toString().replace(/[^0-9.-]/g, '')) || 0,
                 cpfCnpjDisparo: formatCpfCnpj(getFieldValue(['disparo'])) || formatCpfCnpj(getFieldValue(['cpf', 'cnpj'])),
                 valorMenos30: Number(getFieldValue(['valor -30', 'valor 30']).toString().replace(/[^0-9.-]/g, '')) || 0,
