@@ -419,22 +419,37 @@ export default function Dashboard() {
         </div>
         
         {/* Filtros Globais */}
-        <div className="flex justify-between items-center">
-          <DateFilterButton onDateRangeChange={(start, end) => setDateFilter({
-          start,
-          end
-        })} className="flex-wrap" />
+        <div className="flex justify-between items-center flex-wrap gap-4">
+          <div className="flex items-center gap-4 flex-wrap">
+            <DateFilterButton onDateRangeChange={(start, end) => setDateFilter({
+            start,
+            end
+          })} className="flex-wrap" />
+            
+            <Select value={walletFilter} onValueChange={(value: 'all' | 'cayena' | 'versuo') => setWalletFilter(value)}>
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="Filtro de Carteira" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas as Carteiras</SelectItem>
+                <SelectItem value="cayena">Cayena (1-7 dias)</SelectItem>
+                <SelectItem value="versuo">Versuo (8+ dias)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           
-          <Select value={walletFilter} onValueChange={(value: 'all' | 'cayena' | 'versuo') => setWalletFilter(value)}>
-            <SelectTrigger className="w-48">
-              <SelectValue placeholder="Filtro de Carteira" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todas as Carteiras</SelectItem>
-              <SelectItem value="cayena">Cayena (1-7 dias)</SelectItem>
-              <SelectItem value="versuo">Versuo (8+ dias)</SelectItem>
-            </SelectContent>
-          </Select>
+          {/* Botão Limpar Filtros */}
+          <Button 
+            variant="outline" 
+            onClick={() => {
+              setDateFilter({ start: null, end: null });
+              setWalletFilter('all');
+            }}
+            className="flex items-center gap-2"
+          >
+            <Filter className="h-4 w-4" />
+            Limpar Filtros
+          </Button>
         </div>
       </div>
 

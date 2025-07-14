@@ -298,6 +298,16 @@ export default function ImportData() {
       return;
     }
 
+    // Verificar se já existem dados importados
+    if (importedData.length > 0) {
+      toast({
+        title: "Base já contém dados",
+        description: "A base precisa ser limpa antes de importar novos dados. Use o botão 'Limpar Dados' primeiro.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsUploading(true);
     setFileName(file.name);
 
@@ -327,6 +337,16 @@ export default function ImportData() {
   };
 
   const handleProcessData = () => {
+    // Verificar se já existem mensagens processadas
+    if (messagesSent.length > 0) {
+      toast({
+        title: "Base já processada",
+        description: "A base já foi processada. Use 'Limpar Dados' para reprocessar.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     processData();
     toast({
       title: "Dados processados!",
