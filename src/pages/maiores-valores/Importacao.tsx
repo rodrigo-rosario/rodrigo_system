@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FileUp, Upload, Download, ArrowLeft, FileText, CheckCircle, AlertCircle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useMaioresValores } from "@/contexts/MaioresValoresContext";
 import { useNavigate } from "react-router-dom";
 import NavigationButtons from "@/components/NavigationButtons";
 import { useState } from "react";
@@ -12,6 +13,7 @@ import Papa from "papaparse";
 
 export default function MaioresValoresImportacao() {
   const { user } = useAuth();
+  const { fetchData } = useMaioresValores();
   const navigate = useNavigate();
   const [tipoBase, setTipoBase] = useState<string>("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -230,9 +232,13 @@ export default function MaioresValoresImportacao() {
       }
 
       setIsProcessing(false);
+      
+      // 🔄 ATUALIZAR DADOS GLOBALMENTE - forçar refetch em todos os contextos
+      await fetchData();
+      
       toast({
         title: "Dados salvos com sucesso",
-        description: `${dataToInsert.length} registros foram importados`,
+        description: `${dataToInsert.length} registros foram importados globalmente`,
       });
 
       // Limpar formulário

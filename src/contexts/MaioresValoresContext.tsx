@@ -279,7 +279,7 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
           dias_atraso: diasAtraso,
           parecer: parecer,
           observacoes: `Gerado automaticamente a partir dos dados importados. ${clienteData.valores.length} nota(s) fiscal(is).`,
-          created_by: user.id
+          created_by: null  // DADOS GLOBAIS - não vinculados a usuário específico
         });
       }
 
