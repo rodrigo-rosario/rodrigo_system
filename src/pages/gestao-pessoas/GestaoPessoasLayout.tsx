@@ -13,6 +13,7 @@ const menuItems = [
   { path: '/gestao-pessoas/ferias', label: 'Férias', icon: Calendar },
   { path: '/gestao-pessoas/day-off', label: 'Day Off', icon: Sun },
   { path: '/gestao-pessoas/configuracoes', label: 'Configurações', icon: Settings },
+  { path: '/', label: 'Módulos', icon: Users },
 ];
 
 export function GestaoPessoasLayout({ children }: GestaoPessoasLayoutProps) {

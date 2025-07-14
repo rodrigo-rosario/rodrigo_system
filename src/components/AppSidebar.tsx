@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { BarChart3, Database, FileText, Home, Phone, Settings, Upload, Search, Send, Target, Calendar, MessageSquare, ClipboardList, Clock } from "lucide-react";
+import { BarChart3, Database, FileText, Home, Phone, Settings, Upload, Search, Send, Target, Calendar, MessageSquare, ClipboardList, Clock, Users } from "lucide-react";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -17,6 +17,14 @@ const getAllMenuGroups = () => [{
     url: "/dashboard",
     icon: BarChart3
   }]
+}, {
+  label: "Pessoas",
+  items: [{
+    title: "Gestão de Pessoas",
+    url: "/gestao-pessoas",
+    icon: Users
+  }],
+  requiresInternalUser: true
 }, {
   label: "Gestão de Dados",
   items: [{

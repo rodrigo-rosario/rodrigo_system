@@ -70,7 +70,22 @@ export function FichaPessoa() {
         .single();
 
       if (error) throw error;
-      setPessoa(data);
+      
+      // Se a pessoa tem um user_id mas não tem foto, buscar foto do perfil
+      let pessoaData = data;
+      if (pessoaData.user_id && !pessoaData.foto_url) {
+        const { data: profileData } = await supabase
+          .from('profiles')
+          .select('avatar_url')
+          .eq('user_id', pessoaData.user_id)
+          .single();
+        
+        if (profileData?.avatar_url) {
+          pessoaData = { ...pessoaData, foto_url: profileData.avatar_url };
+        }
+      }
+      
+      setPessoa(pessoaData);
     } catch (error) {
       console.error('Erro ao buscar pessoa:', error);
       toast({
