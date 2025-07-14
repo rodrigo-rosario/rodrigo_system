@@ -411,6 +411,15 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
     fetchConsolidado();
   }, []);
 
+  // Adicionar refresh automático quando usuário muda (para garantir sincronização)
+  useEffect(() => {
+    if (user) {
+      fetchData();
+      fetchHistorico();
+      fetchConsolidado();
+    }
+  }, [user?.id]);
+
   const value: MaioresValoresContextType = {
     data,
     historico,
