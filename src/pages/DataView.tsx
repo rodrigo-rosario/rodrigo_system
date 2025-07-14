@@ -2,35 +2,49 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Database, Search, Filter, AlertTriangle, Download, ChevronLeft, ChevronRight, Calendar, Users, DollarSign, TrendingUp } from "lucide-react";
+import { Database, Search, Filter, Download, ChevronLeft, ChevronRight, Calendar, Users, DollarSign, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { useMaioresValores } from "@/contexts/MaioresValoresContext";
+import { useData } from "@/contexts/DataContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import * as XLSX from 'xlsx';
 
 export default function DataView() {
-  const { data: maioresValoresData, getStats } = useMaioresValores();
+  const { importedData } = useData();
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = 10;
   
-  // Usar dados de maiores valores e filtrar por busca
-  const filteredData = maioresValoresData.filter(item => 
+  // Filtrar dados importados por busca
+  const filteredData = importedData.filter(item => 
     !searchTerm || 
     item.cliente.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    item.cpf_cnpj.includes(searchTerm) || 
-    item.nota_fiscal.toLowerCase().includes(searchTerm.toLowerCase())
+    item.cpfCnpjDisparo.includes(searchTerm) || 
+    item.contrato.toLowerCase().includes(searchTerm.toLowerCase())
   );
   
-  // Group data by import date
+  // Agrupar dados por data de envio
   const groupedData = filteredData.reduce((groups: any, item) => {
-    const importDate = new Date(item.data_importacao).toLocaleDateString('pt-BR');
-    if (!groups[importDate]) {
-      groups[importDate] = [];
+    // Usar dataEnvio ou criar uma data padrão
+    let dateStr = 'Data não informada';
+    if (item.dataEnvio) {
+      if (typeof item.dataEnvio === 'string' && item.dataEnvio.includes('T')) {
+        dateStr = new Date(item.dataEnvio).toLocaleDateString('pt-BR');
+      } else if (typeof item.dataEnvio === 'string' && /^\d+$/.test(item.dataEnvio)) {
+        // Data Excel
+        const excelEpoch = new Date(1900, 0, 1);
+        const daysOffset = parseInt(item.dataEnvio) - 1;
+        const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+        dateStr = date.toLocaleDateString('pt-BR');
+      } else {
+        dateStr = new Date(item.dataEnvio).toLocaleDateString('pt-BR');
+      }
     }
-    groups[importDate].push(item);
+    
+    if (!groups[dateStr]) {
+      groups[dateStr] = [];
+    }
+    groups[dateStr].push(item);
     return groups;
   }, {});
   
@@ -38,32 +52,35 @@ export default function DataView() {
     date,
     items,
     totalRecords: items.length,
-    totalValue: items.reduce((sum: number, item: any) => sum + item.valor, 0),
-    avgValue: items.length > 0 ? items.reduce((sum: number, item: any) => sum + item.valor, 0) / items.length : 0,
-    tipoBase: items[0]?.tipo_base || 'N/A'
+    totalValue: items.reduce((sum: number, item: any) => sum + (item.valorAtualizado || 0), 0),
+    avgValue: items.length > 0 ? items.reduce((sum: number, item: any) => sum + (item.valorAtualizado || 0), 0) / items.length : 0,
+    avgDelay: items.length > 0 ? items.reduce((sum: number, item: any) => sum + (item.atraso || 0), 0) / items.length : 0
   }));
   
   const totalPages = Math.ceil(dataGroups.length / itemsPerPage);
   const currentGroups = dataGroups.slice(currentPage * itemsPerPage, (currentPage + 1) * itemsPerPage);
   
-  // Obter estatísticas dos dados
-  const stats = getStats();
+  // Calcular estatísticas
+  const uniqueClients = new Set(filteredData.map(item => item.cpfCnpjDisparo)).size;
+  const totalValue = filteredData.reduce((sum, item) => sum + (item.valorAtualizado || 0), 0);
+  const avgValue = filteredData.length > 0 ? totalValue / uniqueClients : 0;
+  const totalRecords = filteredData.length;
   
   const exportData = () => {
     const dataToExport = filteredData.map(item => ({
-      'CPF/CNPJ': item.cpf_cnpj,
+      'CPF/CNPJ': item.cpfCnpjDisparo,
       'Cliente': item.cliente,
-      'Nota Fiscal': item.nota_fiscal,
-      'Parcela': item.parcela || 'N/A',
-      'Vencimento': new Date(item.vencimento).toLocaleDateString('pt-BR'),
-      'Valor': item.valor,
-      'Tipo Base': item.tipo_base,
-      'Data Importação': new Date(item.data_importacao).toLocaleDateString('pt-BR')
+      'Contrato': item.contrato,
+      'Telefone': item.telefone,
+      'Atraso': item.atraso,
+      'Valor Atualizado': item.valorAtualizado,
+      'Score WhatsApp': item.scoreWhatsapp,
+      'Data Envio': item.dataEnvio
     }));
     const ws = XLSX.utils.json_to_sheet(dataToExport);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Maiores Valores");
-    XLSX.writeFile(wb, "maiores_valores_dados.xlsx");
+    XLSX.utils.book_append_sheet(wb, ws, "Dados Importados");
+    XLSX.writeFile(wb, "dados_gestao_acoes.xlsx");
   };
   
   const formatCurrency = (value: number) => {
@@ -74,14 +91,16 @@ export default function DataView() {
       maximumFractionDigits: 0
     }).format(value);
   };
-  return <div className="space-y-6">
+
+  return (
+    <div className="space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-foreground mb-2">
-          Dados da Base
+          Dados da Base - Gestão de Ações
         </h1>
         <p className="text-muted-foreground">
-          Informações dos dados importados
+          Informações dos dados importados para gestão de ações
         </p>
       </div>
 
@@ -93,7 +112,7 @@ export default function DataView() {
             <Users className="w-4 h-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.clientesUnicos}</div>
+            <div className="text-2xl font-bold">{uniqueClients}</div>
             <p className="text-xs text-muted-foreground">Clientes únicos</p>
           </CardContent>
         </Card>
@@ -104,7 +123,7 @@ export default function DataView() {
             <DollarSign className="w-4 h-4 text-success" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(stats.totalImportado)}</div>
+            <div className="text-2xl font-bold">{formatCurrency(totalValue)}</div>
             <p className="text-xs text-muted-foreground">Valor total</p>
           </CardContent>
         </Card>
@@ -115,26 +134,26 @@ export default function DataView() {
             <TrendingUp className="w-4 h-4 text-warning" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(stats.valorMedio)}</div>
+            <div className="text-2xl font-bold">{formatCurrency(avgValue)}</div>
             <p className="text-xs text-muted-foreground">Valor por cliente</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Clientes Recentes</CardTitle>
+            <CardTitle className="text-sm font-medium">Registros</CardTitle>
             <Calendar className="w-4 h-4 text-info" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.totalRegistros}</div>
+            <div className="text-2xl font-bold">{totalRecords}</div>
             <p className="text-xs text-muted-foreground">
-              {maioresValoresData.length === 0 ? "Sem dados de comparação" : "Registros totais"}
+              {importedData.length === 0 ? "Sem dados importados" : "Registros totais"}
             </p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Search and Cross Reference */}
+      {/* Search */}
       <Card className="bg-gradient-card border-0 shadow-custom-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -145,11 +164,13 @@ export default function DataView() {
         <CardContent className="space-y-4">
           <div className="relative">
             <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Buscar por cliente, CPF/CNPJ ou contrato..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="pl-10" />
+            <Input 
+              placeholder="Buscar por cliente, CPF/CNPJ ou contrato..." 
+              value={searchTerm} 
+              onChange={e => setSearchTerm(e.target.value)} 
+              className="pl-10" 
+            />
           </div>
-          <Button className="w-full bg-gradient-primary text-white shadow-custom-md hover:scale-105 transition-all duration-300">
-            Pesquisar
-          </Button>
         </CardContent>
       </Card>
 
@@ -166,12 +187,12 @@ export default function DataView() {
         </CardHeader>
         <CardContent>
           {dataGroups.length === 0 ? (
-          <div className="text-center py-8">
-            <Database className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <p className="text-muted-foreground">
-              {maioresValoresData.length === 0 ? "Nenhum dado foi importado ainda." : "Nenhum registro encontrado com os filtros aplicados."}
-            </p>
-          </div>
+            <div className="text-center py-8">
+              <Database className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground">
+                {importedData.length === 0 ? "Nenhum dado foi importado ainda." : "Nenhum registro encontrado com os filtros aplicados."}
+              </p>
+            </div>
           ) : (
             <div className="space-y-4">
               {currentGroups.map((group, index) => (
@@ -202,9 +223,9 @@ export default function DataView() {
                               </Badge>
                             </div>
                             <div className="text-right">
-                              <p className="text-sm text-muted-foreground">Tipo Base</p>
-                              <Badge variant={group.tipoBase === 'cayena' ? "default" : "secondary"}>
-                                {group.tipoBase}
+                              <p className="text-sm text-muted-foreground">Atraso Médio</p>
+                              <Badge variant="secondary">
+                                {Math.round(group.avgDelay)} dias
                               </Badge>
                             </div>
                           </div>
@@ -222,27 +243,29 @@ export default function DataView() {
                           <TableRow>
                             <TableHead>Cliente</TableHead>
                             <TableHead>CPF/CNPJ</TableHead>
-                            <TableHead>Nota Fiscal</TableHead>
-                            <TableHead>Parcela</TableHead>
-                            <TableHead>Vencimento</TableHead>
+                            <TableHead>Contrato</TableHead>
+                            <TableHead>Telefone</TableHead>
+                            <TableHead>Atraso</TableHead>
                             <TableHead>Valor</TableHead>
-                            <TableHead>Tipo Base</TableHead>
+                            <TableHead>Score WA</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
                           {group.items.map((item: any, itemIndex: number) => (
                             <TableRow key={itemIndex}>
                               <TableCell className="font-medium">{item.cliente}</TableCell>
-                              <TableCell className="font-mono text-sm">{item.cpf_cnpj}</TableCell>
-                              <TableCell className="font-mono">{item.nota_fiscal}</TableCell>
-                              <TableCell>{item.parcela || '-'}</TableCell>
+                              <TableCell className="font-mono text-sm">{item.cpfCnpjDisparo}</TableCell>
+                              <TableCell className="font-mono">{item.contrato}</TableCell>
+                              <TableCell>{item.telefone || '-'}</TableCell>
                               <TableCell>
-                                {new Date(item.vencimento).toLocaleDateString('pt-BR')}
+                                <Badge variant={item.atraso > 90 ? "destructive" : item.atraso > 30 ? "secondary" : "default"}>
+                                  {item.atraso} dias
+                                </Badge>
                               </TableCell>
-                              <TableCell className="font-mono">{formatCurrency(item.valor)}</TableCell>
+                              <TableCell className="font-mono">{formatCurrency(item.valorAtualizado || 0)}</TableCell>
                               <TableCell>
-                                <Badge variant={item.tipo_base === 'cayena' ? "default" : "secondary"}>
-                                  {item.tipo_base}
+                                <Badge variant={item.scoreWhatsapp < 3 ? "default" : "secondary"}>
+                                  {item.scoreWhatsapp}
                                 </Badge>
                               </TableCell>
                             </TableRow>
@@ -302,5 +325,6 @@ export default function DataView() {
           </Button>
         </div>
       )}
-    </div>;
+    </div>
+  );
 }
