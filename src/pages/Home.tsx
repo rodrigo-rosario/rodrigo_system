@@ -21,11 +21,14 @@ export default function Home() {
       if (!user) return;
       
       try {
-        // Verificar se o usuário tem permissão específica para maiores valores
-        const { data } = await supabase.rpc('current_user_has_permission', { 
-          _permission: 'maiores_valores_gestao' 
-        });
-        setCanAccessMaioresValores(data || false);
+        // Verificar se o usuário tem permissão específica para maiores valores (gestão OU acesso)
+        const [gestaoResult, acessoResult] = await Promise.all([
+          supabase.rpc('current_user_has_permission', { _permission: 'maiores_valores_gestao' }),
+          supabase.rpc('current_user_has_permission', { _permission: 'maiores_valores_acesso' })
+        ]);
+        
+        const canAccess = gestaoResult.data || acessoResult.data;
+        setCanAccessMaioresValores(canAccess);
       } catch (error) {
         console.error('Erro ao verificar permissões:', error);
         setCanAccessMaioresValores(false);
