@@ -158,18 +158,18 @@ export default function DelayAnalysisChart({ data, viewMode, onViewModeChange }:
                 return `
                   <rect x="${x}" y="${200 - countHeight}" width="28" height="${countHeight}" fill="#1e40af" rx="2"/>
                   <rect x="${x + 32}" y="${200 - valueHeight}" width="28" height="${valueHeight}" fill="#64748b" rx="2"/>
-                  <text x="${x + 30}" y="220" text-anchor="middle" font-family="Inter" font-size="12" font-weight="500" fill="#475569">${item.range}</text>
-                  <text x="${x + 14}" y="${190 - countHeight}" text-anchor="middle" font-family="Inter" font-size="10" font-weight="500" fill="#1e40af">${item.count}</text>
-                  <text x="${x + 46}" y="${190 - valueHeight}" text-anchor="middle" font-family="Inter" font-size="10" font-weight="500" fill="#64748b">R$ ${(item.value/1000).toFixed(0)}k</text>
+                  <text x="${x + 30}" y="220" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#475569">${item.range}</text>
+                  <text x="${x + 14}" y="${190 - countHeight}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="500" fill="#1e40af">${item.count}</text>
+                  <text x="${x + 46}" y="${190 - valueHeight}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="500" fill="#64748b">R$ ${(item.value/1000).toFixed(0)}k</text>
                 `;
               }).join('')}
-              <text x="240" y="250" text-anchor="middle" font-family="Inter" font-size="14" font-weight="500" fill="#475569">Faixas de Atraso (dias)</text>
+              <text x="240" y="250" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="500" fill="#475569">Faixas de Atraso (dias)</text>
             </g>
             <g transform="translate(420, 250)">
               <rect x="0" y="0" width="14" height="14" fill="#1e40af" rx="2"/>
-              <text x="20" y="12" font-family="Inter" font-size="12" font-weight="400" fill="#475569">Quantidade</text>
+              <text x="20" y="12" font-family="Inter, sans-serif" font-size="12" font-weight="400" fill="#475569">Quantidade</text>
               <rect x="90" y="0" width="14" height="14" fill="#64748b" rx="2"/>
-              <text x="110" y="12" font-family="Inter" font-size="12" font-weight="400" fill="#475569">Valor</text>
+              <text x="110" y="12" font-family="Inter, sans-serif" font-size="12" font-weight="400" fill="#475569">Valor</text>
             </g>
           </svg>
         </div>
