@@ -4,8 +4,9 @@ import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGrou
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useUpdateDateTime } from "@/contexts/UpdateDateTimeContext";
-import { useState } from "react";
-const menuGroups = [{
+import { useState, useEffect } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+const getAllMenuGroups = () => [{
   label: "Início",
   items: [{
     title: "Início",
@@ -62,12 +63,21 @@ const menuGroups = [{
     icon: FileText
   }]
 }, {
+  label: "Maiores Valores",
+  items: [{
+    title: "Maiores Valores",
+    url: "/maiores-valores",
+    icon: ClipboardList
+  }],
+  requiresInternalUser: true
+}, {
   label: "Sistema",
   items: [{
     title: "Configuração",
     url: "/configuracao",
     icon: Settings
-  }]
+  }],
+  requiresInternalUser: true
 }];
 export function AppSidebar() {
   const {
@@ -77,6 +87,44 @@ export function AppSidebar() {
   const collapsed = state === "collapsed";
   const { setLastUpdateDateTime } = useUpdateDateTime();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const { user, hasRole } = useAuth();
+  const [isInternalUser, setIsInternalUser] = useState<boolean | null>(null);
+  const [menuGroups, setMenuGroups] = useState(getAllMenuGroups());
+
+  useEffect(() => {
+    const checkUserAccess = async () => {
+      if (!user) {
+        setIsInternalUser(false);
+        return;
+      }
+
+      try {
+        const [isAdmin, isManager, isMaster, isCayenaUser] = await Promise.all([
+          hasRole('admin'),
+          hasRole('manager'),
+          hasRole('master'),
+          hasRole('cayena_user')
+        ]);
+
+        const internal = isAdmin || isManager || isMaster || isCayenaUser;
+        setIsInternalUser(internal);
+        
+        // Filtrar grupos de menu baseado no acesso do usuário
+        const filteredGroups = getAllMenuGroups().filter(group => {
+          if (group.requiresInternalUser) {
+            return internal;
+          }
+          return true;
+        });
+        setMenuGroups(filteredGroups);
+      } catch (error) {
+        console.error('Erro ao verificar acesso:', error);
+        setIsInternalUser(false);
+      }
+    };
+
+    checkUserAccess();
+  }, [user, hasRole]);
   const isActive = (path: string) => {
     if (path === "/") {
       return location.pathname === "/";

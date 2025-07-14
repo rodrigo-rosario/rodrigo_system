@@ -38,6 +38,7 @@ import NotFound from "./pages/NotFound";
 import Templates from "./pages/Templates";
 import Auth from "./pages/Auth";
 import Profile from "./pages/Profile";
+import { ProtectedRoute } from "./components/ProtectedRoute";
 
 const queryClient = new QueryClient();
 
@@ -59,13 +60,15 @@ const App = () => (
                   <Route path="/" element={<Home />} />
                   <Route path="/gestao-acoes" element={<Dashboard />} />
                   <Route path="/maiores-valores/*" element={
-                    <Routes>
-                      <Route index element={<MaioresValores />} />
-                      <Route path="importacao" element={<MaioresValoresImportacao />} />
-                      <Route path="relatorios" element={<MaioresValoresRelatorios />} />
-                      <Route path="historico" element={<MaioresValoresHistorico />} />
-                      <Route path="dashboard" element={<MaioresValoresDashboard />} />
-                    </Routes>
+                    <ProtectedRoute requiresInternalUser={true}>
+                      <Routes>
+                        <Route index element={<MaioresValores />} />
+                        <Route path="importacao" element={<MaioresValoresImportacao />} />
+                        <Route path="relatorios" element={<MaioresValoresRelatorios />} />
+                        <Route path="historico" element={<MaioresValoresHistorico />} />
+                        <Route path="dashboard" element={<MaioresValoresDashboard />} />
+                      </Routes>
+                    </ProtectedRoute>
                   } />
                   <Route path="/import" element={<ImportData />} />
                   <Route path="/search" element={<Search />} />
@@ -77,7 +80,11 @@ const App = () => (
                   <Route path="/templates" element={<Templates />} />
                   <Route path="/reports" element={<Reports />} />
                   <Route path="/analytics" element={<Analytics />} />
-                  <Route path="/configuracao/*" element={<ConfiguracaoLayout />}>
+                  <Route path="/configuracao/*" element={
+                    <ProtectedRoute requiresInternalUser={true}>
+                      <ConfiguracaoLayout />
+                    </ProtectedRoute>
+                  }>
                     <Route path="data-atualizacao" element={<DataAtualizacao />} />
                     <Route path="api-lemit" element={<ApiLemit />} />
                     <Route path="block-list" element={<BlockList />} />
