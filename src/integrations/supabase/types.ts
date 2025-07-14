@@ -523,6 +523,51 @@ export type Database = {
         }
         Relationships: []
       }
+      message_templates: {
+        Row: {
+          botoes: Json | null
+          created_at: string
+          created_by: string | null
+          dias_atraso_maximo: number
+          dias_atraso_minimo: number
+          id: string
+          imagem_url: string | null
+          link_url: string | null
+          mensagem: string
+          nome: string
+          possui_imagem: boolean
+          updated_at: string
+        }
+        Insert: {
+          botoes?: Json | null
+          created_at?: string
+          created_by?: string | null
+          dias_atraso_maximo?: number
+          dias_atraso_minimo?: number
+          id?: string
+          imagem_url?: string | null
+          link_url?: string | null
+          mensagem: string
+          nome: string
+          possui_imagem?: boolean
+          updated_at?: string
+        }
+        Update: {
+          botoes?: Json | null
+          created_at?: string
+          created_by?: string | null
+          dias_atraso_maximo?: number
+          dias_atraso_minimo?: number
+          id?: string
+          imagem_url?: string | null
+          link_url?: string | null
+          mensagem?: string
+          nome?: string
+          possui_imagem?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       messages_sent_records: {
         Row: {
           atraso: number

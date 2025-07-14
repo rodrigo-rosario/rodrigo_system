@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +24,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import NavigationButtons from "@/components/NavigationButtons";
 import MessagePreviewModal from "@/components/MessagePreviewModal";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Template {
   id: string;
@@ -50,8 +51,56 @@ const Templates = () => {
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
+  const [loading, setLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  // Carregar templates do banco de dados
+  const loadTemplates = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('message_templates')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      const formattedTemplates: Template[] = data.map(template => ({
+        id: template.id,
+        nome: template.nome,
+        diasAtraso: {
+          minimo: template.dias_atraso_minimo,
+          maximo: template.dias_atraso_maximo
+        },
+        mensagem: template.mensagem,
+        possuiImagem: template.possui_imagem,
+        imagemUrl: template.imagem_url,
+        linkUrl: template.link_url,
+        botoes: Array.isArray(template.botoes) ? template.botoes.map((botao: any) => ({
+          id: botao.id?.toString() || Math.random().toString(),
+          label: botao.label || ""
+        })) : [],
+        criadoEm: new Date(template.created_at)
+      }));
+
+      setTemplates(formattedTemplates);
+    } catch (error) {
+      console.error('Erro ao carregar templates:', error);
+      toast({
+        title: "Erro ao carregar templates",
+        description: "Não foi possível carregar os templates do banco de dados",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Carregar templates ao montar o componente
+  useEffect(() => {
+    loadTemplates();
+  }, []);
 
   // Estados do formulário
   const [formData, setFormData] = useState({
@@ -126,7 +175,7 @@ const Templates = () => {
     }));
   };
 
-  const saveTemplate = () => {
+  const saveTemplate = async () => {
     if (!formData.nome.trim()) {
       toast({
         title: "Nome obrigatório",
@@ -145,37 +194,61 @@ const Templates = () => {
       return;
     }
 
-    const newTemplate: Template = {
-      id: editingTemplate?.id || Date.now().toString(),
-      nome: formData.nome,
-      diasAtraso: {
-        minimo: parseInt(formData.diasAtrasoMin) || 0,
-        maximo: parseInt(formData.diasAtrasoMax) || 999
-      },
-      mensagem: formData.mensagem,
-      possuiImagem: formData.possuiImagem,
-      imagemUrl: formData.possuiImagem ? formData.imagemUrl : undefined,
-      linkUrl: formData.linkUrl,
-      botoes: formData.botoes.filter(botao => botao.label.trim()),
-      criadoEm: editingTemplate?.criadoEm || new Date()
-    };
+    setLoading(true);
 
-    if (editingTemplate) {
-      setTemplates(prev => prev.map(t => t.id === editingTemplate.id ? newTemplate : t));
+    try {
+      const templateData = {
+        nome: formData.nome,
+        dias_atraso_minimo: parseInt(formData.diasAtrasoMin) || 0,
+        dias_atraso_maximo: parseInt(formData.diasAtrasoMax) || 999,
+        mensagem: formData.mensagem,
+        possui_imagem: formData.possuiImagem,
+        imagem_url: formData.possuiImagem ? formData.imagemUrl : null,
+        link_url: formData.linkUrl || null,
+        botoes: formData.botoes.filter(botao => botao.label.trim())
+      };
+
+      if (editingTemplate) {
+        // Atualizar template existente
+        const { error } = await supabase
+          .from('message_templates')
+          .update(templateData)
+          .eq('id', editingTemplate.id);
+
+        if (error) throw error;
+
+        toast({
+          title: "Template atualizado",
+          description: `Template "${formData.nome}" foi atualizado com sucesso`
+        });
+      } else {
+        // Criar novo template
+        const { error } = await supabase
+          .from('message_templates')
+          .insert([templateData]);
+
+        if (error) throw error;
+
+        toast({
+          title: "Template criado",
+          description: `Template "${formData.nome}" foi criado com sucesso`
+        });
+      }
+
+      // Recarregar templates
+      await loadTemplates();
+      resetForm();
+      setActiveTab("lista");
+    } catch (error) {
+      console.error('Erro ao salvar template:', error);
       toast({
-        title: "Template atualizado",
-        description: `Template "${formData.nome}" foi atualizado com sucesso`
+        title: "Erro ao salvar template",
+        description: "Não foi possível salvar o template no banco de dados",
+        variant: "destructive"
       });
-    } else {
-      setTemplates(prev => [...prev, newTemplate]);
-      toast({
-        title: "Template criado",
-        description: `Template "${formData.nome}" foi criado com sucesso`
-      });
+    } finally {
+      setLoading(false);
     }
-
-    resetForm();
-    setActiveTab("lista");
   };
 
   const editTemplate = (template: Template) => {
@@ -193,26 +266,72 @@ const Templates = () => {
     setActiveTab("criar");
   };
 
-  const duplicateTemplate = (template: Template) => {
-    const duplicated: Template = {
-      ...template,
-      id: Date.now().toString(),
-      nome: `${template.nome} (Cópia)`,
-      criadoEm: new Date()
-    };
-    setTemplates(prev => [...prev, duplicated]);
-    toast({
-      title: "Template duplicado",
-      description: `Template duplicado como "${duplicated.nome}"`
-    });
+  const duplicateTemplate = async (template: Template) => {
+    setLoading(true);
+    try {
+      const templateData = {
+        nome: `${template.nome} (Cópia)`,
+        dias_atraso_minimo: template.diasAtraso.minimo,
+        dias_atraso_maximo: template.diasAtraso.maximo,
+        mensagem: template.mensagem,
+        possui_imagem: template.possuiImagem,
+        imagem_url: template.imagemUrl || null,
+        link_url: template.linkUrl || null,
+        botoes: template.botoes
+      };
+
+      const { error } = await supabase
+        .from('message_templates')
+        .insert([templateData]);
+
+      if (error) throw error;
+
+      toast({
+        title: "Template duplicado",
+        description: `Template duplicado como "${templateData.nome}"`
+      });
+
+      // Recarregar templates
+      await loadTemplates();
+    } catch (error) {
+      console.error('Erro ao duplicar template:', error);
+      toast({
+        title: "Erro ao duplicar template",
+        description: "Não foi possível duplicar o template",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const deleteTemplate = (id: string) => {
-    setTemplates(prev => prev.filter(t => t.id !== id));
-    toast({
-      title: "Template excluído",
-      description: "Template foi removido com sucesso"
-    });
+  const deleteTemplate = async (id: string) => {
+    setLoading(true);
+    try {
+      const { error } = await supabase
+        .from('message_templates')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Template excluído",
+        description: "Template foi removido com sucesso"
+      });
+
+      // Recarregar templates
+      await loadTemplates();
+    } catch (error) {
+      console.error('Erro ao excluir template:', error);
+      toast({
+        title: "Erro ao excluir template",
+        description: "Não foi possível excluir o template",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const copyToClipboard = async (url: string, templateName: string) => {
@@ -651,10 +770,10 @@ const Templates = () => {
               </Card>
 
               <div className="flex gap-2">
-                <Button onClick={saveTemplate} className="flex-1">
-                  {editingTemplate ? 'Atualizar Template' : 'Criar Template'}
+                <Button onClick={saveTemplate} className="flex-1" disabled={loading}>
+                  {loading ? 'Salvando...' : editingTemplate ? 'Atualizar Template' : 'Criar Template'}
                 </Button>
-                <Button variant="outline" onClick={resetForm}>
+                <Button variant="outline" onClick={resetForm} disabled={loading}>
                   Cancelar
                 </Button>
               </div>
