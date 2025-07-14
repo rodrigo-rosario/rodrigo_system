@@ -8,44 +8,19 @@ import { supabase } from "@/integrations/supabase/client";
 
 export default function Home() {
   const navigate = useNavigate();
-  const { user, hasRole } = useAuth();
-  const [canAccessMaioresValores, setCanAccessMaioresValores] = useState(false);
+  const { user } = useAuth();
   
   // Se não estiver autenticado, será redirecionado pelo Layout
   if (!user) {
     return null;
   }
 
-  useEffect(() => {
-    const checkPermissions = async () => {
-      if (!user) return;
-      
-      try {
-        // Verificar se o usuário tem permissão específica para maiores valores (gestão OU acesso)
-        const [gestaoResult, acessoResult] = await Promise.all([
-          supabase.rpc('current_user_has_permission', { _permission: 'maiores_valores_gestao' }),
-          supabase.rpc('current_user_has_permission', { _permission: 'maiores_valores_acesso' })
-        ]);
-        
-        const canAccess = gestaoResult.data || acessoResult.data;
-        setCanAccessMaioresValores(canAccess);
-      } catch (error) {
-        console.error('Erro ao verificar permissões:', error);
-        setCanAccessMaioresValores(false);
-      }
-    };
-
-    checkPermissions();
-  }, [user]);
-
   const handleGestaoAcoes = () => {
     navigate('/gestao-acoes');
   };
 
   const handleMaioresValores = () => {
-    if (canAccessMaioresValores) {
-      navigate('/maiores-valores');
-    }
+    navigate('/maiores-valores');
   };
 
   return (
@@ -151,19 +126,11 @@ export default function Home() {
 
               <Button 
                 onClick={handleMaioresValores} 
-                variant="outline"
-                className="w-full bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white border-pink-500 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:from-pink-300 disabled:to-pink-400 disabled:border-pink-300 disabled:hover:scale-100 disabled:text-white" 
+                className="w-full bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105" 
                 size="lg"
-                disabled={!canAccessMaioresValores}
               >
-                {canAccessMaioresValores ? "Acessar Maiores Valores" : "Acesso Restrito"}
+                Acessar Maiores Valores
               </Button>
-              
-              {!canAccessMaioresValores && (
-                <p className="text-xs text-gray-400 mt-2">
-                  Entre em contato com o administrador para obter acesso
-                </p>
-              )}
             </CardContent>
           </Card>
         </div>

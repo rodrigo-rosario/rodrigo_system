@@ -38,8 +38,6 @@ import Templates from "./pages/Templates";
 import Auth from "./pages/Auth";
 import Profile from "./pages/Profile";
 
-import ProtectedMaioresValoresRoute from "./components/ProtectedMaioresValoresRoute";
-
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -59,15 +57,13 @@ const App = () => (
                   <Route path="/" element={<Home />} />
                   <Route path="/gestao-acoes" element={<Dashboard />} />
                   <Route path="/maiores-valores/*" element={
-                    <ProtectedMaioresValoresRoute>
-                      <Routes>
-                        <Route index element={<MaioresValores />} />
-                        <Route path="importacao" element={<MaioresValoresImportacao />} />
-                        <Route path="relatorios" element={<MaioresValoresRelatorios />} />
-                        <Route path="historico" element={<MaioresValoresHistorico />} />
-                        <Route path="dashboard" element={<MaioresValoresDashboard />} />
-                      </Routes>
-                    </ProtectedMaioresValoresRoute>
+                    <Routes>
+                      <Route index element={<MaioresValores />} />
+                      <Route path="importacao" element={<MaioresValoresImportacao />} />
+                      <Route path="relatorios" element={<MaioresValoresRelatorios />} />
+                      <Route path="historico" element={<MaioresValoresHistorico />} />
+                      <Route path="dashboard" element={<MaioresValoresDashboard />} />
+                    </Routes>
                   } />
                   <Route path="/import" element={<ImportData />} />
                   <Route path="/search" element={<Search />} />
