@@ -296,68 +296,69 @@ export default function Hygiene() {
 
       const localData = foundInMessages || foundInImported;
 
-      // Determinar qual endpoint usar baseado no tamanho do documento
-      const isIndividual = normalizedInput.length === 11; // CPF
-      const endpoint = isIndividual 
-        ? `https://api.lemit.com.br/api/v1/consulta/pessoa/${normalizedInput}`
-        : `https://api.lemit.com.br/api/v1/consulta/empresa/${normalizedInput}`;
-
-      // Fazer a consulta real na API Lemit
-      const response = await fetch(endpoint, {
-        method: 'GET',
+      // Fazer a consulta usando a Edge Function
+      const response = await fetch('https://hjyerupixetyaozffjsi.supabase.co/functions/v1/lemit-consultation', {
+        method: 'POST',
         headers: {
-          'Authorization': `Bearer ${lemitApiKey}`,
-          'Content-Type': 'application/json'
-        }
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhqeWVydXBpeGV0eWFvemZmanNpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTIzNjU1MjUsImV4cCI6MjA2Nzk0MTUyNX0.qb075v2LrRxsjCRb42tIHU8L91ipotyqAH_KSfErJ58`
+        },
+        body: JSON.stringify({
+          cpfCnpj: searchCpfCnpj,
+          apiKey: lemitApiKey
+        })
       });
+
+      const result = await response.json();
 
       if (!response.ok) {
-        if (response.status === 404) {
-          throw new Error('CPF/CNPJ não encontrado na base da Lemit');
-        }
-        throw new Error(`Erro na API Lemit: ${response.status} - ${response.statusText}`);
+        throw new Error(result.error || `Erro ${response.status}`);
       }
 
-      const apiData = await response.json();
+      if (result.success && result.data) {
+        const apiData = result.data;
 
-      // Mapear os dados da API para o formato esperado
-      const fullData = {
-        cpfCnpj: searchCpfCnpj,
-        nomeRazaoSocial: apiData.nome || apiData.razao_social || localData?.cliente || "Não informado",
-        nomeFantasia: apiData.nome_fantasia || "Não informado",
-        tipo: isIndividual ? "Pessoa Física" : "Pessoa Jurídica",
-        situacao: apiData.situacao || "Não informado",
-        telefones: apiData.telefones || [
-          { numero: localData?.telefone || "Não informado", tipo: "Principal", whatsapp: false }
-        ],
-        emails: apiData.emails || [
-          { email: "Não informado", tipo: "Principal" }
-        ],
-        enderecos: apiData.enderecos || [
-          {
-            tipo: "Principal",
-            logradouro: apiData.endereco || "Não informado",
-            bairro: apiData.bairro || "Não informado",
-            cidade: apiData.cidade || "Não informado",
-            uf: apiData.uf || "Não informado",
-            cep: apiData.cep || "Não informado"
-          }
-        ],
-        dadosAdicionais: {
-          dataAtualizacao: apiData.data_atualizacao || "Não informado",
-          fonte: "API Lemit",
-          ...apiData
-        },
-        localData: localData,
-        consultadoEm: new Date().toLocaleString()
-      };
+        // Mapear os dados da API para o formato esperado
+        const fullData = {
+          cpfCnpj: searchCpfCnpj,
+          nomeRazaoSocial: apiData.nome || apiData.razao_social || localData?.cliente || "Não informado",
+          nomeFantasia: apiData.nome_fantasia || "Não informado",
+          tipo: result.tipo,
+          situacao: apiData.situacao || "Não informado",
+          telefones: apiData.telefones || [
+            { numero: localData?.telefone || "Não informado", tipo: "Principal", whatsapp: false }
+          ],
+          emails: apiData.emails || [
+            { email: "Não informado", tipo: "Principal" }
+          ],
+          enderecos: apiData.enderecos || [
+            {
+              tipo: "Principal",
+              logradouro: apiData.endereco || "Não informado",
+              bairro: apiData.bairro || "Não informado",
+              cidade: apiData.cidade || "Não informado",
+              uf: apiData.uf || "Não informado",
+              cep: apiData.cep || "Não informado"
+            }
+          ],
+          dadosAdicionais: {
+            dataAtualizacao: apiData.data_atualizacao || "Não informado",
+            fonte: "API Lemit",
+            ...apiData
+          },
+          localData: localData,
+          consultadoEm: new Date().toLocaleString()
+        };
 
-      setSearchResult(fullData);
+        setSearchResult(fullData);
 
-      toast({
-        title: "Pesquisa concluída!",
-        description: "Dados encontrados na API Lemit.",
-      });
+        toast({
+          title: "Pesquisa concluída!",
+          description: "Dados encontrados na API Lemit.",
+        });
+      } else {
+        throw new Error("Dados não encontrados");
+      }
 
     } catch (error) {
       console.error('Erro na consulta Lemit:', error);
