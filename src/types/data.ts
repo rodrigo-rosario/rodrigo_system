@@ -2,6 +2,7 @@
 
 export interface ImportData {
   dataEnvio: string; // Nova primeira coluna
+  importedAt?: string; // Nova propriedade para data de importação
   atraso: number;
   cpfCnpj: string;
   cliente: string;

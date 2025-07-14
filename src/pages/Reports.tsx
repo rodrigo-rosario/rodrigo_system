@@ -170,12 +170,11 @@ export default function Reports() {
 
     // Importar XLSX dinamicamente
     import('xlsx').then((XLSX) => {
-      const headers = ["CPF/CNPJ", "CONTRATO", "DATA E HORA", "EVENTO", "DESCRIÇÃO", "OPERADOR"];
+      const headers = ["CPF/CNPJ", "DATA E HORA", "EVENTO", "DESCRIÇÃO", "OPERADOR"];
       const data = [
         headers,
         ...messagesSent.map(msg => [
           msg.cpfCnpjDisparo,
-          msg.contrato,
           new Date().toLocaleString('pt-BR'),
           "Envio em massa de WhatsApp",
           "",

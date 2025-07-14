@@ -141,6 +141,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       console.log('✅ Dados importados carregados:', data?.length || 0, 'registros');
       const transformedData: ImportData[] = (data || []).map(record => ({
         dataEnvio: record.data_envio,
+        importedAt: record.imported_at, // Adicionar data de importação
         atraso: record.atraso,
         cpfCnpj: record.cpf_cnpj,
         cliente: record.cliente,
@@ -430,37 +431,47 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       
       console.log('Processando mensagem com dataEnvio:', msg.dataEnvio, 'tipo:', typeof msg.dataEnvio);
       
+      // Buscar dados importados correspondentes para verificar data de importação
+      const importedRecord = importedData.find(record => 
+        record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 
+        record.contrato === msg.contrato
+      );
+      
+      // Priorizar data de importação se disponível
+      const dateToUse = importedRecord?.importedAt || msg.dataEnvio;
+      console.log('Data escolhida para filtro:', dateToUse, importedRecord?.importedAt ? '(imported_at)' : '(data_envio)');
+      
       // Se a data já está em formato ISO, usar diretamente
-      if (typeof msg.dataEnvio === 'string' && msg.dataEnvio.includes('T')) {
-        msgDate = new Date(msg.dataEnvio);
+      if (typeof dateToUse === 'string' && dateToUse.includes('T')) {
+        msgDate = new Date(dateToUse);
         console.log('Data ISO convertida:', msgDate.toISOString().split('T')[0]);
       }
       // Converter data Excel se necessário  
-      else if (typeof msg.dataEnvio === 'string' && /^\d+$/.test(msg.dataEnvio)) {
+      else if (typeof dateToUse === 'string' && /^\d+$/.test(dateToUse)) {
         const excelEpoch = new Date(1900, 0, 1);
-        const daysOffset = parseInt(msg.dataEnvio) - 1;
+        const daysOffset = parseInt(dateToUse) - 1;
         msgDate = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
-        console.log('Data Excel convertida:', msg.dataEnvio, '->', msgDate.toISOString().split('T')[0]);
+        console.log('Data Excel convertida:', dateToUse, '->', msgDate.toISOString().split('T')[0]);
       } 
       // Tentar converter data brasileira dd/mm/yyyy
-      else if (typeof msg.dataEnvio === 'string') {
-        const brDateMatch = msg.dataEnvio.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      else if (typeof dateToUse === 'string') {
+        const brDateMatch = dateToUse.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
         if (brDateMatch) {
           const [, day, month, year] = brDateMatch;
           msgDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-          console.log('Data brasileira convertida:', msg.dataEnvio, '->', msgDate.toISOString().split('T')[0]);
+          console.log('Data brasileira convertida:', dateToUse, '->', msgDate.toISOString().split('T')[0]);
         } else {
-          msgDate = new Date(msg.dataEnvio);
-          console.log('Data normal convertida:', msg.dataEnvio, '->', msgDate.toISOString().split('T')[0]);
+          msgDate = new Date(dateToUse);
+          console.log('Data normal convertida:', dateToUse, '->', msgDate.toISOString().split('T')[0]);
         }
       } else {
-        msgDate = new Date(msg.dataEnvio);
-        console.log('Data padrão:', msg.dataEnvio, '->', msgDate.toISOString().split('T')[0]);
+        msgDate = new Date(dateToUse);
+        console.log('Data padrão:', dateToUse, '->', msgDate.toISOString().split('T')[0]);
       }
       
       // Verificar se a data é válida
       if (isNaN(msgDate.getTime())) {
-        console.log('Data inválida encontrada:', msg.dataEnvio);
+        console.log('Data inválida encontrada:', dateToUse);
         return false;
       }
       

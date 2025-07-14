@@ -499,9 +499,13 @@ const ManualDataTab = () => {
                             <Input
                               type="number"
                               min="0"
-                              value={selectedButtons[option]}
-                              onChange={(e) => handleButtonValueChange(option, parseInt(e.target.value) || 0)}
+                              value={selectedButtons[option] || ''}
+                              onChange={(e) => {
+                                const value = e.target.value;
+                                handleButtonValueChange(option, value === '' ? 0 : parseInt(value) || 0);
+                              }}
                               className="w-20 h-8 text-sm"
+                              placeholder="0"
                             />
                           </div>
                         )}
