@@ -136,8 +136,22 @@ export default function ActionPlanning() {
     return days;
   };
 
+  // Funções utilitárias para lidar com datas sem problemas de timezone
   const formatDateKey = (date: Date) => {
-    return date.toISOString().split('T')[0];
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
+  const createDateFromKey = (dateKey: string) => {
+    const [year, month, day] = dateKey.split('-').map(Number);
+    return new Date(year, month - 1, day);
+  };
+
+  const formatDateForDisplay = (dateKey: string) => {
+    const date = createDateFromKey(dateKey);
+    return date.toLocaleDateString('pt-BR');
   };
 
   const handleDragStart = (tag: ScheduledTag) => {
@@ -206,7 +220,7 @@ export default function ActionPlanning() {
 
     console.log('📝 Criando comentário:', comment);
 
-    const existingData = monthData[dateKey] || { date: new Date(dateKey), scheduledTags: [], comments: [] };
+    const existingData = monthData[dateKey] || { date: createDateFromKey(dateKey), scheduledTags: [], comments: [] };
     const newMonthData = {
       ...monthData,
       [dateKey]: {
@@ -702,7 +716,7 @@ export default function ActionPlanning() {
               {selectedDay && (
                 <div className="mt-6 p-4 border rounded-lg bg-muted/20">
                   <h4 className="font-medium mb-4">
-                    Comentários para {new Date(selectedDay).toLocaleDateString('pt-BR')}
+                    Comentários para {formatDateForDisplay(selectedDay)}
                   </h4>
                   
                   {/* Lista de comentários existentes */}
