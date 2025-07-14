@@ -232,7 +232,7 @@ export default function MaioresValores() {
         
         <main className="flex-1 p-6">
           <NavigationButtons customBack={() => navigate('/')} />
-          <div className="flex items-center justify-center mb-6">
+          <div className="flex justify-center mb-6">
             <div className="text-center">
               <h1 className="text-3xl font-bold text-foreground">
                 Gestão de Maiores Valores
