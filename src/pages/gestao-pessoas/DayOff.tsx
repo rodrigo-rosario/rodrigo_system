@@ -241,6 +241,9 @@ export function DayOff() {
                   <AvatarFallback>{getInitials(pessoa.nome_completo)}</AvatarFallback>
                 </Avatar>
                 <p className="text-sm font-medium">{pessoa.nome_completo.split(' ')[0]}</p>
+                <p className="text-xs text-muted-foreground">
+                  {dayOffs.filter(d => d.pessoa_id === pessoa.id).length} day offs
+                </p>
               </button>
             ))}
           </div>

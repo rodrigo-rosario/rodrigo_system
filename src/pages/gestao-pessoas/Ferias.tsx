@@ -138,6 +138,31 @@ export function Ferias() {
       .toUpperCase();
   };
 
+  const handleDeleteSolicitacao = async (id: string) => {
+    try {
+      const { error } = await supabase
+        .from('ferias_solicitacoes')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Sucesso",
+        description: "Solicitação excluída com sucesso.",
+      });
+
+      fetchSolicitacoes();
+    } catch (error) {
+      console.error('Erro ao excluir solicitação:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível excluir a solicitação.",
+        variant: "destructive"
+      });
+    }
+  };
+
   const getStatusBadge = (status: string) => {
     const variants = {
       'em_analise': 'secondary',
@@ -309,15 +334,24 @@ export function Ferias() {
                       <div className="flex items-center gap-3">
                         {getStatusBadge(solicitacao.status)}
                         {solicitacao.status === 'em_analise' && (
-                          <Button
-                            size="sm"
-                            onClick={() => {
-                              setSolicitacaoSelecionada(solicitacao);
-                              setAprovarDialogOpen(true);
-                            }}
-                          >
-                            Avaliar
-                          </Button>
+                          <>
+                            <Button
+                              size="sm"
+                              onClick={() => {
+                                setSolicitacaoSelecionada(solicitacao);
+                                setAprovarDialogOpen(true);
+                              }}
+                            >
+                              Avaliar
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => handleDeleteSolicitacao(solicitacao.id)}
+                            >
+                              Excluir
+                            </Button>
+                          </>
                         )}
                       </div>
                     </div>
