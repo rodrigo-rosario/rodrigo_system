@@ -145,7 +145,7 @@ export default function DelayAnalysisChart({ data, viewMode, onViewModeChange }:
     chartContainer.innerHTML = `
       <div style="background: white; border-radius: 8px; padding: 24px; border: 1px solid #e2e8f0;">
         <h3 style="font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 600; margin: 0 0 20px 0; color: #737373;">Visualização Gráfica</h3>
-        <div style="background: #fafafa; padding: 20px; border-radius: 6px;">
+        <div style="background: white; padding: 20px; border-radius: 6px;">
           <svg width="100%" height="280" viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg">
             <rect width="100%" height="100%" fill="white"/>
             <g transform="translate(80,20)">
@@ -184,28 +184,23 @@ export default function DelayAnalysisChart({ data, viewMode, onViewModeChange }:
     tableContainer.innerHTML = `
       <div style="background: white; border-radius: 8px; padding: 24px; border: 1px solid #e2e8f0;">
         <h3 style="font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 600; margin: 0 0 20px 0; color: #737373;">Dados Detalhados</h3>
-        <div style="background: #fafafa; border-radius: 6px; overflow: hidden;">
+        <div style="background: white; border-radius: 6px; overflow: hidden;">
           <table style="width: 100%; border-collapse: collapse;">
             <thead>
-              <tr style="background: #f1f5f9;">
-                <th style="padding: 12px 16px; text-align: left; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #737373; border: none;">Faixa</th>
-                <th style="padding: 12px 16px; text-align: right; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #737373; border: none;">Qtd.</th>
-                <th style="padding: 12px 16px; text-align: right; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #737373; border: none;">Valor</th>
+              <tr style="background: white; border-bottom: 1px solid #e2e8f0;">
+                <th style="padding: 12px 0; text-align: left; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #737373; border: none;">Faixa de Dias</th>
+                <th style="padding: 12px 0; text-align: right; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #737373; border: none;">Quantidade</th>
+                <th style="padding: 12px 0; text-align: right; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #737373; border: none;">Valor Total</th>
               </tr>
             </thead>
             <tbody>
               ${data.map((item, index) => `
-                <tr style="background: ${index % 2 === 0 ? 'white' : '#fafafa'}; border-bottom: 1px solid #f1f5f9;">
-                  <td style="padding: 12px 16px; font-family: 'Inter', sans-serif; font-weight: 500; color: #737373; border: none;">${item.range} dias</td>
-                  <td style="padding: 12px 16px; text-align: right; font-family: 'Inter', sans-serif; font-weight: 400; color: #737373; border: none;">${item.count.toLocaleString()}</td>
-                  <td style="padding: 12px 16px; text-align: right; font-family: 'Inter', sans-serif; font-weight: 500; color: #737373; border: none;">R$ ${Number(item.value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+                <tr style="background: white; border-bottom: 1px solid #f1f5f9;">
+                  <td style="padding: 12px 0; font-family: 'Inter', sans-serif; font-weight: 400; color: #737373; border: none;">${item.range}</td>
+                  <td style="padding: 12px 0; text-align: right; font-family: 'Inter', sans-serif; font-weight: 400; color: #737373; border: none;">${item.count.toLocaleString()}</td>
+                  <td style="padding: 12px 0; text-align: right; font-family: 'Inter', sans-serif; font-weight: 400; color: #737373; border: none;">R$ ${Number(item.value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
                 </tr>
               `).join('')}
-              <tr style="background: #e2e8f0; border-top: 1px solid #d1d5db;">
-                <td style="padding: 16px; font-family: 'Inter', sans-serif; font-weight: 600; color: #737373; font-size: 14px; border: none;">TOTAL</td>
-                <td style="padding: 16px; text-align: right; font-family: 'Inter', sans-serif; font-weight: 600; color: #737373; font-size: 14px; border: none;">${totalQuantity.toLocaleString()}</td>
-                <td style="padding: 16px; text-align: right; font-family: 'Inter', sans-serif; font-weight: 600; color: #737373; font-size: 14px; border: none;">R$ ${totalValue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
-              </tr>
             </tbody>
           </table>
         </div>
