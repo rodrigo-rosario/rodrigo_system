@@ -364,7 +364,13 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      test_data_visibility: {
+        Row: {
+          table_name: string | null
+          total_records: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       admin_delete_user: {
