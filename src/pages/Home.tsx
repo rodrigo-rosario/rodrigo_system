@@ -13,6 +13,9 @@ export default function Home() {
     return null;
   }
 
+  // Verificar se é usuário Cayena
+  const isCayenaUser = user?.email?.includes('@cayena.com');
+
   const modules = [
     {
       title: "Gestão de Ações",
@@ -33,7 +36,18 @@ export default function Home() {
       hoverBg: "hover:from-pink-100 hover:to-pink-200/50",
       features: ["Clientes prioritários", "Histórico de pareceres", "Relatórios executivos"],
       path: "/maiores-valores"
-    }
+    },
+    // Módulo Gestão de Pessoas - apenas para usuários @cayena.com
+    ...(isCayenaUser ? [{
+      title: "Gestão de Pessoas",
+      description: "Sistema completo de gestão de recursos humanos e controle de férias",
+      icon: Users,
+      color: "from-emerald-500 to-emerald-600",
+      bgColor: "from-emerald-50 to-emerald-100/50", 
+      hoverBg: "hover:from-emerald-100 hover:to-emerald-200/50",
+      features: ["Fichas completas", "Controle de férias", "Gestão de day-off"],
+      path: "/gestao-pessoas"
+    }] : [])
   ];
 
   return (
@@ -61,7 +75,7 @@ export default function Home() {
         </div>
 
         {/* Cards dos Módulos */}
-        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <div className={`grid gap-8 max-w-6xl mx-auto ${modules.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
           {modules.map((module) => (
             <Card 
               key={module.title}
