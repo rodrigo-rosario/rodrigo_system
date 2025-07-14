@@ -9,12 +9,12 @@ interface GestaoPessoasLayoutProps {
 }
 
 const menuItems = [
-  { path: '/gestao-pessoas', label: 'Início', icon: Users },
+  { path: '/', label: 'Início', icon: Users },
+  { path: '/gestao-pessoas', label: 'Pessoas', icon: Users },
   { path: '/gestao-pessoas/ferias', label: 'Férias', icon: Calendar },
   { path: '/gestao-pessoas/day-off', label: 'Day Off', icon: Sun },
   { path: '/gestao-pessoas/aniversarios', label: 'Aniversários', icon: Calendar },
   { path: '/gestao-pessoas/configuracoes', label: 'Configurações', icon: Settings },
-  { path: '/', label: 'Módulos', icon: Users },
 ];
 
 export function GestaoPessoasLayout({ children }: GestaoPessoasLayoutProps) {
