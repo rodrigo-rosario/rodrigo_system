@@ -12,6 +12,7 @@ import { Layout } from "./components/Layout";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
+import AnalyticsDashboard from "./pages/AnalyticsDashboard";
 import MaioresValores from "./pages/MaioresValores";
 import MaioresValoresImportacao from "./pages/maiores-valores/Importacao";
 import MaioresValoresRelatorios from "./pages/maiores-valores/Relatorios";
@@ -58,7 +59,8 @@ const App = () => (
                 <Routes>
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/" element={<Home />} />
-                  <Route path="/gestao-acoes" element={<Dashboard />} />
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/gestao-acoes" element={<AnalyticsDashboard />} />
                   <Route path="/maiores-valores/*" element={
                     <ProtectedRoute requiresInternalUser={true}>
                       <Routes>

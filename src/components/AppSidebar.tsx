@@ -9,9 +9,13 @@ import { useAuth } from "@/contexts/AuthContext";
 const getAllMenuGroups = () => [{
   label: "Início",
   items: [{
-    title: "Início",
+    title: "Módulos",
     url: "/",
     icon: Home
+  }, {
+    title: "Dashboard",
+    url: "/dashboard",
+    icon: BarChart3
   }]
 }, {
   label: "Gestão de Dados",
@@ -65,9 +69,9 @@ const getAllMenuGroups = () => [{
 }, {
   label: "Maiores Valores",
   items: [{
-    title: "Maiores Valores",
+    title: "Início",
     url: "/maiores-valores",
-    icon: ClipboardList
+    icon: Home
   }],
   requiresInternalUser: true
 }, {
