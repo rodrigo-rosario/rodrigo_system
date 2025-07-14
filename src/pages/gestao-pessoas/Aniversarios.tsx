@@ -54,7 +54,7 @@ export function Aniversarios() {
           }
 
           const hoje = new Date();
-          const nascimento = new Date(pessoa.data_nascimento!);
+          const nascimento = new Date(pessoa.data_nascimento! + 'T00:00:00');
           
           // Próximo aniversário neste ano
           let proximoAniversario = new Date(hoje.getFullYear(), nascimento.getMonth(), nascimento.getDate());
@@ -161,7 +161,7 @@ export function Aniversarios() {
                   </Badge>
                   
                   <p className="text-sm text-muted-foreground">
-                    {format(new Date(pessoa.data_nascimento!), 'dd \'de\' MMMM', { locale: ptBR })}
+                    {format(new Date(pessoa.data_nascimento! + 'T00:00:00'), 'dd \'de\' MMMM', { locale: ptBR })}
                   </p>
                   
                   <p className="text-xs text-muted-foreground">
