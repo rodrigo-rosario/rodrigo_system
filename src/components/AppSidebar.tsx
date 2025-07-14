@@ -13,20 +13,28 @@ const getAllMenuGroups = () => [{
     url: "/",
     icon: Home
   }, {
-    title: "Pessoas",
-    url: "/gestao-pessoas",
-    icon: Users
-  }, {
     title: "Dashboard",
     url: "/dashboard",
     icon: BarChart3
   }]
 }, {
-  label: "Gestão",
+  label: "Pessoas",
   items: [{
+    title: "Gestão de Pessoas",
+    url: "/gestao-pessoas",
+    icon: Users
+  }, {
     title: "Aniversários",
     url: "/gestao-pessoas/aniversarios",
     icon: Calendar
+  }],
+  requiresInternalUser: true
+}, {
+  label: "Maiores Valores",
+  items: [{
+    title: "Dashboard",
+    url: "/maiores-valores",
+    icon: Home
   }],
   requiresInternalUser: true
 }, {
@@ -78,14 +86,6 @@ const getAllMenuGroups = () => [{
     url: "/reports",
     icon: FileText
   }]
-}, {
-  label: "Maiores Valores",
-  items: [{
-    title: "Início",
-    url: "/maiores-valores",
-    icon: Home
-  }],
-  requiresInternalUser: true
 }, {
   label: "Sistema",
   items: [{
