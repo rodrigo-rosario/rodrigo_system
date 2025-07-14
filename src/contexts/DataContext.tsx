@@ -354,9 +354,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   // Buscar indicadores manuais do Supabase - SEM FILTROS POR USUÁRIO - ACESSO TOTAL
   const getManualIndicators = async () => {
-    const environment = window.location.hostname === 'localhost' ? 'LOCAL' : 'PROD';
-    console.log(`🔄 [${environment}] Buscando indicadores manuais - TODOS OS DADOS`);
-    
+    console.log('🔄 Buscando indicadores manuais - TODOS OS DADOS');
     try {
       const { data, error } = await supabase
         .from('manual_indicators')
@@ -364,38 +362,14 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         .order('date', { ascending: false });
 
       if (error) {
-        console.error(`❌ [${environment}] Erro na query manual_indicators:`, error);
-        console.error(`❌ [${environment}] Detalhes do erro:`, {
-          code: error.code,
-          message: error.message,
-          details: error.details,
-          hint: error.hint
-        });
+        console.error('❌ Erro na query manual_indicators:', error);
         throw error;
       }
       
-      console.log(`✅ [${environment}] Indicadores manuais carregados:`, data?.length || 0, 'registros');
-      console.log(`✅ [${environment}] Amostra dos dados:`, data?.slice(0, 2));
+      console.log('✅ Indicadores manuais carregados:', data?.length || 0, 'registros');
       setManualIndicators(data || []);
     } catch (error) {
-      console.error(`💥 [${environment}] Exceção ao buscar indicadores manuais:`, error);
-      
-      // Salvar erro em localStorage para debug em produção
-      if (environment === 'PROD') {
-        try {
-          const errors = JSON.parse(localStorage.getItem('data-context-errors') || '[]');
-          errors.push({
-            timestamp: new Date().toISOString(),
-            function: 'getManualIndicators',
-            error: error.toString(),
-            details: error
-          });
-          if (errors.length > 20) errors.shift();
-          localStorage.setItem('data-context-errors', JSON.stringify(errors));
-        } catch (logError) {
-          console.error('Erro ao salvar log de erro:', logError);
-        }
-      }
+      console.error('Erro ao buscar indicadores manuais:', error);
     }
   };
 
