@@ -268,12 +268,18 @@ export default function Hygiene() {
       return;
     }
 
+    if (!lemitApiKey) {
+      toast({
+        title: "API Key não configurada",
+        description: "Configure a API Key da Lemit primeiro.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setSearchIsLoading(true);
 
     try {
-      // Simular busca em APIs externas
-      await new Promise(resolve => setTimeout(resolve, 2000));
-
       // Normalizar CPF/CNPJ para busca
       const normalizedInput = searchCpfCnpj.replace(/\D/g, '');
       
@@ -290,57 +296,131 @@ export default function Hygiene() {
 
       const localData = foundInMessages || foundInImported;
 
-      // Simular dados completos da API externa
-      const mockFullData = {
+      // Determinar qual endpoint usar baseado no tamanho do documento
+      const isIndividual = normalizedInput.length === 11; // CPF
+      const endpoint = isIndividual 
+        ? `https://api.lemit.com.br/api/v1/consulta/pessoa/${normalizedInput}`
+        : `https://api.lemit.com.br/api/v1/consulta/empresa/${normalizedInput}`;
+
+      // Fazer a consulta real na API Lemit
+      const response = await fetch(endpoint, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${lemitApiKey}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        if (response.status === 404) {
+          throw new Error('CPF/CNPJ não encontrado na base da Lemit');
+        }
+        throw new Error(`Erro na API Lemit: ${response.status} - ${response.statusText}`);
+      }
+
+      const apiData = await response.json();
+
+      // Mapear os dados da API para o formato esperado
+      const fullData = {
         cpfCnpj: searchCpfCnpj,
-        nomeRazaoSocial: localData?.cliente || "João Silva Empresas Ltda",
-        nomeFantasia: "Silva Comércio",
-        tipo: normalizedInput.length === 11 ? "Pessoa Física" : "Pessoa Jurídica",
-        situacao: "Ativa",
-        telefones: [
-          { numero: localData?.telefone || "21991757810", tipo: "Celular", whatsapp: true },
-          { numero: "2133445566", tipo: "Comercial", whatsapp: false },
-          { numero: "21987654321", tipo: "Residencial", whatsapp: false }
+        nomeRazaoSocial: apiData.nome || apiData.razao_social || localData?.cliente || "Não informado",
+        nomeFantasia: apiData.nome_fantasia || "Não informado",
+        tipo: isIndividual ? "Pessoa Física" : "Pessoa Jurídica",
+        situacao: apiData.situacao || "Não informado",
+        telefones: apiData.telefones || [
+          { numero: localData?.telefone || "Não informado", tipo: "Principal", whatsapp: false }
         ],
-        emails: [
-          { email: "joao.silva@empresa.com.br", tipo: "Comercial" },
-          { email: "contato@silvacomercio.com.br", tipo: "Institucional" }
+        emails: apiData.emails || [
+          { email: "Não informado", tipo: "Principal" }
         ],
-        enderecos: [
+        enderecos: apiData.enderecos || [
           {
-            tipo: "Comercial",
-            logradouro: "Rua das Empresas, 123",
-            bairro: "Centro",
-            cidade: "Rio de Janeiro",
-            uf: "RJ",
-            cep: "20040-020"
-          },
-          {
-            tipo: "Residencial", 
-            logradouro: "Av. Atlântica, 456 - Apt 801",
-            bairro: "Copacabana",
-            cidade: "Rio de Janeiro", 
-            uf: "RJ",
-            cep: "22070-010"
+            tipo: "Principal",
+            logradouro: apiData.endereco || "Não informado",
+            bairro: apiData.bairro || "Não informado",
+            cidade: apiData.cidade || "Não informado",
+            uf: apiData.uf || "Não informado",
+            cep: apiData.cep || "Não informado"
           }
         ],
+        dadosAdicionais: {
+          dataAtualizacao: apiData.data_atualizacao || "Não informado",
+          fonte: "API Lemit",
+          ...apiData
+        },
         localData: localData,
         consultadoEm: new Date().toLocaleString()
       };
 
-      setSearchResult(mockFullData);
+      setSearchResult(fullData);
 
       toast({
         title: "Pesquisa concluída!",
-        description: "Dados encontrados com sucesso.",
+        description: "Dados encontrados na API Lemit.",
       });
 
     } catch (error) {
-      toast({
-        title: "Erro na pesquisa",
-        description: "Não foi possível consultar os dados.",
-        variant: "destructive",
+      console.error('Erro na consulta Lemit:', error);
+      
+      // Em caso de erro, mostrar dados locais se disponíveis
+      const normalizedInput = searchCpfCnpj.replace(/\D/g, '');
+      const foundInMessages = messagesSent.find(message => {
+        const normalizedCpf = String(message.cpfCnpjDisparo || '').replace(/\D/g, '');
+        return normalizedCpf === normalizedInput;
       });
+
+      const foundInImported = importedData.find(data => {
+        const normalizedCpf = String(data.cpfCnpjDisparo || data.cpfCnpj || '').replace(/\D/g, '');
+        return normalizedCpf === normalizedInput;
+      });
+
+      const localData = foundInMessages || foundInImported;
+
+      if (localData) {
+        const fallbackData = {
+          cpfCnpj: searchCpfCnpj,
+          nomeRazaoSocial: localData.cliente || "Não informado",
+          nomeFantasia: "Não informado",
+          tipo: normalizedInput.length === 11 ? "Pessoa Física" : "Pessoa Jurídica",
+          situacao: "Não consultado",
+          telefones: [
+            { numero: localData.telefone || "Não informado", tipo: "Principal", whatsapp: false }
+          ],
+          emails: [
+            { email: "Não informado", tipo: "Principal" }
+          ],
+          enderecos: [
+            {
+              tipo: "Principal",
+              logradouro: "Não informado",
+              bairro: "Não informado",
+              cidade: "Não informado",
+              uf: "Não informado",
+              cep: "Não informado"
+            }
+          ],
+          dadosAdicionais: {
+            fonte: "Dados locais",
+            erro: error.message
+          },
+          localData: localData,
+          consultadoEm: new Date().toLocaleString()
+        };
+
+        setSearchResult(fallbackData);
+
+        toast({
+          title: "Erro na API, dados locais exibidos",
+          description: `${error.message}. Mostrando dados disponíveis localmente.`,
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Erro na pesquisa",
+          description: error.message || "Não foi possível consultar os dados.",
+          variant: "destructive",
+        });
+      }
     } finally {
       setSearchIsLoading(false);
     }
