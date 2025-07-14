@@ -183,7 +183,16 @@ export default function ActionPlanning() {
   };
 
   const addComment = (dateKey: string) => {
-    if (!newComment.trim() || !user || !profile) return;
+    console.log('🔍 addComment chamado:', { dateKey, newComment: newComment.trim(), user: !!user, profile: !!profile });
+    
+    if (!newComment.trim() || !user || !profile) {
+      console.log('❌ Condição de parada:', { 
+        hasComment: !!newComment.trim(), 
+        hasUser: !!user, 
+        hasProfile: !!profile 
+      });
+      return;
+    }
 
     const comment: Comment = {
       id: `comment-${Date.now()}`,
@@ -195,16 +204,26 @@ export default function ActionPlanning() {
       updatedAt: new Date()
     };
 
+    console.log('📝 Criando comentário:', comment);
+
     const existingData = monthData[dateKey] || { date: new Date(dateKey), scheduledTags: [], comments: [] };
-    setMonthData({
+    const newMonthData = {
       ...monthData,
       [dateKey]: {
         ...existingData,
         comments: [...existingData.comments, comment]
       }
+    };
+    
+    console.log('📅 Atualizando monthData:', { 
+      dateKey, 
+      existingComments: existingData.comments.length, 
+      newComments: newMonthData[dateKey].comments.length 
     });
-
+    
+    setMonthData(newMonthData);
     setNewComment("");
+    
     toast({
       title: "Comentário adicionado",
       description: "Seu comentário foi salvo com sucesso"
@@ -607,7 +626,10 @@ export default function ActionPlanning() {
                       `}
                       onDragOver={handleDragOver}
                       onDrop={(e) => handleDrop(e, dayInfo.date)}
-                      onClick={() => setSelectedDay(isSelected ? null : dateKey)}
+                       onClick={() => {
+                         console.log('🗓️ Dia clicado:', { dateKey, isSelected, currentSelectedDay: selectedDay });
+                         setSelectedDay(isSelected ? null : dateKey);
+                       }}
                     >
                       {/* Efeito de brilho sutil */}
                       <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
