@@ -7,6 +7,7 @@ import { DataProvider } from "./contexts/DataContext";
 import { AuthProvider } from "./contexts/AuthContext";
 import { MaioresValoresProvider } from "./contexts/MaioresValoresContext";
 import { UpdateDateTimeProvider } from "./contexts/UpdateDateTimeContext";
+import { ActionPlanningProvider } from "./contexts/ActionPlanningContext";
 import { Layout } from "./components/Layout";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Home from "./pages/Home";
@@ -48,6 +49,7 @@ const App = () => (
           <DataProvider>
             <MaioresValoresProvider>
               <UpdateDateTimeProvider>
+                <ActionPlanningProvider>
                 <Toaster />
                 <Sonner />
                 <BrowserRouter>
@@ -89,6 +91,7 @@ const App = () => (
                 </Routes>
               </Layout>
               </BrowserRouter>
+                </ActionPlanningProvider>
               </UpdateDateTimeProvider>
             </MaioresValoresProvider>
           </DataProvider>

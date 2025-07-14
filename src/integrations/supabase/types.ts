@@ -14,6 +14,116 @@ export type Database = {
   }
   public: {
     Tables: {
+      action_campaigns: {
+        Row: {
+          color: string
+          created_at: string
+          created_by: string | null
+          delay_max: number | null
+          delay_min: number | null
+          id: string
+          name: string
+          updated_at: string
+          value_max: number | null
+          value_min: number | null
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          created_by?: string | null
+          delay_max?: number | null
+          delay_min?: number | null
+          id?: string
+          name: string
+          updated_at?: string
+          value_max?: number | null
+          value_min?: number | null
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          created_by?: string | null
+          delay_max?: number | null
+          delay_min?: number | null
+          id?: string
+          name?: string
+          updated_at?: string
+          value_max?: number | null
+          value_min?: number | null
+        }
+        Relationships: []
+      }
+      action_comments: {
+        Row: {
+          author_id: string
+          content: string
+          created_at: string
+          date: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          author_id: string
+          content: string
+          created_at?: string
+          date: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          content?: string
+          created_at?: string
+          date?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      action_schedule: {
+        Row: {
+          campaign_id: string | null
+          created_at: string
+          created_by: string | null
+          date: string
+          id: string
+          tag_color: string
+          tag_id: string
+          tag_label: string
+          tag_type: string
+        }
+        Insert: {
+          campaign_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          date: string
+          id?: string
+          tag_color: string
+          tag_id: string
+          tag_label: string
+          tag_type: string
+        }
+        Update: {
+          campaign_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          date?: string
+          id?: string
+          tag_color?: string
+          tag_id?: string
+          tag_label?: string
+          tag_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "action_schedule_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "action_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       maiores_valores_consolidado: {
         Row: {
           created_at: string

@@ -11,7 +11,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Calendar, ChevronLeft, ChevronRight, Clock, MessageSquare, Target, Plus, Edit2, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import { createDateKeyInSaoPaulo, createDateFromKeyInSaoPaulo, formatDateInSaoPaulo } from "@/lib/timezone-utils";
+import { useActionPlanning } from "@/contexts/ActionPlanningContext";
+import { createDateKeyInSaoPaulo, formatDateInSaoPaulo } from "@/lib/timezone-utils";
 
 interface ScheduledTag {
   id: string;
@@ -20,38 +21,33 @@ interface ScheduledTag {
   color: string;
 }
 
-interface Comment {
-  id: string;
-  content: string;
-  authorId: string;
-  authorName: string;
-  authorAvatar: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-interface DayData {
-  date: Date;
-  scheduledTags: ScheduledTag[];
-  comments: Comment[];
-}
-
 const defaultTags: ScheduledTag[] = [
-  { id: 'd1-7', label: 'D1-7', type: 'delay', color: 'bg-blue-100 text-blue-800 border-blue-200' },
-  { id: 'd8-30', label: 'D8-30', type: 'delay', color: 'bg-green-100 text-green-800 border-green-200' },
-  { id: 'd31-60', label: 'D31-60', type: 'delay', color: 'bg-orange-100 text-orange-800 border-orange-200' },
-  { id: 'd61-120', label: 'D61-120', type: 'delay', color: 'bg-red-100 text-red-800 border-red-200' },
-  { id: 'd121-999', label: 'D121+', type: 'delay', color: 'bg-purple-100 text-purple-800 border-purple-200' },
+  { id: 'd1-7', label: 'D1-7', type: 'delay', color: '#3b82f6' },
+  { id: 'd8-30', label: 'D8-30', type: 'delay', color: '#10b981' },
+  { id: 'd31-60', label: 'D31-60', type: 'delay', color: '#f59e0b' },
+  { id: 'd61-120', label: 'D61-120', type: 'delay', color: '#ef4444' },
+  { id: 'd121-999', label: 'D121+', type: 'delay', color: '#8b5cf6' },
 ];
 
 export default function ActionPlanning() {
   const { user, profile } = useAuth();
+  const { 
+    campaigns, 
+    getScheduleItemsByDate,
+    addScheduleItem,
+    removeScheduleItem,
+    getCommentsByDate,
+    addComment,
+    updateComment,
+    deleteComment,
+    createCampaign,
+    loading
+  } = useActionPlanning();
+  
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<'day' | 'week' | 'month' | 'year'>('month');
   const [draggedTag, setDraggedTag] = useState<ScheduledTag | null>(null);
-  const [monthData, setMonthData] = useState<Record<string, DayData>>({});
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
-  const [customTags, setCustomTags] = useState<ScheduledTag[]>([]);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [newCampaignName, setNewCampaignName] = useState("");
   const [delayMin, setDelayMin] = useState("");
@@ -97,7 +93,6 @@ export default function ActionPlanning() {
     }
     
     if (mode === 'year') {
-      // Year view - retorna os 12 meses do ano
       const months = [];
       for (let month = 0; month < 12; month++) {
         const monthDate = new Date(year, month, 1);
@@ -137,11 +132,10 @@ export default function ActionPlanning() {
     return days;
   };
 
-  // Funções utilitárias para lidar com datas no fuso horário de São Paulo
   const formatDateKey = createDateKeyInSaoPaulo;
-  const createDateFromKey = createDateFromKeyInSaoPaulo;
   const formatDateForDisplay = (dateKey: string) => {
-    const date = createDateFromKey(dateKey);
+    const [year, month, day] = dateKey.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
     return formatDateInSaoPaulo(date);
   };
 
@@ -153,132 +147,63 @@ export default function ActionPlanning() {
     e.preventDefault();
   };
 
-  const handleDrop = (e: React.DragEvent, date: Date) => {
+  const handleDrop = async (e: React.DragEvent, date: Date) => {
     e.preventDefault();
     if (!draggedTag) return;
 
     const dateKey = formatDateKey(date);
-    const existingData = monthData[dateKey] || { date, scheduledTags: [], comments: [] };
+    const existingSchedule = getScheduleItemsByDate(dateKey);
     
     // Verificar se a tag já existe para evitar duplicatas
-    if (!existingData.scheduledTags.find(tag => tag.id === draggedTag.id)) {
-      setMonthData({
-        ...monthData,
-        [dateKey]: {
-          ...existingData,
-          scheduledTags: [...existingData.scheduledTags, draggedTag]
-        }
+    if (existingSchedule.find(item => item.tag_id === draggedTag.id)) {
+      toast({
+        title: "Tag já agendada",
+        description: "Esta tag já está agendada para este dia",
+        variant: "destructive"
       });
+      setDraggedTag(null);
+      return;
     }
+
+    // Adicionar ao banco de dados
+    await addScheduleItem({
+      date: dateKey,
+      tag_type: draggedTag.type,
+      tag_id: draggedTag.id,
+      tag_label: draggedTag.label,
+      tag_color: draggedTag.color,
+      campaign_id: draggedTag.type === 'campaign' ? draggedTag.id : undefined
+    });
 
     setDraggedTag(null);
   };
 
-  const removeTagFromDay = (dateKey: string, tagId: string) => {
-    const dayData = monthData[dateKey];
-    if (dayData) {
-      setMonthData({
-        ...monthData,
-        [dateKey]: {
-          ...dayData,
-          scheduledTags: dayData.scheduledTags.filter(tag => tag.id !== tagId)
-        }
-      });
+  const removeTagFromDay = async (dateKey: string, tagId: string) => {
+    const scheduleItems = getScheduleItemsByDate(dateKey);
+    const itemToRemove = scheduleItems.find(item => item.tag_id === tagId);
+    
+    if (itemToRemove) {
+      await removeScheduleItem(itemToRemove.id);
     }
   };
 
-  const addComment = (dateKey: string) => {
-    console.log('🔍 addComment chamado:', { dateKey, newComment: newComment.trim(), user: !!user, profile: !!profile });
+  const handleAddComment = async (dateKey: string) => {
+    if (!newComment.trim()) return;
     
-    if (!newComment.trim() || !user || !profile) {
-      console.log('❌ Condição de parada:', { 
-        hasComment: !!newComment.trim(), 
-        hasUser: !!user, 
-        hasProfile: !!profile 
-      });
-      return;
-    }
-
-    const comment: Comment = {
-      id: `comment-${Date.now()}`,
-      content: newComment.trim(),
-      authorId: user.id,
-      authorName: profile.full_name || user.email || "Usuário",
-      authorAvatar: profile.avatar_url,
-      createdAt: new Date(),
-      updatedAt: new Date()
-    };
-
-    console.log('📝 Criando comentário:', comment);
-
-    const existingData = monthData[dateKey] || { date: createDateFromKey(dateKey), scheduledTags: [], comments: [] };
-    const newMonthData = {
-      ...monthData,
-      [dateKey]: {
-        ...existingData,
-        comments: [...existingData.comments, comment]
-      }
-    };
-    
-    console.log('📅 Atualizando monthData:', { 
-      dateKey, 
-      existingComments: existingData.comments.length, 
-      newComments: newMonthData[dateKey].comments.length 
-    });
-    
-    setMonthData(newMonthData);
+    await addComment(dateKey, newComment.trim());
     setNewComment("");
-    
-    toast({
-      title: "Comentário adicionado",
-      description: "Seu comentário foi salvo com sucesso"
-    });
   };
 
-  const editComment = (dateKey: string, commentId: string, newContent: string) => {
+  const handleEditComment = async (commentId: string, newContent: string) => {
     if (!newContent.trim()) return;
 
-    const dayData = monthData[dateKey];
-    if (dayData) {
-      const updatedComments = dayData.comments.map(comment => 
-        comment.id === commentId 
-          ? { ...comment, content: newContent.trim(), updatedAt: new Date() }
-          : comment
-      );
-
-      setMonthData({
-        ...monthData,
-        [dateKey]: {
-          ...dayData,
-          comments: updatedComments
-        }
-      });
-    }
-
+    await updateComment(commentId, newContent.trim());
     setEditingComment(null);
     setEditCommentText("");
-    toast({
-      title: "Comentário atualizado",
-      description: "As alterações foram salvas"
-    });
   };
 
-  const deleteComment = (dateKey: string, commentId: string) => {
-    const dayData = monthData[dateKey];
-    if (dayData) {
-      setMonthData({
-        ...monthData,
-        [dateKey]: {
-          ...dayData,
-          comments: dayData.comments.filter(comment => comment.id !== commentId)
-        }
-      });
-    }
-
-    toast({
-      title: "Comentário excluído",
-      description: "O comentário foi removido"
-    });
+  const handleDeleteComment = async (commentId: string) => {
+    await deleteComment(commentId);
   };
 
   const navigate = (direction: 'prev' | 'next') => {
@@ -322,7 +247,7 @@ export default function ActionPlanning() {
     return currentDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
   };
 
-  const createCampaign = () => {
+  const handleCreateCampaign = async () => {
     if (!newCampaignName.trim()) {
       toast({
         title: "Erro",
@@ -332,16 +257,14 @@ export default function ActionPlanning() {
       return;
     }
 
-    // Usar inline styles para garantir que a cor seja aplicada corretamente
-    
-    const newTag: ScheduledTag = {
-      id: `custom-${Date.now()}`,
-      label: newCampaignName,
-      type: 'campaign',
-      color: selectedColor // Agora guardamos apenas a cor hex
-    };
-
-    setCustomTags([...customTags, newTag]);
+    await createCampaign({
+      name: newCampaignName,
+      color: selectedColor,
+      delay_min: delayMin ? parseInt(delayMin) : undefined,
+      delay_max: delayMax ? parseInt(delayMax) : undefined,
+      value_min: valueMin ? parseFloat(valueMin) : undefined,
+      value_max: valueMax ? parseFloat(valueMax) : undefined,
+    });
     
     // Reset form
     setNewCampaignName("");
@@ -351,12 +274,15 @@ export default function ActionPlanning() {
     setValueMax("");
     setSelectedColor("#3b82f6");
     setIsCreateDialogOpen(false);
-
-    toast({
-      title: "Campanha criada!",
-      description: `"${newCampaignName}" foi adicionada às campanhas disponíveis`
-    });
   };
+
+  // Converter campanhas do banco para tags arrastáveis
+  const campaignTags: ScheduledTag[] = campaigns.map(campaign => ({
+    id: campaign.id,
+    label: campaign.name,
+    type: 'campaign' as const,
+    color: campaign.color
+  }));
 
   return (
     <div className="p-6 space-y-6">
@@ -405,21 +331,9 @@ export default function ActionPlanning() {
                       key={tag.id}
                       className="cursor-grab hover:scale-105 transition-transform w-full justify-center py-2 border"
                       style={{
-                        backgroundColor: tag.color.includes('blue') ? '#3b82f6' + '20' :
-                                       tag.color.includes('green') ? '#10b981' + '20' :
-                                       tag.color.includes('orange') ? '#f59e0b' + '20' :
-                                       tag.color.includes('red') ? '#ef4444' + '20' :
-                                       '#8b5cf6' + '20',
-                        color: tag.color.includes('blue') ? '#3b82f6' :
-                               tag.color.includes('green') ? '#10b981' :
-                               tag.color.includes('orange') ? '#f59e0b' :
-                               tag.color.includes('red') ? '#ef4444' :
-                               '#8b5cf6',
-                        borderColor: tag.color.includes('blue') ? '#3b82f6' + '40' :
-                                    tag.color.includes('green') ? '#10b981' + '40' :
-                                    tag.color.includes('orange') ? '#f59e0b' + '40' :
-                                    tag.color.includes('red') ? '#ef4444' + '40' :
-                                    '#8b5cf6' + '40'
+                        backgroundColor: tag.color + '20',
+                        color: tag.color,
+                        borderColor: tag.color + '40'
                       }}
                       draggable
                       onDragStart={() => handleDragStart(tag)}
@@ -528,7 +442,7 @@ export default function ActionPlanning() {
                           <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
                             Cancelar
                           </Button>
-                          <Button onClick={createCampaign} className="bg-gradient-primary text-white">
+                          <Button onClick={handleCreateCampaign} className="bg-gradient-primary text-white">
                             Criar Campanha
                           </Button>
                         </div>
@@ -538,29 +452,22 @@ export default function ActionPlanning() {
                 </div>
                 
                 <div className="space-y-2">
-                  {/* Campanhas customizadas */}
-                  {customTags.map((tag) => (
-                    <div key={tag.id} className="relative group">
-                      <Badge
-                        className="cursor-grab hover:scale-105 transition-transform w-full justify-center py-2 border pr-8"
-                        style={{
-                          backgroundColor: tag.color + '20',
-                          color: tag.color,
-                          borderColor: tag.color + '40'
-                        }}
-                        draggable
-                        onDragStart={() => handleDragStart(tag)}
-                      >
-                        <MessageSquare className="w-3 h-3 mr-1" />
-                        {tag.label}
-                      </Badge>
-                      <button
-                        onClick={() => setCustomTags(customTags.filter(t => t.id !== tag.id))}
-                        className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-destructive transition-colors opacity-0 group-hover:opacity-100"
-                      >
-                        ×
-                      </button>
-                    </div>
+                  {/* Campanhas do banco de dados */}
+                  {campaignTags.map((tag) => (
+                    <Badge
+                      key={tag.id}
+                      className="cursor-grab hover:scale-105 transition-transform w-full justify-center py-2 border"
+                      style={{
+                        backgroundColor: tag.color + '20',
+                        color: tag.color,
+                        borderColor: tag.color + '40'
+                      }}
+                      draggable
+                      onDragStart={() => handleDragStart(tag)}
+                    >
+                      <MessageSquare className="w-3 h-3 mr-1" />
+                      {tag.label}
+                    </Badge>
                   ))}
                 </div>
               </div>
@@ -591,7 +498,7 @@ export default function ActionPlanning() {
               </div>
             </CardHeader>
             <CardContent>
-              {/* Cabeçalho dos dias da semana - apenas para visualização semanal e mensal */}
+              {/* Cabeçalho dos dias da semana */}
               {viewMode !== 'day' && viewMode !== 'year' && (
                 <div className="grid grid-cols-7 gap-4 mb-6">
                   {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => (
@@ -610,7 +517,8 @@ export default function ActionPlanning() {
               }`}>
                 {viewData.map((dayInfo, index) => {
                   const dateKey = formatDateKey(dayInfo.date);
-                  const dayData = monthData[dateKey];
+                  const scheduleItems = getScheduleItemsByDate(dateKey);
+                  const dayComments = getCommentsByDate(dateKey);
                   const isToday = dayInfo.date.toDateString() === today;
                   const isSelected = selectedDay === dateKey;
 
@@ -631,10 +539,10 @@ export default function ActionPlanning() {
                       `}
                       onDragOver={handleDragOver}
                       onDrop={(e) => handleDrop(e, dayInfo.date)}
-                       onClick={() => {
-                         console.log('🗓️ Dia clicado:', { dateKey, isSelected, currentSelectedDay: selectedDay });
-                         setSelectedDay(isSelected ? null : dateKey);
-                       }}
+                      onClick={() => {
+                        console.log('🗓️ Dia clicado:', { dateKey, isSelected, currentSelectedDay: selectedDay });
+                        setSelectedDay(isSelected ? null : dateKey);
+                      }}
                     >
                       {/* Efeito de brilho sutil */}
                       <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -650,50 +558,32 @@ export default function ActionPlanning() {
                       
                       {/* Tags agendadas */}
                       <div className="space-y-2 relative z-10">
-                        {dayData?.scheduledTags.map((tag, tagIndex) => (
+                        {scheduleItems.map((item) => (
                           <Badge
-                            key={tagIndex}
-                            className={`text-xs cursor-pointer transition-all duration-200 hover:scale-105 shadow-sm px-3 py-1.5 font-medium border-0`}
+                            key={item.id}
+                            className="text-xs cursor-pointer transition-all duration-200 hover:scale-105 shadow-sm px-3 py-1.5 font-medium border-0"
                             style={{
-                              backgroundColor: typeof tag.color === 'string' && tag.color.startsWith('#') 
-                                ? tag.color + '25'
-                                : tag.color.includes('blue') ? '#3b82f6' + '25' :
-                                  tag.color.includes('green') ? '#10b981' + '25' :
-                                  tag.color.includes('orange') ? '#f59e0b' + '25' :
-                                  tag.color.includes('red') ? '#ef4444' + '25' :
-                                  '#8b5cf6' + '25',
-                              color: typeof tag.color === 'string' && tag.color.startsWith('#') 
-                                ? tag.color
-                                : tag.color.includes('blue') ? '#3b82f6' :
-                                  tag.color.includes('green') ? '#10b981' :
-                                  tag.color.includes('orange') ? '#f59e0b' :
-                                  tag.color.includes('red') ? '#ef4444' :
-                                  '#8b5cf6',
-                              borderColor: typeof tag.color === 'string' && tag.color.startsWith('#') 
-                                ? tag.color + '40'
-                                : tag.color.includes('blue') ? '#3b82f6' + '40' :
-                                  tag.color.includes('green') ? '#10b981' + '40' :
-                                  tag.color.includes('orange') ? '#f59e0b' + '40' :
-                                  tag.color.includes('red') ? '#ef4444' + '40' :
-                                  '#8b5cf6' + '40'
+                              backgroundColor: item.tag_color + '25',
+                              color: item.tag_color,
+                              borderColor: item.tag_color + '40'
                             }}
                             onClick={(e) => {
                               e.stopPropagation();
-                              removeTagFromDay(dateKey, tag.id);
+                              removeTagFromDay(dateKey, item.tag_id);
                             }}
                           >
-                            {tag.label}
+                            {item.tag_label}
                           </Badge>
                         ))}
                       </div>
                       
                       {/* Indicador de comentários */}
-                      {dayData?.comments && dayData.comments.length > 0 && (
+                      {dayComments.length > 0 && (
                         <div className="mt-3 relative z-10">
                           <div className="inline-flex items-center gap-1 px-2 py-1 bg-primary/10 rounded-full">
                             <MessageSquare className="w-3 h-3 text-primary" />
                             <span className="text-xs text-primary font-medium">
-                              {dayData.comments.length} comentário{dayData.comments.length !== 1 ? 's' : ''}
+                              {dayComments.length} comentário{dayComments.length !== 1 ? 's' : ''}
                             </span>
                           </div>
                         </div>
@@ -712,28 +602,28 @@ export default function ActionPlanning() {
                   
                   {/* Lista de comentários existentes */}
                   <div className="space-y-3 mb-4">
-                    {monthData[selectedDay]?.comments?.map((comment) => (
+                    {getCommentsByDate(selectedDay).map((comment) => (
                       <div key={comment.id} className="bg-background rounded-lg p-3 border">
                         <div className="flex items-start gap-3">
                           <Avatar className="w-8 h-8">
-                            <AvatarImage src={comment.authorAvatar || ''} />
+                            <AvatarImage src={comment.author_avatar || ''} />
                             <AvatarFallback className="text-xs">
-                              {comment.authorName.substring(0, 2).toUpperCase()}
+                              {(comment.author_name || 'U').substring(0, 2).toUpperCase()}
                             </AvatarFallback>
                           </Avatar>
                           
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
-                                <span className="font-medium text-sm">{comment.authorName}</span>
+                                <span className="font-medium text-sm">{comment.author_name}</span>
                                 <span className="text-xs text-muted-foreground">
-                                  {comment.createdAt.toLocaleString('pt-BR')}
-                                  {comment.updatedAt > comment.createdAt && " (editado)"}
+                                  {new Date(comment.created_at).toLocaleString('pt-BR')}
+                                  {comment.updated_at !== comment.created_at && " (editado)"}
                                 </span>
                               </div>
                               
                               {/* Botões de ação - apenas para o autor do comentário */}
-                              {user?.id === comment.authorId && (
+                              {user?.id === comment.author_id && (
                                 <div className="flex items-center gap-1">
                                   <Button
                                     variant="ghost"
@@ -750,7 +640,7 @@ export default function ActionPlanning() {
                                     variant="ghost"
                                     size="sm"
                                     className="h-6 w-6 p-0 text-destructive hover:text-destructive"
-                                    onClick={() => deleteComment(selectedDay, comment.id)}
+                                    onClick={() => handleDeleteComment(comment.id)}
                                   >
                                     <Trash2 className="w-3 h-3" />
                                   </Button>
@@ -770,7 +660,7 @@ export default function ActionPlanning() {
                                 <div className="flex gap-2">
                                   <Button
                                     size="sm"
-                                    onClick={() => editComment(selectedDay, comment.id, editCommentText)}
+                                    onClick={() => handleEditComment(comment.id, editCommentText)}
                                   >
                                     Salvar
                                   </Button>
@@ -815,7 +705,7 @@ export default function ActionPlanning() {
                         <div className="flex justify-end mt-2">
                           <Button
                             size="sm"
-                            onClick={() => addComment(selectedDay)}
+                            onClick={() => handleAddComment(selectedDay)}
                             disabled={!newComment.trim()}
                           >
                             Comentar
