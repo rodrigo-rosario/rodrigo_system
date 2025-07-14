@@ -78,7 +78,7 @@ export default function DataView() {
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-foreground mb-2">
-          📊 Dados da Base
+          Dados da Base
         </h1>
         <p className="text-muted-foreground">
           Informações dos dados importados

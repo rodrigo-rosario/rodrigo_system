@@ -635,14 +635,34 @@ export default function Hygiene() {
 
               {/* Export Button - appears after validation */}
               {validatedCount > 0 && (
-                <Button 
-                  onClick={exportBulkValidation}
-                  variant="outline"
-                  className="w-full"
-                >
-                  <Download className="h-4 w-4 mr-2" />
-                  Exportar Validação ({validatedCount} registros)
-                </Button>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Button 
+                    onClick={exportBulkValidation}
+                    variant="outline"
+                    className="w-full"
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Exportar Validação ({validatedCount} registros)
+                  </Button>
+                  
+                  {/* Resumo rápido da validação */}
+                  <div className="bg-background/50 p-3 rounded-lg">
+                    <div className="text-sm space-y-1">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Válidos:</span>
+                        <span className="font-medium text-success">{validPhones}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Inválidos:</span>
+                        <span className="font-medium text-destructive">{invalidPhones}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">WhatsApp:</span>
+                        <span className="font-medium text-primary">{withWhatsapp}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               )}
 
               {isValidating && (
