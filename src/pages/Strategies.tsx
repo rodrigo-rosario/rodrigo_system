@@ -60,13 +60,19 @@ const Strategies = () => {
   }, []);
 
   const loadSavedStrategies = async () => {
+    console.log('🔄 Buscando estratégias salvas - TODOS OS DADOS');
     try {
       const { data, error } = await supabase
         .from('saved_strategies')
         .select('*')
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        console.error('❌ Erro na query saved_strategies:', error);
+        throw error;
+      }
+      
+      console.log('✅ Estratégias carregadas:', data?.length || 0, 'registros');
       setSavedStrategies(data || []);
     } catch (error) {
       console.error('Erro ao carregar estratégias:', error);

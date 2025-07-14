@@ -116,8 +116,9 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
   const [consolidado, setConsolidado] = useState<MaioresValoresConsolidado[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // Fetch data from database - Remove user check to allow all authenticated users
+  // Fetch data from database - SEM FILTROS POR USUÁRIO - ACESSO TOTAL
   const fetchData = async () => {
+    console.log('🔄 Buscando dados de maiores valores - TODOS OS DADOS');
     setLoading(true);
     try {
       const { data: fetchedData, error } = await supabase
@@ -125,7 +126,12 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
         .select('*')
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        console.error('❌ Erro na query maiores_valores_data:', error);
+        throw error;
+      }
+      
+      console.log('✅ Dados carregados:', fetchedData?.length || 0, 'registros');
       setData((fetchedData || []) as MaioresValoresData[]);
     } catch (error) {
       console.error('Erro ao buscar dados de maiores valores:', error);
@@ -135,13 +141,19 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
   };
 
   const fetchHistorico = async () => {
+    console.log('🔄 Buscando histórico - TODOS OS DADOS');
     try {
       const { data: fetchedHistorico, error } = await supabase
         .from('maiores_valores_historico')
         .select('*')
         .order('data_inclusao', { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        console.error('❌ Erro na query maiores_valores_historico:', error);
+        throw error;
+      }
+      
+      console.log('✅ Histórico carregado:', fetchedHistorico?.length || 0, 'registros');
       setHistorico(fetchedHistorico || []);
     } catch (error) {
       console.error('Erro ao buscar histórico de maiores valores:', error);
@@ -149,13 +161,19 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
   };
 
   const fetchConsolidado = async () => {
+    console.log('🔄 Buscando consolidado - TODOS OS DADOS');
     try {
       const { data: fetchedConsolidado, error } = await supabase
         .from('maiores_valores_consolidado')
         .select('*')
         .order('data_referencia', { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        console.error('❌ Erro na query maiores_valores_consolidado:', error);
+        throw error;
+      }
+      
+      console.log('✅ Consolidado carregado:', fetchedConsolidado?.length || 0, 'registros');
       setConsolidado(fetchedConsolidado || []);
     } catch (error) {
       console.error('Erro ao buscar consolidado de maiores valores:', error);

@@ -350,15 +350,21 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   };
 
-  // Buscar indicadores manuais do Supabase
+  // Buscar indicadores manuais do Supabase - SEM FILTROS POR USUÁRIO - ACESSO TOTAL
   const getManualIndicators = async () => {
+    console.log('🔄 Buscando indicadores manuais - TODOS OS DADOS');
     try {
       const { data, error } = await supabase
         .from('manual_indicators')
         .select('*')
         .order('date', { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        console.error('❌ Erro na query manual_indicators:', error);
+        throw error;
+      }
+      
+      console.log('✅ Indicadores manuais carregados:', data?.length || 0, 'registros');
       setManualIndicators(data || []);
     } catch (error) {
       console.error('Erro ao buscar indicadores manuais:', error);
