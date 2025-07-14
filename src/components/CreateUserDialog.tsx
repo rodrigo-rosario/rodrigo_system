@@ -102,9 +102,22 @@ export function CreateUserDialog({ onUserCreated }: CreateUserDialogProps) {
         }
       }
 
-      // 4. Atribuir role baseada no tipo
+      // 4. Garantir role 'user' básica (mesmo com triggers, dupla verificação)
+      const { error: basicRoleError } = await supabase
+        .from('user_roles')
+        .insert({
+          user_id: newUserId,
+          role: 'user',
+          assigned_by: user.id
+        });
+
+      if (basicRoleError && basicRoleError.code !== '23505') {
+        console.warn('Role user pode já existir (trigger automático):', basicRoleError);
+      }
+
+      // 5. Atribuir role cayena se necessário
       if (formData.userType === 'cayena') {
-        const { error: roleError } = await supabase
+        const { error: cayenaRoleError } = await supabase
           .from('user_roles')
           .insert({
             user_id: newUserId,
@@ -112,8 +125,8 @@ export function CreateUserDialog({ onUserCreated }: CreateUserDialogProps) {
             assigned_by: user.id
           });
 
-        if (roleError && roleError.code !== '23505') {
-          console.error('Erro ao atribuir role cayena:', roleError);
+        if (cayenaRoleError && cayenaRoleError.code !== '23505') {
+          console.error('Erro ao atribuir role cayena:', cayenaRoleError);
         }
       }
 
