@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -19,7 +20,8 @@ import {
   ChevronRight,
   FileDown,
   User,
-  Search
+  Search,
+  Filter
 } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
@@ -47,6 +49,9 @@ export default function Hygiene() {
   // Estados para credenciais da API Lemit
   const [lemitApiKey, setLemitApiKey] = useState("");
   const [lemitUserId, setLemitUserId] = useState("");
+  
+  // Estado para filtro de faixa de atraso
+  const [delayFilter, setDelayFilter] = useState("all");
 
   // Carregar credenciais do localStorage
   useEffect(() => {
@@ -92,6 +97,29 @@ export default function Hygiene() {
     }
   };
 
+  // Função para filtrar mensagens por faixa de atraso
+  const getFilteredMessagesByDelay = () => {
+    if (delayFilter === "all") return messagesSent;
+    
+    return messagesSent.filter(message => {
+      const atraso = message.atraso;
+      switch (delayFilter) {
+        case "1-7":
+          return atraso >= 1 && atraso <= 7;
+        case "8-14":
+          return atraso >= 8 && atraso <= 14;
+        case "15-21":
+          return atraso >= 15 && atraso <= 21;
+        case "22-30":
+          return atraso >= 22 && atraso <= 30;
+        case "31+":
+          return atraso >= 31;
+        default:
+          return true;
+      }
+    });
+  };
+
   // Validação em lote usando API Lemit
   const validateWithLemit = async () => {
     if (!lemitApiKey || !lemitUserId) {
@@ -103,10 +131,12 @@ export default function Hygiene() {
       return;
     }
 
-    if (messagesSent.length === 0) {
+    const filteredMessages = getFilteredMessagesByDelay();
+    
+    if (filteredMessages.length === 0) {
       toast({
         title: "Nenhuma mensagem para validar",
-        description: "Importe e processe dados primeiro.",
+        description: "Não há mensagens na faixa de atraso selecionada.",
         variant: "destructive",
       });
       return;
@@ -120,8 +150,8 @@ export default function Hygiene() {
       let validated = 0;
       let errors = 0;
 
-      for (let i = 0; i < messagesSent.length; i++) {
-        const message = messagesSent[i];
+      for (let i = 0; i < filteredMessages.length; i++) {
+        const message = filteredMessages[i];
         
         try {
           const validation = await validatePhoneLemit(message.telefone);
@@ -143,10 +173,10 @@ export default function Hygiene() {
           console.error(`Erro ao validar ${message.telefone}:`, error);
         }
 
-        setProgress(((i + 1) / messagesSent.length) * 100);
+        setProgress(((i + 1) / filteredMessages.length) * 100);
         
         // Delay entre requisições para evitar rate limit
-        if (i < messagesSent.length - 1) {
+        if (i < filteredMessages.length - 1) {
           await new Promise(resolve => setTimeout(resolve, 100));
         }
       }
@@ -611,13 +641,40 @@ export default function Hygiene() {
                 Validação em Lote
               </CardTitle>
               <CardDescription>
-                Valide todos os telefones importados de uma vez
+                Valide telefones filtrados por faixa de atraso
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              {/* Filtro de Faixa de Atraso */}
+              <div className="space-y-2">
+                <Label htmlFor="delay-filter">Filtrar por Faixa de Atraso</Label>
+                <Select value={delayFilter} onValueChange={setDelayFilter}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Selecione a faixa de atraso" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todas as faixas</SelectItem>
+                    <SelectItem value="1-7">1 a 7 dias</SelectItem>
+                    <SelectItem value="8-14">8 a 14 dias</SelectItem>
+                    <SelectItem value="15-21">15 a 21 dias</SelectItem>
+                    <SelectItem value="22-30">22 a 30 dias</SelectItem>
+                    <SelectItem value="31+">31+ dias</SelectItem>
+                  </SelectContent>
+                </Select>
+                
+                {/* Informação sobre quantos registros serão validados */}
+                <div className="text-sm text-muted-foreground flex items-center gap-2">
+                  <Filter className="h-4 w-4" />
+                  <span>
+                    {getFilteredMessagesByDelay().length} telefones serão validados
+                    {delayFilter !== "all" && ` (faixa: ${delayFilter === "31+" ? "31+ dias" : delayFilter + " dias"})`}
+                  </span>
+                </div>
+              </div>
+
               <Button 
                 onClick={validateWithLemit}
-                disabled={isValidating || messagesSent.length === 0 || !lemitApiKey || !lemitUserId}
+                disabled={isValidating || getFilteredMessagesByDelay().length === 0 || !lemitApiKey || !lemitUserId}
                 className="w-full"
               >
                 {isValidating ? (
@@ -628,12 +685,12 @@ export default function Hygiene() {
                 ) : (
                   <>
                     <Phone className="h-4 w-4 mr-2" />
-                    Validar {messagesSent.length} Telefones
+                    Validar {getFilteredMessagesByDelay().length} Telefones
                   </>
                 )}
               </Button>
 
-              {/* Export Button - appears after validation */}
+              {/* Export Button and Summary - appears after validation */}
               {validatedCount > 0 && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Button 
