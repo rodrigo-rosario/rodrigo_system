@@ -2,27 +2,31 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Database, Search, Filter, AlertTriangle, Download, ChevronLeft, ChevronRight, Calendar, Users } from "lucide-react";
+import { Database, Search, Filter, AlertTriangle, Download, ChevronLeft, ChevronRight, Calendar, Users, DollarSign, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { useData } from "@/contexts/DataContext";
+import { useMaioresValores } from "@/contexts/MaioresValoresContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import * as XLSX from 'xlsx';
+
 export default function DataView() {
-  const {
-    importedData
-  } = useData();
+  const { data: maioresValoresData, getStats } = useMaioresValores();
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = 10;
   
-  const filteredData = importedData.filter(item => !searchTerm || item.cliente.toLowerCase().includes(searchTerm.toLowerCase()) || item.cpfCnpj.includes(searchTerm) || item.contrato.toLowerCase().includes(searchTerm.toLowerCase()));
-  const blockedData = importedData.filter(item => item.isBlocked);
+  // Usar dados de maiores valores e filtrar por busca
+  const filteredData = maioresValoresData.filter(item => 
+    !searchTerm || 
+    item.cliente.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    item.cpf_cnpj.includes(searchTerm) || 
+    item.nota_fiscal.toLowerCase().includes(searchTerm.toLowerCase())
+  );
   
-  // Group data by import date (assuming all data imported at same time has same date)
+  // Group data by import date
   const groupedData = filteredData.reduce((groups: any, item) => {
-    const importDate = new Date().toLocaleDateString(); // For demo, using current date
+    const importDate = new Date(item.data_importacao).toLocaleDateString('pt-BR');
     if (!groups[importDate]) {
       groups[importDate] = [];
     }
@@ -34,44 +38,101 @@ export default function DataView() {
     date,
     items,
     totalRecords: items.length,
-    totalValue: items.reduce((sum: number, item: any) => sum + item.valorAtualizado, 0),
-    avgDelay: Math.round(items.reduce((sum: number, item: any) => sum + item.atraso, 0) / items.length),
-    blockedCount: items.filter((item: any) => item.isBlocked || item.blocklist === "sim").length
+    totalValue: items.reduce((sum: number, item: any) => sum + item.valor, 0),
+    avgValue: items.length > 0 ? items.reduce((sum: number, item: any) => sum + item.valor, 0) / items.length : 0,
+    tipoBase: items[0]?.tipo_base || 'N/A'
   }));
   
   const totalPages = Math.ceil(dataGroups.length / itemsPerPage);
   const currentGroups = dataGroups.slice(currentPage * itemsPerPage, (currentPage + 1) * itemsPerPage);
-  const exportBlockedData = () => {
-    const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
-    const dataToExport = blockedData.map(item => {
-      const blocked = blockedContacts.find((contact: any) => contact.telefone === item.telefoneCelular || contact.telefone === item.telefoneComercial || contact.telefone === item.telefone);
-      return {
-        'CNPJ': item.cpfCnpj,
-        'Nome': item.cliente,
-        'Atraso': `${item.atraso} dias`,
-        'Vendedor': blocked?.vendedor || '',
-        'Coordenador': blocked?.coordenador || '',
-        'Supervisor': blocked?.supervisor || ''
-      };
-    });
+  
+  // Obter estatísticas dos dados
+  const stats = getStats();
+  
+  const exportData = () => {
+    const dataToExport = filteredData.map(item => ({
+      'CPF/CNPJ': item.cpf_cnpj,
+      'Cliente': item.cliente,
+      'Nota Fiscal': item.nota_fiscal,
+      'Parcela': item.parcela || 'N/A',
+      'Vencimento': new Date(item.vencimento).toLocaleDateString('pt-BR'),
+      'Valor': item.valor,
+      'Tipo Base': item.tipo_base,
+      'Data Importação': new Date(item.data_importacao).toLocaleDateString('pt-BR')
+    }));
     const ws = XLSX.utils.json_to_sheet(dataToExport);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Clientes Bloqueados");
-    XLSX.writeFile(wb, "clientes_bloqueados.xlsx");
+    XLSX.utils.book_append_sheet(wb, ws, "Maiores Valores");
+    XLSX.writeFile(wb, "maiores_valores_dados.xlsx");
+  };
+  
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(value);
   };
   return <div className="space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-foreground mb-2">
-          Base de Dados Importada
+          📊 Dados da Base
         </h1>
         <p className="text-muted-foreground">
-          Visualize todos os dados importados do arquivo
+          Informações dos dados importados
         </p>
       </div>
 
-      {/* Alerta de bloqueados */}
-      {blockedData.length > 0}
+      {/* Cards de Estatísticas */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Clientes</CardTitle>
+            <Users className="w-4 h-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.clientesUnicos}</div>
+            <p className="text-xs text-muted-foreground">Clientes únicos</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Valor</CardTitle>
+            <DollarSign className="w-4 h-4 text-success" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{formatCurrency(stats.totalImportado)}</div>
+            <p className="text-xs text-muted-foreground">Valor total</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Ticket Médio</CardTitle>
+            <TrendingUp className="w-4 h-4 text-warning" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{formatCurrency(stats.valorMedio)}</div>
+            <p className="text-xs text-muted-foreground">Valor por cliente</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Clientes Recentes</CardTitle>
+            <Calendar className="w-4 h-4 text-info" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.totalRegistros}</div>
+            <p className="text-xs text-muted-foreground">
+              {maioresValoresData.length === 0 ? "Sem dados de comparação" : "Registros totais"}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Search and Cross Reference */}
       <Card className="bg-gradient-card border-0 shadow-custom-sm">
@@ -105,12 +166,12 @@ export default function DataView() {
         </CardHeader>
         <CardContent>
           {dataGroups.length === 0 ? (
-            <div className="text-center py-8">
-              <Database className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground">
-                {importedData.length === 0 ? "Nenhum dado foi importado ainda." : "Nenhum registro encontrado com os filtros aplicados."}
-              </p>
-            </div>
+          <div className="text-center py-8">
+            <Database className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+            <p className="text-muted-foreground">
+              {maioresValoresData.length === 0 ? "Nenhum dado foi importado ainda." : "Nenhum registro encontrado com os filtros aplicados."}
+            </p>
+          </div>
           ) : (
             <div className="space-y-4">
               {currentGroups.map((group, index) => (
@@ -132,23 +193,20 @@ export default function DataView() {
                           <div className="flex items-center gap-4">
                             <div className="text-right">
                               <p className="text-sm text-muted-foreground">Valor Total</p>
-                              <p className="font-semibold">R$ {group.totalValue.toLocaleString()}</p>
+                              <p className="font-semibold">{formatCurrency(group.totalValue)}</p>
                             </div>
                             <div className="text-right">
-                              <p className="text-sm text-muted-foreground">Atraso Médio</p>
-                              <Badge variant={group.avgDelay > 90 ? "destructive" : group.avgDelay > 30 ? "secondary" : "outline"}>
-                                {group.avgDelay}d
+                              <p className="text-sm text-muted-foreground">Valor Médio</p>
+                              <Badge variant="outline">
+                                {formatCurrency(group.avgValue)}
                               </Badge>
                             </div>
-                            {group.blockedCount > 0 && (
-                              <div className="text-right">
-                                <p className="text-sm text-muted-foreground">Bloqueados</p>
-                                <Badge variant="destructive">
-                                  <AlertTriangle className="w-3 h-3 mr-1" />
-                                  {group.blockedCount}
-                                </Badge>
-                              </div>
-                            )}
+                            <div className="text-right">
+                              <p className="text-sm text-muted-foreground">Tipo Base</p>
+                              <Badge variant={group.tipoBase === 'cayena' ? "default" : "secondary"}>
+                                {group.tipoBase}
+                              </Badge>
+                            </div>
                           </div>
                         </div>
                       </CardContent>
@@ -164,44 +222,27 @@ export default function DataView() {
                           <TableRow>
                             <TableHead>Cliente</TableHead>
                             <TableHead>CPF/CNPJ</TableHead>
-                            <TableHead>Contrato</TableHead>
-                            <TableHead>Atraso</TableHead>
+                            <TableHead>Nota Fiscal</TableHead>
+                            <TableHead>Parcela</TableHead>
+                            <TableHead>Vencimento</TableHead>
                             <TableHead>Valor</TableHead>
-                            <TableHead>Telefone</TableHead>
-                            <TableHead>Score</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead>Bloqueado</TableHead>
+                            <TableHead>Tipo Base</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
                           {group.items.map((item: any, itemIndex: number) => (
                             <TableRow key={itemIndex}>
                               <TableCell className="font-medium">{item.cliente}</TableCell>
-                              <TableCell className="font-mono text-sm">{item.cpfCnpj}</TableCell>
-                              <TableCell className="font-mono">{item.contrato}</TableCell>
+                              <TableCell className="font-mono text-sm">{item.cpf_cnpj}</TableCell>
+                              <TableCell className="font-mono">{item.nota_fiscal}</TableCell>
+                              <TableCell>{item.parcela || '-'}</TableCell>
                               <TableCell>
-                                <Badge variant={item.atraso > 90 ? "destructive" : item.atraso > 30 ? "secondary" : "outline"}>
-                                  {item.atraso}d
-                                </Badge>
+                                {new Date(item.vencimento).toLocaleDateString('pt-BR')}
                               </TableCell>
-                              <TableCell className="font-mono">R$ {item.valorAtualizado.toLocaleString()}</TableCell>
-                              <TableCell className="font-mono text-sm">{item.telefone}</TableCell>
+                              <TableCell className="font-mono">{formatCurrency(item.valor)}</TableCell>
                               <TableCell>
-                                <Badge variant="outline">{item.scoreWhatsapp}</Badge>
-                              </TableCell>
-                              <TableCell>
-                                <Badge variant={item.blocklist === "sim" ? "destructive" : "default"}>
-                                  {item.blocklist === "sim" ? "Bloqueado" : "Ativo"}
-                                </Badge>
-                              </TableCell>
-                              <TableCell>
-                                <Badge variant={item.blocklist === "sim" || item.isBlocked ? "destructive" : "default"}>
-                                  {item.blocklist === "sim" || item.isBlocked ? (
-                                    <>
-                                      <AlertTriangle className="w-3 h-3 mr-1" />
-                                      Sim
-                                    </>
-                                  ) : "Não"}
+                                <Badge variant={item.tipo_base === 'cayena' ? "default" : "secondary"}>
+                                  {item.tipo_base}
                                 </Badge>
                               </TableCell>
                             </TableRow>
@@ -216,6 +257,24 @@ export default function DataView() {
           )}
         </CardContent>
       </Card>
+
+      {/* Export Button */}
+      {filteredData.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Download className="h-5 w-5" />
+              Exportar Dados
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Button onClick={exportData} className="w-full">
+              <Download className="w-4 h-4 mr-2" />
+              Exportar para Excel
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Navigation */}
       {totalPages > 1 && (
