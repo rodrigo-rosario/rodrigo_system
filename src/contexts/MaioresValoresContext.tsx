@@ -394,11 +394,11 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
   const clearAllData = async () => {
     if (!user) throw new Error('Usuário não autenticado');
     
-    // Clear only data imported by current user or if user has admin permissions
+    // Clear all data - todos os usuários podem ver todos os dados
     const { error } = await supabase
       .from('maiores_valores_data')
       .delete()
-      .eq('imported_by', user.id);
+      .neq('id', '00000000-0000-0000-0000-000000000000'); // Remove all records
 
     if (error) throw error;
     await fetchData();
