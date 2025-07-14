@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Users, Settings } from "lucide-react";
+import { Users, Settings, Building2, UserCheck, UserX } from "lucide-react";
 import { CreateUserDialog } from "@/components/CreateUserDialog";
 
 interface UserWithRoles {
@@ -79,6 +79,96 @@ export default function GestaoAcesso() {
     }
   };
 
+  const makeUserCayena = async (userId: string) => {
+    try {
+      // Atualizar a interface IMEDIATAMENTE
+      setUsers(prevUsers => 
+        prevUsers.map(user => 
+          user.user_id === userId 
+            ? { ...user, roles: [...user.roles.filter(role => role !== 'cayena_user'), 'cayena_user'] }
+            : user
+        )
+      );
+      
+      const { error } = await supabase
+        .from('user_roles')
+        .insert({
+          user_id: userId,
+          role: 'cayena_user',
+          assigned_by: user?.id
+        });
+
+      if (error && error.code !== '23505') { // Ignorar erro de duplicata
+        // Reverter a mudança se houve erro
+        setUsers(prevUsers => 
+          prevUsers.map(user => 
+            user.user_id === userId 
+              ? { ...user, roles: user.roles.filter(role => role !== 'cayena_user') }
+              : user
+          )
+        );
+        throw error;
+      }
+
+      toast({
+        title: "Tipo alterado",
+        description: "Usuário agora é um Usuário Cayena"
+      });
+      
+    } catch (error) {
+      console.error('Erro ao alterar tipo de usuário:', error);
+      toast({
+        title: "Erro ao alterar tipo",
+        description: "Não foi possível alterar o tipo de usuário",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const removeUserCayena = async (userId: string) => {
+    try {
+      // Atualizar a interface IMEDIATAMENTE
+      setUsers(prevUsers => 
+        prevUsers.map(user => 
+          user.user_id === userId 
+            ? { ...user, roles: user.roles.filter(role => role !== 'cayena_user') }
+            : user
+        )
+      );
+      
+      const { error } = await supabase
+        .from('user_roles')
+        .delete()
+        .eq('user_id', userId)
+        .eq('role', 'cayena_user');
+
+      if (error) {
+        // Reverter a mudança se houve erro
+        setUsers(prevUsers => 
+          prevUsers.map(user => 
+            user.user_id === userId 
+              ? { ...user, roles: [...user.roles, 'cayena_user'] }
+              : user
+          )
+        );
+        throw error;
+      }
+
+      toast({
+        title: "Tipo alterado",
+        description: "Usuário agora é um Usuário Externo"
+      });
+      
+    } catch (error) {
+      console.error('Erro ao alterar tipo de usuário:', error);
+      toast({
+        title: "Erro ao alterar tipo",
+        description: "Não foi possível alterar o tipo de usuário",
+        variant: "destructive"
+      });
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center p-8">
@@ -146,6 +236,7 @@ export default function GestaoAcesso() {
                   <TableHead>E-mail</TableHead>
                   <TableHead>Tipo</TableHead>
                   <TableHead>Data de Criação</TableHead>
+                  <TableHead>Ações</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -192,6 +283,31 @@ export default function GestaoAcesso() {
                         <span className="text-muted-foreground">
                           {new Date(userData.created_at).toLocaleDateString('pt-BR')}
                         </span>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex gap-2">
+                          {!isCayenaUser ? (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => makeUserCayena(userData.user_id)}
+                              className="h-8 px-3 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                            >
+                              <Building2 className="h-4 w-4 mr-1" />
+                              Tornar Cayena
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => removeUserCayena(userData.user_id)}
+                              className="h-8 px-3 text-orange-600 hover:text-orange-700 hover:bg-orange-50"
+                            >
+                              <UserX className="h-4 w-4 mr-1" />
+                              Tornar Externo
+                            </Button>
+                          )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
