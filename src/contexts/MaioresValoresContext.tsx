@@ -118,8 +118,10 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
 
   // Fetch data from database - SEM FILTROS POR USUÁRIO - ACESSO TOTAL
   const fetchData = async () => {
-    console.log('🔄 Buscando dados de maiores valores - TODOS OS DADOS');
+    const environment = window.location.hostname === 'localhost' ? 'LOCAL' : 'PROD';
+    console.log(`🔄 [${environment}] Buscando dados de maiores valores - TODOS OS DADOS`);
     setLoading(true);
+    
     try {
       const { data: fetchedData, error } = await supabase
         .from('maiores_valores_data')
@@ -127,14 +129,55 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
         .order('created_at', { ascending: false });
 
       if (error) {
-        console.error('❌ Erro na query maiores_valores_data:', error);
+        console.error(`❌ [${environment}] Erro na query maiores_valores_data:`, error);
+        console.error(`❌ [${environment}] Detalhes do erro:`, {
+          code: error.code,
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          table: 'maiores_valores_data'
+        });
         throw error;
       }
       
-      console.log('✅ Dados carregados:', fetchedData?.length || 0, 'registros');
+      console.log(`✅ [${environment}] Dados carregados:`, fetchedData?.length || 0, 'registros');
+      console.log(`✅ [${environment}] Amostra dos dados:`, fetchedData?.slice(0, 2));
       setData((fetchedData || []) as MaioresValoresData[]);
+      
+      // Salvar sucesso em localStorage para debug
+      if (environment === 'PROD') {
+        try {
+          const successLogs = JSON.parse(localStorage.getItem('maiores-valores-success') || '[]');
+          successLogs.push({
+            timestamp: new Date().toISOString(),
+            function: 'fetchData',
+            recordsCount: fetchedData?.length || 0
+          });
+          if (successLogs.length > 10) successLogs.shift();
+          localStorage.setItem('maiores-valores-success', JSON.stringify(successLogs));
+        } catch (logError) {
+          console.error('Erro ao salvar log de sucesso:', logError);
+        }
+      }
     } catch (error) {
-      console.error('Erro ao buscar dados de maiores valores:', error);
+      console.error(`💥 [${environment}] Exceção ao buscar dados de maiores valores:`, error);
+      
+      // Salvar erro em localStorage para debug em produção
+      if (environment === 'PROD') {
+        try {
+          const errors = JSON.parse(localStorage.getItem('maiores-valores-errors') || '[]');
+          errors.push({
+            timestamp: new Date().toISOString(),
+            function: 'fetchData',
+            error: error.toString(),
+            details: error
+          });
+          if (errors.length > 20) errors.shift();
+          localStorage.setItem('maiores-valores-errors', JSON.stringify(errors));
+        } catch (logError) {
+          console.error('Erro ao salvar log de erro:', logError);
+        }
+      }
     } finally {
       setLoading(false);
     }

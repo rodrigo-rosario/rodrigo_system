@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { BarChart3, DollarSign } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { ProductionDebug } from "@/components/ProductionDebug";
 
 export default function Home() {
   const navigate = useNavigate();
@@ -135,6 +136,11 @@ export default function Home() {
           </Card>
         </div>
 
+      </div>
+
+      {/* 🔍 Componente de Diagnóstico para Debug em Produção */}
+      <div className="mt-8">
+        <ProductionDebug />
       </div>
     </div>
   );
