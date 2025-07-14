@@ -42,10 +42,12 @@ interface UserStats {
 export default function GestaoAcesso() {
   const { toast } = useToast();
   const { user } = useAuth();
-  
   const [users, setUsers] = useState<UserWithRoles[]>([]);
   const [userStats, setUserStats] = useState<UserStats>({ total_users: 0, admin_count: 0, manager_count: 0, user_count: 0, master_count: 0 });
   const [loadingData, setLoadingData] = useState(true);
+  
+  // Verificar se o usuário atual é da Cayena
+  const isCurrentUserCayena = user?.email?.endsWith('@cayena.com') || false;
 
   useEffect(() => {
     if (user) {
@@ -350,7 +352,7 @@ export default function GestaoAcesso() {
                              </Button>
                            )}
                            
-                           {userData.user_id !== user?.id && (
+                           {userData.user_id !== user?.id && isCurrentUserCayena && (
                              <AlertDialog>
                                <AlertDialogTrigger asChild>
                                  <Button
