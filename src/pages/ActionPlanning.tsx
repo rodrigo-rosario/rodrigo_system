@@ -11,6 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Calendar, ChevronLeft, ChevronRight, Clock, MessageSquare, Target, Plus, Edit2, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { createDateKeyInSaoPaulo, createDateFromKeyInSaoPaulo, formatDateInSaoPaulo } from "@/lib/timezone-utils";
 
 interface ScheduledTag {
   id: string;
@@ -136,22 +137,12 @@ export default function ActionPlanning() {
     return days;
   };
 
-  // Funções utilitárias para lidar com datas sem problemas de timezone
-  const formatDateKey = (date: Date) => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  };
-
-  const createDateFromKey = (dateKey: string) => {
-    const [year, month, day] = dateKey.split('-').map(Number);
-    return new Date(year, month - 1, day);
-  };
-
+  // Funções utilitárias para lidar com datas no fuso horário de São Paulo
+  const formatDateKey = createDateKeyInSaoPaulo;
+  const createDateFromKey = createDateFromKeyInSaoPaulo;
   const formatDateForDisplay = (dateKey: string) => {
     const date = createDateFromKey(dateKey);
-    return date.toLocaleDateString('pt-BR');
+    return formatDateInSaoPaulo(date);
   };
 
   const handleDragStart = (tag: ScheduledTag) => {

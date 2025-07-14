@@ -37,7 +37,10 @@ export default function SearchSidebar() {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('pt-BR');
+    const date = new Date(dateString);
+    return date.toLocaleDateString('pt-BR', { 
+      timeZone: 'America/Sao_Paulo' 
+    });
   };
 
   return (

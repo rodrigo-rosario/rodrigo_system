@@ -7,6 +7,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { getCurrentDateInSaoPaulo, getStartOfDayInSaoPaulo, getEndOfDayInSaoPaulo } from '@/lib/timezone-utils';
 
 interface DateFilterButtonProps {
   onDateRangeChange: (start: Date | null, end: Date | null) => void;
@@ -25,50 +26,46 @@ export default function DateFilterButton({ onDateRangeChange, className, selecte
     {
       label: "Hoje",
       getValue: () => {
-        const today = new Date();
-        const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        const end = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const today = getCurrentDateInSaoPaulo();
+        const start = getStartOfDayInSaoPaulo(today);
+        const end = getEndOfDayInSaoPaulo(today);
         return { start, end };
       }
     },
     {
       label: "Últimos 7 dias",
       getValue: () => {
-        const end = new Date();
-        const start = new Date();
+        const end = getCurrentDateInSaoPaulo();
+        const start = getCurrentDateInSaoPaulo();
         start.setDate(start.getDate() - 7);
-        start.setHours(0, 0, 0, 0);
-        return { start, end };
+        return { start: getStartOfDayInSaoPaulo(start), end: getEndOfDayInSaoPaulo(end) };
       }
     },
     {
       label: "Últimos 14 dias",
       getValue: () => {
-        const end = new Date();
-        const start = new Date();
+        const end = getCurrentDateInSaoPaulo();
+        const start = getCurrentDateInSaoPaulo();
         start.setDate(start.getDate() - 14);
-        start.setHours(0, 0, 0, 0);
-        return { start, end };
+        return { start: getStartOfDayInSaoPaulo(start), end: getEndOfDayInSaoPaulo(end) };
       }
     },
     {
       label: "Últimos 30 dias",
       getValue: () => {
-        const end = new Date();
-        const start = new Date();
+        const end = getCurrentDateInSaoPaulo();
+        const start = getCurrentDateInSaoPaulo();
         start.setDate(start.getDate() - 30);
-        start.setHours(0, 0, 0, 0);
-        return { start, end };
+        return { start: getStartOfDayInSaoPaulo(start), end: getEndOfDayInSaoPaulo(end) };
       }
     },
     {
       label: "Últimos 90 dias",
       getValue: () => {
-        const end = new Date();
-        const start = new Date();
+        const end = getCurrentDateInSaoPaulo();
+        const start = getCurrentDateInSaoPaulo();
         start.setDate(start.getDate() - 90);
-        start.setHours(0, 0, 0, 0);
-        return { start, end };
+        return { start: getStartOfDayInSaoPaulo(start), end: getEndOfDayInSaoPaulo(end) };
       }
     }
   ];

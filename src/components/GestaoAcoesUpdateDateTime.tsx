@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { formatDateTimeInSaoPaulo, getCurrentDateInSaoPaulo } from "@/lib/timezone-utils";
 
 export default function GestaoAcoesUpdateDateTime() {
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
@@ -10,14 +11,14 @@ export default function GestaoAcoesUpdateDateTime() {
       setLastUpdate(new Date(savedDate));
     } else {
       // Definir data atual se não houver data salva
-      const now = new Date();
+      const now = getCurrentDateInSaoPaulo();
       setLastUpdate(now);
       localStorage.setItem('gestao-acoes-last-update', now.toISOString());
     }
 
     // Listener para atualizações da AppSidebar
     const handleUpdateDateTime = () => {
-      const now = new Date();
+      const now = getCurrentDateInSaoPaulo();
       setLastUpdate(now);
       localStorage.setItem('gestao-acoes-last-update', now.toISOString());
     };
@@ -31,13 +32,7 @@ export default function GestaoAcoesUpdateDateTime() {
   }, []);
 
   const formatDateTime = (date: Date) => {
-    return date.toLocaleString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+    return formatDateTimeInSaoPaulo(date);
   };
 
   if (!lastUpdate) {

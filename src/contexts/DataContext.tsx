@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { ImportData, MessageSent, SearchResult, ManualIndicator } from '../types/data';
 import { supabase } from '@/integrations/supabase/client';
+import { getCurrentDateInSaoPaulo, getCurrentTimeInSaoPaulo, formatDateInSaoPaulo } from '@/lib/timezone-utils';
 
 interface DataContextType {
   importedData: ImportData[];
@@ -110,10 +111,10 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   const setImportedDataWithLog = (data: ImportData[]) => {
     // Registrar importação
-    const now = new Date();
+    const now = getCurrentDateInSaoPaulo();
     const importRecord = {
-      data: now.toLocaleDateString('pt-BR'),
-      hora: now.toLocaleTimeString('pt-BR'),
+      data: formatDateInSaoPaulo(now),
+      hora: getCurrentTimeInSaoPaulo(),
       arquivo: 'dados_importados.xlsx', // Você pode melhorar isso passando o nome do arquivo
       registros: data.length
     };
