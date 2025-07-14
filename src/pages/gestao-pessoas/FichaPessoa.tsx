@@ -13,6 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ImageCropper } from '@/components/ImageCropper';
+import { useCepLookup } from '@/hooks/useCepLookup';
 
 interface Pessoa {
   id: string;
@@ -34,6 +35,14 @@ interface Pessoa {
   emergencia_3_parentesco: string | null;
   emergencia_3_telefone: string | null;
   endereco_completo: string | null;
+  endereco_cep: string | null;
+  endereco_rua: string | null;
+  endereco_numero: string | null;
+  endereco_bairro: string | null;
+  endereco_cidade: string | null;
+  endereco_estado: string | null;
+  endereco_pais: string | null;
+  endereco_complemento: string | null;
   foto_url: string | null;
 }
 
@@ -48,6 +57,7 @@ export function FichaPessoa() {
   const [saving, setSaving] = useState(false);
   const [showImageCropper, setShowImageCropper] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const { fetchCepData, loading: cepLoading } = useCepLookup();
 
   const fetchPessoa = async () => {
     if (!id) return;
@@ -102,6 +112,14 @@ export function FichaPessoa() {
           emergencia_3_parentesco: pessoa.emergencia_3_parentesco,
           emergencia_3_telefone: pessoa.emergencia_3_telefone,
           endereco_completo: pessoa.endereco_completo,
+          endereco_cep: pessoa.endereco_cep,
+          endereco_rua: pessoa.endereco_rua,
+          endereco_numero: pessoa.endereco_numero,
+          endereco_bairro: pessoa.endereco_bairro,
+          endereco_cidade: pessoa.endereco_cidade,
+          endereco_estado: pessoa.endereco_estado,
+          endereco_pais: pessoa.endereco_pais,
+          endereco_complemento: pessoa.endereco_complemento,
         })
         .eq('id', id);
 
@@ -230,6 +248,33 @@ export function FichaPessoa() {
     return age;
   };
 
+  const handleCepChange = async (cep: string) => {
+    if (!pessoa) return;
+    
+    // Update CEP first
+    setPessoa({ ...pessoa, endereco_cep: cep });
+    
+    // Only fetch address if CEP has 8 digits
+    const cleanCep = cep.replace(/\D/g, '');
+    if (cleanCep.length === 8) {
+      const cepData = await fetchCepData(cleanCep);
+      if (cepData) {
+        setPessoa(prev => ({
+          ...prev!,
+          endereco_rua: cepData.logradouro || prev!.endereco_rua,
+          endereco_bairro: cepData.bairro || prev!.endereco_bairro,
+          endereco_cidade: cepData.localidade || prev!.endereco_cidade,
+          endereco_estado: cepData.uf || prev!.endereco_estado,
+        }));
+        
+        toast({
+          title: "Endereço encontrado",
+          description: "Dados do endereço foram preenchidos automaticamente.",
+        });
+      }
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -356,19 +401,19 @@ export function FichaPessoa() {
               </div>
 
               <div>
-                <Label>Na Cayena desde</Label>
-                <p className="text-sm text-muted-foreground">
-                  {formatDate(pessoa.data_inicio_cayena) || 'Não informado'}
-                </p>
-              </div>
-
-              <div>
                 <Label>Data de Nascimento</Label>
                 <p className="text-sm text-muted-foreground">
                   {pessoa.data_nascimento ? 
                     `${formatDate(pessoa.data_nascimento)} (${calculateAge(pessoa.data_nascimento)} anos)` 
                     : 'Não informado'
                   }
+                </p>
+              </div>
+
+              <div>
+                <Label>Na Cayena desde</Label>
+                <p className="text-sm text-muted-foreground">
+                  {formatDate(pessoa.data_inicio_cayena) || 'Não informado'}
                 </p>
               </div>
             </div>
@@ -429,19 +474,113 @@ export function FichaPessoa() {
               )}
             </div>
 
-            <div>
-              <Label>Endereço Completo</Label>
-              {editing ? (
-                <Textarea
-                  value={pessoa.endereco_completo || ''}
-                  onChange={(e) => setPessoa({ ...pessoa, endereco_completo: e.target.value })}
-                  rows={3}
-                />
-              ) : (
-                <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                  {pessoa.endereco_completo || 'Não informado'}
-                </p>
-              )}
+            <div className="space-y-3">
+              <h4 className="font-medium">Endereço</h4>
+              
+              <div>
+                <Label>CEP</Label>
+                {editing ? (
+                  <div className="relative">
+                    <Input
+                      value={pessoa.endereco_cep || ''}
+                      onChange={(e) => handleCepChange(e.target.value)}
+                      placeholder="00000-000"
+                      disabled={cepLoading}
+                    />
+                    {cepLoading && (
+                      <div className="absolute right-2 top-1/2 transform -translate-y-1/2">
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">{pessoa.endereco_cep || 'Não informado'}</p>
+                )}
+              </div>
+
+              <div>
+                <Label>Rua/Avenida</Label>
+                {editing ? (
+                  <Input
+                    value={pessoa.endereco_rua || ''}
+                    onChange={(e) => setPessoa({ ...pessoa, endereco_rua: e.target.value })}
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">{pessoa.endereco_rua || 'Não informado'}</p>
+                )}
+              </div>
+
+              <div>
+                <Label>Número</Label>
+                {editing ? (
+                  <Input
+                    value={pessoa.endereco_numero || ''}
+                    onChange={(e) => setPessoa({ ...pessoa, endereco_numero: e.target.value })}
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">{pessoa.endereco_numero || 'Não informado'}</p>
+                )}
+              </div>
+
+              <div>
+                <Label>Bairro</Label>
+                {editing ? (
+                  <Input
+                    value={pessoa.endereco_bairro || ''}
+                    onChange={(e) => setPessoa({ ...pessoa, endereco_bairro: e.target.value })}
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">{pessoa.endereco_bairro || 'Não informado'}</p>
+                )}
+              </div>
+
+              <div>
+                <Label>Cidade</Label>
+                {editing ? (
+                  <Input
+                    value={pessoa.endereco_cidade || ''}
+                    onChange={(e) => setPessoa({ ...pessoa, endereco_cidade: e.target.value })}
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">{pessoa.endereco_cidade || 'Não informado'}</p>
+                )}
+              </div>
+
+              <div>
+                <Label>Estado</Label>
+                {editing ? (
+                  <Input
+                    value={pessoa.endereco_estado || ''}
+                    onChange={(e) => setPessoa({ ...pessoa, endereco_estado: e.target.value })}
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">{pessoa.endereco_estado || 'Não informado'}</p>
+                )}
+              </div>
+
+              <div>
+                <Label>País</Label>
+                {editing ? (
+                  <Input
+                    value={pessoa.endereco_pais || ''}
+                    onChange={(e) => setPessoa({ ...pessoa, endereco_pais: e.target.value })}
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">{pessoa.endereco_pais || 'Não informado'}</p>
+                )}
+              </div>
+
+              <div>
+                <Label>Complemento</Label>
+                {editing ? (
+                  <Input
+                    value={pessoa.endereco_complemento || ''}
+                    onChange={(e) => setPessoa({ ...pessoa, endereco_complemento: e.target.value })}
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">{pessoa.endereco_complemento || 'Não informado'}</p>
+                )}
+              </div>
             </div>
           </CardContent>
         </Card>

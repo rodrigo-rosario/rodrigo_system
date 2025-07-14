@@ -109,10 +109,10 @@ export function CreatePersonDialog({ open, onOpenChange, onSuccess }: CreatePers
 
             <FormField
               control={form.control}
-              name="data_inicio_cayena"
+              name="data_nascimento"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Na Cayena desde</FormLabel>
+                  <FormLabel>Data de Nascimento</FormLabel>
                   <FormControl>
                     <DateInput
                       value={field.value}
@@ -128,10 +128,10 @@ export function CreatePersonDialog({ open, onOpenChange, onSuccess }: CreatePers
 
             <FormField
               control={form.control}
-              name="data_nascimento"
+              name="data_inicio_cayena"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Data de Nascimento</FormLabel>
+                  <FormLabel>Na Cayena desde</FormLabel>
                   <FormControl>
                     <DateInput
                       value={field.value}

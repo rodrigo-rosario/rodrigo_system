@@ -592,7 +592,15 @@ export type Database = {
           emergencia_3_nome: string | null
           emergencia_3_parentesco: string | null
           emergencia_3_telefone: string | null
+          endereco_bairro: string | null
+          endereco_cep: string | null
+          endereco_cidade: string | null
+          endereco_complemento: string | null
           endereco_completo: string | null
+          endereco_estado: string | null
+          endereco_numero: string | null
+          endereco_pais: string | null
+          endereco_rua: string | null
           foto_url: string | null
           id: string
           nome_completo: string
@@ -619,7 +627,15 @@ export type Database = {
           emergencia_3_nome?: string | null
           emergencia_3_parentesco?: string | null
           emergencia_3_telefone?: string | null
+          endereco_bairro?: string | null
+          endereco_cep?: string | null
+          endereco_cidade?: string | null
+          endereco_complemento?: string | null
           endereco_completo?: string | null
+          endereco_estado?: string | null
+          endereco_numero?: string | null
+          endereco_pais?: string | null
+          endereco_rua?: string | null
           foto_url?: string | null
           id?: string
           nome_completo: string
@@ -646,7 +662,15 @@ export type Database = {
           emergencia_3_nome?: string | null
           emergencia_3_parentesco?: string | null
           emergencia_3_telefone?: string | null
+          endereco_bairro?: string | null
+          endereco_cep?: string | null
+          endereco_cidade?: string | null
+          endereco_complemento?: string | null
           endereco_completo?: string | null
+          endereco_estado?: string | null
+          endereco_numero?: string | null
+          endereco_pais?: string | null
+          endereco_rua?: string | null
           foto_url?: string | null
           id?: string
           nome_completo?: string
