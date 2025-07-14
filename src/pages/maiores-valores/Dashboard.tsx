@@ -95,100 +95,182 @@ export default function MaioresValoresDashboard() {
   ];
 
   return (
-    <div className="min-h-screen bg-white p-4 sm:p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
-      {/* Header com botão voltar */}
-      <div className="flex flex-col lg:flex-row items-start lg:items-center gap-4">
-        <Button variant="ghost" onClick={() => navigate('/maiores-valores')} className="flex items-center gap-2">
-          <ArrowLeft className="w-4 h-4" />
-          Voltar
-        </Button>
-        <div>
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            Dashboard Executivo - Maiores Valores
-          </h1>
-          <p className="text-muted-foreground">
-            Visão estratégica da concentração de maiores valores
-          </p>
+    <div className="min-h-screen bg-gradient-subtle p-4 sm:p-6">
+      <div className="max-w-6xl mx-auto space-y-8">
+        {/* Header centralizado */}
+        <div className="text-center space-y-4">
+          <Button 
+            variant="ghost" 
+            onClick={() => navigate('/maiores-valores')} 
+            className="mb-4 mx-auto flex items-center gap-2"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Voltar para Maiores Valores
+          </Button>
+          
+          <div className="space-y-2">
+            <h1 className="text-4xl font-bold text-foreground">
+              Dashboard Executivo
+            </h1>
+            <h2 className="text-2xl font-semibold text-primary">
+              Maiores Valores
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Visão estratégica da concentração de maiores valores e análise de risco
+            </p>
+          </div>
         </div>
-      </div>
 
-      {/* KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-        {kpis.map((kpi, index) => (
-          <Card key={index} className="bg-card/50 backdrop-blur-sm">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                {kpi.title}
-              </CardTitle>
-              <kpi.icon className={`w-4 h-4 ${kpi.color}`} />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{kpi.value}</div>
-              <p className="text-xs text-muted-foreground">
-                {kpi.description}
-              </p>
-              <div className="flex items-center pt-1">
-                <Badge variant="outline" className="text-xs">
+        {/* KPIs Centralizados */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {kpis.map((kpi, index) => (
+            <Card key={index} className="bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-300 animate-fade-in">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  {kpi.title}
+                </CardTitle>
+                <div className={`p-2 rounded-lg bg-gradient-primary/10`}>
+                  <kpi.icon className={`w-5 h-5 ${kpi.color}`} />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-bold text-foreground mb-1">
+                  {kpi.value}
+                </div>
+                <p className="text-sm text-muted-foreground mb-3">
+                  {kpi.description}
+                </p>
+                <Badge variant="outline" className="text-xs bg-white/50">
                   {kpi.trend}
                 </Badge>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Ranking Centralizado */}
+        <div className="max-w-5xl mx-auto">
+          <Card className="bg-gradient-card border-0 shadow-custom-sm animate-fade-in">
+            <CardHeader className="text-center pb-6">
+              <CardTitle className="text-2xl font-bold text-foreground">
+                🏆 Ranking dos Maiores Valores
+              </CardTitle>
+              <CardDescription className="text-lg">
+                Top 5 clientes com maior concentração de valores em aberto
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <Table className="min-w-full">
+                  <TableHeader>
+                    <TableRow className="border-muted/50">
+                      <TableHead className="w-20 text-center font-semibold">Posição</TableHead>
+                      <TableHead className="font-semibold">Cliente</TableHead>
+                      <TableHead className="text-right font-semibold">Valor Total</TableHead>
+                      <TableHead className="text-right font-semibold">% do Total</TableHead>
+                      <TableHead className="text-center font-semibold">Nível de Risco</TableHead>
+                      <TableHead className="text-center font-semibold">Registros</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {topClientes.map((cliente, index) => (
+                      <TableRow 
+                        key={cliente.posicao} 
+                        className="hover:bg-muted/30 transition-colors border-muted/30"
+                      >
+                        <TableCell className="text-center">
+                          <div className="flex items-center justify-center">
+                            <Badge 
+                              variant="outline" 
+                              className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${
+                                index === 0 ? 'bg-yellow-100 text-yellow-800 border-yellow-300' :
+                                index === 1 ? 'bg-gray-100 text-gray-800 border-gray-300' :
+                                index === 2 ? 'bg-orange-100 text-orange-800 border-orange-300' :
+                                'bg-blue-100 text-blue-800 border-blue-300'
+                              }`}
+                            >
+                              {cliente.posicao}
+                            </Badge>
+                          </div>
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          <div className="max-w-xs truncate" title={cliente.cliente}>
+                            {cliente.cliente}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="font-mono text-lg font-semibold">
+                            {formatCurrency(cliente.valor)}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <span className="font-semibold">
+                              {cliente.percentual.toFixed(1)}%
+                            </span>
+                            <div className="w-12 h-2 bg-muted rounded-full overflow-hidden">
+                              <div 
+                                className="h-full bg-gradient-primary rounded-full transition-all duration-500"
+                                style={{ width: `${Math.min(cliente.percentual, 100)}%` }}
+                              />
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <Badge 
+                            variant={
+                              cliente.risco === 'Alto' ? 'destructive' : 
+                              cliente.risco === 'Médio' ? 'default' : 
+                              'secondary'
+                            }
+                            className="font-medium"
+                          >
+                            {cliente.risco}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <Badge variant="outline" className="bg-white/50">
+                            {cliente.registros}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+
+              {/* Resumo dos dados */}
+              <div className="mt-6 pt-6 border-t border-muted/50">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                  <div className="space-y-1">
+                    <div className="text-sm text-muted-foreground">
+                      Concentração Top 5
+                    </div>
+                    <div className="text-xl font-bold text-primary">
+                      {concentracao.toFixed(1)}%
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-sm text-muted-foreground">
+                      Clientes de Risco Alto
+                    </div>
+                    <div className="text-xl font-bold text-destructive">
+                      {clientesRiscoAlto}
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-sm text-muted-foreground">
+                      Total de Registros
+                    </div>
+                    <div className="text-xl font-bold text-foreground">
+                      {stats.totalRegistros}
+                    </div>
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>
-        ))}
-      </div>
-
-      {/* Ranking Top Clientes */}
-      <Card className="bg-card/50 backdrop-blur-sm">
-        <CardHeader>
-          <CardTitle>Ranking - Top 5 Maiores Valores</CardTitle>
-          <CardDescription>
-            Clientes com maior concentração de valores em aberto
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <Table className="min-w-full">
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-16">Pos.</TableHead>
-                <TableHead>Cliente</TableHead>
-                <TableHead className="text-right">Valor</TableHead>
-                <TableHead className="text-right">% Total</TableHead>
-                <TableHead className="text-center">Risco</TableHead>
-                <TableHead className="text-center">Ações</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {topClientes.map((cliente) => (
-                <TableRow key={cliente.posicao}>
-                  <TableCell className="font-medium">#{cliente.posicao}</TableCell>
-                  <TableCell>{cliente.cliente}</TableCell>
-                  <TableCell className="text-right font-mono">
-                    R$ {cliente.valor.toLocaleString('pt-BR')}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {cliente.percentual.toFixed(1)}%
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <Badge 
-                      variant={cliente.risco === 'Alto' ? 'destructive' : 'secondary'}
-                    >
-                      {cliente.risco}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <Button variant="outline" size="sm">
-                      Detalhes
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          </div>
-        </CardContent>
-      </Card>
+        </div>
       </div>
     </div>
   );
