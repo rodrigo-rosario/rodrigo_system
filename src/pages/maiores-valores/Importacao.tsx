@@ -217,7 +217,7 @@ export default function MaioresValoresImportacao() {
           vencimento,
           valor: parseFloat(row['VALOR'].toString().replace(',', '.')),
           tipo_base: tipoBase,
-          imported_by: user.id
+          imported_by: null  // DADOS GLOBAIS - não vinculados a usuário específico
         };
       });
 
