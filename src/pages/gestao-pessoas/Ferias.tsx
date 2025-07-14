@@ -1,0 +1,363 @@
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Calendar, Plus, User } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { SolicitarFeriasDialog } from './components/SolicitarFeriasDialog';
+import { AprovarFeriasDialog } from './components/AprovarFeriasDialog';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+
+interface Pessoa {
+  id: string;
+  nome_completo: string;
+  foto_url: string | null;
+  saldo_ferias: number;
+}
+
+interface FeriasHistorico {
+  id: string;
+  data_inicio: string;
+  data_fim: string;
+  total_dias: number;
+  tipo: string;
+  observacoes: string | null;
+  created_at: string;
+}
+
+interface FeriasSolicitacao {
+  id: string;
+  pessoa_id: string;
+  data_inicio: string;
+  data_fim: string;
+  total_dias: number;
+  status: string;
+  motivo_reprovacao: string | null;
+  observacoes: string | null;
+  created_at: string;
+  pessoa: {
+    nome_completo: string;
+    foto_url: string | null;
+  };
+}
+
+export function Ferias() {
+  const [pessoas, setPessoas] = useState<Pessoa[]>([]);
+  const [pessoaSelecionada, setPessoaSelecionada] = useState<Pessoa | null>(null);
+  const [historicoFerias, setHistoricoFerias] = useState<FeriasHistorico[]>([]);
+  const [solicitacoes, setSolicitacoes] = useState<FeriasSolicitacao[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [solicitarDialogOpen, setSolicitarDialogOpen] = useState(false);
+  const [aprovarDialogOpen, setAprovarDialogOpen] = useState(false);
+  const [solicitacaoSelecionada, setSolicitacaoSelecionada] = useState<FeriasSolicitacao | null>(null);
+  const { toast } = useToast();
+
+  const fetchPessoas = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('pessoas')
+        .select('id, nome_completo, foto_url, saldo_ferias')
+        .order('nome_completo');
+
+      if (error) throw error;
+      setPessoas(data || []);
+      if (data && data.length > 0 && !pessoaSelecionada) {
+        setPessoaSelecionada(data[0]);
+      }
+    } catch (error) {
+      console.error('Erro ao buscar pessoas:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível carregar a lista de pessoas.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const fetchHistoricoFerias = async (pessoaId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('ferias_historico')
+        .select('*')
+        .eq('pessoa_id', pessoaId)
+        .order('data_inicio', { ascending: false });
+
+      if (error) throw error;
+      setHistoricoFerias(data || []);
+    } catch (error) {
+      console.error('Erro ao buscar histórico:', error);
+    }
+  };
+
+  const fetchSolicitacoes = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('ferias_solicitacoes')
+        .select(`
+          *,
+          pessoa:pessoas!inner (
+            nome_completo,
+            foto_url
+          )
+        `)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setSolicitacoes(data || []);
+    } catch (error) {
+      console.error('Erro ao buscar solicitações:', error);
+    }
+  };
+
+  useEffect(() => {
+    const loadData = async () => {
+      setLoading(true);
+      await fetchPessoas();
+      await fetchSolicitacoes();
+      setLoading(false);
+    };
+    loadData();
+  }, []);
+
+  useEffect(() => {
+    if (pessoaSelecionada) {
+      fetchHistoricoFerias(pessoaSelecionada.id);
+    }
+  }, [pessoaSelecionada]);
+
+  const getInitials = (nome: string) => {
+    return nome
+      .split(' ')
+      .map(n => n[0])
+      .join('')
+      .substring(0, 2)
+      .toUpperCase();
+  };
+
+  const getStatusBadge = (status: string) => {
+    const variants = {
+      'em_analise': 'secondary',
+      'aprovado': 'default',
+      'reprovado': 'destructive'
+    } as const;
+
+    const labels = {
+      'em_analise': 'Em Análise',
+      'aprovado': 'Aprovado',
+      'reprovado': 'Reprovado'
+    };
+
+    return (
+      <Badge variant={variants[status as keyof typeof variants] || 'secondary'}>
+        {labels[status as keyof typeof labels] || status}
+      </Badge>
+    );
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h1 className="text-3xl font-bold">Controle de Férias</h1>
+      </div>
+
+      <Tabs defaultValue="individual" className="space-y-6">
+        <TabsList>
+          <TabsTrigger value="individual">Painel Individual</TabsTrigger>
+          <TabsTrigger value="solicitacoes">Solicitações</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="individual" className="space-y-6">
+          {/* Seleção de pessoa */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Selecionar Pessoa</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                {pessoas.map((pessoa) => (
+                  <button
+                    key={pessoa.id}
+                    onClick={() => setPessoaSelecionada(pessoa)}
+                    className={`p-3 rounded-lg border transition-colors text-center ${
+                      pessoaSelecionada?.id === pessoa.id
+                        ? 'border-primary bg-primary/10'
+                        : 'border-border hover:bg-muted'
+                    }`}
+                  >
+                    <Avatar className="w-12 h-12 mx-auto mb-2">
+                      <AvatarImage src={pessoa.foto_url || ''} />
+                      <AvatarFallback>{getInitials(pessoa.nome_completo)}</AvatarFallback>
+                    </Avatar>
+                    <p className="text-sm font-medium">{pessoa.nome_completo.split(' ')[0]}</p>
+                  </button>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {pessoaSelecionada && (
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Dados da pessoa selecionada */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-3">
+                    <Avatar className="w-12 h-12">
+                      <AvatarImage src={pessoaSelecionada.foto_url || ''} />
+                      <AvatarFallback>{getInitials(pessoaSelecionada.nome_completo)}</AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="font-semibold">{pessoaSelecionada.nome_completo}</p>
+                      <p className="text-sm text-muted-foreground">
+                        Saldo: {pessoaSelecionada.saldo_ferias} dias
+                      </p>
+                    </div>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Button
+                    onClick={() => setSolicitarDialogOpen(true)}
+                    className="w-full"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Solicitar Férias
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Histórico de férias */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Histórico de Férias</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {historicoFerias.length === 0 ? (
+                    <p className="text-muted-foreground text-center py-4">
+                      Nenhuma entrada no histórico
+                    </p>
+                  ) : (
+                    <div className="space-y-3 max-h-60 overflow-y-auto">
+                      {historicoFerias.map((entrada) => (
+                        <div key={entrada.id} className="flex justify-between items-center p-3 bg-muted rounded-lg">
+                          <div>
+                            <p className="font-medium">
+                              {format(new Date(entrada.data_inicio), 'dd/MM/yyyy')} - {format(new Date(entrada.data_fim), 'dd/MM/yyyy')}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              {entrada.total_dias} dias ({entrada.tipo})
+                            </p>
+                            {entrada.observacoes && (
+                              <p className="text-xs text-muted-foreground mt-1">{entrada.observacoes}</p>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="solicitacoes">
+          <Card>
+            <CardHeader>
+              <CardTitle>Solicitações de Férias</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {solicitacoes.length === 0 ? (
+                <p className="text-muted-foreground text-center py-8">
+                  Nenhuma solicitação encontrada
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {solicitacoes.map((solicitacao) => (
+                    <div key={solicitacao.id} className="flex items-center justify-between p-4 border rounded-lg">
+                      <div className="flex items-center gap-4">
+                        <Avatar className="w-10 h-10">
+                          <AvatarImage src={solicitacao.pessoa.foto_url || ''} />
+                          <AvatarFallback>{getInitials(solicitacao.pessoa.nome_completo)}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="font-medium">{solicitacao.pessoa.nome_completo}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {format(new Date(solicitacao.data_inicio), 'dd/MM/yyyy')} - {format(new Date(solicitacao.data_fim), 'dd/MM/yyyy')}
+                          </p>
+                          <p className="text-sm text-muted-foreground">{solicitacao.total_dias} dias</p>
+                          {solicitacao.observacoes && (
+                            <p className="text-xs text-muted-foreground mt-1">{solicitacao.observacoes}</p>
+                          )}
+                          {solicitacao.motivo_reprovacao && (
+                            <p className="text-xs text-destructive mt-1">
+                              Motivo: {solicitacao.motivo_reprovacao}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        {getStatusBadge(solicitacao.status)}
+                        {solicitacao.status === 'em_analise' && (
+                          <Button
+                            size="sm"
+                            onClick={() => {
+                              setSolicitacaoSelecionada(solicitacao);
+                              setAprovarDialogOpen(true);
+                            }}
+                          >
+                            Avaliar
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      {pessoaSelecionada && (
+        <SolicitarFeriasDialog
+          open={solicitarDialogOpen}
+          onOpenChange={setSolicitarDialogOpen}
+          pessoa={pessoaSelecionada}
+          onSuccess={() => {
+            fetchSolicitacoes();
+            fetchPessoas();
+            setSolicitarDialogOpen(false);
+          }}
+        />
+      )}
+
+      {solicitacaoSelecionada && (
+        <AprovarFeriasDialog
+          open={aprovarDialogOpen}
+          onOpenChange={setAprovarDialogOpen}
+          solicitacao={solicitacaoSelecionada}
+          onSuccess={() => {
+            fetchSolicitacoes();
+            fetchPessoas();
+            if (pessoaSelecionada) {
+              fetchHistoricoFerias(pessoaSelecionada.id);
+            }
+            setAprovarDialogOpen(false);
+            setSolicitacaoSelecionada(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}

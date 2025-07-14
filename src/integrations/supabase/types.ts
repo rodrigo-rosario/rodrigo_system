@@ -124,6 +124,150 @@ export type Database = {
           },
         ]
       }
+      dayoff: {
+        Row: {
+          compensado: boolean | null
+          created_at: string
+          created_by: string | null
+          data_trabalhada: string
+          id: string
+          nome_feriado: string
+          pessoa_id: string
+          updated_at: string
+        }
+        Insert: {
+          compensado?: boolean | null
+          created_at?: string
+          created_by?: string | null
+          data_trabalhada: string
+          id?: string
+          nome_feriado: string
+          pessoa_id: string
+          updated_at?: string
+        }
+        Update: {
+          compensado?: boolean | null
+          created_at?: string
+          created_by?: string | null
+          data_trabalhada?: string
+          id?: string
+          nome_feriado?: string
+          pessoa_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dayoff_pessoa_id_fkey"
+            columns: ["pessoa_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ferias_historico: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          data_fim: string
+          data_inicio: string
+          id: string
+          observacoes: string | null
+          pessoa_id: string
+          tipo: string
+          total_dias: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          data_fim: string
+          data_inicio: string
+          id?: string
+          observacoes?: string | null
+          pessoa_id: string
+          tipo?: string
+          total_dias: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          data_fim?: string
+          data_inicio?: string
+          id?: string
+          observacoes?: string | null
+          pessoa_id?: string
+          tipo?: string
+          total_dias?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ferias_historico_pessoa_id_fkey"
+            columns: ["pessoa_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ferias_solicitacoes: {
+        Row: {
+          aprovado_em: string | null
+          aprovado_por: string | null
+          created_at: string
+          created_by: string | null
+          data_fim: string
+          data_inicio: string
+          id: string
+          motivo_reprovacao: string | null
+          observacoes: string | null
+          pessoa_id: string
+          status: string
+          total_dias: number
+          updated_at: string
+        }
+        Insert: {
+          aprovado_em?: string | null
+          aprovado_por?: string | null
+          created_at?: string
+          created_by?: string | null
+          data_fim: string
+          data_inicio: string
+          id?: string
+          motivo_reprovacao?: string | null
+          observacoes?: string | null
+          pessoa_id: string
+          status?: string
+          total_dias: number
+          updated_at?: string
+        }
+        Update: {
+          aprovado_em?: string | null
+          aprovado_por?: string | null
+          created_at?: string
+          created_by?: string | null
+          data_fim?: string
+          data_inicio?: string
+          id?: string
+          motivo_reprovacao?: string | null
+          observacoes?: string | null
+          pessoa_id?: string
+          status?: string
+          total_dias?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ferias_solicitacoes_pessoa_id_fkey"
+            columns: ["pessoa_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       imported_data_records: {
         Row: {
           atraso: number
@@ -430,6 +574,90 @@ export type Database = {
         }
         Relationships: []
       }
+      pessoas: {
+        Row: {
+          cargo: string | null
+          created_at: string
+          created_by: string | null
+          data_inicio_cayena: string | null
+          data_nascimento: string | null
+          email_1: string | null
+          email_2: string | null
+          emergencia_1_nome: string | null
+          emergencia_1_parentesco: string | null
+          emergencia_1_telefone: string | null
+          emergencia_2_nome: string | null
+          emergencia_2_parentesco: string | null
+          emergencia_2_telefone: string | null
+          emergencia_3_nome: string | null
+          emergencia_3_parentesco: string | null
+          emergencia_3_telefone: string | null
+          endereco_completo: string | null
+          foto_url: string | null
+          id: string
+          nome_completo: string
+          saldo_ferias: number | null
+          telefone_1: string | null
+          telefone_2: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          cargo?: string | null
+          created_at?: string
+          created_by?: string | null
+          data_inicio_cayena?: string | null
+          data_nascimento?: string | null
+          email_1?: string | null
+          email_2?: string | null
+          emergencia_1_nome?: string | null
+          emergencia_1_parentesco?: string | null
+          emergencia_1_telefone?: string | null
+          emergencia_2_nome?: string | null
+          emergencia_2_parentesco?: string | null
+          emergencia_2_telefone?: string | null
+          emergencia_3_nome?: string | null
+          emergencia_3_parentesco?: string | null
+          emergencia_3_telefone?: string | null
+          endereco_completo?: string | null
+          foto_url?: string | null
+          id?: string
+          nome_completo: string
+          saldo_ferias?: number | null
+          telefone_1?: string | null
+          telefone_2?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          cargo?: string | null
+          created_at?: string
+          created_by?: string | null
+          data_inicio_cayena?: string | null
+          data_nascimento?: string | null
+          email_1?: string | null
+          email_2?: string | null
+          emergencia_1_nome?: string | null
+          emergencia_1_parentesco?: string | null
+          emergencia_1_telefone?: string | null
+          emergencia_2_nome?: string | null
+          emergencia_2_parentesco?: string | null
+          emergencia_2_telefone?: string | null
+          emergencia_3_nome?: string | null
+          emergencia_3_parentesco?: string | null
+          emergencia_3_telefone?: string | null
+          endereco_completo?: string | null
+          foto_url?: string | null
+          id?: string
+          nome_completo?: string
+          saldo_ferias?: number | null
+          telefone_1?: string | null
+          telefone_2?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -674,6 +902,14 @@ export type Database = {
       assign_master_to_paulo: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      calcular_idade: {
+        Args: { data_nascimento: string }
+        Returns: number
+      }
+      can_approve_ferias: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       current_user_has_permission: {
         Args: { _permission: Database["public"]["Enums"]["system_permission"] }

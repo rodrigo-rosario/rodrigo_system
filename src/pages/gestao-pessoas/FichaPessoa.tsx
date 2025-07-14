@@ -1,0 +1,591 @@
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Camera, Save, Trash2, Edit } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { ImageCropper } from '@/components/ImageCropper';
+
+interface Pessoa {
+  id: string;
+  nome_completo: string;
+  cargo: string | null;
+  data_inicio_cayena: string | null;
+  data_nascimento: string | null;
+  telefone_1: string | null;
+  telefone_2: string | null;
+  email_1: string | null;
+  email_2: string | null;
+  emergencia_1_nome: string | null;
+  emergencia_1_parentesco: string | null;
+  emergencia_1_telefone: string | null;
+  emergencia_2_nome: string | null;
+  emergencia_2_parentesco: string | null;
+  emergencia_2_telefone: string | null;
+  emergencia_3_nome: string | null;
+  emergencia_3_parentesco: string | null;
+  emergencia_3_telefone: string | null;
+  endereco_completo: string | null;
+  foto_url: string | null;
+}
+
+export function FichaPessoa() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  
+  const [pessoa, setPessoa] = useState<Pessoa | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [showImageCropper, setShowImageCropper] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
+  const fetchPessoa = async () => {
+    if (!id) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from('pessoas')
+        .select('*')
+        .eq('id', id)
+        .single();
+
+      if (error) throw error;
+      setPessoa(data);
+    } catch (error) {
+      console.error('Erro ao buscar pessoa:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível carregar os dados da pessoa.",
+        variant: "destructive"
+      });
+      navigate('/gestao-pessoas');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPessoa();
+  }, [id]);
+
+  const handleSave = async () => {
+    if (!pessoa || !id) return;
+
+    setSaving(true);
+    try {
+      const { error } = await supabase
+        .from('pessoas')
+        .update({
+          nome_completo: pessoa.nome_completo,
+          cargo: pessoa.cargo,
+          telefone_1: pessoa.telefone_1,
+          telefone_2: pessoa.telefone_2,
+          email_1: pessoa.email_1,
+          email_2: pessoa.email_2,
+          emergencia_1_nome: pessoa.emergencia_1_nome,
+          emergencia_1_parentesco: pessoa.emergencia_1_parentesco,
+          emergencia_1_telefone: pessoa.emergencia_1_telefone,
+          emergencia_2_nome: pessoa.emergencia_2_nome,
+          emergencia_2_parentesco: pessoa.emergencia_2_parentesco,
+          emergencia_2_telefone: pessoa.emergencia_2_telefone,
+          emergencia_3_nome: pessoa.emergencia_3_nome,
+          emergencia_3_parentesco: pessoa.emergencia_3_parentesco,
+          emergencia_3_telefone: pessoa.emergencia_3_telefone,
+          endereco_completo: pessoa.endereco_completo,
+        })
+        .eq('id', id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Sucesso",
+        description: "Dados salvos com sucesso.",
+      });
+      setEditing(false);
+    } catch (error) {
+      console.error('Erro ao salvar:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível salvar os dados.",
+        variant: "destructive"
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!id) return;
+
+    try {
+      const { error } = await supabase
+        .from('pessoas')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Sucesso",
+        description: "Pessoa excluída com sucesso.",
+      });
+      navigate('/gestao-pessoas');
+    } catch (error) {
+      console.error('Erro ao excluir:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível excluir a pessoa.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setSelectedImage(e.target?.result as string);
+        setShowImageCropper(true);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleImageCropped = async (croppedImage: Blob) => {
+    if (!id || !pessoa) return;
+
+    try {
+      // Upload da imagem para o Supabase Storage
+      const fileName = `pessoa-${id}-${Date.now()}.jpg`;
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(fileName, croppedImage);
+
+      if (uploadError) throw uploadError;
+
+      // Obter URL pública da imagem
+      const { data: urlData } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(fileName);
+
+      // Atualizar o banco de dados com a nova URL
+      const { error: updateError } = await supabase
+        .from('pessoas')
+        .update({ foto_url: urlData.publicUrl })
+        .eq('id', id);
+
+      if (updateError) throw updateError;
+
+      setPessoa({ ...pessoa, foto_url: urlData.publicUrl });
+      toast({
+        title: "Sucesso",
+        description: "Foto atualizada com sucesso.",
+      });
+    } catch (error) {
+      console.error('Erro ao fazer upload:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível atualizar a foto.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const getInitials = (nome: string) => {
+    return nome
+      .split(' ')
+      .map(n => n[0])
+      .join('')
+      .substring(0, 2)
+      .toUpperCase();
+  };
+
+  const formatDate = (dateString: string | null) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    return format(date, "dd/MMM/yyyy", { locale: ptBR });
+  };
+
+  const calculateAge = (dateString: string | null) => {
+    if (!dateString) return '';
+    const birthDate = new Date(dateString);
+    const today = new Date();
+    const age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      return age - 1;
+    }
+    return age;
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!pessoa) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-muted-foreground">Pessoa não encontrada.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 max-w-4xl">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Button variant="outline" onClick={() => navigate('/gestao-pessoas')}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Voltar
+          </Button>
+          <h1 className="text-3xl font-bold">{pessoa.nome_completo}</h1>
+        </div>
+        
+        <div className="flex gap-2">
+          {editing ? (
+            <>
+              <Button variant="outline" onClick={() => setEditing(false)}>
+                Cancelar
+              </Button>
+              <Button onClick={handleSave} disabled={saving}>
+                <Save className="h-4 w-4 mr-2" />
+                {saving ? 'Salvando...' : 'Salvar'}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="outline" onClick={() => setEditing(true)}>
+                <Edit className="h-4 w-4 mr-2" />
+                Editar
+              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive">
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Excluir
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Tem certeza que deseja excluir {pessoa.nome_completo}? 
+                      Esta ação não pode ser desfeita.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDelete}>
+                      Excluir
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="grid md:grid-cols-3 gap-6">
+        {/* Foto e dados básicos */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Informações Básicas</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="text-center">
+              <div className="relative inline-block">
+                <Avatar className="w-32 h-32 mx-auto mb-4">
+                  <AvatarImage src={pessoa.foto_url || ''} alt={pessoa.nome_completo} />
+                  <AvatarFallback className="text-2xl">
+                    {getInitials(pessoa.nome_completo)}
+                  </AvatarFallback>
+                </Avatar>
+                
+                <label className="absolute bottom-2 right-2 bg-primary text-primary-foreground p-2 rounded-full cursor-pointer hover:bg-primary/90">
+                  <Camera className="h-4 w-4" />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <Label>Nome Completo</Label>
+                {editing ? (
+                  <Input
+                    value={pessoa.nome_completo}
+                    onChange={(e) => setPessoa({ ...pessoa, nome_completo: e.target.value })}
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">{pessoa.nome_completo}</p>
+                )}
+              </div>
+
+              <div>
+                <Label>Cargo</Label>
+                {editing ? (
+                  <Input
+                    value={pessoa.cargo || ''}
+                    onChange={(e) => setPessoa({ ...pessoa, cargo: e.target.value })}
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">{pessoa.cargo || 'Não informado'}</p>
+                )}
+              </div>
+
+              <div>
+                <Label>Na Cayena desde</Label>
+                <p className="text-sm text-muted-foreground">
+                  {formatDate(pessoa.data_inicio_cayena) || 'Não informado'}
+                </p>
+              </div>
+
+              <div>
+                <Label>Data de Nascimento</Label>
+                <p className="text-sm text-muted-foreground">
+                  {pessoa.data_nascimento ? 
+                    `${formatDate(pessoa.data_nascimento)} (${calculateAge(pessoa.data_nascimento)} anos)` 
+                    : 'Não informado'
+                  }
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Contatos */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Contatos</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label>Telefone 1</Label>
+              {editing ? (
+                <Input
+                  value={pessoa.telefone_1 || ''}
+                  onChange={(e) => setPessoa({ ...pessoa, telefone_1: e.target.value })}
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">{pessoa.telefone_1 || 'Não informado'}</p>
+              )}
+            </div>
+
+            <div>
+              <Label>Telefone 2</Label>
+              {editing ? (
+                <Input
+                  value={pessoa.telefone_2 || ''}
+                  onChange={(e) => setPessoa({ ...pessoa, telefone_2: e.target.value })}
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">{pessoa.telefone_2 || 'Não informado'}</p>
+              )}
+            </div>
+
+            <div>
+              <Label>E-mail 1</Label>
+              {editing ? (
+                <Input
+                  value={pessoa.email_1 || ''}
+                  onChange={(e) => setPessoa({ ...pessoa, email_1: e.target.value })}
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">{pessoa.email_1 || 'Não informado'}</p>
+              )}
+            </div>
+
+            <div>
+              <Label>E-mail 2</Label>
+              {editing ? (
+                <Input
+                  value={pessoa.email_2 || ''}
+                  onChange={(e) => setPessoa({ ...pessoa, email_2: e.target.value })}
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">{pessoa.email_2 || 'Não informado'}</p>
+              )}
+            </div>
+
+            <div>
+              <Label>Endereço Completo</Label>
+              {editing ? (
+                <Textarea
+                  value={pessoa.endereco_completo || ''}
+                  onChange={(e) => setPessoa({ ...pessoa, endereco_completo: e.target.value })}
+                  rows={3}
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                  {pessoa.endereco_completo || 'Não informado'}
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Contatos de emergência */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Contatos de Emergência</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Emergência 1 */}
+            <div className="space-y-2">
+              <Label className="font-medium">Contato 1</Label>
+              <div className="space-y-2">
+                <div>
+                  <Label className="text-xs">Nome</Label>
+                  {editing ? (
+                    <Input
+                      value={pessoa.emergencia_1_nome || ''}
+                      onChange={(e) => setPessoa({ ...pessoa, emergencia_1_nome: e.target.value })}
+                    />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{pessoa.emergencia_1_nome || 'Não informado'}</p>
+                  )}
+                </div>
+                <div>
+                  <Label className="text-xs">Parentesco</Label>
+                  {editing ? (
+                    <Input
+                      value={pessoa.emergencia_1_parentesco || ''}
+                      onChange={(e) => setPessoa({ ...pessoa, emergencia_1_parentesco: e.target.value })}
+                    />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{pessoa.emergencia_1_parentesco || 'Não informado'}</p>
+                  )}
+                </div>
+                <div>
+                  <Label className="text-xs">Telefone</Label>
+                  {editing ? (
+                    <Input
+                      value={pessoa.emergencia_1_telefone || ''}
+                      onChange={(e) => setPessoa({ ...pessoa, emergencia_1_telefone: e.target.value })}
+                    />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{pessoa.emergencia_1_telefone || 'Não informado'}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Emergência 2 */}
+            <div className="space-y-2">
+              <Label className="font-medium">Contato 2</Label>
+              <div className="space-y-2">
+                <div>
+                  <Label className="text-xs">Nome</Label>
+                  {editing ? (
+                    <Input
+                      value={pessoa.emergencia_2_nome || ''}
+                      onChange={(e) => setPessoa({ ...pessoa, emergencia_2_nome: e.target.value })}
+                    />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{pessoa.emergencia_2_nome || 'Não informado'}</p>
+                  )}
+                </div>
+                <div>
+                  <Label className="text-xs">Parentesco</Label>
+                  {editing ? (
+                    <Input
+                      value={pessoa.emergencia_2_parentesco || ''}
+                      onChange={(e) => setPessoa({ ...pessoa, emergencia_2_parentesco: e.target.value })}
+                    />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{pessoa.emergencia_2_parentesco || 'Não informado'}</p>
+                  )}
+                </div>
+                <div>
+                  <Label className="text-xs">Telefone</Label>
+                  {editing ? (
+                    <Input
+                      value={pessoa.emergencia_2_telefone || ''}
+                      onChange={(e) => setPessoa({ ...pessoa, emergencia_2_telefone: e.target.value })}
+                    />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{pessoa.emergencia_2_telefone || 'Não informado'}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Emergência 3 */}
+            <div className="space-y-2">
+              <Label className="font-medium">Contato 3</Label>
+              <div className="space-y-2">
+                <div>
+                  <Label className="text-xs">Nome</Label>
+                  {editing ? (
+                    <Input
+                      value={pessoa.emergencia_3_nome || ''}
+                      onChange={(e) => setPessoa({ ...pessoa, emergencia_3_nome: e.target.value })}
+                    />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{pessoa.emergencia_3_nome || 'Não informado'}</p>
+                  )}
+                </div>
+                <div>
+                  <Label className="text-xs">Parentesco</Label>
+                  {editing ? (
+                    <Input
+                      value={pessoa.emergencia_3_parentesco || ''}
+                      onChange={(e) => setPessoa({ ...pessoa, emergencia_3_parentesco: e.target.value })}
+                    />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{pessoa.emergencia_3_parentesco || 'Não informado'}</p>
+                  )}
+                </div>
+                <div>
+                  <Label className="text-xs">Telefone</Label>
+                  {editing ? (
+                    <Input
+                      value={pessoa.emergencia_3_telefone || ''}
+                      onChange={(e) => setPessoa({ ...pessoa, emergencia_3_telefone: e.target.value })}
+                    />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{pessoa.emergencia_3_telefone || 'Não informado'}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {showImageCropper && selectedImage && (
+        <ImageCropper
+          imageSrc={selectedImage}
+          onCropComplete={handleImageCropped}
+          onCancel={() => {
+            setShowImageCropper(false);
+            setSelectedImage(null);
+          }}
+          aspectRatio={1}
+        />
+      )}
+    </div>
+  );
+}
