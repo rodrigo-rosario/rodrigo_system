@@ -563,11 +563,24 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     let filteredManualIndicators = manualIndicators;
     if (dateFilter.start || dateFilter.end) {
       filteredManualIndicators = manualIndicators.filter(indicator => {
-        const indicatorDate = new Date(indicator.date);
+        // Garantir que a data seja comparada corretamente no fuso horário local
+        const indicatorDate = new Date(indicator.date + 'T00:00:00'); // Adicionar hora para evitar problemas de fuso
+        const indicatorDateOnly = new Date(indicatorDate.getFullYear(), indicatorDate.getMonth(), indicatorDate.getDate());
+        
         const startDateOnly = dateFilter.start ? new Date(dateFilter.start.getFullYear(), dateFilter.start.getMonth(), dateFilter.start.getDate()) : null;
         const endDateOnly = dateFilter.end ? new Date(dateFilter.end.getFullYear(), dateFilter.end.getMonth(), dateFilter.end.getDate()) : null;
         
-        return (!startDateOnly || indicatorDate >= startDateOnly) && (!endDateOnly || indicatorDate <= endDateOnly);
+        const isInRange = (!startDateOnly || indicatorDateOnly >= startDateOnly) && (!endDateOnly || indicatorDateOnly <= endDateOnly);
+        
+        console.log('DEBUG Manual Indicator Filter:', {
+          indicatorDate: indicator.date,
+          indicatorDateOnly: indicatorDateOnly.toISOString().split('T')[0],
+          startDate: startDateOnly?.toISOString().split('T')[0],
+          endDate: endDateOnly?.toISOString().split('T')[0],
+          isInRange
+        });
+        
+        return isInRange;
       });
     }
 

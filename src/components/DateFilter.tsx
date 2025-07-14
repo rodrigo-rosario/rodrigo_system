@@ -14,9 +14,13 @@ export default function DateFilter() {
   const [endDate, setEndDate] = useState<Date | undefined>(dateFilter.end || undefined);
 
   const handleQuickFilter = (days: number) => {
+    // Garantir que as datas sejam do fuso horário local
     const end = new Date();
+    end.setHours(23, 59, 59, 999); // Fim do dia
+    
     const start = new Date();
     start.setDate(start.getDate() - days);
+    start.setHours(0, 0, 0, 0); // Início do dia
     
     setStartDate(start);
     setEndDate(end);
@@ -104,11 +108,14 @@ export default function DateFilter() {
                   {startDate ? format(startDate, "dd/MM/yyyy") : "Selecionar"}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
+              <PopoverContent className="w-auto p-0 z-[1000]" align="start">
                 <Calendar
                   mode="single"
                   selected={startDate}
-                  onSelect={setStartDate}
+                  onSelect={(date) => {
+                    setStartDate(date);
+                    // Não fechar automaticamente para permitir seleção de múltiplas datas
+                  }}
                   initialFocus
                   className="pointer-events-auto"
                   fromYear={1900}
@@ -135,11 +142,14 @@ export default function DateFilter() {
                   {endDate ? format(endDate, "dd/MM/yyyy") : "Selecionar"}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
+              <PopoverContent className="w-auto p-0 z-[1000]" align="start">
                 <Calendar
                   mode="single"
                   selected={endDate}
-                  onSelect={setEndDate}
+                  onSelect={(date) => {
+                    setEndDate(date);
+                    // Não fechar automaticamente para permitir seleção de múltiplas datas
+                  }}
                   initialFocus
                   className="pointer-events-auto"
                   fromYear={1900}
