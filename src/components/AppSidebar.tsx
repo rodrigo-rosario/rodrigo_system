@@ -13,17 +13,6 @@ const menuGroups = [{
     icon: Home
   }]
 }, {
-  label: "Gestão de Ações",
-  items: [{
-    title: "Dashboard",
-    url: "/gestao-acoes",
-    icon: BarChart3
-  }, {
-    title: "Planejamento",
-    url: "/action-planning",
-    icon: Calendar
-  }]
-}, {
   label: "Gestão de Dados",
   items: [{
     title: "Importar Dados",
@@ -59,6 +48,10 @@ const menuGroups = [{
     title: "Templates",
     url: "/templates",
     icon: MessageSquare
+  }, {
+    title: "Planejamento de Ações",
+    url: "/planning",
+    icon: Calendar
   }, {
     title: "Analytics",
     url: "/analytics",

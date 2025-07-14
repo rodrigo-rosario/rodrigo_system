@@ -352,16 +352,9 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   };
 
-  // Buscar indicadores manuais do Supabase - APENAS PARA MÓDULOS ESPECÍFICOS
+  // Buscar indicadores manuais do Supabase - SEM FILTROS POR USUÁRIO - ACESSO TOTAL
   const getManualIndicators = async () => {
-    // Verificar se estamos no contexto correto (não é gestão de ações)
-    const currentPath = window.location.pathname;
-    if (currentPath === '/gestao-acoes' || currentPath === '/action-planning') {
-      console.log('🚫 Não carregando indicadores manuais - estamos no módulo de gestão de ações');
-      return;
-    }
-    
-    console.log('🔄 Buscando indicadores manuais - APENAS MÓDULOS ESPECÍFICOS');
+    console.log('🔄 Buscando indicadores manuais - TODOS OS DADOS');
     try {
       const { data, error } = await supabase
         .from('manual_indicators')
