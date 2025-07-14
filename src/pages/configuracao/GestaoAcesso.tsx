@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Users, Shield, UserCheck, UserX, AlertTriangle, Building2 } from "lucide-react";
+import { CreateUserDialog } from "@/components/CreateUserDialog";
 
 interface UserWithRoles {
   user_id: string;
@@ -317,14 +318,17 @@ export default function GestaoAcesso() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="p-3 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl shadow-lg">
-          <Building2 className="w-6 h-6 text-white" />
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="p-3 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl shadow-lg">
+            <Building2 className="w-6 h-6 text-white" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">Gestão de Acesso Cayena</h1>
+            <p className="text-muted-foreground">Controle de acesso aos dados de maiores valores</p>
+          </div>
         </div>
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Gestão de Acesso Cayena</h1>
-          <p className="text-muted-foreground">Controle de acesso aos dados de maiores valores</p>
-        </div>
+        <CreateUserDialog onUserCreated={fetchData} />
       </div>
 
       {/* Estatísticas */}
