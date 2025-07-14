@@ -126,10 +126,10 @@ export default function DelayAnalysisChart({ data, viewMode, onViewModeChange }:
     headerElement.style.paddingBottom = '20px';
     headerElement.style.borderBottom = '1px solid #e2e8f0';
     headerElement.innerHTML = `
-      <h1 style="font-family: 'Inter', sans-serif; font-size: 28px; font-weight: 600; color: #1e40af; margin: 0 0 8px 0;">
+      <h1 style="font-family: 'Inter', sans-serif; font-size: 28px; font-weight: 600; color: #737373; margin: 0 0 8px 0;">
         Análise de Faixa de Atraso
       </h1>
-      <p style="font-family: 'Inter', sans-serif; color: #64748b; font-size: 16px; margin: 0; font-weight: 400;">
+      <p style="font-family: 'Inter', sans-serif; color: #737373; font-size: 16px; margin: 0; font-weight: 400;">
         Relatório de quantidade e valor por faixa de dias em atraso
       </p>
     `;
@@ -144,7 +144,7 @@ export default function DelayAnalysisChart({ data, viewMode, onViewModeChange }:
     const chartContainer = document.createElement('div');
     chartContainer.innerHTML = `
       <div style="background: white; border-radius: 8px; padding: 24px; border: 1px solid #e2e8f0;">
-        <h3 style="font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 600; margin: 0 0 20px 0; color: #1e40af;">Visualização Gráfica</h3>
+        <h3 style="font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 600; margin: 0 0 20px 0; color: #737373;">Visualização Gráfica</h3>
         <div style="background: #fafafa; padding: 20px; border-radius: 6px;">
           <svg width="100%" height="280" viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg">
             <rect width="100%" height="100%" fill="white"/>
@@ -183,28 +183,28 @@ export default function DelayAnalysisChart({ data, viewMode, onViewModeChange }:
     
     tableContainer.innerHTML = `
       <div style="background: white; border-radius: 8px; padding: 24px; border: 1px solid #e2e8f0;">
-        <h3 style="font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 600; margin: 0 0 20px 0; color: #1e40af;">Dados Detalhados</h3>
+        <h3 style="font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 600; margin: 0 0 20px 0; color: #737373;">Dados Detalhados</h3>
         <div style="background: #fafafa; border-radius: 6px; overflow: hidden;">
           <table style="width: 100%; border-collapse: collapse;">
             <thead>
               <tr style="background: #f1f5f9;">
-                <th style="padding: 12px 16px; text-align: left; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #374151; border: none;">Faixa</th>
-                <th style="padding: 12px 16px; text-align: right; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #374151; border: none;">Qtd.</th>
-                <th style="padding: 12px 16px; text-align: right; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #374151; border: none;">Valor</th>
+                <th style="padding: 12px 16px; text-align: left; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #737373; border: none;">Faixa</th>
+                <th style="padding: 12px 16px; text-align: right; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #737373; border: none;">Qtd.</th>
+                <th style="padding: 12px 16px; text-align: right; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #737373; border: none;">Valor</th>
               </tr>
             </thead>
             <tbody>
               ${data.map((item, index) => `
                 <tr style="background: ${index % 2 === 0 ? 'white' : '#fafafa'}; border-bottom: 1px solid #f1f5f9;">
-                  <td style="padding: 12px 16px; font-family: 'Inter', sans-serif; font-weight: 500; color: #1e40af; border: none;">${item.range} dias</td>
-                  <td style="padding: 12px 16px; text-align: right; font-family: 'Inter', sans-serif; font-weight: 400; color: #475569; border: none;">${item.count.toLocaleString()}</td>
-                  <td style="padding: 12px 16px; text-align: right; font-family: 'Inter', sans-serif; font-weight: 500; color: #059669; border: none;">R$ ${Number(item.value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+                  <td style="padding: 12px 16px; font-family: 'Inter', sans-serif; font-weight: 500; color: #737373; border: none;">${item.range} dias</td>
+                  <td style="padding: 12px 16px; text-align: right; font-family: 'Inter', sans-serif; font-weight: 400; color: #737373; border: none;">${item.count.toLocaleString()}</td>
+                  <td style="padding: 12px 16px; text-align: right; font-family: 'Inter', sans-serif; font-weight: 500; color: #737373; border: none;">R$ ${Number(item.value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
                 </tr>
               `).join('')}
               <tr style="background: #e2e8f0; border-top: 1px solid #d1d5db;">
-                <td style="padding: 16px; font-family: 'Inter', sans-serif; font-weight: 600; color: #1e40af; font-size: 14px; border: none;">TOTAL</td>
-                <td style="padding: 16px; text-align: right; font-family: 'Inter', sans-serif; font-weight: 600; color: #1e40af; font-size: 14px; border: none;">${totalQuantity.toLocaleString()}</td>
-                <td style="padding: 16px; text-align: right; font-family: 'Inter', sans-serif; font-weight: 600; color: #1e40af; font-size: 14px; border: none;">R$ ${totalValue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+                <td style="padding: 16px; font-family: 'Inter', sans-serif; font-weight: 600; color: #737373; font-size: 14px; border: none;">TOTAL</td>
+                <td style="padding: 16px; text-align: right; font-family: 'Inter', sans-serif; font-weight: 600; color: #737373; font-size: 14px; border: none;">${totalQuantity.toLocaleString()}</td>
+                <td style="padding: 16px; text-align: right; font-family: 'Inter', sans-serif; font-weight: 600; color: #737373; font-size: 14px; border: none;">R$ ${totalValue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
               </tr>
             </tbody>
           </table>
@@ -219,7 +219,7 @@ export default function DelayAnalysisChart({ data, viewMode, onViewModeChange }:
     footerElement.style.paddingTop = '20px';
     footerElement.style.borderTop = '1px solid #e2e8f0';
     footerElement.innerHTML = `
-      <p style="font-family: 'Inter', sans-serif; color: #9ca3af; font-size: 12px; margin: 0;">
+      <p style="font-family: 'Inter', sans-serif; color: #737373; font-size: 12px; margin: 0;">
         Relatório gerado em ${new Date().toLocaleDateString('pt-BR', { 
           day: '2-digit', 
           month: 'long', 
