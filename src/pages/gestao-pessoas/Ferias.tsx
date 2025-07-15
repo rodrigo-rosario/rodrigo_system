@@ -220,6 +220,23 @@ export function Ferias() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold">Controle de Férias</h1>
+        {/* Botão principal de solicitar férias */}
+        {(() => {
+          const pessoaUsuario = pessoas.find(p => p.user_id === user?.id);
+          return pessoaUsuario ? (
+            <Button
+              onClick={() => {
+                setPessoaSelecionada(pessoaUsuario);
+                setSolicitarDialogOpen(true);
+              }}
+              size="lg"
+              className="bg-gradient-to-r from-primary to-primary-hover hover:scale-105 transition-all duration-300 shadow-lg"
+            >
+              <Plus className="h-5 w-5 mr-2" />
+              Solicitar Minhas Férias
+            </Button>
+          ) : null;
+        })()}
       </div>
 
       <Tabs defaultValue="individual" className="space-y-6">
@@ -441,18 +458,25 @@ export function Ferias() {
         </TabsContent>
       </Tabs>
 
-      {pessoaSelecionada && podeRequisitarFerias(pessoaSelecionada) && (
-        <SolicitarFeriasDialog
-          open={solicitarDialogOpen}
-          onOpenChange={setSolicitarDialogOpen}
-          pessoa={pessoaSelecionada}
-          onSuccess={() => {
-            fetchSolicitacoes();
-            fetchPessoas();
-            setSolicitarDialogOpen(false);
-          }}
-        />
-      )}
+      {/* Diálogo de solicitação - disponível para qualquer usuário quando for sua própria pessoa */}
+      {(() => {
+        const pessoaParaSolicitar = pessoaSelecionada && podeRequisitarFerias(pessoaSelecionada) 
+          ? pessoaSelecionada 
+          : pessoas.find(p => p.user_id === user?.id);
+        
+        return pessoaParaSolicitar ? (
+          <SolicitarFeriasDialog
+            open={solicitarDialogOpen}
+            onOpenChange={setSolicitarDialogOpen}
+            pessoa={pessoaParaSolicitar}
+            onSuccess={() => {
+              fetchSolicitacoes();
+              fetchPessoas();
+              setSolicitarDialogOpen(false);
+            }}
+          />
+        ) : null;
+      })()}
 
       {solicitacaoSelecionada && (
         <AprovarFeriasDialog
