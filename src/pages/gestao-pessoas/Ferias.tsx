@@ -223,6 +223,15 @@ export function Ferias() {
         {/* Botão principal de solicitar férias */}
         {(() => {
           const pessoaUsuario = pessoas.find(p => p.user_id === user?.id);
+          
+          // Debug logs
+          console.log('🔍 Debug Botão Solicitar Férias:');
+          console.log('- User ID:', user?.id);
+          console.log('- Total pessoas:', pessoas.length);
+          console.log('- Pessoas com user_id:', pessoas.filter(p => p.user_id).length);
+          console.log('- Pessoa do usuário encontrada:', pessoaUsuario?.nome_completo);
+          console.log('- Todas as pessoas:', pessoas.map(p => ({ nome: p.nome_completo, user_id: p.user_id })));
+          
           return pessoaUsuario ? (
             <Button
               onClick={() => {
@@ -235,7 +244,12 @@ export function Ferias() {
               <Plus className="h-5 w-5 mr-2" />
               Solicitar Minhas Férias
             </Button>
-          ) : null;
+          ) : (
+            <div className="text-sm text-muted-foreground bg-warning/10 border border-warning/20 rounded-lg p-3">
+              ⚠️ Você não possui um registro de pessoa vinculado ao seu usuário.
+              <br />Entre em contato com o administrador.
+            </div>
+          );
         })()}
       </div>
 
