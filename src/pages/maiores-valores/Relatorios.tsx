@@ -618,7 +618,6 @@ export default function MaioresValoresRelatorios() {
                 <SelectValue placeholder="Todas as faixas" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Todas as faixas</SelectItem>
                 <SelectItem value="1-7">1 a 7 dias</SelectItem>
                 <SelectItem value="8-14">8 a 14 dias</SelectItem>
                 <SelectItem value="15-21">15 a 21 dias</SelectItem>
@@ -631,7 +630,6 @@ export default function MaioresValoresRelatorios() {
                 <SelectValue placeholder="Todos os status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Todos os status</SelectItem>
                 <SelectItem value="atraso-cbaas">Atraso Cbaas</SelectItem>
                 <SelectItem value="alteracao-boleto">Alteração Boleto</SelectItem>
                 <SelectItem value="promessa-pg">Promessa PG</SelectItem>
