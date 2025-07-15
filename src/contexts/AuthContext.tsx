@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import type { Database } from '@/integrations/supabase/types';
 
 interface Profile {
   id: string;
@@ -22,6 +23,7 @@ interface AuthContextType {
   updateProfile: (fullName: string, avatarFile?: File) => Promise<{ error: any }>;
   hasRole: (role: 'admin' | 'manager' | 'user' | 'master' | 'cayena_user') => Promise<boolean>;
   getUserRoles: () => Promise<('admin' | 'manager' | 'user' | 'master' | 'cayena_user')[]>;
+  hasPermission: (permission: Database["public"]["Enums"]["system_permission"]) => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -241,6 +243,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const hasPermission = async (permission: Database["public"]["Enums"]["system_permission"]): Promise<boolean> => {
+    if (!user) return false;
+    
+    try {
+      const { data } = await supabase.rpc('user_has_permission', { 
+        _user_id: user.id, 
+        _permission: permission 
+      });
+      return data || false;
+    } catch (error) {
+      console.error('Erro ao verificar permissão:', error);
+      return false;
+    }
+  };
+
   const value = {
     user,
     session,
@@ -251,7 +268,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     signOut,
     updateProfile,
     hasRole,
-    getUserRoles
+    getUserRoles,
+    hasPermission
   };
 
   return (

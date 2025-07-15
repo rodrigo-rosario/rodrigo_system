@@ -6,7 +6,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useUpdateDateTime } from "@/contexts/UpdateDateTimeContext";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-const getAllMenuGroups = () => [{
+import { usePermissions } from "@/hooks/usePermissions";
+const getAllMenuGroups = (canViewMaioresValores: boolean, canViewGestaoPessoas: boolean, isInternalUser: boolean) => [{
   label: "Principal",
   items: [{
     title: "Início",
@@ -24,7 +25,15 @@ const getAllMenuGroups = () => [{
     url: "/maiores-valores",
     icon: Home
   }],
-  requiresInternalUser: true
+  requiresPermission: canViewMaioresValores
+}, {
+  label: "Gestão de Pessoas",
+  items: [{
+    title: "Dashboard",
+    url: "/gestao-pessoas",
+    icon: Users
+  }],
+  requiresPermission: canViewGestaoPessoas
 }, {
   label: "Gestão de Dados",
   items: [{
@@ -81,8 +90,16 @@ const getAllMenuGroups = () => [{
     url: "/configuracao",
     icon: Settings
   }],
-  requiresInternalUser: true
-}];
+  requiresInternalUser: isInternalUser
+}].filter(group => {
+  if (group.requiresPermission !== undefined) {
+    return group.requiresPermission;
+  }
+  if (group.requiresInternalUser !== undefined) {
+    return group.requiresInternalUser;
+  }
+  return true;
+});
 export function AppSidebar() {
   const {
     state
@@ -92,13 +109,15 @@ export function AppSidebar() {
   const { setLastUpdateDateTime } = useUpdateDateTime();
   const [dialogOpen, setDialogOpen] = useState(false);
   const { user, hasRole } = useAuth();
+  const { canViewMaioresValores, canViewGestaoPessoas, loading: permissionsLoading } = usePermissions();
   const [isInternalUser, setIsInternalUser] = useState<boolean | null>(null);
-  const [menuGroups, setMenuGroups] = useState(getAllMenuGroups());
+  const [menuGroups, setMenuGroups] = useState<any[]>([]);
 
   useEffect(() => {
     const checkUserAccess = async () => {
       if (!user) {
         setIsInternalUser(false);
+        setMenuGroups([]);
         return;
       }
 
@@ -113,22 +132,20 @@ export function AppSidebar() {
         const internal = isAdmin || isManager || isMaster || isCayenaUser;
         setIsInternalUser(internal);
         
-        // Filtrar grupos de menu baseado no acesso do usuário
-        const filteredGroups = getAllMenuGroups().filter(group => {
-          if (group.requiresInternalUser) {
-            return internal;
-          }
-          return true;
-        });
-        setMenuGroups(filteredGroups);
+        // Aguardar o carregamento das permissões antes de definir os menus
+        if (!permissionsLoading) {
+          const filteredGroups = getAllMenuGroups(canViewMaioresValores, canViewGestaoPessoas, internal);
+          setMenuGroups(filteredGroups);
+        }
       } catch (error) {
         console.error('Erro ao verificar acesso:', error);
         setIsInternalUser(false);
+        setMenuGroups([]);
       }
     };
 
     checkUserAccess();
-  }, [user, hasRole]);
+  }, [user, hasRole, canViewMaioresValores, canViewGestaoPessoas, permissionsLoading]);
   const isActive = (path: string) => {
     if (path === "/") {
       return location.pathname === "/";

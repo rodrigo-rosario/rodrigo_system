@@ -10,6 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 
 import { Users, Settings, Building2, UserCheck, UserX, Trash2 } from "lucide-react";
 import { CreateUserDialog } from "@/components/CreateUserDialog";
+import { UserPermissionsDialog } from "@/components/UserPermissionsDialog";
 import { 
   AlertDialog, 
   AlertDialogAction, 
@@ -328,8 +329,13 @@ export default function GestaoAcesso() {
                           {new Date(userData.created_at).toLocaleDateString('pt-BR')}
                         </span>
                       </TableCell>
-                       <TableCell>
+                        <TableCell>
                          <div className="flex gap-2">
+                           <UserPermissionsDialog 
+                             userId={userData.user_id} 
+                             userName={userData.full_name || userData.email || 'Usuário'} 
+                           />
+                           
                            {!userData.roles.includes('cayena_user') ? (
                              <Button
                                variant="ghost"
