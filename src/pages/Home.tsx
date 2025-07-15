@@ -49,8 +49,8 @@ export default function Home() {
         }}></div>
         
         <div className="relative max-w-7xl mx-auto px-6 pt-20 pb-16">
-          {/* Logo no canto direito */}
-          <div className="absolute top-6 right-6">
+          {/* Logo no canto esquerdo */}
+          <div className="absolute top-6 left-6">
             <img 
               src="/lovable-uploads/fd172af6-f943-482c-83b6-31f71b116df9.png" 
               alt="Cayena" 
@@ -60,13 +60,12 @@ export default function Home() {
 
           {/* Main Heading */}
           <div className="text-center space-y-8 animate-fade-in [animation-delay:200ms]">
-            <div className="inline-flex items-center px-6 py-3 bg-white/60 backdrop-blur-sm rounded-full border border-white/20 shadow-lg">
-              <Sparkles className="w-5 h-5 text-violet-600 mr-3" />
-              <span className="text-2xl font-semibold text-slate-700">Sistema Inteligente de Cobrança</span>
-            </div>
+            <h1 className="text-4xl md:text-5xl font-semibold text-slate-700">
+              Sistema Inteligente de Cobrança
+            </h1>
             
             <p className="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed font-light">
-              Plataforma integrada que transforma a gestão de clientes em uma experiência excepcional
+              Plataforma integrada para gestão inteligente de clientes, operações e pessoas.
             </p>
           </div>
         </div>
