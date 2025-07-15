@@ -274,13 +274,13 @@ export function Ferias() {
         </Button>
       </div>
 
-      <Tabs defaultValue="individual" className="space-y-6">
+      <Tabs defaultValue="ferias" className="space-y-6">
         <TabsList>
-          <TabsTrigger value="individual">Painel Individual</TabsTrigger>
+          <TabsTrigger value="ferias">Painel de Férias</TabsTrigger>
           <TabsTrigger value="solicitacoes">Solicitações</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="individual" className="space-y-6">
+        <TabsContent value="ferias" className="space-y-6">
           {/* Seleção de pessoa */}
           <Card>
             <CardHeader>
