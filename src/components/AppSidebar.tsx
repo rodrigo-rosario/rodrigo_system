@@ -109,13 +109,21 @@ export function AppSidebar() {
   } = useSidebar();
   const location = useLocation();
   const collapsed = state === "collapsed";
-  const { setLastUpdateDateTime } = useUpdateDateTime();
+  const {
+    setLastUpdateDateTime
+  } = useUpdateDateTime();
   const [dialogOpen, setDialogOpen] = useState(false);
-  const { user, hasRole } = useAuth();
-  const { canViewMaioresValores, canViewGestaoPessoas, loading: permissionsLoading } = usePermissions();
+  const {
+    user,
+    hasRole
+  } = useAuth();
+  const {
+    canViewMaioresValores,
+    canViewGestaoPessoas,
+    loading: permissionsLoading
+  } = usePermissions();
   const [isInternalUser, setIsInternalUser] = useState<boolean | null>(null);
   const [menuGroups, setMenuGroups] = useState<any[]>([]);
-
   useEffect(() => {
     const checkUserAccess = async () => {
       if (!user) {
@@ -123,18 +131,11 @@ export function AppSidebar() {
         setMenuGroups([]);
         return;
       }
-
       try {
-        const [isAdmin, isManager, isMaster, isCayenaUser] = await Promise.all([
-          hasRole('admin'),
-          hasRole('manager'),
-          hasRole('master'),
-          hasRole('cayena_user')
-        ]);
-
+        const [isAdmin, isManager, isMaster, isCayenaUser] = await Promise.all([hasRole('admin'), hasRole('manager'), hasRole('master'), hasRole('cayena_user')]);
         const internal = isAdmin || isManager || isMaster || isCayenaUser;
         setIsInternalUser(internal);
-        
+
         // Aguardar o carregamento das permissões antes de definir os menus
         if (!permissionsLoading) {
           const filteredGroups = getAllMenuGroups(canViewMaioresValores, canViewGestaoPessoas, internal);
@@ -146,7 +147,6 @@ export function AppSidebar() {
         setMenuGroups([]);
       }
     };
-
     checkUserAccess();
   }, [user, hasRole, canViewMaioresValores, canViewGestaoPessoas, permissionsLoading]);
   const isActive = (path: string) => {
@@ -174,9 +174,7 @@ export function AppSidebar() {
         </div>
 
         {menuGroups.map((group, groupIndex) => <SidebarGroup key={group.label} className="px-6 py-4">
-            <SidebarGroupLabel className="px-0 py-2 text-xs font-bold text-muted-foreground/80 uppercase tracking-[0.1em] mb-3">
-              {!collapsed && group.label}
-            </SidebarGroupLabel>
+            
             <SidebarGroupContent>
               <SidebarMenu className="space-y-1">
                 {group.items.map(item => {
@@ -192,11 +190,9 @@ export function AppSidebar() {
                             ${collapsed ? 'justify-center' : ''}
                           `}>
                           <div className="relative z-10 flex items-center gap-4 w-full">
-                            <item.icon className="w-5 h-5 flex-shrink-0 transition-transform duration-300 group-hover:scale-110" />
+                            
                             {!collapsed && <div className="flex flex-col flex-1">
-                                <span className={`text-sm font-semibold tracking-wide transition-colors duration-300 ${isItemActive ? 'text-white' : 'text-foreground group-hover:text-primary'}`}>
-                                  {item.title}
-                                </span>
+                                
                               </div>}
                           </div>
                           
@@ -219,30 +215,23 @@ export function AppSidebar() {
           </SidebarGroup>)}
         
         {/* Modern Footer */}
-        {!collapsed && (
-          <div className="mt-auto p-6 border-t border-border/20 space-y-3">
+        {!collapsed && <div className="mt-auto p-6 border-t border-border/20 space-y-3">
             {/* Botão de Atualização de Data/Hora para Gestão de Ações */}
-            {location.pathname === '/gestao-acoes' && (
-              <Button 
-                variant="outline" 
-                className="w-full justify-start" 
-                size="sm"
-                onClick={() => {
-                  // Disparar evento para atualizar a data de Gestão de Ações
-                  window.dispatchEvent(new CustomEvent('gestao-acoes-update-datetime'));
-                  
-                  import("@/hooks/use-toast").then(({ toast }) => {
-                    toast({
-                      title: "Data atualizada",
-                      description: "Data e hora de atualização definida com sucesso"
-                    });
-                  });
-                }}
-              >
+            {location.pathname === '/gestao-acoes' && <Button variant="outline" className="w-full justify-start" size="sm" onClick={() => {
+          // Disparar evento para atualizar a data de Gestão de Ações
+          window.dispatchEvent(new CustomEvent('gestao-acoes-update-datetime'));
+          import("@/hooks/use-toast").then(({
+            toast
+          }) => {
+            toast({
+              title: "Data atualizada",
+              description: "Data e hora de atualização definida com sucesso"
+            });
+          });
+        }}>
                 <Clock className="w-4 h-4 mr-2" />
                 Atualizar Data/Hora
-              </Button>
-            )}
+              </Button>}
 
             <div className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-muted/50 to-muted/30 backdrop-blur-sm">
               <div className="w-8 h-8 bg-gradient-primary rounded-xl flex items-center justify-center">
@@ -254,8 +243,7 @@ export function AppSidebar() {
               </div>
               <div className="ml-auto w-2 h-2 bg-success rounded-full animate-pulse" />
             </div>
-          </div>
-        )}
+          </div>}
       </SidebarContent>
     </Sidebar>;
 }
