@@ -62,7 +62,7 @@ const Templates = () => {
       const { data, error } = await supabase
         .from('message_templates')
         .select('*')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: true });
 
       if (error) throw error;
 
