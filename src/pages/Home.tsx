@@ -48,32 +48,22 @@ export default function Home() {
           opacity: 0.5
         }}></div>
         
-        <div className="relative max-w-7xl mx-auto px-6 pt-20 pb-16 text-center">
-          {/* Logo */}
-          <div className="mb-16 animate-fade-in">
+        <div className="relative max-w-7xl mx-auto px-6 pt-20 pb-16">
+          {/* Logo no canto direito */}
+          <div className="absolute top-6 right-6">
             <img 
               src="/lovable-uploads/fd172af6-f943-482c-83b6-31f71b116df9.png" 
               alt="Cayena" 
-              className="h-20 w-auto object-contain mx-auto drop-shadow-lg" 
+              className="h-12 w-auto object-contain drop-shadow-lg" 
             />
           </div>
 
           {/* Main Heading */}
-          <div className="space-y-8 animate-fade-in [animation-delay:200ms]">
-            <div className="inline-flex items-center px-4 py-2 bg-white/60 backdrop-blur-sm rounded-full border border-white/20 shadow-lg">
-              <Sparkles className="w-4 h-4 text-violet-600 mr-2" />
-              <span className="text-sm font-medium text-slate-700">Sistema Inteligente de Cobrança</span>
+          <div className="text-center space-y-8 animate-fade-in [animation-delay:200ms]">
+            <div className="inline-flex items-center px-6 py-3 bg-white/60 backdrop-blur-sm rounded-full border border-white/20 shadow-lg">
+              <Sparkles className="w-5 h-5 text-violet-600 mr-3" />
+              <span className="text-2xl font-semibold text-slate-700">Sistema Inteligente de Cobrança</span>
             </div>
-            
-            <h1 className="text-6xl md:text-7xl font-light text-slate-800 tracking-tight">
-              <span className="font-semibold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
-                Elegância
-              </span>
-              <br />
-              <span className="text-4xl md:text-5xl text-slate-600 font-light">
-                em cada operação
-              </span>
-            </h1>
             
             <p className="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed font-light">
               Plataforma integrada que transforma a gestão de clientes em uma experiência excepcional
