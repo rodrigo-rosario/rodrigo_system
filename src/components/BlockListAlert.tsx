@@ -181,6 +181,11 @@ export default function BlockListAlert() {
                     CPF/CNPJ: {editingClient.cpfCnpjDisparo}
                   </span>
                 </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-muted-foreground">
+                    Dias de atraso: <span className="font-medium text-orange-600">{editingClient.atraso} dias</span>
+                  </span>
+                </div>
                 <Badge variant="destructive" className="text-xs">
                   Telefone atual na block list
                 </Badge>
