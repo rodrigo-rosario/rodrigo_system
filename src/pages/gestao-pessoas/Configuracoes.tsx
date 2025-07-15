@@ -95,14 +95,18 @@ export function Configuracoes() {
 
   const calculateAge = (dateString: string | null) => {
     if (!dateString) return '';
-    const birthDate = new Date(dateString);
+    const birthDate = new Date(dateString + 'T00:00:00'); // Adicionar timezone para evitar problemas
     const today = new Date();
-    const age = today.getFullYear() - birthDate.getFullYear();
-    const monthDiff = today.getMonth() - birthDate.getMonth();
     
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-      return age - 1;
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    const dayDiff = today.getDate() - birthDate.getDate();
+    
+    // Se ainda não chegou no mês/dia do aniversário, subtrair 1 ano
+    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+      age--;
     }
+    
     return age;
   };
 
@@ -125,49 +129,49 @@ export function Configuracoes() {
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Gerenciar Pessoas</CardTitle>
+        <CardHeader className="pb-6">
+          <CardTitle className="text-xl">Gerenciar Pessoas</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-0">
           {pessoas.length === 0 ? (
-            <div className="text-center py-12">
-              <UserCircle className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-medium mb-2">Nenhuma pessoa cadastrada</h3>
-              <p className="text-muted-foreground mb-4">Comece criando o primeiro cadastro.</p>
+            <div className="text-center py-16">
+              <UserCircle className="h-16 w-16 text-muted-foreground mx-auto mb-6" />
+              <h3 className="text-lg font-medium mb-3">Nenhuma pessoa cadastrada</h3>
+              <p className="text-muted-foreground mb-6">Comece criando o primeiro cadastro.</p>
               <Button onClick={() => setCreateDialogOpen(true)}>
                 <Plus className="h-4 w-4 mr-2" />
                 Nova Pessoa
               </Button>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-6">
               {pessoas.map((pessoa) => (
-                <div key={pessoa.id} className="flex items-center justify-between p-4 border rounded-lg">
-                  <div className="flex items-center gap-4">
-                    <Avatar className="w-12 h-12">
+                <div key={pessoa.id} className="flex items-center justify-between p-6 border rounded-lg">
+                  <div className="flex items-center gap-6 flex-1">
+                    <Avatar className="w-16 h-16">
                       <AvatarImage src={pessoa.foto_url || ''} alt={pessoa.nome_completo} />
-                      <AvatarFallback>
+                      <AvatarFallback className="text-lg">
                         {getInitials(pessoa.nome_completo)}
                       </AvatarFallback>
                     </Avatar>
                     
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 flex-1">
-                      <div>
-                        <p className="font-semibold">{pessoa.nome_completo}</p>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6 flex-1">
+                      <div className="space-y-1">
+                        <p className="font-semibold text-lg">{pessoa.nome_completo}</p>
                         <p className="text-sm text-muted-foreground">
                           {pessoa.cargo || 'Cargo não informado'}
                         </p>
                       </div>
                       
-                      <div>
-                        <p className="text-sm font-medium">Na Cayena desde</p>
+                      <div className="space-y-1">
+                        <p className="text-sm font-medium text-foreground">Na Cayena desde</p>
                         <p className="text-sm text-muted-foreground">
                           {formatDate(pessoa.data_inicio_cayena)}
                         </p>
                       </div>
                       
-                      <div>
-                        <p className="text-sm font-medium">Idade</p>
+                      <div className="space-y-1">
+                        <p className="text-sm font-medium text-foreground">Idade</p>
                         <p className="text-sm text-muted-foreground">
                           {pessoa.data_nascimento 
                             ? `${calculateAge(pessoa.data_nascimento)} anos`
@@ -176,8 +180,8 @@ export function Configuracoes() {
                         </p>
                       </div>
                       
-                      <div>
-                        <p className="text-sm font-medium">Saldo de Férias</p>
+                      <div className="space-y-1">
+                        <p className="text-sm font-medium text-foreground">Saldo de Férias</p>
                         <p className="text-sm text-muted-foreground">
                           {pessoa.saldo_ferias} dias
                         </p>
@@ -185,18 +189,18 @@ export function Configuracoes() {
                     </div>
                   </div>
 
-                  <div className="flex gap-2">
+                  <div className="flex gap-3">
                     <Link to={`/gestao-pessoas/pessoa/${pessoa.id}`}>
-                      <Button size="sm" variant="outline">
-                        <Edit className="h-4 w-4 mr-1" />
+                      <Button size="sm" variant="outline" className="h-9">
+                        <Edit className="h-4 w-4 mr-2" />
                         Editar
                       </Button>
                     </Link>
                     
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button size="sm" variant="destructive">
-                          <Trash2 className="h-4 w-4 mr-1" />
+                        <Button size="sm" variant="destructive" className="h-9">
+                          <Trash2 className="h-4 w-4 mr-2" />
                           Excluir
                         </Button>
                       </AlertDialogTrigger>

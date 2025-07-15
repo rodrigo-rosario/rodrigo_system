@@ -65,7 +65,16 @@ export function Aniversarios() {
           }
           
           const diasParaAniversario = isSameDay(hoje, proximoAniversario) ? 0 : differenceInDays(proximoAniversario, hoje);
-          const idade = hoje.getFullYear() - nascimento.getFullYear();
+          
+          // Calcular idade corretamente
+          let idade = hoje.getFullYear() - nascimento.getFullYear();
+          const monthDiff = hoje.getMonth() - nascimento.getMonth();
+          const dayDiff = hoje.getDate() - nascimento.getDate();
+          
+          // Se ainda não chegou no mês/dia do aniversário, subtrair 1 ano
+          if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+            idade--;
+          }
 
           return {
             ...pessoa,

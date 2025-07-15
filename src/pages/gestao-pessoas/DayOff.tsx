@@ -242,7 +242,7 @@ export function DayOff() {
                 </Avatar>
                 <p className="text-sm font-medium">{pessoa.nome_completo.split(' ')[0]}</p>
                 <p className="text-xs text-muted-foreground">
-                  {dayOffs.filter(d => d.pessoa_id === pessoa.id).length} day offs
+                  {dayOffs.filter(d => d.pessoa_id === pessoa.id && !d.compensado).length} day offs
                 </p>
               </button>
             ))}
