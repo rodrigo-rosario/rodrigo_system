@@ -68,6 +68,9 @@ export default function MaioresValoresRelatorios() {
   ]);
   const [managingColors, setManagingColors] = useState(false);
   const [filtroVisao, setFiltroVisao] = useState<string>("cayena");
+  const [filtroFaixa, setFiltroFaixa] = useState<string>("");
+  const [filtroStatus, setFiltroStatus] = useState<string>("");
+  const [filtroCliente, setFiltroCliente] = useState<string>("");
   const [dadosManuais, setDadosManuais] = useState({
     clientes: 668,
     totalGeral: 1022557.12,
@@ -301,6 +304,17 @@ export default function MaioresValoresRelatorios() {
         description: `Status "${newStatusName.trim()}" foi criado e aplicado`
       });
     }
+  };
+
+  const handleLimparFiltros = () => {
+    setFiltroVisao("cayena");
+    setFiltroFaixa("");
+    setFiltroStatus("");
+    setFiltroCliente("");
+    toast({
+      title: "Filtros limpos",
+      description: "Todos os filtros foram resetados"
+    });
   };
 
   const getStatusConfig = (status: string): StatusConfig => {
@@ -588,7 +602,7 @@ export default function MaioresValoresRelatorios() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4">
             <Select value={filtroVisao} onValueChange={setFiltroVisao}>
               <SelectTrigger>
                 <SelectValue placeholder="Visão" />
@@ -599,11 +613,12 @@ export default function MaioresValoresRelatorios() {
               </SelectContent>
             </Select>
 
-            <Select>
+            <Select value={filtroFaixa} onValueChange={setFiltroFaixa}>
               <SelectTrigger>
                 <SelectValue placeholder="Todas as faixas" />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value="">Todas as faixas</SelectItem>
                 <SelectItem value="1-7">1 a 7 dias</SelectItem>
                 <SelectItem value="8-14">8 a 14 dias</SelectItem>
                 <SelectItem value="15-21">15 a 21 dias</SelectItem>
@@ -611,11 +626,12 @@ export default function MaioresValoresRelatorios() {
               </SelectContent>
             </Select>
 
-            <Select>
+            <Select value={filtroStatus} onValueChange={setFiltroStatus}>
               <SelectTrigger>
                 <SelectValue placeholder="Todos os status" />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value="">Todos os status</SelectItem>
                 <SelectItem value="atraso-cbaas">Atraso Cbaas</SelectItem>
                 <SelectItem value="alteracao-boleto">Alteração Boleto</SelectItem>
                 <SelectItem value="promessa-pg">Promessa PG</SelectItem>
@@ -623,11 +639,25 @@ export default function MaioresValoresRelatorios() {
               </SelectContent>
             </Select>
 
-            <Input placeholder="Buscar por Cliente" className="col-span-1 sm:col-span-2 lg:col-span-1" />
+            <Input 
+              placeholder="Buscar por Cliente" 
+              value={filtroCliente}
+              onChange={(e) => setFiltroCliente(e.target.value)}
+              className="col-span-1 sm:col-span-2 lg:col-span-1" 
+            />
             
             <Button className="w-full col-span-1 sm:col-span-2 lg:col-span-1">
               <Filter className="w-4 h-4 mr-2" />
               Aplicar Filtros
+            </Button>
+
+            <Button 
+              variant="outline" 
+              onClick={handleLimparFiltros}
+              className="w-full col-span-1 sm:col-span-2 lg:col-span-1"
+            >
+              <X className="w-4 h-4 mr-2" />
+              Limpar Filtros
             </Button>
 
             <Dialog>
@@ -724,7 +754,7 @@ export default function MaioresValoresRelatorios() {
                             size="sm"
                             onClick={() => {
                               setEditingWhatsAppMessage(true);
-                              setCustomWhatsAppMessage(`📈 Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
+                              setCustomWhatsAppMessage(`Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
 Total geral: ${dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
 
 Distribuição por faixa de atraso:
@@ -739,9 +769,9 @@ Distribuição por faixa de atraso:
 
 Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
 
-📤 Foram enviadas mensagens para todos os clientes com saldo acima de R$ 30 mil, e foi solicitado suporte comercial para os clientes com saldo acima de R$ 10 mil.
+Foram enviadas mensagens para todos os clientes com saldo acima de R$ 30 mil, e foi solicitado suporte comercial para os clientes com saldo acima de R$ 10 mil.
 
-⚠️ Casos com suspeita de fraude foram excluídos da análise.`);
+Casos com suspeita de fraude foram excluídos da análise.`);
                             }}
                           >
                             <Edit2 className="w-4 h-4 mr-2" />
@@ -750,7 +780,7 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
                         </div>
                         <Textarea 
                           readOnly
-                          value={`📈 Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
+                          value={`Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
 Total geral: ${dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
 
 Distribuição por faixa de atraso:
@@ -765,9 +795,9 @@ Distribuição por faixa de atraso:
 
 Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
 
-📤 Foram enviadas mensagens para todos os clientes com saldo acima de R$ 30 mil, e foi solicitado suporte comercial para os clientes com saldo acima de R$ 10 mil.
+Foram enviadas mensagens para todos os clientes com saldo acima de R$ 30 mil, e foi solicitado suporte comercial para os clientes com saldo acima de R$ 10 mil.
 
-⚠️ Casos com suspeita de fraude foram excluídos da análise.`}
+Casos com suspeita de fraude foram excluídos da análise.`}
                           className="min-h-[200px]"
                         />
                       </div>
@@ -814,7 +844,7 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
                       onClick={() => {
                         const texto = editingWhatsAppMessage && customWhatsAppMessage 
                           ? customWhatsAppMessage 
-                          : `📈 Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
+                          : `Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
 Total geral: ${dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
 
 Distribuição por faixa de atraso:
@@ -829,9 +859,9 @@ Distribuição por faixa de atraso:
 
 Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
 
-📤 Foram enviadas mensagens para todos os clientes com saldo acima de R$ 30 mil, e foi solicitado suporte comercial para os clientes com saldo acima de R$ 10 mil.
+Foram enviadas mensagens para todos os clientes com saldo acima de R$ 30 mil, e foi solicitado suporte comercial para os clientes com saldo acima de R$ 10 mil.
 
-⚠️ Casos com suspeita de fraude foram excluídos da análise.`;
+Casos com suspeita de fraude foram excluídos da análise.`;
                         
                         const url = `https://wa.me/?text=${encodeURIComponent(texto)}`;
                         window.open(url, '_blank');
