@@ -15,15 +15,15 @@ const getAllMenuGroups = (canViewMaioresValores: boolean, canViewGestaoPessoas: 
     icon: Home
   }, {
     title: "Dashboard",
-    url: "/dashboard",
+    url: "/analytics",
     icon: BarChart3
   }]
 }, {
   label: "Maiores Valores",
   items: [{
-    title: "Dashboard",
+    title: "Gestão",
     url: "/maiores-valores",
-    icon: Home
+    icon: BarChart3
   }],
   requiresPermission: canViewMaioresValores
 }, {
