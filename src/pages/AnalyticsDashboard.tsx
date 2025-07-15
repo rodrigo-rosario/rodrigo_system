@@ -51,10 +51,8 @@ export default function Dashboard() {
     manualIndicators
   } = useData();
 
-  // Carregar indicadores manuais ao montar o componente
-  useEffect(() => {
-    getManualIndicators();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Os indicadores manuais já são carregados automaticamente pelo DataProvider
+  // Não é necessário chamar getManualIndicators() aqui
 
   // Filtrar mensagens primeiro por data, depois por carteira
   const dateFilteredMessages = getFilteredMessages();

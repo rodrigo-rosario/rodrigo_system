@@ -50,11 +50,13 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [messagesSent, setMessagesSent] = useState<MessageSent[]>([]);
   const [dateFilter, setDateFilter] = useState<{ start: Date | null; end: Date | null }>({ start: null, end: null });
   const [manualIndicators, setManualIndicators] = useState<ManualIndicator[]>([]);
+  const [isLoadingManualIndicators, setIsLoadingManualIndicators] = useState(false);
 
   // Carregar dados do Supabase ao inicializar
   React.useEffect(() => {
     loadImportedDataFromSupabase();
     loadMessagesSentFromSupabase();
+    getManualIndicators(); // Carregar indicadores manuais na inicialização
   }, []);
 
   const processDataFromImported = (dataToProcess: ImportData[] = importedData) => {
@@ -536,7 +538,15 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   // Buscar indicadores manuais do Supabase - SEM FILTROS POR USUÁRIO - ACESSO TOTAL
   const getManualIndicators = async () => {
+    // Evitar chamadas múltiplas simultâneas
+    if (isLoadingManualIndicators) {
+      console.log('⏸️ Carregamento de indicadores manuais já em andamento, ignorando chamada duplicada');
+      return;
+    }
+
     console.log('🔄 Buscando indicadores manuais - TODOS OS DADOS');
+    setIsLoadingManualIndicators(true);
+    
     try {
       const { data, error } = await supabase
         .from('manual_indicators')
@@ -552,6 +562,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       setManualIndicators(data || []);
     } catch (error) {
       console.error('Erro ao buscar indicadores manuais:', error);
+    } finally {
+      setIsLoadingManualIndicators(false);
     }
   };
 
