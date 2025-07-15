@@ -165,6 +165,39 @@ export type Database = {
           },
         ]
       }
+      disparos_telefone: {
+        Row: {
+          cpf_cnpj: string
+          created_at: string
+          data_hora: string
+          evento: string
+          id: string
+          status_envio: string | null
+          telefone: string
+          updated_at: string
+        }
+        Insert: {
+          cpf_cnpj: string
+          created_at?: string
+          data_hora?: string
+          evento?: string
+          id?: string
+          status_envio?: string | null
+          telefone: string
+          updated_at?: string
+        }
+        Update: {
+          cpf_cnpj?: string
+          created_at?: string
+          data_hora?: string
+          evento?: string
+          id?: string
+          status_envio?: string | null
+          telefone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ferias_historico: {
         Row: {
           created_at: string
@@ -1032,6 +1065,16 @@ export type Database = {
           roles: string[]
         }[]
       }
+      get_disparos_stats_by_cpf: {
+        Args: { cpf_search: string }
+        Returns: {
+          cpf_cnpj: string
+          total_disparos: number
+          telefones_disparos: Json
+          ultimo_disparo: string
+          primeiro_disparo: string
+        }[]
+      }
       get_system_logs: {
         Args: {
           _limit?: number
@@ -1075,6 +1118,10 @@ export type Database = {
       }
       log_system_action: {
         Args: { _action: string; _description?: string; _details?: Json }
+        Returns: string
+      }
+      registrar_disparo: {
+        Args: { p_cpf_cnpj: string; p_telefone: string; p_evento?: string }
         Returns: string
       }
       user_has_permission: {

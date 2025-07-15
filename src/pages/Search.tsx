@@ -8,19 +8,22 @@ import { Search, Phone, User, Calendar, MessageSquare, ArrowLeft, Home, Eye } fr
 import { useState } from "react";
 import { useData } from "@/contexts/DataContext";
 import { useNavigate } from "react-router-dom";
-import type { SearchResult } from "@/types/data";
+import type { SearchResult, DisparosStats } from "@/types/data";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function SearchPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
+  const [disparosStats, setDisparosStats] = useState<DisparosStats | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const { searchByPhone, searchByCpf } = useData();
   const navigate = useNavigate();
 
-  const handleSearch = () => {
+  const handleSearch = async () => {
     if (!searchTerm.trim()) return;
 
     setIsSearching(true);
+    setDisparosStats(null);
     const cleanTerm = searchTerm.replace(/\D/g, '');
 
     let results: SearchResult[] = [];
@@ -33,6 +36,29 @@ export default function SearchPage() {
     } else if (cleanTerm.length === 11 || cleanTerm.length === 14) {
       // É CPF ou CNPJ
       results = searchByCpf(cleanTerm);
+      
+      // Buscar estatísticas de disparos por telefone
+      if (results.length > 0) {
+        try {
+          const { data: statsData, error } = await supabase
+            .rpc('get_disparos_stats_by_cpf', { cpf_search: cleanTerm });
+          
+          if (!error && statsData && statsData.length > 0) {
+            const stats = statsData[0];
+            setDisparosStats({
+              cpf_cnpj: stats.cpf_cnpj,
+              total_disparos: stats.total_disparos,
+              telefones_disparos: Array.isArray(stats.telefones_disparos) 
+                ? stats.telefones_disparos as any[] 
+                : [],
+              ultimo_disparo: stats.ultimo_disparo,
+              primeiro_disparo: stats.primeiro_disparo
+            });
+          }
+        } catch (error) {
+          console.error('Erro ao buscar estatísticas de disparos:', error);
+        }
+      }
     }
 
     setSearchResults(results);
@@ -122,111 +148,189 @@ export default function SearchPage() {
         </CardContent>
       </Card>
 
-      {/* Resultados da pesquisa */}
-      {searchResults.length > 0 && (
-        <div className="space-y-4">
+      {/* Resultados da pesquisa com estatísticas de disparos */}
+      {(searchResults.length > 0 || disparosStats) && (
+        <div className="space-y-6">
           <Separator />
-          <h2 className="text-xl font-semibold">
-            Resultados encontrados ({searchResults.length})
-          </h2>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {searchResults.map((result, index) => (
-              <Card key={index} className="bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-200">
-                <CardContent className="p-6">
-                  <div className="space-y-4">
-                    {/* Header do resultado */}
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-primary/10 rounded-lg">
-                        <User className="h-5 w-5 text-primary" />
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-lg">{result.cliente}</h3>
-                        <p className="text-sm text-muted-foreground">
-                          CPF/CNPJ: {result.cpfCnpj}
-                        </p>
-                      </div>
-                    </div>
+          {/* Card principal com estatísticas de disparos */}
+          {disparosStats && (
+            <Card className="bg-gradient-card border-0 shadow-custom-md">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <User className="h-5 w-5" />
+                  {searchResults.length > 0 ? searchResults[0].cliente : 'Cliente'}
+                </CardTitle>
+                <CardDescription>
+                  CPF/CNPJ: {disparosStats.cpf_cnpj}
+                </CardDescription>
+              </CardHeader>
+              
+              <CardContent className="space-y-6">
+                {/* Total de disparos */}
+                <div className="p-4 bg-primary/10 rounded-lg">
+                  <div className="flex items-center gap-2 mb-2">
+                    <MessageSquare className="h-5 w-5 text-primary" />
+                    <span className="font-semibold">Total de Disparos</span>
+                  </div>
+                  <p className="text-3xl font-bold text-primary">
+                    {disparosStats.total_disparos}
+                  </p>
+                </div>
 
-                    {/* Informações de contato */}
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <Phone className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm">{result.telefone}</span>
-                      </div>
-                    </div>
-
-                    {/* Estatísticas */}
-                    <div className="grid grid-cols-1 gap-3">
-                      <div className="p-3 bg-background/50 rounded-lg">
-                        <div className="flex items-center gap-2 mb-1">
-                          <MessageSquare className="h-4 w-4 text-primary" />
-                          <span className="text-sm font-medium">Total de Disparos</span>
-                        </div>
-                        <p className="text-2xl font-bold text-primary">
-                          {result.totalDisparos}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Último disparo */}
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm font-medium">
-                          Último disparo: {result.ultimoEnvio ? formatDate(result.ultimoEnvio) : 'Não encontrado'}
-                        </span>
-                      </div>
-                      
-                      <Dialog>
-                        <DialogTrigger asChild>
-                          <Button variant="outline" size="sm" className="w-full">
-                            <Eye className="h-4 w-4 mr-2" />
-                            Detalhe
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-                          <DialogHeader>
-                            <DialogTitle>Histórico Completo de Disparos</DialogTitle>
-                            <DialogDescription>
-                              Cliente: {result.cliente} - CPF/CNPJ: {result.cpfCnpj}
-                            </DialogDescription>
-                          </DialogHeader>
-                          
-                          <div className="space-y-3">
+                {/* Telefones utilizados */}
+                <div>
+                  <h3 className="font-semibold mb-3 flex items-center gap-2">
+                    <Phone className="h-4 w-4" />
+                    Telefones Utilizados
+                  </h3>
+                  
+                  <div className="space-y-3">
+                    {disparosStats.telefones_disparos.map((telefone: any, index: number) => (
+                      <div key={index} className="p-4 bg-background/50 rounded-lg border">
+                        <div className="flex items-center justify-between">
+                          <div className="space-y-1">
+                            <div className="font-medium">{telefone.telefone}</div>
                             <div className="text-sm text-muted-foreground">
-                              Total de disparos: {result.totalDisparos}
-                            </div>
-                            
-                            <div className="space-y-2">
-                              {result.datasEnvio.map((data, idx) => (
-                                <div key={idx} className="flex items-center justify-between p-3 bg-background/50 rounded-lg border">
-                                  <div className="space-y-1">
-                                    <div className="font-medium">{formatDate(data)}</div>
-                                    <div className="text-sm text-muted-foreground">
-                                      Telefone: {result.telefone}
-                                    </div>
-                                  </div>
-                                  <Badge 
-                                    variant={
-                                      result.statusEntrega[idx] === 'Entregue' || result.statusEntrega[idx] === 'Entregue ao cliente' ? 'default' :
-                                      result.statusEntrega[idx] === 'Falha' ? 'destructive' : 'secondary'
-                                    }
-                                  >
-                                    {result.statusEntrega[idx]}
-                                  </Badge>
-                                </div>
-                              ))}
+                              Último disparo: {formatDate(telefone.ultimo_disparo)}
                             </div>
                           </div>
-                        </DialogContent>
-                      </Dialog>
-                    </div>
+                          <div className="text-right">
+                            <div className="text-2xl font-bold text-primary">
+                              {telefone.quantidade}
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              disparos
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                </div>
+
+                {/* Detalhes completos */}
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button className="w-full">
+                      <Eye className="h-4 w-4 mr-2" />
+                      Ver Histórico Detalhado
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                    <DialogHeader>
+                      <DialogTitle>Histórico Completo de Disparos por Telefone</DialogTitle>
+                      <DialogDescription>
+                        {searchResults.length > 0 ? searchResults[0].cliente : 'Cliente'} - CPF/CNPJ: {disparosStats.cpf_cnpj}
+                      </DialogDescription>
+                    </DialogHeader>
+                    
+                    <div className="space-y-4">
+                      {/* Resumo */}
+                      <div className="grid grid-cols-3 gap-4">
+                        <div className="p-3 bg-primary/10 rounded-lg text-center">
+                          <div className="text-2xl font-bold text-primary">{disparosStats.total_disparos}</div>
+                          <div className="text-sm text-muted-foreground">Total de Disparos</div>
+                        </div>
+                        <div className="p-3 bg-background/50 rounded-lg text-center">
+                          <div className="text-2xl font-bold">{disparosStats.telefones_disparos.length}</div>
+                          <div className="text-sm text-muted-foreground">Telefones Diferentes</div>
+                        </div>
+                        <div className="p-3 bg-background/50 rounded-lg text-center">
+                          <div className="text-sm font-medium">
+                            {formatDate(disparosStats.ultimo_disparo)}
+                          </div>
+                          <div className="text-sm text-muted-foreground">Último Disparo</div>
+                        </div>
+                      </div>
+
+                      {/* Detalhes por telefone */}
+                      <div className="space-y-3">
+                        <h4 className="font-semibold">Detalhamento por Telefone:</h4>
+                        {disparosStats.telefones_disparos.map((telefone: any, index: number) => (
+                          <div key={index} className="p-4 border rounded-lg space-y-2">
+                            <div className="flex items-center justify-between">
+                              <div className="font-medium text-lg">{telefone.telefone}</div>
+                              <Badge variant="secondary">
+                                {telefone.quantidade} disparo{telefone.quantidade !== 1 ? 's' : ''}
+                              </Badge>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4 text-sm text-muted-foreground">
+                              <div>
+                                <span className="font-medium">Primeiro disparo:</span> {formatDate(telefone.primeiro_disparo)}
+                              </div>
+                              <div>
+                                <span className="font-medium">Último disparo:</span> {formatDate(telefone.ultimo_disparo)}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Resultados antigos caso não haja estatísticas de disparos */}
+          {searchResults.length > 0 && !disparosStats && (
+            <div>
+              <h2 className="text-xl font-semibold mb-4">
+                Resultados encontrados ({searchResults.length})
+              </h2>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {searchResults.map((result, index) => (
+                  <Card key={index} className="bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-200">
+                    <CardContent className="p-6">
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 bg-primary/10 rounded-lg">
+                            <User className="h-5 w-5 text-primary" />
+                          </div>
+                          <div className="flex-1">
+                            <h3 className="font-semibold text-lg">{result.cliente}</h3>
+                            <p className="text-sm text-muted-foreground">
+                              CPF/CNPJ: {result.cpfCnpj}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2">
+                            <Phone className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-sm">{result.telefone}</span>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3">
+                          <div className="p-3 bg-background/50 rounded-lg">
+                            <div className="flex items-center gap-2 mb-1">
+                              <MessageSquare className="h-4 w-4 text-primary" />
+                              <span className="text-sm font-medium">Total de Disparos</span>
+                            </div>
+                            <p className="text-2xl font-bold text-primary">
+                              {result.totalDisparos}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-2">
+                            <Calendar className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-sm font-medium">
+                              Último disparo: {result.ultimoEnvio ? formatDate(result.ultimoEnvio) : 'Não encontrado'}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

@@ -62,6 +62,21 @@ export interface SearchResult {
   ultimoEnvio: string;
 }
 
+export interface DisparoTelefone {
+  telefone: string;
+  quantidade: number;
+  ultimo_disparo: string;
+  primeiro_disparo: string;
+}
+
+export interface DisparosStats {
+  cpf_cnpj: string;
+  total_disparos: number;
+  telefones_disparos: DisparoTelefone[];
+  ultimo_disparo: string;
+  primeiro_disparo: string;
+}
+
 export interface LemitValidation {
   telefone: string;
   telefoneValido: boolean;
