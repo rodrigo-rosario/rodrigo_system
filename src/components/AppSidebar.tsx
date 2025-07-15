@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { BarChart3, Database, FileText, Home, Phone, Settings, Upload, Search, Send, Target, Calendar, MessageSquare, ClipboardList, Clock, Users } from "lucide-react";
-import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
+import { BarChart3, Database, FileText, Home, Phone, Settings, Upload, Search, Send, Target, Calendar, MessageSquare, ClipboardList, Clock, Users, X } from "lucide-react";
+import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useUpdateDateTime } from "@/contexts/UpdateDateTimeContext";
@@ -150,17 +150,23 @@ export function AppSidebar() {
       <SidebarContent className={`bg-card/95 backdrop-blur-xl border-r border-border/50 shadow-glass transition-all duration-300`}>
         {/* Modern Header */}
         <div className="p-6 border-b border-border/20 bg-slate-50">
-          <div className="flex items-center gap-4">
-            <div className="relative">
-              <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-3xl flex items-center justify-center shadow-custom-lg transform transition-all duration-300 hover:scale-105 p-1.5">
-                <Calendar className="w-9 h-9 text-primary" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="relative">
+                <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-3xl flex items-center justify-center shadow-custom-lg transform transition-all duration-300 hover:scale-105 p-1.5">
+                  <Calendar className="w-9 h-9 text-primary" />
+                </div>
+                <div className="absolute -top-1 -right-1 w-4 h-4 bg-success rounded-full border-2 border-card shadow-sm animate-pulse"></div>
               </div>
-              <div className="absolute -top-1 -right-1 w-4 h-4 bg-success rounded-full border-2 border-card shadow-sm animate-pulse"></div>
+              {!collapsed && <div className="space-y-1">
+                  <h2 className="font-bold text-lg text-foreground tracking-tight">Gestão de Ações</h2>
+                </div>}
             </div>
-            {!collapsed && <div className="space-y-1">
-                <h2 className="font-bold text-lg text-foreground tracking-tight">Gestão de Ações</h2>
-                
-              </div>}
+            {!collapsed && (
+              <SidebarTrigger className="p-2 hover:bg-white/10 rounded-xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm">
+                <X className="w-4 h-4" />
+              </SidebarTrigger>
+            )}
           </div>
         </div>
 
