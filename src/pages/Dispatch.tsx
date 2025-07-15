@@ -95,7 +95,8 @@ const dispatchConfigByDay = [{
 }];
 const Dispatch = () => {
   const {
-    messagesSent
+    messagesSent,
+    importedData
   } = useData();
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -160,9 +161,20 @@ const Dispatch = () => {
               case "Nome":
                 return msg.cliente || "";
               case "Vencimento":
-                return "";
+                // Buscar vencimento nos dados importados
+                const importedRecord = importedData.find(record => 
+                  record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 
+                  record.contrato === msg.contrato
+                );
+                return importedRecord?.vencimento ? 
+                  new Date(importedRecord.vencimento).toLocaleDateString('pt-BR') : "";
               case "Risco Total":
-                return "";
+                // Buscar risco total nos dados importados
+                const importedRecordRisk = importedData.find(record => 
+                  record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 
+                  record.contrato === msg.contrato
+                );
+                return importedRecordRisk?.riscoTotal || "";
               case "CPF/CNPJ DISPARO":
                 return msg.cpfCnpjDisparo || "";
               case "Valor":
@@ -215,11 +227,20 @@ const Dispatch = () => {
           case "Nome":
             return msg.cliente || "";
           case "Vencimento":
-            return "";
-          // Adicionar campo vencimento quando disponível
+            // Buscar vencimento nos dados importados
+            const importedRecord = importedData.find(record => 
+              record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 
+              record.contrato === msg.contrato
+            );
+            return importedRecord?.vencimento ? 
+              new Date(importedRecord.vencimento).toLocaleDateString('pt-BR') : "";
           case "Risco Total":
-            return "";
-          // Adicionar campo risco total quando disponível
+            // Buscar risco total nos dados importados
+            const importedRecordRisk = importedData.find(record => 
+              record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 
+              record.contrato === msg.contrato
+            );
+            return importedRecordRisk?.riscoTotal || "";
           case "CPF/CNPJ DISPARO":
             return msg.cpfCnpjDisparo || "";
           case "Valor":
