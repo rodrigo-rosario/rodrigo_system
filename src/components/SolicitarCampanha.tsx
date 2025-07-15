@@ -137,15 +137,15 @@ export function SolicitarCampanha() {
       
       // Criar solicitação
       const faixaAtrasoFormatted = `${atrasoMinimo}-${atrasoMaximo} dias`;
-      const valorFormatted = parseFloat(valorMinimo) + parseFloat(valorMaximo); // Soma dos valores como valor total
+      const valorFormatted = `${parseFloat(valorMinimo).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} - ${parseFloat(valorMaximo).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
       
       const { error } = await supabase
         .from('solicitacoes_campanhas')
         .insert({
           nome_campanha: nomeCampanha,
           faixa_atraso: faixaAtrasoFormatted,
-          valor: valorFormatted,
-          observacoes: observacoes || null,
+          valor: 0, // Valor numérico padrão para compatibilidade
+          observacoes: `${observacoes ? observacoes + ' | ' : ''}Faixa de Valor: R$ ${valorFormatted}`,
           arquivo_url: arquivoUrl,
           criado_por: user?.id,
           nome_usuario: profile?.full_name || 'Usuário sem nome',
@@ -474,11 +474,19 @@ export function SolicitarCampanha() {
                         </div>
                       </TableCell>
                       <TableCell>{solicitacao.faixa_atraso}</TableCell>
-                      <TableCell>
-                        R$ {solicitacao.valor.toLocaleString('pt-BR', {
-                          minimumFractionDigits: 2
-                        })}
-                      </TableCell>
+                       <TableCell>
+                         {(() => {
+                           // Extrair faixa de valor das observações
+                           const faixaMatch = solicitacao.observacoes?.match(/Faixa de Valor: R\$ (.+)/);
+                           if (faixaMatch) {
+                             return `R$ ${faixaMatch[1]}`;
+                           }
+                           // Fallback para formato antigo
+                           return `R$ ${solicitacao.valor.toLocaleString('pt-BR', {
+                             minimumFractionDigits: 2
+                           })}`;
+                         })()}
+                       </TableCell>
                       <TableCell>
                         <Badge variant={statusMap[solicitacao.status as keyof typeof statusMap]?.variant}>
                           {statusMap[solicitacao.status as keyof typeof statusMap]?.label}
