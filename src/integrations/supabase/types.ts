@@ -1076,6 +1076,7 @@ export type Database = {
         | "clear_data"
         | "maiores_valores_gestao"
         | "maiores_valores_acesso"
+        | "view_gestao_pessoas"
       user_level: "super_admin" | "admin" | "user" | "guest"
     }
     CompositeTypes: {
@@ -1215,6 +1216,7 @@ export const Constants = {
         "clear_data",
         "maiores_valores_gestao",
         "maiores_valores_acesso",
+        "view_gestao_pessoas",
       ],
       user_level: ["super_admin", "admin", "user", "guest"],
     },
