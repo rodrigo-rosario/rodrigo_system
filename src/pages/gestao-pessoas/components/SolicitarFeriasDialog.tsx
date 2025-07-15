@@ -22,7 +22,7 @@ type FormData = z.infer<typeof formSchema>;
 interface SolicitarFeriasDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  pessoa: { id: string; nome_completo: string; saldo_ferias: number };
+  pessoa: { id: string; nome_completo: string; saldo_ferias: number; user_id?: string | null };
   onSuccess: () => void;
 }
 
@@ -50,6 +50,28 @@ export function SolicitarFeriasDialog({ open, onOpenChange, pessoa, onSuccess }:
 
     setLoading(true);
     try {
+      // Obter o usuário atual
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (!user) {
+        throw new Error('Usuário não autenticado');
+      }
+
+      // Se a pessoa não tem user_id vinculado, vamos vincular agora
+      if (!pessoa.user_id) {
+        console.log('🔗 Vinculando pessoa ao usuário:', pessoa.nome_completo, 'ao usuário:', user.id);
+        
+        const { error: updateError } = await supabase
+          .from('pessoas')
+          .update({ user_id: user.id })
+          .eq('id', pessoa.id);
+          
+        if (updateError) {
+          console.error('Erro ao vincular pessoa ao usuário:', updateError);
+          throw updateError;
+        }
+      }
+      
       const { error } = await supabase
         .from('ferias_solicitacoes')
         .insert({
@@ -58,6 +80,7 @@ export function SolicitarFeriasDialog({ open, onOpenChange, pessoa, onSuccess }:
           data_fim: data.data_fim.toISOString().split('T')[0],
           total_dias: totalDias,
           observacoes: data.observacoes || null,
+          created_by: user.id,
         });
 
       if (error) throw error;
