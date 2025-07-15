@@ -64,17 +64,17 @@ const LayoutContent = ({
       </div>;
   }
   return <div className="min-h-screen flex w-full bg-gradient-hero">
-      {/* Só mostrar sidebar se não estiver na página inicial ou nos módulos que têm layout próprio */}
-      {!isHomePage && !isGestaoPessoasModule && !isMaioresValoresModule && <AppSidebar />}
+      {/* Sempre mostrar sidebar */}
+      <AppSidebar />
       
       <div className="flex-1 flex flex-col">
         {/* Modern Header with Glass Effect */}
         <header className="h-16 border-b border-border/50 bg-card/80 backdrop-blur-xl flex items-center justify-between px-6 shadow-custom-sm">
           <div className="flex items-center gap-4">
-            {/* Só mostrar SidebarTrigger se não estiver na página inicial ou nos módulos que têm layout próprio */}
-            {!isHomePage && !isGestaoPessoasModule && !isMaioresValoresModule && <SidebarTrigger className="p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm">
-                <Menu className="w-4 h-4" />
-              </SidebarTrigger>}
+            {/* Sempre mostrar SidebarTrigger */}
+            <SidebarTrigger className="p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm">
+              <Menu className="w-4 h-4" />
+            </SidebarTrigger>
             <div className="flex flex-col">
               <h1 className="text-lg font-semibold text-foreground">Sistema de Cobrança</h1>
               
