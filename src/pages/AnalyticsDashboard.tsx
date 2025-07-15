@@ -163,12 +163,12 @@ export default function Dashboard() {
   const startDate = dateFilter.start;
   const endDate = dateFilter.end;
   
-  // Calcular dados para Alerta Rolagem (até 7 dias de atraso)
+  // Calcular dados para Alerta Rolagem (exatamente 7 dias de atraso)
   const alertaRolagemData = (() => {
     const clientesMap = new Map<string, { cliente: string; valor: number }>();
     
     filteredMessages.forEach(msg => {
-      if (msg.atraso <= 7) {
+      if (msg.atraso === 7) {
         const key = msg.cpfCnpjDisparo;
         if (!clientesMap.has(key)) {
           clientesMap.set(key, {

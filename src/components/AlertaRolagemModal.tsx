@@ -25,12 +25,12 @@ export default function AlertaRolagemModal({ isOpen, onClose, data }: AlertaRola
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 20;
 
-  // Filtrar clientes com até 7 dias de atraso e agrupar por CPF/CNPJ
+  // Filtrar clientes com exatamente 7 dias de atraso e agrupar por CPF/CNPJ
   const clientesAtraso = (() => {
     const clientesMap = new Map<string, ClienteAtraso>();
     
     data.forEach(item => {
-      if (item.atraso <= 7) {
+      if (item.atraso === 7) {
         const key = item.cpfCnpjDisparo;
         if (!clientesMap.has(key)) {
           clientesMap.set(key, {
@@ -89,7 +89,7 @@ export default function AlertaRolagemModal({ isOpen, onClose, data }: AlertaRola
       <DialogContent className="max-w-6xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between">
-            <span>Alerta Rolagem - Clientes até 7 dias</span>
+            <span>Alerta Rolagem - Clientes com 7 dias</span>
             <Button
               onClick={exportToExcel}
               variant="outline"
@@ -101,7 +101,7 @@ export default function AlertaRolagemModal({ isOpen, onClose, data }: AlertaRola
             </Button>
           </DialogTitle>
           <DialogDescription>
-            {clientesAtraso.length} clientes únicos com até 7 dias de atraso
+            {clientesAtraso.length} clientes únicos com exatamente 7 dias de atraso
           </DialogDescription>
         </DialogHeader>
 
