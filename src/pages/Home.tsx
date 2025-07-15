@@ -3,16 +3,41 @@ import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BarChart3, DollarSign, Users, ArrowRight, Sparkles } from "lucide-react";
+import { usePermissions } from "@/hooks/usePermissions";
+import { toast } from "@/hooks/use-toast";
 
 export default function Home() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { canViewMaioresValores, canViewGestaoPessoas } = usePermissions();
   
   if (!user) {
     return null;
   }
 
   const isCayenaUser = user?.email?.includes('@cayena.com');
+
+  const handleModuleClick = (path: string, title: string) => {
+    if (path === "/maiores-valores" && !canViewMaioresValores) {
+      toast({
+        title: "Sem permissão de acesso",
+        description: `Você não tem permissão para acessar ${title}.`,
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    if (path === "/gestao-pessoas" && !canViewGestaoPessoas) {
+      toast({
+        title: "Sem permissão de acesso",
+        description: `Você não tem permissão para acessar ${title}.`,
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    navigate(path);
+  };
 
   const modules = [
     {
@@ -79,7 +104,7 @@ export default function Home() {
               key={module.title}
               className="group relative overflow-hidden border-0 bg-white/70 backdrop-blur-sm shadow-xl hover:shadow-2xl transition-all duration-700 cursor-pointer animate-fade-in hover:scale-[1.02]"
               style={{ animationDelay: `${400 + index * 200}ms` }}
-              onClick={() => navigate(module.path)}
+              onClick={() => handleModuleClick(module.path, module.title)}
             >
               {/* Gradient Background */}
               <div className={`absolute inset-0 bg-gradient-to-br ${module.gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-700`}></div>
