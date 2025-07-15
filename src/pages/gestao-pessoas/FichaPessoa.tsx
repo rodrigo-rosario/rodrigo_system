@@ -49,6 +49,7 @@ interface Pessoa {
   tamanho_parte_cima: string | null;
   tamanho_parte_baixo: string | null;
   numero_calcado: string | null;
+  user_id: string | null;
 }
 
 export function FichaPessoa() {
@@ -62,6 +63,7 @@ export function FichaPessoa() {
   const [saving, setSaving] = useState(false);
   const [showImageCropper, setShowImageCropper] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [currentUser, setCurrentUser] = useState<any>(null);
   const { fetchCepData, loading: cepLoading } = useCepLookup();
 
   const fetchPessoa = async () => {
@@ -105,6 +107,13 @@ export function FichaPessoa() {
   };
 
   useEffect(() => {
+    // Buscar usuário atual
+    const getCurrentUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      setCurrentUser(user);
+    };
+    
+    getCurrentUser();
     fetchPessoa();
   }, [id]);
 
@@ -309,6 +318,13 @@ export function FichaPessoa() {
     );
   }
 
+  
+  // Verificar se o usuário pode editar esta ficha
+  const canEdit = currentUser && (
+    currentUser.id === pessoa.user_id || // O próprio usuário
+    currentUser.email === 'jessica@cayena.com' // Admin específico
+  );
+
   if (!pessoa) {
     return (
       <div className="text-center py-12">
@@ -330,46 +346,52 @@ export function FichaPessoa() {
           </div>
           
           <div className="flex gap-2">
-            {editing ? (
-              <>
-                <Button variant="outline" onClick={() => setEditing(false)}>
-                  Cancelar
-                </Button>
-                <Button onClick={handleSave} disabled={saving}>
-                  <Save className="h-4 w-4 mr-2" />
-                  {saving ? 'Salvando...' : 'Salvar'}
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button variant="outline" onClick={() => setEditing(true)}>
-                  <Edit className="h-4 w-4 mr-2" />
-                  Editar
-                </Button>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="destructive">
-                      <Trash2 className="h-4 w-4 mr-2" />
-                      Excluir
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        Tem certeza que deseja excluir {pessoa.nome_completo}? 
-                        Esta ação não pode ser desfeita.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                      <AlertDialogAction onClick={handleDelete}>
+            {canEdit ? (
+              editing ? (
+                <>
+                  <Button variant="outline" onClick={() => setEditing(false)}>
+                    Cancelar
+                  </Button>
+                  <Button onClick={handleSave} disabled={saving}>
+                    <Save className="h-4 w-4 mr-2" />
+                    {saving ? 'Salvando...' : 'Salvar'}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="outline" onClick={() => setEditing(true)}>
+                    <Edit className="h-4 w-4 mr-2" />
+                    Editar
+                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="destructive">
+                        <Trash2 className="h-4 w-4 mr-2" />
                         Excluir
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </>
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Tem certeza que deseja excluir {pessoa.nome_completo}? 
+                          Esta ação não pode ser desfeita.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleDelete}>
+                          Excluir
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </>
+              )
+            ) : (
+              <div className="text-sm text-muted-foreground">
+                Apenas o próprio usuário pode editar sua ficha
+              </div>
             )}
           </div>
         </div>
@@ -763,6 +785,11 @@ export function FichaPessoa() {
             {editing ? (
               <div className="space-y-4">
                 {/* Lista de preferências */}
+                <div className="mb-3">
+                  <p className="text-sm text-muted-foreground mb-2">
+                    Selecione até 3 opções ({(pessoa.preferencias_presentes || []).length}/3)
+                  </p>
+                </div>
                 <div className="space-y-3">
                   {[
                     'Chocolates',
@@ -788,6 +815,15 @@ export function FichaPessoa() {
                           let newPrefs;
                           
                           if (checked) {
+                            // Limitar a 3 seleções
+                            if (currentPrefs.length >= 3) {
+                              toast({
+                                title: "Limite de seleções",
+                                description: "Você pode selecionar no máximo 3 preferências de presentes.",
+                                variant: "destructive"
+                              });
+                              return;
+                            }
                             newPrefs = [...currentPrefs, opcao];
                           } else {
                             newPrefs = currentPrefs.filter(p => p !== opcao);
