@@ -278,32 +278,48 @@ export function Ferias() {
                 <CardContent className="space-y-4">
                   {/* Gráfico de rosca */}
                   <div className="flex flex-col items-center">
-                    <div className="w-40 h-40">
+                    <div className="relative w-48 h-48">
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                           <Pie
                             data={getGraficoData(pessoaSelecionada)}
                             cx="50%"
                             cy="50%"
-                            innerRadius={40}
-                            outerRadius={70}
+                            innerRadius={50}
+                            outerRadius={85}
                             dataKey="value"
+                            strokeWidth={2}
                           >
                             {getGraficoData(pessoaSelecionada).map((entry, index) => (
-                              <Cell key={`cell-${index}`} fill={entry.color} />
+                              <Cell key={`cell-${index}`} fill={entry.color} stroke="white" />
                             ))}
                           </Pie>
-                          <Legend 
-                            verticalAlign="bottom" 
-                            height={36}
-                            formatter={(value, entry) => (
-                              <span style={{ color: entry.color, fontSize: 12 }}>
-                                {value}: {entry.payload.value} dias
-                              </span>
-                            )}
-                          />
                         </PieChart>
                       </ResponsiveContainer>
+                      
+                      {/* Texto central do gráfico */}
+                      <div className="absolute inset-0 flex flex-col items-center justify-center">
+                        <div className="text-center">
+                          <div className="text-2xl font-bold text-success">
+                            {pessoaSelecionada.saldo_ferias}
+                          </div>
+                          <div className="text-sm text-muted-foreground">
+                            dias disponíveis
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {/* Legenda personalizada */}
+                    <div className="grid grid-cols-2 gap-4 mt-4 w-full">
+                      <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 rounded-full" style={{ backgroundColor: 'hsl(var(--ferias-disponivel))' }}></div>
+                        <span className="text-sm">Disponíveis: <strong>{pessoaSelecionada.saldo_ferias}</strong></span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 rounded-full" style={{ backgroundColor: 'hsl(var(--ferias-utilizado))' }}></div>
+                        <span className="text-sm">Utilizados: <strong>{30 - (pessoaSelecionada.saldo_ferias || 0)}</strong></span>
+                      </div>
                     </div>
                   </div>
                   

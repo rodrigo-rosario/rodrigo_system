@@ -95,7 +95,7 @@ export function SolicitarFeriasDialog({ open, onOpenChange, pessoa, onSuccess }:
               name="data_inicio"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Data de Início *</FormLabel>
+                  <FormLabel>Data de Saída (Início das Férias) *</FormLabel>
                   <FormControl>
                     <DateInput
                       value={field.value}
@@ -114,7 +114,7 @@ export function SolicitarFeriasDialog({ open, onOpenChange, pessoa, onSuccess }:
               name="data_fim"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Data de Fim *</FormLabel>
+                  <FormLabel>Data de Retorno (Fim das Férias) *</FormLabel>
                   <FormControl>
                     <DateInput
                       value={field.value}
@@ -129,13 +129,22 @@ export function SolicitarFeriasDialog({ open, onOpenChange, pessoa, onSuccess }:
             />
 
             {totalDias > 0 && (
-              <div className="p-3 bg-muted rounded-lg">
-                <p className="text-sm">
-                  <strong>Total de dias:</strong> {totalDias}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Saldo disponível: {pessoa.saldo_ferias} dias
-                </p>
+              <div className="p-4 bg-gradient-to-r from-primary/5 to-success/5 border border-primary/20 rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-semibold text-foreground">Total de dias solicitados:</span>
+                  <span className="text-lg font-bold text-primary">{totalDias} dias</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Saldo disponível:</span>
+                  <span className={`text-sm font-medium ${pessoa.saldo_ferias >= totalDias ? 'text-success' : 'text-danger'}`}>
+                    {pessoa.saldo_ferias} dias
+                  </span>
+                </div>
+                {totalDias > pessoa.saldo_ferias && (
+                  <div className="mt-2 p-2 bg-danger-light rounded text-sm text-danger">
+                    ⚠️ Saldo insuficiente! Você está solicitando {totalDias - pessoa.saldo_ferias} dias a mais do que tem disponível.
+                  </div>
+                )}
               </div>
             )}
 
@@ -144,9 +153,13 @@ export function SolicitarFeriasDialog({ open, onOpenChange, pessoa, onSuccess }:
               name="observacoes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Observações</FormLabel>
+                  <FormLabel>Observações (opcional)</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Observações adicionais" {...field} rows={3} />
+                    <Textarea 
+                      placeholder="Motivo das férias, observações especiais, etc." 
+                      {...field} 
+                      rows={3} 
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -157,8 +170,8 @@ export function SolicitarFeriasDialog({ open, onOpenChange, pessoa, onSuccess }:
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
                 Cancelar
               </Button>
-              <Button type="submit" disabled={loading || totalDias > pessoa.saldo_ferias}>
-                {loading ? 'Enviando...' : 'Enviar Solicitação'}
+              <Button type="submit" disabled={loading || totalDias > pessoa.saldo_ferias || totalDias <= 0}>
+                {loading ? 'Enviando solicitação...' : 'Enviar para Aprovação'}
               </Button>
             </div>
           </form>
