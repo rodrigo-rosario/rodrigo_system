@@ -9,7 +9,6 @@ interface GestaoPessoasLayoutProps {
 }
 
 const menuItems = [
-  { path: '/', label: 'Início', icon: Users },
   { path: '/gestao-pessoas', label: 'Pessoas', icon: Users },
   { path: '/gestao-pessoas/ferias', label: 'Férias', icon: Calendar },
   { path: '/gestao-pessoas/day-off', label: 'Day Off', icon: Sun },
