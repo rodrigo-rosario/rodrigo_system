@@ -438,6 +438,9 @@ export type Database = {
       }
       maiores_valores_historico: {
         Row: {
+          author_avatar: string | null
+          author_id: string | null
+          author_name: string | null
           cliente: string
           cpf_cnpj: string
           created_at: string
@@ -452,6 +455,9 @@ export type Database = {
           valor_total: number
         }
         Insert: {
+          author_avatar?: string | null
+          author_id?: string | null
+          author_name?: string | null
           cliente: string
           cpf_cnpj: string
           created_at?: string
@@ -466,6 +472,9 @@ export type Database = {
           valor_total: number
         }
         Update: {
+          author_avatar?: string | null
+          author_id?: string | null
+          author_name?: string | null
           cliente?: string
           cpf_cnpj?: string
           created_at?: string

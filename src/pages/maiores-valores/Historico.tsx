@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Label } from "@/components/ui/label";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -51,6 +52,11 @@ interface FichaCliente {
     data_inclusao: string;
     parecer: string;
     observacoes: string;
+    author_id?: string;
+    author_name?: string;
+    author_avatar?: string;
+    created_at?: string;
+    updated_at?: string;
   }[];
 }
 
@@ -78,7 +84,7 @@ export default function FichaCliente() {
   const [relatorioEditando, setRelatorioEditando] = useState<any>(null);
   
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
 
   // Carregar fichas dos clientes
   const carregarFichasClientes = async () => {
@@ -161,7 +167,12 @@ export default function FichaCliente() {
             id: historico.id,
             data_inclusao: historico.data_inclusao,
             parecer: historico.parecer || "",
-            observacoes: historico.observacoes || ""
+            observacoes: historico.observacoes || "",
+            author_id: historico.author_id,
+            author_name: historico.author_name,
+            author_avatar: historico.author_avatar,
+            created_at: historico.created_at,
+            updated_at: historico.updated_at
           });
         }
       });
@@ -191,16 +202,27 @@ export default function FichaCliente() {
 
     try {
       setLoading(true);
-      await addHistoricoItem({
-        cliente: clienteSelecionado.cliente,
-        cpf_cnpj: clienteSelecionado.cpf_cnpj,
-        valor_total: clienteSelecionado.valor_total,
-        faixa_atraso: clienteSelecionado.faixa_atraso,
-        dias_atraso: clienteSelecionado.dias_atraso,
-        data_inclusao: format(novoRelatorio.data_inclusao, 'yyyy-MM-dd'),
-        parecer: novoRelatorio.parecer,
-        observacoes: novoRelatorio.observacoes
-      });
+      
+      const { data, error } = await supabase
+        .from('maiores_valores_historico')
+        .insert({
+          cliente: clienteSelecionado.cliente,
+          cpf_cnpj: clienteSelecionado.cpf_cnpj,
+          data_inclusao: format(novoRelatorio.data_inclusao, 'yyyy-MM-dd'),
+          valor_total: clienteSelecionado.valor_total,
+          dias_atraso: clienteSelecionado.dias_atraso,
+          faixa_atraso: clienteSelecionado.faixa_atraso,
+          parecer: novoRelatorio.parecer,
+          observacoes: novoRelatorio.observacoes,
+          created_by: user.id,
+          author_id: user.id,
+          author_name: profile?.full_name || user.email || 'Usuário',
+          author_avatar: profile?.avatar_url
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
 
       toast({
         title: "Sucesso",
@@ -302,9 +324,19 @@ export default function FichaCliente() {
 
   // Função para salvar edição do relatório
   const salvarEdicaoRelatorio = async () => {
-    if (!relatorioEditando || !clienteSelecionado) return;
+    if (!relatorioEditando || !user) return;
 
     try {
+      // Verificar se o usuário é o autor do comentário
+      if (relatorioEditando.author_id !== user.id) {
+        toast({
+          title: "Acesso negado",
+          description: "Você só pode editar seus próprios comentários",
+          variant: "destructive"
+        });
+        return;
+      }
+
       setLoading(true);
       
       const { error } = await supabase
@@ -312,7 +344,8 @@ export default function FichaCliente() {
         .update({
           parecer: relatorioEditando.parecer,
           observacoes: relatorioEditando.observacoes,
-          data_inclusao: relatorioEditando.data_inclusao
+          data_inclusao: relatorioEditando.data_inclusao,
+          updated_at: new Date().toISOString()
         })
         .eq('id', relatorioEditando.id);
 
@@ -341,6 +374,19 @@ export default function FichaCliente() {
 
   // Função para deletar relatório
   const deletarRelatorio = async (relatorioId: string) => {
+    if (!user) return;
+
+    // Verificar se o usuário é o autor do comentário
+    const relatorio = clienteSelecionado?.relatorios.find(r => r.id === relatorioId);
+    if (relatorio && relatorio.author_id !== user.id) {
+      toast({
+        title: "Acesso negado",
+        description: "Você só pode excluir seus próprios comentários",
+        variant: "destructive"
+      });
+      return;
+    }
+
     if (!confirm("Tem certeza que deseja deletar este relatório?")) return;
 
     try {
@@ -374,7 +420,14 @@ export default function FichaCliente() {
 
   // Função para visualizar relatório
   const visualizarRelatorio = (relatorio: any) => {
-    alert(`Data: ${format(new Date(relatorio.data_inclusao), "dd/MM/yyyy", { locale: ptBR })}\n\nParecer: ${relatorio.parecer}\n\nObservações: ${relatorio.observacoes}`);
+    const dataFormatada = format(new Date(relatorio.data_inclusao), "dd/MM/yyyy", { locale: ptBR });
+    const criadoEm = relatorio.created_at ? format(new Date(relatorio.created_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR }) : 'Data não disponível';
+    const atualizadoEm = relatorio.updated_at && relatorio.updated_at !== relatorio.created_at 
+      ? format(new Date(relatorio.updated_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })
+      : null;
+    
+    const detalhes = `Data: ${dataFormatada}\n\nParecer: ${relatorio.parecer}\n\nObservações: ${relatorio.observacoes}\n\nAutor: ${relatorio.author_name || 'Não informado'}\nCriado em: ${criadoEm}${atualizadoEm ? `\nÚltima edição: ${atualizadoEm}` : ''}`;
+    alert(detalhes);
   };
 
   return (
@@ -692,19 +745,37 @@ export default function FichaCliente() {
                          {clienteSelecionado.relatorios.map((relatorio) => (
                            <div key={relatorio.id} className="p-3 border rounded-lg">
                              <div className="flex justify-between items-start mb-2">
-                               <span className="text-sm font-medium">
-                                 {format(new Date(relatorio.data_inclusao), "dd/MM/yyyy", { locale: ptBR })}
-                               </span>
+                               <div className="flex items-center gap-2">
+                                 <Avatar className="h-6 w-6">
+                                   <AvatarImage src={relatorio.author_avatar || ''} />
+                                   <AvatarFallback className="text-xs">
+                                     {(relatorio.author_name || 'U').substring(0, 2).toUpperCase()}
+                                   </AvatarFallback>
+                                 </Avatar>
+                                 <div>
+                                   <span className="text-sm font-medium">
+                                     {format(new Date(relatorio.data_inclusao), "dd/MM/yyyy", { locale: ptBR })}
+                                   </span>
+                                    <p className="text-xs text-muted-foreground">
+                                      {relatorio.author_name} • {relatorio.created_at ? format(new Date(relatorio.created_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR }) : 'Data não disponível'}
+                                      {relatorio.updated_at && relatorio.updated_at !== relatorio.created_at && " (editado)"}
+                                    </p>
+                                 </div>
+                               </div>
                                <div className="flex gap-1">
                                  <Button size="sm" variant="ghost" onClick={() => visualizarRelatorio(relatorio)} title="Visualizar">
                                    <Eye className="h-3 w-3" />
                                  </Button>
-                                 <Button size="sm" variant="ghost" onClick={() => editarRelatorio(relatorio)} title="Editar">
-                                   <Edit3 className="h-3 w-3" />
-                                 </Button>
-                                 <Button size="sm" variant="ghost" onClick={() => deletarRelatorio(relatorio.id)} title="Deletar">
-                                   <Trash2 className="h-3 w-3" />
-                                 </Button>
+                                 {user?.id === relatorio.author_id && (
+                                   <>
+                                     <Button size="sm" variant="ghost" onClick={() => editarRelatorio(relatorio)} title="Editar">
+                                       <Edit3 className="h-3 w-3" />
+                                     </Button>
+                                     <Button size="sm" variant="ghost" onClick={() => deletarRelatorio(relatorio.id)} title="Deletar">
+                                       <Trash2 className="h-3 w-3" />
+                                     </Button>
+                                   </>
+                                 )}
                                </div>
                              </div>
                              <p className="text-sm text-muted-foreground mb-1">{relatorio.parecer}</p>
