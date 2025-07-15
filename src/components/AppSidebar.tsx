@@ -19,21 +19,12 @@ const getAllMenuGroups = (canViewMaioresValores: boolean, canViewGestaoPessoas: 
     icon: BarChart3
   }]
 }, {
-  label: "Maiores Valores",
+  label: "Gestão de Ações",
   items: [{
-    title: "Gestão",
-    url: "/maiores-valores",
-    icon: BarChart3
-  }],
-  requiresPermission: canViewMaioresValores
-}, {
-  label: "Gestão de Pessoas",
-  items: [{
-    title: "Dashboard",
-    url: "/gestao-pessoas",
-    icon: Users
-  }],
-  requiresPermission: canViewGestaoPessoas
+    title: "Planejamento de Ações",
+    url: "/planning",
+    icon: Calendar
+  }]
 }, {
   label: "Gestão de Dados",
   items: [{
@@ -71,10 +62,6 @@ const getAllMenuGroups = (canViewMaioresValores: boolean, canViewGestaoPessoas: 
     url: "/templates",
     icon: MessageSquare
   }, {
-    title: "Planejamento de Ações",
-    url: "/planning",
-    icon: Calendar
-  }, {
     title: "Analytics",
     url: "/analytics",
     icon: BarChart3
@@ -83,6 +70,22 @@ const getAllMenuGroups = (canViewMaioresValores: boolean, canViewGestaoPessoas: 
     url: "/reports",
     icon: FileText
   }]
+}, {
+  label: "Maiores Valores",
+  items: [{
+    title: "Gestão",
+    url: "/maiores-valores",
+    icon: BarChart3
+  }],
+  requiresPermission: canViewMaioresValores
+}, {
+  label: "Gestão de Pessoas",
+  items: [{
+    title: "Dashboard",
+    url: "/gestao-pessoas",
+    icon: Users
+  }],
+  requiresPermission: canViewGestaoPessoas
 }, {
   label: "Sistema",
   items: [{
