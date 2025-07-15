@@ -23,7 +23,7 @@ export default function Home() {
       gradient: "from-violet-600 to-indigo-600"
     },
     {
-      title: "Maiores Valores",
+      title: "Gestão de Maiores Valores",
       description: "Gestão especializada para clientes de alto valor com relatórios executivos",
       icon: DollarSign,
       path: "/maiores-valores",
@@ -59,7 +59,7 @@ export default function Home() {
           </div>
 
           {/* Main Heading */}
-          <div className="text-center space-y-8 animate-fade-in [animation-delay:200ms]">
+          <div className="text-center space-y-8 animate-fade-in [animation-delay:200ms] pt-12">
             <h1 className="text-4xl md:text-5xl font-semibold text-slate-700">
               Sistema Inteligente de Cobrança
             </h1>
