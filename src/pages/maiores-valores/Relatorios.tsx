@@ -49,8 +49,12 @@ export default function MaioresValoresRelatorios() {
   const [dados, setDados] = useState<ClienteData[]>([]);
   const [editingParecer, setEditingParecer] = useState<string | null>(null);
   const [editingStatus, setEditingStatus] = useState<string | null>(null);
+  const [editingValor, setEditingValor] = useState<string | null>(null);
+  const [editingPercentual, setEditingPercentual] = useState<string | null>(null);
   const [tempParecer, setTempParecer] = useState<string>("");
   const [tempStatus, setTempStatus] = useState<string>("");
+  const [tempValor, setTempValor] = useState<string>("");
+  const [tempPercentual, setTempPercentual] = useState<string>("");
   const [editingWhatsAppMessage, setEditingWhatsAppMessage] = useState<boolean>(false);
   const [customWhatsAppMessage, setCustomWhatsAppMessage] = useState<string>("");
   const [showNewStatusInput, setShowNewStatusInput] = useState<string | null>(null);
@@ -208,6 +212,67 @@ export default function MaioresValoresRelatorios() {
     setTempStatus("");
     setShowNewStatusInput(null);
     setNewStatusName("");
+    // Limpar outros estados de edição quando necessário
+    setEditingValor(null);
+    setEditingPercentual(null);
+    setTempValor("");
+    setTempPercentual("");
+  };
+
+  const handleEditValor = (id: string, valor: number) => {
+    setEditingValor(id);
+    setTempValor(valor.toString());
+  };
+
+  const handleSaveValor = (id: string) => {
+    const novoValor = parseFloat(tempValor) || 0;
+    setDados(prev => {
+      const novosDados = prev.map(item => 
+        item.id === id ? { ...item, totalGeral: novoValor } : item
+      );
+      
+      // Recalcular percentuais após mudança do valor
+      const novoTotal = novosDados.reduce((sum, item) => sum + item.totalGeral, 0);
+      return novosDados.map(item => ({
+        ...item,
+        percentual: novoTotal > 0 ? Math.round((item.totalGeral / novoTotal) * 100) : 0
+      }));
+    });
+    
+    setEditingValor(null);
+    setTempValor("");
+    toast({
+      title: "Valor atualizado",
+      description: "O valor total foi salvo e percentuais recalculados"
+    });
+  };
+
+  const handleCancelEditValor = () => {
+    setEditingValor(null);
+    setTempValor("");
+  };
+
+  const handleEditPercentual = (id: string, percentual: number) => {
+    setEditingPercentual(id);
+    setTempPercentual(percentual.toString());
+  };
+
+  const handleSavePercentual = (id: string) => {
+    const novoPercentual = parseFloat(tempPercentual) || 0;
+    setDados(prev => prev.map(item => 
+      item.id === id ? { ...item, percentual: novoPercentual } : item
+    ));
+    setEditingPercentual(null);
+    setTempPercentual("");
+    toast({
+      title: "Percentual atualizado",
+      description: "O percentual foi salvo com sucesso"
+    });
+  };
+
+  const handleCancelEditPercentual = () => {
+    setEditingPercentual(null);
+    setTempPercentual("");
   };
 
   const handleCreateNewStatus = (clienteId: string) => {
@@ -888,10 +953,62 @@ Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleStr
                     {cliente.faixa22a30 > 0 ? cliente.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-'}
                   </TableCell>
                   <TableCell className="text-right font-mono font-bold">
-                    {(cliente.totalGeral || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    {editingValor === cliente.id ? (
+                      <div className="flex items-center gap-2">
+                        <Input 
+                          value={tempValor}
+                          onChange={(e) => setTempValor(e.target.value)}
+                          className="text-sm w-32 text-right"
+                          placeholder="0.00"
+                          type="number"
+                          step="0.01"
+                        />
+                        <Button size="sm" onClick={() => handleSaveValor(cliente.id)}>
+                          <Save className="w-3 h-3" />
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={handleCancelEditValor}>
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div 
+                        className="cursor-pointer hover:bg-muted p-1 rounded flex items-center justify-end gap-2"
+                        onClick={() => handleEditValor(cliente.id, cliente.totalGeral)}
+                      >
+                        <span>{(cliente.totalGeral || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                        <Edit2 className="w-3 h-3 text-muted-foreground" />
+                      </div>
+                    )}
                   </TableCell>
                   <TableCell className="text-right font-bold">
-                    {cliente.percentual || 0}%
+                    {editingPercentual === cliente.id ? (
+                      <div className="flex items-center gap-2">
+                        <Input 
+                          value={tempPercentual}
+                          onChange={(e) => setTempPercentual(e.target.value)}
+                          className="text-sm w-20 text-right"
+                          placeholder="0"
+                          type="number"
+                          min="0"
+                          max="100"
+                        />
+                        <span className="text-sm">%</span>
+                        <Button size="sm" onClick={() => handleSavePercentual(cliente.id)}>
+                          <Save className="w-3 h-3" />
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={handleCancelEditPercentual}>
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div 
+                        className="cursor-pointer hover:bg-muted p-1 rounded flex items-center justify-end gap-2"
+                        onClick={() => handleEditPercentual(cliente.id, cliente.percentual)}
+                      >
+                        <span>{cliente.percentual || 0}%</span>
+                        <Edit2 className="w-3 h-3 text-muted-foreground" />
+                      </div>
+                    )}
                   </TableCell>
                   <TableCell className="min-w-[200px] max-w-[300px]">
                     {editingParecer === cliente.id ? (
