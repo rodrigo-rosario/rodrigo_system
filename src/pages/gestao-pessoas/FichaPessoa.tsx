@@ -283,6 +283,38 @@ export function FichaPessoa() {
     return age;
   };
 
+  const calculateTimeAtCayena = (dateString: string | null) => {
+    if (!dateString) return '';
+    const startDate = new Date(dateString);
+    const today = new Date();
+    
+    let years = today.getFullYear() - startDate.getFullYear();
+    let months = today.getMonth() - startDate.getMonth();
+    
+    if (months < 0) {
+      years--;
+      months += 12;
+    }
+    
+    if (today.getDate() < startDate.getDate()) {
+      months--;
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+    }
+    
+    if (years === 0) {
+      return months === 1 ? '1 mês' : `${months} meses`;
+    } else if (months === 0) {
+      return years === 1 ? '1 ano' : `${years} anos`;
+    } else {
+      const yearText = years === 1 ? '1 ano' : `${years} anos`;
+      const monthText = months === 1 ? '1 mês' : `${months} meses`;
+      return `${yearText} e ${monthText}`;
+    }
+  };
+
   const handleCepChange = async (cep: string) => {
     if (!pessoa) return;
     
@@ -480,7 +512,10 @@ export function FichaPessoa() {
                 />
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  {formatDate(pessoa.data_inicio_cayena) || 'Não informado'}
+                  {pessoa.data_inicio_cayena ? 
+                    `${formatDate(pessoa.data_inicio_cayena)} (${calculateTimeAtCayena(pessoa.data_inicio_cayena)})` 
+                    : 'Não informado'
+                  }
                 </p>
               )}
             </div>
