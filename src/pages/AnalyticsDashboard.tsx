@@ -16,6 +16,7 @@ import ClientListModal from "@/components/ClientListModal";
 import ChartTableToggle from "@/components/ChartTableToggle";
 import NavigationButtons from "@/components/NavigationButtons";
 import DelayAnalysisChart from "@/components/DelayAnalysisChart";
+import AlertaRolagemModal from "@/components/AlertaRolagemModal";
 import { useState, useEffect } from "react";
 import type { MessageSent } from "@/types/data";
 
@@ -34,6 +35,7 @@ export default function Dashboard() {
   const [modalStatusType, setModalStatusType] = useState<'entregues' | 'enviadas' | 'falhas'>('entregues');
   const [buttonClicksModalOpen, setButtonClicksModalOpen] = useState(false);
   const [funnelModalOpen, setFunnelModalOpen] = useState(false);
+  const [alertaRolagemModalOpen, setAlertaRolagemModalOpen] = useState(false);
 
   // Estados para controlar visualização dos gráficos
   const [pieChartView, setPieChartView] = useState<'chart' | 'table'>('chart');
@@ -161,97 +163,72 @@ export default function Dashboard() {
   const startDate = dateFilter.start;
   const endDate = dateFilter.end;
   
-  // Cards de dados da base (dados importados) - calcular baseado na disponibilidade de datas
-  const baseDataCards = (() => {
-    if (!startDate || !endDate) {
-      return [{
-        title: "Clientes",
-        value: uniqueClients.toLocaleString(),
-        description: "Clientes únicos",
-        icon: Users,
-        color: "text-primary"
-      }, {
-        title: "Valor",
-        value: `R$ ${totalValue.toLocaleString('pt-BR', {
-          minimumFractionDigits: 2
-        })}`,
-        description: "Valor total",
-        icon: FileText,
-        color: "text-success"
-      }, {
-        title: "Ticket Médio",
-        value: `R$ ${avgTicket.toLocaleString('pt-BR', {
-          minimumFractionDigits: 2
-        })}`,
-        description: "Valor por cliente",
-        icon: TrendingUp,
-        color: "text-info"
-      }, {
-        title: "Clientes Recentes",
-        value: currentPeriodClients.toLocaleString(),
-        description: `Sem dados de comparação`,
-        icon: CheckCircle,
-        color: "text-muted-foreground"
-      }];
-    }
-
-    // Calcular com as datas válidas - garantir que não são null
-    if (!startDate || !endDate) {
-      // Fallback - esse código nunca deveria executar aqui devido ao check acima
-      throw new Error("Datas não deveriam ser null neste ponto");
-    }
+  // Calcular dados para Alerta Rolagem (até 7 dias de atraso)
+  const alertaRolagemData = (() => {
+    const clientesMap = new Map<string, { cliente: string; valor: number }>();
     
-    const periodDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-    const previousStartDate = new Date(startDate);
-    previousStartDate.setDate(previousStartDate.getDate() - periodDays);
-    const previousEndDate = new Date(startDate);
-    const previousPeriodMessages = messagesSent.filter(msg => {
-      const msgDate = new Date(msg.dataEnvio);
-      return msgDate >= previousStartDate && msgDate < previousEndDate;
-    }).filter(msg => {
-      const atraso = msg.atraso || 0;
-      if (walletFilter === 'cayena') {
-        return atraso >= 1 && atraso <= 7;
-      } else if (walletFilter === 'versuo') {
-        return atraso >= 8 && atraso <= 99999;
+    filteredMessages.forEach(msg => {
+      if (msg.atraso <= 7) {
+        const key = msg.cpfCnpjDisparo;
+        if (!clientesMap.has(key)) {
+          clientesMap.set(key, {
+            cliente: msg.cliente,
+            valor: msg.valorAtualizado || 0
+          });
+        } else {
+          clientesMap.get(key)!.valor += (msg.valorAtualizado || 0);
+        }
       }
-      return true;
     });
-    const previousPeriodClients = new Set(previousPeriodMessages.map(m => m.cpfCnpjDisparo)).size;
-
-    // Calcular variação percentual
-    const clientsVariation = previousPeriodClients > 0 ? (currentPeriodClients - previousPeriodClients) / previousPeriodClients * 100 : 0;
-
-    return [{
-      title: "Clientes",
-      value: uniqueClients.toLocaleString(),
-      description: "Clientes únicos",
-      icon: Users,
-      color: "text-primary"
-    }, {
-      title: "Valor",
-      value: `R$ ${totalValue.toLocaleString('pt-BR', {
-        minimumFractionDigits: 2
-      })}`,
-      description: "Valor total",
-      icon: FileText,
-      color: "text-success"
-    }, {
-      title: "Ticket Médio",
-      value: `R$ ${avgTicket.toLocaleString('pt-BR', {
-        minimumFractionDigits: 2
-      })}`,
-      description: "Valor por cliente",
-      icon: TrendingUp,
-      color: "text-info"
-    }, {
-      title: "Clientes Recentes",
-      value: currentPeriodClients.toLocaleString(),
-      description: `${clientsVariation >= 0 ? '+' : ''}${clientsVariation.toFixed(1)}% vs período anterior`,
-      icon: CheckCircle,
-      color: clientsVariation >= 0 ? "text-success" : "text-destructive"
-    }];
+    
+    const totalClientes = clientesMap.size;
+    const valorTotal = Array.from(clientesMap.values()).reduce((sum, client) => sum + client.valor, 0);
+    
+    return { totalClientes, valorTotal };
   })();
+
+  // Cards de dados da base (dados importados)
+  const baseDataCards: Array<{
+    title: string;
+    value: string;
+    description: string;
+    icon: any;
+    color: string;
+    clickable?: boolean;
+    onClick?: () => void;
+  }> = [{
+    title: "Clientes",
+    value: uniqueClients.toLocaleString(),
+    description: "Clientes únicos",
+    icon: Users,
+    color: "text-primary"
+  }, {
+    title: "Valor",
+    value: `R$ ${totalValue.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2
+    })}`,
+    description: "Valor total",
+    icon: FileText,
+    color: "text-success"
+  }, {
+    title: "Ticket Médio",
+    value: `R$ ${avgTicket.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2
+    })}`,
+    description: "Valor por cliente",
+    icon: TrendingUp,
+    color: "text-info"
+  }, {
+    title: "Alerta Rolagem",
+    value: alertaRolagemData.totalClientes.toLocaleString(),
+    description: `R$ ${alertaRolagemData.valorTotal.toLocaleString('pt-BR', { 
+      minimumFractionDigits: 2 
+    })}`,
+    icon: AlertTriangle,
+    color: "text-warning",
+    clickable: true,
+    onClick: () => setAlertaRolagemModalOpen(true)
+  }];
 
   // Cards de desempenho baseados nos dados manuais filtrados por data
   const performanceCards = [{
@@ -464,7 +441,13 @@ export default function Dashboard() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            {baseDataCards.map((card, index) => <div key={index} className="p-6 rounded-lg border bg-background/50">
+            {baseDataCards.map((card, index) => <div 
+                key={index} 
+                className={`p-6 rounded-lg border bg-background/50 transition-all duration-200 ${
+                  card.clickable ? "cursor-pointer hover:bg-muted/50 hover:shadow-sm" : ""
+                }`}
+                onClick={card.clickable ? card.onClick : undefined}
+              >
                 <div className="flex items-center gap-2 mb-2 w-full">
                   <card.icon className={`h-4 w-4 ${card.color}`} />
                   <span className="font-medium text-sm text-foreground">{card.title}</span>
@@ -747,6 +730,13 @@ export default function Dashboard() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Modal Alerta Rolagem */}
+      <AlertaRolagemModal 
+        isOpen={alertaRolagemModalOpen} 
+        onClose={() => setAlertaRolagemModalOpen(false)} 
+        data={filteredMessages} 
+      />
 
       <ClientListModal isOpen={modalOpen} onClose={() => setModalOpen(false)} clients={selectedClients} title={modalTitle} statusType={modalStatusType} />
     </div>;
