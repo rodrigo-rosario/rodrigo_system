@@ -5,7 +5,7 @@ import { FileUp, Upload, Download, ArrowLeft, FileText, CheckCircle, AlertCircle
 import { useAuth } from "@/contexts/AuthContext";
 import { useMaioresValores } from "@/contexts/MaioresValoresContext";
 import { useNavigate } from "react-router-dom";
-import NavigationButtons from "@/components/NavigationButtons";
+
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -279,7 +279,6 @@ export default function MaioresValoresImportacao() {
 
   return (
     <div className="space-y-6">
-      <NavigationButtons />
       
       {/* Header */}
       <div className="flex justify-between items-start">

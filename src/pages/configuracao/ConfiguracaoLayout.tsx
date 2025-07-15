@@ -210,14 +210,6 @@ export default function ConfiguracaoLayout() {
               })}
             </nav>
 
-            {/* Voltar */}
-            <div className="mt-6 pt-6 border-t">
-              <Link to="/configuracao">
-                <Button variant="outline" className="w-full" size="sm">
-                  ← Voltar ao Menu
-                </Button>
-              </Link>
-            </div>
           </CardContent>
         </Card>
       </div>

@@ -10,7 +10,7 @@ import { FileText, Download, Eye, Filter, ArrowLeft, Edit2, Save, X, Plus, Palet
 import { useAuth } from "@/contexts/AuthContext";
 import { useMaioresValores } from "@/contexts/MaioresValoresContext";
 import { useNavigate } from "react-router-dom";
-import NavigationButtons from "@/components/NavigationButtons";
+
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -557,7 +557,6 @@ export default function MaioresValoresRelatorios() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-muted/20 p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
-      <NavigationButtons />
       
       {/* Header */}
       <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">

@@ -14,7 +14,7 @@ import DateFilterButton from "@/components/DateFilterButton";
 import GestaoAcoesUpdateDateTime from "@/components/GestaoAcoesUpdateDateTime";
 import ClientListModal from "@/components/ClientListModal";
 import ChartTableToggle from "@/components/ChartTableToggle";
-import NavigationButtons from "@/components/NavigationButtons";
+
 import DelayAnalysisChart from "@/components/DelayAnalysisChart";
 import AlertaRolagemModal from "@/components/AlertaRolagemModal";
 import { useState, useEffect } from "react";

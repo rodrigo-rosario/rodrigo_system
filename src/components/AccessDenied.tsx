@@ -26,14 +26,6 @@ export function AccessDenied({ moduleName = "este módulo" }: AccessDeniedProps)
           <p className="text-sm text-muted-foreground mb-6">
             Entre em contato com um administrador para solicitar acesso a este módulo.
           </p>
-          <Button 
-            variant="outline" 
-            onClick={() => navigate('/')}
-            className="w-full"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Voltar ao Início
-          </Button>
         </CardContent>
       </Card>
     </div>

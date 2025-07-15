@@ -374,10 +374,6 @@ export function FichaPessoa() {
       <div className="max-w-2xl w-full space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Button variant="outline" onClick={() => navigate('/gestao-pessoas')}>
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Voltar
-            </Button>
             <h1 className="text-3xl font-bold">{pessoa.nome_completo}</h1>
           </div>
           

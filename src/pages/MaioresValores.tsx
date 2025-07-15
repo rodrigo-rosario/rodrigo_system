@@ -19,7 +19,7 @@ import {
   History,
   RefreshCw
 } from "lucide-react";
-import NavigationButtons from "@/components/NavigationButtons";
+
 import { useToast } from "@/hooks/use-toast";
 import {
   Sidebar,
@@ -219,9 +219,6 @@ export default function MaioresValores() {
     return null;
   }
 
-  const handleVoltar = () => {
-    navigate('/');
-  };
 
   const isMainPage = location.pathname === '/maiores-valores';
 
@@ -231,9 +228,6 @@ export default function MaioresValores() {
         <MaioresValoresSidebar />
         
         <main className="flex-1">
-          <div className="p-6">
-            <NavigationButtons customBack={() => navigate('/')} />
-          </div>
           
           {/* Header centralizado */}
           <div className="flex justify-center mb-8">

@@ -99,14 +99,6 @@ export default function MaioresValoresDashboard() {
       <div className="max-w-6xl mx-auto space-y-8">
         {/* Header centralizado */}
         <div className="text-center space-y-4">
-          <Button 
-            variant="ghost" 
-            onClick={() => navigate('/maiores-valores')} 
-            className="mb-4 mx-auto flex items-center gap-2"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Voltar para Maiores Valores
-          </Button>
           
           <div className="space-y-2">
             <h1 className="text-4xl font-bold text-foreground">

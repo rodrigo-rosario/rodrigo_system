@@ -22,7 +22,7 @@ import {
   Send
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import NavigationButtons from "@/components/NavigationButtons";
+
 import MessagePreviewModal from "@/components/MessagePreviewModal";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -474,7 +474,6 @@ const Templates = () => {
   if (initialLoading) {
     return (
       <div className="p-6 space-y-6">
-        <NavigationButtons />
         
         <div className="flex justify-between items-start">
           <div>
@@ -507,7 +506,6 @@ const Templates = () => {
 
   return (
     <div className="p-6 space-y-6">
-      <NavigationButtons />
       
       <div className="flex justify-between items-start">
         <div>
