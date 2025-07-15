@@ -54,13 +54,13 @@ export default function Home() {
       path: "/maiores-valores",
       gradient: "from-emerald-600 to-teal-600"
     },
-    ...(isCayenaUser ? [{
+    {
       title: "Gestão de Pessoas",
       description: "Sistema completo de gestão de recursos humanos e controle",
       icon: Users,
       path: "/gestao-pessoas",
       gradient: "from-rose-600 to-pink-600"
-    }] : [])
+    }
   ];
 
   return (
