@@ -52,13 +52,13 @@ const Templates = () => {
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
   const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   // Carregar templates do banco de dados
   const loadTemplates = async () => {
     try {
-      setLoading(true);
       const { data, error } = await supabase
         .from('message_templates')
         .select('*')
@@ -92,14 +92,16 @@ const Templates = () => {
         description: "Não foi possível carregar os templates do banco de dados",
         variant: "destructive"
       });
-    } finally {
-      setLoading(false);
     }
   };
 
   // Carregar templates ao montar o componente
   useEffect(() => {
-    loadTemplates();
+    const initializeTemplates = async () => {
+      await loadTemplates();
+      setInitialLoading(false);
+    };
+    initializeTemplates();
   }, []);
 
   // Estados do formulário
@@ -468,6 +470,40 @@ const Templates = () => {
       </Card>
     );
   };
+
+  if (initialLoading) {
+    return (
+      <div className="p-6 space-y-6">
+        <NavigationButtons />
+        
+        <div className="flex justify-between items-start">
+          <div>
+            <h1 className="text-3xl font-bold text-foreground mb-2">Templates de Mensagem</h1>
+            <p className="text-muted-foreground">
+              Crie e gerencie templates reutilizáveis para suas campanhas
+            </p>
+          </div>
+          <Button 
+            onClick={() => {
+              resetForm();
+              setActiveTab("criar");
+            }}
+            className="bg-gradient-primary text-white shadow-custom-md hover:scale-105 transition-all duration-300"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Novo Template
+          </Button>
+        </div>
+
+        <div className="flex justify-center items-center py-12">
+          <div className="text-center space-y-4">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+            <p className="text-muted-foreground">Carregando templates...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 space-y-6">
