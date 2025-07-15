@@ -69,7 +69,7 @@ export default function Home() {
               Sistema de Cobrança Inteligente
             </h1>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
-              Plataforma integrada para gestão inteligente de cobrança e relacionamento com clientes
+              Plataforma integrada para gestão inteligente de clientes, operações e pessoas.
             </p>
           </div>
         </div>

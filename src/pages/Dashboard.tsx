@@ -37,7 +37,7 @@ export default function Dashboard() {
         <div className="text-center space-y-8">
           <div className="space-y-4">
             <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
-              Plataforma integrada para gestão inteligente de cobrança e relacionamento com clientes
+              Plataforma integrada para gestão inteligente de clientes, operações e pessoas.
             </p>
           </div>
         </div>
