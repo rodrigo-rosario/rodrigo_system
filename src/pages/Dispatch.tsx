@@ -173,11 +173,30 @@ const Dispatch = () => {
                     const excelEpoch = new Date(1900, 0, 1);
                     const daysOffset = parseInt(importedRecord.vencimento) - 2; // Excel tem bug no ano 1900
                     const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
-                    return date.toLocaleDateString('pt-BR');
-                  } else {
-                    // Tentar converter data normal
-                    const date = new Date(importedRecord.vencimento);
                     return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
+                  } else {
+                    // Se é uma string de data válida
+                    if (typeof importedRecord.vencimento === 'string') {
+                      // Tentar diferentes formatos de data
+                      const dateStr = importedRecord.vencimento.trim();
+                      let date;
+                      
+                      // Formato DD/MM/YYYY
+                      if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateStr)) {
+                        const [day, month, year] = dateStr.split('/');
+                        date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                      } 
+                      // Formato YYYY-MM-DD
+                      else if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(dateStr)) {
+                        date = new Date(dateStr);
+                      }
+                      // Outros formatos
+                      else {
+                        date = new Date(dateStr);
+                      }
+                      
+                      return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
+                    }
                   }
                 }
                 return "";
@@ -252,11 +271,30 @@ const Dispatch = () => {
                 const excelEpoch = new Date(1900, 0, 1);
                 const daysOffset = parseInt(importedRecord.vencimento) - 2; // Excel tem bug no ano 1900
                 const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
-                return date.toLocaleDateString('pt-BR');
-              } else {
-                // Tentar converter data normal
-                const date = new Date(importedRecord.vencimento);
                 return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
+              } else {
+                // Se é uma string de data válida
+                if (typeof importedRecord.vencimento === 'string') {
+                  // Tentar diferentes formatos de data
+                  const dateStr = importedRecord.vencimento.trim();
+                  let date;
+                  
+                  // Formato DD/MM/YYYY
+                  if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateStr)) {
+                    const [day, month, year] = dateStr.split('/');
+                    date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                  } 
+                  // Formato YYYY-MM-DD
+                  else if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(dateStr)) {
+                    date = new Date(dateStr);
+                  }
+                  // Outros formatos
+                  else {
+                    date = new Date(dateStr);
+                  }
+                  
+                  return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
+                }
               }
             }
             return "";
