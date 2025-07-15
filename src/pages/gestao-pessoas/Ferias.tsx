@@ -385,7 +385,11 @@ export function Ferias() {
                       {historicoFerias.map(entrada => <div key={entrada.id} className="flex justify-between items-center p-3 bg-muted rounded-lg">
                           <div>
                             <p className="font-medium">
-                              {format(new Date(entrada.data_inicio), 'dd/MM/yyyy')} - {format(new Date(entrada.data_fim), 'dd/MM/yyyy')}
+                              {(() => {
+                                const [yearInicio, monthInicio, dayInicio] = entrada.data_inicio.split('-').map(Number);
+                                const [yearFim, monthFim, dayFim] = entrada.data_fim.split('-').map(Number);
+                                return `${format(new Date(yearInicio, monthInicio - 1, dayInicio), 'dd/MM/yyyy')} - ${format(new Date(yearFim, monthFim - 1, dayFim), 'dd/MM/yyyy')}`;
+                              })()}
                             </p>
                             <p className="text-sm text-muted-foreground">
                               {entrada.total_dias} dias ({entrada.tipo})
@@ -417,7 +421,11 @@ export function Ferias() {
                         <div>
                           <p className="font-medium">{solicitacao.pessoa.nome_completo}</p>
                           <p className="text-sm text-muted-foreground">
-                            {format(new Date(solicitacao.data_inicio), 'dd/MM/yyyy')} - {format(new Date(solicitacao.data_fim), 'dd/MM/yyyy')}
+                            {(() => {
+                              const [yearInicio, monthInicio, dayInicio] = solicitacao.data_inicio.split('-').map(Number);
+                              const [yearFim, monthFim, dayFim] = solicitacao.data_fim.split('-').map(Number);
+                              return `${format(new Date(yearInicio, monthInicio - 1, dayInicio), 'dd/MM/yyyy')} - ${format(new Date(yearFim, monthFim - 1, dayFim), 'dd/MM/yyyy')}`;
+                            })()}
                           </p>
                           <p className="text-sm text-muted-foreground">{solicitacao.total_dias} dias</p>
                           {solicitacao.observacoes && <p className="text-xs text-muted-foreground mt-1">{solicitacao.observacoes}</p>}

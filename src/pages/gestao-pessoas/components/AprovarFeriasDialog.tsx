@@ -122,7 +122,11 @@ export function AprovarFeriasDialog({ open, onOpenChange, solicitacao, onSuccess
           <div>
             <Label className="font-medium">Período</Label>
             <p className="text-sm text-muted-foreground">
-              {format(new Date(solicitacao.data_inicio), 'dd/MM/yyyy')} - {format(new Date(solicitacao.data_fim), 'dd/MM/yyyy')}
+              {(() => {
+                const [yearInicio, monthInicio, dayInicio] = solicitacao.data_inicio.split('-').map(Number);
+                const [yearFim, monthFim, dayFim] = solicitacao.data_fim.split('-').map(Number);
+                return `${format(new Date(yearInicio, monthInicio - 1, dayInicio), 'dd/MM/yyyy')} - ${format(new Date(yearFim, monthFim - 1, dayFim), 'dd/MM/yyyy')}`;
+              })()}
             </p>
           </div>
 

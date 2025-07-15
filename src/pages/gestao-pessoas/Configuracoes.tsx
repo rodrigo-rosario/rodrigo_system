@@ -89,13 +89,15 @@ export function Configuracoes() {
 
   const formatDate = (dateString: string | null) => {
     if (!dateString) return 'Não informado';
-    const date = new Date(dateString);
+    const [year, month, day] = dateString.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
     return format(date, "dd/MMM/yyyy", { locale: ptBR });
   };
 
   const calculateAge = (dateString: string | null) => {
     if (!dateString) return '';
-    const birthDate = new Date(dateString + 'T00:00:00'); // Adicionar timezone para evitar problemas
+    const [year, month, day] = dateString.split('-').map(Number);
+    const birthDate = new Date(year, month - 1, day);
     const today = new Date();
     
     let age = today.getFullYear() - birthDate.getFullYear();

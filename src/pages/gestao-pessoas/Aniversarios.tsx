@@ -60,10 +60,12 @@ export function Aniversarios() {
           }
 
           const hoje = new Date();
-          const nascimento = new Date(pessoa.data_nascimento! + 'T00:00:00');
+          // Garantir que a data de nascimento seja tratada corretamente
+          const [year, month, day] = pessoa.data_nascimento!.split('-').map(Number);
+          const nascimento = new Date(year, month - 1, day);
           
           // Próximo aniversário neste ano
-          let proximoAniversario = new Date(hoje.getFullYear(), nascimento.getMonth(), nascimento.getDate());
+          let proximoAniversario = new Date(hoje.getFullYear(), month - 1, day);
           
           // Se já passou, próximo ano
           if (proximoAniversario < hoje) {
@@ -224,7 +226,10 @@ export function Aniversarios() {
                   </Badge>
                   
                   <p className="text-sm text-muted-foreground">
-                    {format(new Date(pessoa.data_nascimento! + 'T00:00:00'), 'dd \'de\' MMMM', { locale: ptBR })}
+                    {(() => {
+                      const [year, month, day] = pessoa.data_nascimento!.split('-').map(Number);
+                      return format(new Date(year, month - 1, day), 'dd \'de\' MMMM', { locale: ptBR });
+                    })()}
                   </p>
                   
                   <p className="text-xs text-muted-foreground">

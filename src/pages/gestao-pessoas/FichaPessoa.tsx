@@ -266,13 +266,16 @@ export function FichaPessoa() {
 
   const formatDate = (dateString: string | null) => {
     if (!dateString) return '';
-    const date = new Date(dateString);
+    // Para evitar problemas de timezone, criamos a data usando os componentes locais
+    const [year, month, day] = dateString.split('-').map(Number);
+    const date = new Date(year, month - 1, day); // month é 0-indexed
     return format(date, "dd/MMM/yyyy", { locale: ptBR });
   };
 
   const calculateAge = (dateString: string | null) => {
     if (!dateString) return '';
-    const birthDate = new Date(dateString);
+    const [year, month, day] = dateString.split('-').map(Number);
+    const birthDate = new Date(year, month - 1, day);
     const today = new Date();
     const age = today.getFullYear() - birthDate.getFullYear();
     const monthDiff = today.getMonth() - birthDate.getMonth();
@@ -285,7 +288,8 @@ export function FichaPessoa() {
 
   const calculateTimeAtCayena = (dateString: string | null) => {
     if (!dateString) return '';
-    const startDate = new Date(dateString);
+    const [year, month, day] = dateString.split('-').map(Number);
+    const startDate = new Date(year, month - 1, day);
     const today = new Date();
     
     let years = today.getFullYear() - startDate.getFullYear();

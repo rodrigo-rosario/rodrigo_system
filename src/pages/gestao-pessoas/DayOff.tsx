@@ -298,7 +298,10 @@ export function DayOff() {
                             className="h-8"
                           />
                         ) : (
-                          <p className="font-medium">{format(new Date(dayOff.data_trabalhada), 'dd/MM/yyyy')}</p>
+                          <p className="font-medium">{(() => {
+                            const [year, month, day] = dayOff.data_trabalhada.split('-').map(Number);
+                            return format(new Date(year, month - 1, day), 'dd/MM/yyyy');
+                          })()}</p>
                         )}
                       </div>
                       
