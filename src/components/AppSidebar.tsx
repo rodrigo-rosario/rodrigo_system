@@ -15,7 +15,7 @@ const getAllMenuGroups = (canViewMaioresValores: boolean, canViewGestaoPessoas: 
     icon: Home
   }, {
     title: "Dashboard",
-    url: "/analytics",
+    url: "/gestao-acoes",
     icon: BarChart3
   }]
 }, {
