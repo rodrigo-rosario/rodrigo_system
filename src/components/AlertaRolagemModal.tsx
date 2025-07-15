@@ -10,7 +10,6 @@ import type { MessageSent, ImportData } from "@/types/data";
 interface ClienteAtraso {
   cpfCnpj: string;
   cliente: string;
-  vencimento: string;
   valor: number;
   telefone: string;
 }
@@ -44,9 +43,6 @@ export default function AlertaRolagemModal({ isOpen, onClose, data, importedData
           clientesMap.set(key, {
             cpfCnpj: item.cpfCnpjDisparo,
             cliente: item.cliente,
-            vencimento: importedRecord?.vencimento 
-              ? new Date(importedRecord.vencimento).toLocaleDateString('pt-BR')
-              : new Date(item.dataEnvio).toLocaleDateString('pt-BR'),
             valor: item.valorAtualizado,
             telefone: item.telefone
           });
@@ -72,7 +68,6 @@ export default function AlertaRolagemModal({ isOpen, onClose, data, importedData
     const exportData = clientesAtraso.map(cliente => ({
       'CPF/CNPJ': cliente.cpfCnpj,
       'Nome do Cliente': cliente.cliente,
-      'Data de Vencimento': cliente.vencimento,
       'Valor em Aberto': cliente.valor,
       'Telefone': cliente.telefone
     }));
@@ -85,7 +80,6 @@ export default function AlertaRolagemModal({ isOpen, onClose, data, importedData
     const colWidths = [
       { wch: 18 }, // CPF/CNPJ
       { wch: 30 }, // Nome do Cliente
-      { wch: 15 }, // Data de Vencimento
       { wch: 15 }, // Valor em Aberto
       { wch: 15 }  // Telefone
     ];
@@ -121,7 +115,6 @@ export default function AlertaRolagemModal({ isOpen, onClose, data, importedData
               <TableRow>
                 <TableHead>CPF/CNPJ</TableHead>
                 <TableHead>Nome do Cliente</TableHead>
-                <TableHead>Data de Vencimento</TableHead>
                 <TableHead className="text-right">Valor em Aberto</TableHead>
                 <TableHead>Telefone</TableHead>
               </TableRow>
@@ -133,11 +126,6 @@ export default function AlertaRolagemModal({ isOpen, onClose, data, importedData
                     {cliente.cpfCnpj}
                   </TableCell>
                   <TableCell>{cliente.cliente}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline">
-                      {cliente.vencimento}
-                    </Badge>
-                  </TableCell>
                   <TableCell className="text-right font-bold">
                     R$ {cliente.valor.toLocaleString('pt-BR', {
                       minimumFractionDigits: 2
