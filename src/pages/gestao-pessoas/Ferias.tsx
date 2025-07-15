@@ -192,6 +192,42 @@ export function Ferias() {
     );
   };
 
+  // Função para encontrar a pessoa do usuário logado
+  const encontrarPessoaDoUsuario = (): Pessoa | null => {
+    if (!user?.id) return null;
+    
+    // Primeiro tenta encontrar por user_id (vinculação direta)
+    let pessoaUsuario = pessoas.find(p => p.user_id === user.id);
+    
+    // Se não encontrar por user_id, cria mapeamento baseado no email
+    if (!pessoaUsuario && user.email) {
+      console.log('🔍 Tentando mapear por email:', user.email);
+      
+      // Mapping manual para emails conhecidos
+      const emailMapping: Record<string, string> = {
+        'paulo.souza@cayena.com': 'Paulo Brenner',
+        // Adicione outros mapeamentos aqui conforme necessário
+      };
+      
+      const nomeEsperado = emailMapping[user.email];
+      if (nomeEsperado) {
+        pessoaUsuario = pessoas.find(p => p.nome_completo.toLowerCase().includes(nomeEsperado.toLowerCase()));
+        console.log('✅ Pessoa encontrada por mapeamento:', pessoaUsuario?.nome_completo);
+      }
+      
+      // Se ainda não encontrou, tenta encontrar pelo primeiro nome do email
+      if (!pessoaUsuario) {
+        const nomeDoEmail = user.email.split('@')[0].split('.')[0]; // 'paulo' de 'paulo.souza@cayena.com'
+        pessoaUsuario = pessoas.find(p => 
+          p.nome_completo.toLowerCase().includes(nomeDoEmail.toLowerCase())
+        );
+        console.log('🎯 Tentativa por primeiro nome do email:', nomeDoEmail, '-> Encontrado:', pessoaUsuario?.nome_completo);
+      }
+    }
+    
+    return pessoaUsuario || null;
+  };
+
   // Verificar se o usuário pode solicitar férias (apenas para si mesmo)
   const podeRequisitarFerias = (pessoa: Pessoa) => {
     return pessoa.user_id === user?.id;
@@ -220,37 +256,22 @@ export function Ferias() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold">Controle de Férias</h1>
-        {/* Botão principal de solicitar férias */}
-        {(() => {
-          const pessoaUsuario = pessoas.find(p => p.user_id === user?.id);
-          
-          // Debug logs
-          console.log('🔍 Debug Botão Solicitar Férias:');
-          console.log('- User ID:', user?.id);
-          console.log('- Total pessoas:', pessoas.length);
-          console.log('- Pessoas com user_id:', pessoas.filter(p => p.user_id).length);
-          console.log('- Pessoa do usuário encontrada:', pessoaUsuario?.nome_completo);
-          console.log('- Todas as pessoas:', pessoas.map(p => ({ nome: p.nome_completo, user_id: p.user_id })));
-          
-          return pessoaUsuario ? (
-            <Button
-              onClick={() => {
-                setPessoaSelecionada(pessoaUsuario);
-                setSolicitarDialogOpen(true);
-              }}
-              size="lg"
-              className="bg-gradient-to-r from-primary to-primary-hover hover:scale-105 transition-all duration-300 shadow-lg"
-            >
-              <Plus className="h-5 w-5 mr-2" />
-              Solicitar Minhas Férias
-            </Button>
-          ) : (
-            <div className="text-sm text-muted-foreground bg-warning/10 border border-warning/20 rounded-lg p-3">
-              ⚠️ Você não possui um registro de pessoa vinculado ao seu usuário.
-              <br />Entre em contato com o administrador.
-            </div>
-          );
-        })()}
+        {/* Botão principal de solicitar férias - sempre visível para usuários logados */}
+        <Button
+          onClick={() => {
+            // Encontrar a pessoa do usuário logado
+            const pessoaUsuario = encontrarPessoaDoUsuario();
+            if (pessoaUsuario) {
+              setPessoaSelecionada(pessoaUsuario);
+              setSolicitarDialogOpen(true);
+            }
+          }}
+          size="lg"
+          className="bg-gradient-to-r from-primary to-primary-hover hover:scale-105 transition-all duration-300 shadow-lg"
+        >
+          <Plus className="h-5 w-5 mr-2" />
+          Solicitar Minhas Férias
+        </Button>
       </div>
 
       <Tabs defaultValue="individual" className="space-y-6">
@@ -472,11 +493,9 @@ export function Ferias() {
         </TabsContent>
       </Tabs>
 
-      {/* Diálogo de solicitação - disponível para qualquer usuário quando for sua própria pessoa */}
+      {/* Diálogo de solicitação - sempre disponível para o usuário logado */}
       {(() => {
-        const pessoaParaSolicitar = pessoaSelecionada && podeRequisitarFerias(pessoaSelecionada) 
-          ? pessoaSelecionada 
-          : pessoas.find(p => p.user_id === user?.id);
+        const pessoaParaSolicitar = encontrarPessoaDoUsuario();
         
         return pessoaParaSolicitar ? (
           <SolicitarFeriasDialog
