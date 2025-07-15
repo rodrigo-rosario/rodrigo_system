@@ -736,6 +736,7 @@ export default function Dashboard() {
         isOpen={alertaRolagemModalOpen} 
         onClose={() => setAlertaRolagemModalOpen(false)} 
         data={filteredMessages} 
+        importedData={importedData}
       />
 
       <ClientListModal isOpen={modalOpen} onClose={() => setModalOpen(false)} clients={selectedClients} title={modalTitle} statusType={modalStatusType} />

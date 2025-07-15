@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Download } from "lucide-react";
 import * as XLSX from 'xlsx';
-import type { MessageSent } from "@/types/data";
+import type { MessageSent, ImportData } from "@/types/data";
 
 interface ClienteAtraso {
   cpfCnpj: string;
@@ -19,9 +19,10 @@ interface AlertaRolagemModalProps {
   isOpen: boolean;
   onClose: () => void;
   data: MessageSent[];
+  importedData: ImportData[];
 }
 
-export default function AlertaRolagemModal({ isOpen, onClose, data }: AlertaRolagemModalProps) {
+export default function AlertaRolagemModal({ isOpen, onClose, data, importedData }: AlertaRolagemModalProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 20;
 
@@ -32,11 +33,20 @@ export default function AlertaRolagemModal({ isOpen, onClose, data }: AlertaRola
     data.forEach(item => {
       if (item.atraso === 7) {
         const key = item.cpfCnpjDisparo;
+        
+        // Buscar a data de vencimento correta nos dados importados
+        const importedRecord = importedData.find(imp => 
+          imp.cpfCnpjDisparo === item.cpfCnpjDisparo && 
+          imp.cliente === item.cliente
+        );
+        
         if (!clientesMap.has(key)) {
           clientesMap.set(key, {
             cpfCnpj: item.cpfCnpjDisparo,
             cliente: item.cliente,
-            vencimento: new Date(item.dataEnvio).toLocaleDateString('pt-BR'),
+            vencimento: importedRecord?.vencimento 
+              ? new Date(importedRecord.vencimento).toLocaleDateString('pt-BR')
+              : new Date(item.dataEnvio).toLocaleDateString('pt-BR'),
             valor: item.valorAtualizado,
             telefone: item.telefone
           });
