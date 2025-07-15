@@ -7,16 +7,19 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Calendar, Plus, User } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 import { SolicitarFeriasDialog } from './components/SolicitarFeriasDialog';
 import { AprovarFeriasDialog } from './components/AprovarFeriasDialog';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from 'recharts';
 
 interface Pessoa {
   id: string;
   nome_completo: string;
   foto_url: string | null;
   saldo_ferias: number;
+  user_id: string | null;
 }
 
 interface FeriasHistorico {
@@ -55,17 +58,23 @@ export function Ferias() {
   const [aprovarDialogOpen, setAprovarDialogOpen] = useState(false);
   const [solicitacaoSelecionada, setSolicitacaoSelecionada] = useState<FeriasSolicitacao | null>(null);
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const fetchPessoas = async () => {
     try {
       const { data, error } = await supabase
         .from('pessoas')
-        .select('id, nome_completo, foto_url, saldo_ferias')
+        .select('id, nome_completo, foto_url, saldo_ferias, user_id')
         .order('nome_completo');
 
       if (error) throw error;
       setPessoas(data || []);
-      if (data && data.length > 0 && !pessoaSelecionada) {
+      
+      // Encontrar a pessoa do usuário logado
+      const pessoaUsuario = data?.find(p => p.user_id === user?.id);
+      if (pessoaUsuario && !pessoaSelecionada) {
+        setPessoaSelecionada(pessoaUsuario);
+      } else if (data && data.length > 0 && !pessoaSelecionada) {
         setPessoaSelecionada(data[0]);
       }
     } catch (error) {
@@ -183,6 +192,22 @@ export function Ferias() {
     );
   };
 
+  // Verificar se o usuário pode solicitar férias (apenas para si mesmo)
+  const podeRequisitarFerias = (pessoa: Pessoa) => {
+    return pessoa.user_id === user?.id;
+  };
+
+  // Dados para o gráfico de rosca
+  const getGraficoData = (pessoa: Pessoa) => {
+    const diasUtilizados = 30 - (pessoa.saldo_ferias || 0);
+    const diasDisponiveis = pessoa.saldo_ferias || 0;
+    
+    return [
+      { name: 'Dias utilizados', value: diasUtilizados, color: 'hsl(var(--ferias-utilizado))' },
+      { name: 'Dias disponíveis', value: diasDisponiveis, color: 'hsl(var(--ferias-disponivel))' }
+    ];
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -250,14 +275,51 @@ export function Ferias() {
                     </div>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <Button
-                    onClick={() => setSolicitarDialogOpen(true)}
-                    className="w-full"
-                  >
-                    <Plus className="h-4 w-4 mr-2" />
-                    Solicitar Férias
-                  </Button>
+                <CardContent className="space-y-4">
+                  {/* Gráfico de rosca */}
+                  <div className="flex flex-col items-center">
+                    <div className="w-40 h-40">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={getGraficoData(pessoaSelecionada)}
+                            cx="50%"
+                            cy="50%"
+                            innerRadius={40}
+                            outerRadius={70}
+                            dataKey="value"
+                          >
+                            {getGraficoData(pessoaSelecionada).map((entry, index) => (
+                              <Cell key={`cell-${index}`} fill={entry.color} />
+                            ))}
+                          </Pie>
+                          <Legend 
+                            verticalAlign="bottom" 
+                            height={36}
+                            formatter={(value, entry) => (
+                              <span style={{ color: entry.color, fontSize: 12 }}>
+                                {value}: {entry.payload.value} dias
+                              </span>
+                            )}
+                          />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+                  
+                  {podeRequisitarFerias(pessoaSelecionada) ? (
+                    <Button
+                      onClick={() => setSolicitarDialogOpen(true)}
+                      className="w-full"
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      Solicitar Férias
+                    </Button>
+                  ) : (
+                    <p className="text-sm text-muted-foreground text-center py-2">
+                      Apenas o próprio usuário pode solicitar férias
+                    </p>
+                  )}
                 </CardContent>
               </Card>
 
@@ -363,7 +425,7 @@ export function Ferias() {
         </TabsContent>
       </Tabs>
 
-      {pessoaSelecionada && (
+      {pessoaSelecionada && podeRequisitarFerias(pessoaSelecionada) && (
         <SolicitarFeriasDialog
           open={solicitarDialogOpen}
           onOpenChange={setSolicitarDialogOpen}

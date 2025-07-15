@@ -81,8 +81,10 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(({
 
   const handleCalendarSelect = (date: Date | undefined) => {
     if (date) {
-      setInputValue(format(date, 'dd/MM/yyyy'));
-      onChange?.(date);
+      // Corrigir timezone - usar UTC para garantir data exata
+      const localDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      setInputValue(format(localDate, 'dd/MM/yyyy'));
+      onChange?.(localDate);
     } else {
       setInputValue('');
       onChange?.(undefined);
