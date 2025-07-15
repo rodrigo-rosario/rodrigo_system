@@ -251,6 +251,38 @@ export function SolicitarCampanha() {
     }
   };
 
+  const handleDownloadFile = async (arquivoUrl: string, nomeCampanha: string) => {
+    try {
+      const { data, error } = await supabase.storage
+        .from('solicitacoes-campanhas')
+        .download(arquivoUrl);
+
+      if (error) throw error;
+
+      // Criar um blob e fazer o download
+      const url = URL.createObjectURL(data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${nomeCampanha}_solicitacao.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      toast({
+        title: "Sucesso",
+        description: "Arquivo baixado com sucesso!",
+      });
+    } catch (error) {
+      console.error('Erro ao baixar arquivo:', error);
+      toast({
+        title: "Erro",
+        description: "Erro ao baixar arquivo",
+        variant: "destructive",
+      });
+    }
+  };
+
   const exportModel = () => {
     const modelData = [
       {
@@ -456,19 +488,29 @@ export function SolicitarCampanha() {
                         {format(new Date(solicitacao.created_at), 'dd/MM/yyyy HH:mm')}
                       </TableCell>
                       <TableCell>
-                        <div className="flex gap-2">
-                          {/* Ações para usuários Cayena */}
-                          {isCayenaUser && (
-                            <Dialog>
-                              <DialogTrigger asChild>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => setSelectedSolicitacao(solicitacao)}
-                                >
-                                  <Check className="h-4 w-4" />
-                                </Button>
-                              </DialogTrigger>
+                         <div className="flex gap-2">
+                           {/* Botão para exportar arquivo */}
+                           <Button
+                             size="sm"
+                             variant="outline"
+                             onClick={() => handleDownloadFile(solicitacao.arquivo_url, solicitacao.nome_campanha)}
+                             title="Baixar arquivo"
+                           >
+                             <Download className="h-4 w-4" />
+                           </Button>
+
+                           {/* Ações para usuários Cayena */}
+                           {isCayenaUser && (
+                             <Dialog>
+                               <DialogTrigger asChild>
+                                 <Button
+                                   size="sm"
+                                   variant="outline"
+                                   onClick={() => setSelectedSolicitacao(solicitacao)}
+                                 >
+                                   <Check className="h-4 w-4" />
+                                 </Button>
+                               </DialogTrigger>
                               <DialogContent>
                                 <DialogHeader>
                                   <DialogTitle>Atualizar Status</DialogTitle>
