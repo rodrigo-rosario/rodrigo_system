@@ -166,8 +166,21 @@ const Dispatch = () => {
                   record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 
                   record.contrato === msg.contrato
                 );
-                return importedRecord?.vencimento ? 
-                  new Date(importedRecord.vencimento).toLocaleDateString('pt-BR') : "";
+                if (importedRecord?.vencimento) {
+                  // Verificar se é um número serial do Excel (mais de 5 dígitos)
+                  if (typeof importedRecord.vencimento === 'string' && /^\d{5,}$/.test(importedRecord.vencimento)) {
+                    // Converter número serial do Excel para data
+                    const excelEpoch = new Date(1900, 0, 1);
+                    const daysOffset = parseInt(importedRecord.vencimento) - 2; // Excel tem bug no ano 1900
+                    const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+                    return date.toLocaleDateString('pt-BR');
+                  } else {
+                    // Tentar converter data normal
+                    const date = new Date(importedRecord.vencimento);
+                    return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
+                  }
+                }
+                return "";
               case "Risco Total":
                 // Buscar risco total nos dados importados
                 const importedRecordRisk = importedData.find(record => 
@@ -232,8 +245,21 @@ const Dispatch = () => {
               record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 
               record.contrato === msg.contrato
             );
-            return importedRecord?.vencimento ? 
-              new Date(importedRecord.vencimento).toLocaleDateString('pt-BR') : "";
+            if (importedRecord?.vencimento) {
+              // Verificar se é um número serial do Excel (mais de 5 dígitos)
+              if (typeof importedRecord.vencimento === 'string' && /^\d{5,}$/.test(importedRecord.vencimento)) {
+                // Converter número serial do Excel para data
+                const excelEpoch = new Date(1900, 0, 1);
+                const daysOffset = parseInt(importedRecord.vencimento) - 2; // Excel tem bug no ano 1900
+                const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+                return date.toLocaleDateString('pt-BR');
+              } else {
+                // Tentar converter data normal
+                const date = new Date(importedRecord.vencimento);
+                return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
+              }
+            }
+            return "";
           case "Risco Total":
             // Buscar risco total nos dados importados
             const importedRecordRisk = importedData.find(record => 
