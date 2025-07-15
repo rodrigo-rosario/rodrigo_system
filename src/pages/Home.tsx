@@ -66,7 +66,7 @@ export default function Home() {
             </div>
             
             <h1 className="text-6xl md:text-7xl font-light text-slate-800 tracking-tight">
-              <span className="font-playfair font-semibold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
+              <span className="font-semibold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
                 Elegância
               </span>
               <br />
@@ -106,7 +106,7 @@ export default function Home() {
                 
                 {/* Content */}
                 <div className="space-y-4">
-                  <h3 className="text-2xl font-playfair font-semibold text-slate-800 group-hover:text-slate-900 transition-colors">
+                  <h3 className="text-2xl font-semibold text-slate-800 group-hover:text-slate-900 transition-colors">
                     {module.title}
                   </h3>
                   <p className="text-slate-600 leading-relaxed font-light">
@@ -127,7 +127,7 @@ export default function Home() {
         {/* Quick Access */}
         <div className="mt-20 text-center animate-fade-in" style={{ animationDelay: '1000ms' }}>
           <div className="space-y-8">
-            <h2 className="text-3xl font-playfair font-semibold text-slate-800">
+            <h2 className="text-3xl font-semibold text-slate-800">
               Acesso Direto
             </h2>
             
