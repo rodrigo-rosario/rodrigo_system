@@ -36,7 +36,7 @@ export default function AlertaRolagemModal({ isOpen, onClose, data }: AlertaRola
           clientesMap.set(key, {
             cpfCnpj: item.cpfCnpjDisparo,
             cliente: item.cliente,
-            vencimento: item.dataEnvio, // Usando dataEnvio como vencimento
+            vencimento: new Date(item.dataEnvio).toLocaleDateString('pt-BR'),
             valor: item.valorAtualizado,
             telefone: item.telefone
           });
