@@ -70,6 +70,27 @@ const SidebarProvider = React.forwardRef<HTMLDivElement, React.ComponentProps<"d
     return isMobile ? setOpenMobile(open => !open) : setOpen(open => !open);
   }, [isMobile, setOpen, setOpenMobile]);
 
+  // Close sidebar when clicking outside
+  React.useEffect(() => {
+    if (!isMobile && open) {
+      const handleClickOutside = (event: MouseEvent) => {
+        const target = event.target as Element;
+        const sidebarElement = document.querySelector('[data-sidebar="sidebar"]');
+        const triggerElement = document.querySelector('[data-sidebar="trigger"]');
+        
+        if (sidebarElement && !sidebarElement.contains(target) && 
+            triggerElement && !triggerElement.contains(target)) {
+          setOpen(false);
+        }
+      };
+
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside);
+      };
+    }
+  }, [isMobile, open, setOpen]);
+
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
