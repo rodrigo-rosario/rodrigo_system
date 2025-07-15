@@ -1,153 +1,157 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { BarChart3, DollarSign, Settings, Users, Search, Upload, Target, Calendar, FileText, MessageSquare, Send, Phone } from "lucide-react";
+import { BarChart3, DollarSign, Users, ArrowRight, Sparkles } from "lucide-react";
 
 export default function Home() {
   const { user } = useAuth();
   const navigate = useNavigate();
   
-  // Se não estiver autenticado, será redirecionado pelo Layout
   if (!user) {
     return null;
   }
 
-  // Verificar se é usuário Cayena
   const isCayenaUser = user?.email?.includes('@cayena.com');
 
   const modules = [
     {
       title: "Gestão de Ações",
-      description: "Dashboard analítico completo com métricas de disparos, entregas, leituras e performance",
+      description: "Dashboard analítico com métricas de performance e estratégias inteligentes",
       icon: BarChart3,
-      color: "from-blue-500 to-blue-600",
-      bgColor: "from-blue-50 to-blue-100/50",
-      hoverBg: "hover:from-blue-100 hover:to-blue-200/50",
-      features: ["Analytics avançados", "Estratégias inteligentes", "Templates personalizados"],
-      path: "/gestao-acoes"
+      path: "/gestao-acoes",
+      gradient: "from-violet-600 to-indigo-600"
     },
     {
       title: "Maiores Valores",
-      description: "Gestão especializada para clientes de alto valor com relatórios detalhados",
+      description: "Gestão especializada para clientes de alto valor com relatórios executivos",
       icon: DollarSign,
-      color: "from-pink-500 to-pink-600", 
-      bgColor: "from-pink-50 to-pink-100/50",
-      hoverBg: "hover:from-pink-100 hover:to-pink-200/50",
-      features: ["Clientes prioritários", "Histórico de pareceres", "Relatórios executivos"],
-      path: "/maiores-valores"
+      path: "/maiores-valores",
+      gradient: "from-emerald-600 to-teal-600"
     },
-    // Módulo Gestão de Pessoas - apenas para usuários @cayena.com
     ...(isCayenaUser ? [{
       title: "Gestão de Pessoas",
-      description: "Sistema completo de gestão de recursos humanos e controle de férias",
+      description: "Sistema completo de gestão de recursos humanos e controle",
       icon: Users,
-      color: "from-emerald-500 to-emerald-600",
-      bgColor: "from-emerald-50 to-emerald-100/50", 
-      hoverBg: "hover:from-emerald-100 hover:to-emerald-200/50",
-      features: ["Fichas completas", "Controle de férias", "Gestão de day-off"],
-      path: "/gestao-pessoas"
+      path: "/gestao-pessoas",
+      gradient: "from-rose-600 to-pink-600"
     }] : [])
   ];
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6">
-      {/* Logo Cayena */}
-      <div className="flex justify-center items-center mb-12">
-        <img 
-          src="/lovable-uploads/fd172af6-f943-482c-83b6-31f71b116df9.png" 
-          alt="Cayena" 
-          className="h-16 w-auto object-contain mx-auto" 
-        />
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100">
+      {/* Hero Section */}
+      <div className="relative overflow-hidden">
+        {/* Background Pattern */}
+        <div className="absolute inset-0" style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23f1f5f9' fill-opacity='0.4'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+          opacity: 0.5
+        }}></div>
+        
+        <div className="relative max-w-7xl mx-auto px-6 pt-20 pb-16 text-center">
+          {/* Logo */}
+          <div className="mb-16 animate-fade-in">
+            <img 
+              src="/lovable-uploads/fd172af6-f943-482c-83b6-31f71b116df9.png" 
+              alt="Cayena" 
+              className="h-20 w-auto object-contain mx-auto drop-shadow-lg" 
+            />
+          </div>
 
-      <div className="max-w-6xl w-full space-y-12">
-        {/* Header Elegante */}
-        <div className="text-center space-y-8">
-          <div className="space-y-4">
-            <h1 className="text-4xl font-bold text-gray-800 tracking-tight">
-              Sistema de Cobrança Inteligente
+          {/* Main Heading */}
+          <div className="space-y-8 animate-fade-in [animation-delay:200ms]">
+            <div className="inline-flex items-center px-4 py-2 bg-white/60 backdrop-blur-sm rounded-full border border-white/20 shadow-lg">
+              <Sparkles className="w-4 h-4 text-violet-600 mr-2" />
+              <span className="text-sm font-medium text-slate-700">Sistema Inteligente de Cobrança</span>
+            </div>
+            
+            <h1 className="text-6xl md:text-7xl font-light text-slate-800 tracking-tight">
+              <span className="font-playfair font-semibold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
+                Elegância
+              </span>
+              <br />
+              <span className="text-4xl md:text-5xl text-slate-600 font-light">
+                em cada operação
+              </span>
             </h1>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
-              Plataforma integrada para gestão inteligente de clientes, operações e pessoas.
+            
+            <p className="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed font-light">
+              Plataforma integrada que transforma a gestão de clientes em uma experiência excepcional
             </p>
           </div>
         </div>
+      </div>
 
-        {/* Cards dos Módulos */}
-        <div className={`grid gap-8 max-w-6xl mx-auto ${modules.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
-          {modules.map((module) => (
+      {/* Modules Section */}
+      <div className="max-w-6xl mx-auto px-6 pb-20">
+        <div className="grid md:grid-cols-3 gap-8">
+          {modules.map((module, index) => (
             <Card 
               key={module.title}
-              className={`group hover:shadow-2xl transition-all duration-500 cursor-pointer border-0 bg-gradient-to-br ${module.bgColor} ${module.hoverBg} backdrop-blur-sm`} 
+              className="group relative overflow-hidden border-0 bg-white/70 backdrop-blur-sm shadow-xl hover:shadow-2xl transition-all duration-700 cursor-pointer animate-fade-in hover:scale-[1.02]"
+              style={{ animationDelay: `${400 + index * 200}ms` }}
               onClick={() => navigate(module.path)}
             >
-              <CardHeader className="text-center pb-6 pt-8">
-                <div className="mx-auto mb-6 relative">
-                  <div className={`absolute inset-0 bg-gradient-to-br ${module.color} rounded-2xl blur-lg opacity-20 group-hover:opacity-30 transition-opacity duration-300`}></div>
-                  <div className={`relative w-20 h-20 bg-gradient-to-br ${module.color} rounded-2xl flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform duration-300`}>
-                    <module.icon className="w-10 h-10 text-white" />
+              {/* Gradient Background */}
+              <div className={`absolute inset-0 bg-gradient-to-br ${module.gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-700`}></div>
+              
+              <CardContent className="relative p-8 text-center space-y-6">
+                {/* Icon */}
+                <div className="relative mx-auto w-16 h-16">
+                  <div className={`absolute inset-0 bg-gradient-to-br ${module.gradient} rounded-2xl blur-lg opacity-20 group-hover:opacity-40 transition-opacity duration-500`}></div>
+                  <div className={`relative w-full h-full bg-gradient-to-br ${module.gradient} rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-500`}>
+                    <module.icon className="w-8 h-8 text-white" />
                   </div>
                 </div>
-                <CardTitle className="text-2xl font-bold text-gray-800 group-hover:text-primary transition-colors">
-                  {module.title}
-                </CardTitle>
-              </CardHeader>
-              
-              <CardContent className="text-center space-y-6 pb-8">
-                <p className="text-gray-600 leading-relaxed px-4">
-                  {module.description}
-                </p>
                 
-                {/* Features */}
-                <div className="space-y-2 text-sm text-gray-500">
-                  {module.features.map((feature, index) => (
-                    <div key={index} className="flex items-center justify-center gap-2">
-                      <div className="w-2 h-2 bg-primary rounded-full"></div>
-                      <span>{feature}</span>
-                    </div>
-                  ))}
+                {/* Content */}
+                <div className="space-y-4">
+                  <h3 className="text-2xl font-playfair font-semibold text-slate-800 group-hover:text-slate-900 transition-colors">
+                    {module.title}
+                  </h3>
+                  <p className="text-slate-600 leading-relaxed font-light">
+                    {module.description}
+                  </p>
                 </div>
-
-                <Button 
-                  onClick={() => navigate(module.path)}
-                  className={`w-full bg-gradient-to-r ${module.color} hover:from-blue-600 hover:to-blue-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105`}
-                  size="lg"
-                >
-                  Acessar {module.title}
-                </Button>
+                
+                {/* CTA */}
+                <div className="flex items-center justify-center text-slate-500 group-hover:text-slate-700 transition-colors pt-4">
+                  <span className="text-sm font-medium mr-2">Acessar módulo</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
+                </div>
               </CardContent>
             </Card>
           ))}
         </div>
 
-        {/* Acesso Rápido às Funcionalidades */}
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl font-bold text-center text-gray-800 mb-8">
-            Acesso Rápido
-          </h2>
-          
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[
-              { icon: Upload, label: "Importar", path: "/import" },
-              { icon: Search, label: "Pesquisar", path: "/search" },
-              { icon: Phone, label: "Higienização", path: "/hygiene" },
-              { icon: Send, label: "Disparo", path: "/dispatch" },
-              { icon: Target, label: "Estratégias", path: "/strategies" },
-              { icon: MessageSquare, label: "Templates", path: "/templates" },
-              { icon: FileText, label: "Relatórios", path: "/reports" },
-              { icon: BarChart3, label: "Analytics", path: "/analytics" }
-            ].map((item) => (
-              <Button
-                key={item.label}
-                variant="outline"
-                className="h-20 flex flex-col gap-2 hover:bg-accent/50 transition-all duration-300 hover:scale-105"
-                onClick={() => navigate(item.path)}
-              >
-                <item.icon className="w-6 h-6" />
-                <span className="text-xs">{item.label}</span>
-              </Button>
-            ))}
+        {/* Quick Access */}
+        <div className="mt-20 text-center animate-fade-in" style={{ animationDelay: '1000ms' }}>
+          <div className="space-y-8">
+            <h2 className="text-3xl font-playfair font-semibold text-slate-800">
+              Acesso Direto
+            </h2>
+            
+            <div className="flex flex-wrap justify-center gap-4 max-w-3xl mx-auto">
+              {[
+                { label: "Analytics", path: "/analytics" },
+                { label: "Relatórios", path: "/reports" },
+                { label: "Estratégias", path: "/strategies" },
+                { label: "Planejamento", path: "/planning" }
+              ].map((item, index) => (
+                <Button
+                  key={item.label}
+                  variant="ghost"
+                  className="group px-6 py-3 text-slate-600 hover:text-slate-800 hover:bg-white/60 backdrop-blur-sm border border-transparent hover:border-white/30 transition-all duration-300 animate-fade-in"
+                  style={{ animationDelay: `${1200 + index * 100}ms` }}
+                  onClick={() => navigate(item.path)}
+                >
+                  <span className="relative">
+                    {item.label}
+                    <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-violet-600 to-indigo-600 group-hover:w-full transition-all duration-300"></div>
+                  </span>
+                </Button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
