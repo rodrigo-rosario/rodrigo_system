@@ -174,7 +174,7 @@ export function AppSidebar() {
         </div>
 
         {menuGroups.map((group, groupIndex) => <SidebarGroup key={group.label} className="px-6 py-4">
-            
+            {!collapsed && <SidebarGroupLabel className="text-xs uppercase font-semibold text-muted-foreground/70 mb-2">{group.label}</SidebarGroupLabel>}
             <SidebarGroupContent>
               <SidebarMenu className="space-y-1">
                 {group.items.map(item => {
@@ -190,9 +190,9 @@ export function AppSidebar() {
                             ${collapsed ? 'justify-center' : ''}
                           `}>
                           <div className="relative z-10 flex items-center gap-4 w-full">
-                            
+                            <item.icon className="w-5 h-5 flex-shrink-0" />
                             {!collapsed && <div className="flex flex-col flex-1">
-                                
+                                <span className="text-sm font-medium">{item.title}</span>
                               </div>}
                           </div>
                           
