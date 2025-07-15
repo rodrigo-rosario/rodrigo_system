@@ -21,10 +21,6 @@ const getAllMenuGroups = (canViewMaioresValores: boolean, canViewGestaoPessoas: 
 }, {
   label: "Gestão de Ações",
   items: [{
-    title: "Dashboard",
-    url: "/analytics",
-    icon: BarChart3
-  }, {
     title: "Planejamento de Ações",
     url: "/planning",
     icon: Calendar
