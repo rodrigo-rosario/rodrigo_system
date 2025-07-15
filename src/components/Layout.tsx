@@ -65,14 +65,14 @@ const LayoutContent = ({
   }
   return <div className="min-h-screen flex w-full bg-gradient-hero">
       {/* Só mostrar sidebar se não estiver na página inicial ou nos módulos que têm layout próprio */}
-      {!isHomePage && !isGestaoPessoasModule && <AppSidebar />}
+      {!isHomePage && !isGestaoPessoasModule && !isMaioresValoresModule && <AppSidebar />}
       
       <div className="flex-1 flex flex-col">
         {/* Modern Header with Glass Effect */}
         <header className="h-16 border-b border-border/50 bg-card/80 backdrop-blur-xl flex items-center justify-between px-6 shadow-custom-sm">
           <div className="flex items-center gap-4">
             {/* Só mostrar SidebarTrigger se não estiver na página inicial ou nos módulos que têm layout próprio */}
-            {!isHomePage && !isGestaoPessoasModule && <SidebarTrigger className="p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm">
+            {!isHomePage && !isGestaoPessoasModule && !isMaioresValoresModule && <SidebarTrigger className="p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm">
                 <Menu className="w-4 h-4" />
               </SidebarTrigger>}
             <div className="flex flex-col">
@@ -127,8 +127,8 @@ const LayoutContent = ({
 
         {/* Main Content with Modern Layout */}
         <main className="flex-1 overflow-auto">
-          {/* Se for o módulo gestão de pessoas, renderizar sem padding para que o módulo tenha controle total */}
-          {isGestaoPessoasModule ? (
+          {/* Se for o módulo gestão de pessoas ou maiores valores, renderizar sem padding para que o módulo tenha controle total */}
+          {isGestaoPessoasModule || isMaioresValoresModule ? (
             children
           ) : (
             <div className="p-6 max-w-7xl mx-auto">
