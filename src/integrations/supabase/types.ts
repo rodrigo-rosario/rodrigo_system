@@ -658,7 +658,11 @@ export type Database = {
           foto_url: string | null
           id: string
           nome_completo: string
+          numero_calcado: string | null
+          preferencias_presentes: string[] | null
           saldo_ferias: number | null
+          tamanho_parte_baixo: string | null
+          tamanho_parte_cima: string | null
           telefone_1: string | null
           telefone_2: string | null
           updated_at: string
@@ -693,7 +697,11 @@ export type Database = {
           foto_url?: string | null
           id?: string
           nome_completo: string
+          numero_calcado?: string | null
+          preferencias_presentes?: string[] | null
           saldo_ferias?: number | null
+          tamanho_parte_baixo?: string | null
+          tamanho_parte_cima?: string | null
           telefone_1?: string | null
           telefone_2?: string | null
           updated_at?: string
@@ -728,7 +736,11 @@ export type Database = {
           foto_url?: string | null
           id?: string
           nome_completo?: string
+          numero_calcado?: string | null
+          preferencias_presentes?: string[] | null
           saldo_ferias?: number | null
+          tamanho_parte_baixo?: string | null
+          tamanho_parte_cima?: string | null
           telefone_1?: string | null
           telefone_2?: string | null
           updated_at?: string

@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -44,6 +45,10 @@ interface Pessoa {
   endereco_pais: string | null;
   endereco_complemento: string | null;
   foto_url: string | null;
+  preferencias_presentes: string[] | null;
+  tamanho_parte_cima: string | null;
+  tamanho_parte_baixo: string | null;
+  numero_calcado: string | null;
 }
 
 export function FichaPessoa() {
@@ -137,6 +142,10 @@ export function FichaPessoa() {
           endereco_estado: pessoa.endereco_estado,
           endereco_pais: pessoa.endereco_pais,
           endereco_complemento: pessoa.endereco_complemento,
+          preferencias_presentes: pessoa.preferencias_presentes,
+          tamanho_parte_cima: pessoa.tamanho_parte_cima,
+          tamanho_parte_baixo: pessoa.tamanho_parte_baixo,
+          numero_calcado: pessoa.numero_calcado,
         })
         .eq('id', id);
 
@@ -742,6 +751,136 @@ export function FichaPessoa() {
                 </div>
               </div>
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Preferências de Presentes */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Preferência de Presentes</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {editing ? (
+              <div className="space-y-4">
+                {/* Lista de preferências */}
+                <div className="space-y-3">
+                  {[
+                    'Chocolates',
+                    'Comidas',
+                    'Doces e guloseimas',
+                    'Livros',
+                    'Acessórios de papelaria',
+                    'Itens personalizados (caneca, copo, etc.)',
+                    'Plantas',
+                    'Itens de autocuidado (sabonete, creme, etc.)',
+                    'Bebidas (café, chá, vinho...)',
+                    'Roupas',
+                    'Sapato',
+                    'Surpresa',
+                    'Prefere não receber presentes'
+                  ].map((opcao) => (
+                    <div key={opcao} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={opcao}
+                        checked={pessoa.preferencias_presentes?.includes(opcao) || false}
+                        onCheckedChange={(checked) => {
+                          const currentPrefs = pessoa.preferencias_presentes || [];
+                          let newPrefs;
+                          
+                          if (checked) {
+                            newPrefs = [...currentPrefs, opcao];
+                          } else {
+                            newPrefs = currentPrefs.filter(p => p !== opcao);
+                          }
+                          
+                          setPessoa({ ...pessoa, preferencias_presentes: newPrefs });
+                        }}
+                      />
+                      <Label htmlFor={opcao} className="text-sm font-normal">
+                        {opcao}
+                      </Label>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Campos condicionais para Roupas */}
+                {pessoa.preferencias_presentes?.includes('Roupas') && (
+                  <div className="border border-border rounded-lg p-4 space-y-3">
+                    <Label className="font-medium text-sm">Informações sobre Roupas</Label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <Label className="text-xs">Tamanho da parte de cima</Label>
+                        <Input
+                          value={pessoa.tamanho_parte_cima || ''}
+                          onChange={(e) => setPessoa({ ...pessoa, tamanho_parte_cima: e.target.value })}
+                          placeholder="ex: P, M, G, GG"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-xs">Tamanho da parte de baixo</Label>
+                        <Input
+                          value={pessoa.tamanho_parte_baixo || ''}
+                          onChange={(e) => setPessoa({ ...pessoa, tamanho_parte_baixo: e.target.value })}
+                          placeholder="ex: 36, 38, 40"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Campos condicionais para Sapato */}
+                {pessoa.preferencias_presentes?.includes('Sapato') && (
+                  <div className="border border-border rounded-lg p-4 space-y-3">
+                    <Label className="font-medium text-sm">Informações sobre Calçados</Label>
+                    <div>
+                      <Label className="text-xs">Número do calçado</Label>
+                      <Input
+                        value={pessoa.numero_calcado || ''}
+                        onChange={(e) => setPessoa({ ...pessoa, numero_calcado: e.target.value })}
+                        placeholder="ex: 36, 37, 40"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {pessoa.preferencias_presentes && pessoa.preferencias_presentes.length > 0 ? (
+                  <>
+                    <div className="flex flex-wrap gap-2">
+                      {pessoa.preferencias_presentes.map((pref) => (
+                        <span key={pref} className="bg-secondary text-secondary-foreground px-2 py-1 rounded-md text-sm">
+                          {pref}
+                        </span>
+                      ))}
+                    </div>
+                    
+                    {/* Mostrar informações adicionais se roupas estiver selecionado */}
+                    {pessoa.preferencias_presentes.includes('Roupas') && (pessoa.tamanho_parte_cima || pessoa.tamanho_parte_baixo) && (
+                      <div className="bg-muted p-3 rounded-lg">
+                        <p className="text-sm font-medium mb-2">Informações sobre Roupas:</p>
+                        {pessoa.tamanho_parte_cima && (
+                          <p className="text-sm text-muted-foreground">Parte de cima: {pessoa.tamanho_parte_cima}</p>
+                        )}
+                        {pessoa.tamanho_parte_baixo && (
+                          <p className="text-sm text-muted-foreground">Parte de baixo: {pessoa.tamanho_parte_baixo}</p>
+                        )}
+                      </div>
+                    )}
+                    
+                    {/* Mostrar informações adicionais se sapato estiver selecionado */}
+                    {pessoa.preferencias_presentes.includes('Sapato') && pessoa.numero_calcado && (
+                      <div className="bg-muted p-3 rounded-lg">
+                        <p className="text-sm font-medium mb-2">Informações sobre Calçados:</p>
+                        <p className="text-sm text-muted-foreground">Número: {pessoa.numero_calcado}</p>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-sm text-muted-foreground">Não informado</p>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
 
