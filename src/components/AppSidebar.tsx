@@ -71,22 +71,6 @@ const getAllMenuGroups = (canViewMaioresValores: boolean, canViewGestaoPessoas: 
     icon: FileText
   }]
 }, {
-  label: "Maiores Valores",
-  items: [{
-    title: "Gestão",
-    url: "/maiores-valores",
-    icon: BarChart3
-  }],
-  requiresPermission: canViewMaioresValores
-}, {
-  label: "Gestão de Pessoas",
-  items: [{
-    title: "Dashboard",
-    url: "/gestao-pessoas",
-    icon: Users
-  }],
-  requiresPermission: canViewGestaoPessoas
-}, {
   label: "Sistema",
   items: [{
     title: "Configuração",
@@ -95,9 +79,6 @@ const getAllMenuGroups = (canViewMaioresValores: boolean, canViewGestaoPessoas: 
   }],
   requiresInternalUser: isInternalUser
 }].filter(group => {
-  if (group.requiresPermission !== undefined) {
-    return group.requiresPermission;
-  }
   if (group.requiresInternalUser !== undefined) {
     return group.requiresInternalUser;
   }
