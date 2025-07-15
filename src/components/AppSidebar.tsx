@@ -7,7 +7,8 @@ import { useUpdateDateTime } from "@/contexts/UpdateDateTimeContext";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePermissions } from "@/hooks/usePermissions";
-const getAllMenuGroups = (canViewMaioresValores: boolean, canViewGestaoPessoas: boolean, isInternalUser: boolean) => [{
+import { toast } from "@/hooks/use-toast";
+const getAllMenuGroups = () => [{
   label: "Principal",
   items: [{
     title: "Início",
@@ -76,14 +77,8 @@ const getAllMenuGroups = (canViewMaioresValores: boolean, canViewGestaoPessoas: 
     title: "Configuração",
     url: "/configuracao",
     icon: Settings
-  }],
-  requiresInternalUser: isInternalUser
-}].filter(group => {
-  if (group.requiresInternalUser !== undefined) {
-    return group.requiresInternalUser;
-  }
-  return true;
-});
+  }]
+}];
 export function AppSidebar() {
   const {
     state
@@ -103,33 +98,48 @@ export function AppSidebar() {
     canViewGestaoPessoas,
     loading: permissionsLoading
   } = usePermissions();
-  const [isInternalUser, setIsInternalUser] = useState<boolean | null>(null);
   const [menuGroups, setMenuGroups] = useState<any[]>([]);
-  useEffect(() => {
-    const checkUserAccess = async () => {
-      if (!user) {
-        setIsInternalUser(false);
-        setMenuGroups([]);
-        return;
-      }
-      try {
-        const [isAdmin, isManager, isMaster, isCayenaUser] = await Promise.all([hasRole('admin'), hasRole('manager'), hasRole('master'), hasRole('cayena_user')]);
-        const internal = isAdmin || isManager || isMaster || isCayenaUser;
-        setIsInternalUser(internal);
+  
+  // Função para verificar se o usuário tem permissão de acesso a configurações
+  const canAccessConfig = async (): Promise<boolean> => {
+    if (!user) return false;
+    try {
+      const [isAdmin, isManager, isMaster, isCayenaUser] = await Promise.all([
+        hasRole('admin'), 
+        hasRole('manager'), 
+        hasRole('master'), 
+        hasRole('cayena_user')
+      ]);
+      return isAdmin || isManager || isMaster || isCayenaUser;
+    } catch (error) {
+      console.error('Erro ao verificar acesso:', error);
+      return false;
+    }
+  };
 
-        // Aguardar o carregamento das permissões antes de definir os menus
-        if (!permissionsLoading) {
-          const filteredGroups = getAllMenuGroups(canViewMaioresValores, canViewGestaoPessoas, internal);
-          setMenuGroups(filteredGroups);
-        }
-      } catch (error) {
-        console.error('Erro ao verificar acesso:', error);
-        setIsInternalUser(false);
-        setMenuGroups([]);
-      }
-    };
-    checkUserAccess();
-  }, [user, hasRole, canViewMaioresValores, canViewGestaoPessoas, permissionsLoading]);
+  // Função para lidar com clique no menu de configuração
+  const handleConfigClick = async (event: React.MouseEvent) => {
+    event.preventDefault();
+    const hasAccess = await canAccessConfig();
+    
+    if (!hasAccess) {
+      toast({
+        title: "Sem permissão de acesso",
+        description: "Você não tem permissão para acessar Configuração.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    // Se tem permissão, navegar para a página
+    window.location.href = '/configuracao';
+  };
+
+  useEffect(() => {
+    if (!permissionsLoading) {
+      setMenuGroups(getAllMenuGroups());
+    }
+  }, [permissionsLoading]);
   const isActive = (path: string) => {
     if (path === "/") {
       return location.pathname === "/";
@@ -160,32 +170,64 @@ export function AppSidebar() {
               <SidebarMenu className="space-y-1">
                 {group.items.map(item => {
               const isItemActive = isActive(item.url);
+              const isConfigItem = item.title === "Configuração";
+              
               return <SidebarMenuItem key={item.title}>
                       <SidebarMenuButton asChild>
-                        <NavLink to={item.url} className={`
-                            group flex items-center gap-4 px-5 py-4 rounded-2xl 
-                            transition-all duration-500 ease-out
-                            relative overflow-hidden
-                            backdrop-blur-sm
-                            ${isItemActive ? "bg-gradient-primary text-white shadow-custom-lg transform scale-[1.02] before:absolute before:inset-0 before:bg-white/10 before:rounded-2xl" : "text-muted-foreground hover:text-foreground hover:bg-gradient-to-r hover:from-accent/40 hover:to-accent/20 hover:scale-[1.01] hover:shadow-custom-sm"}
-                            ${collapsed ? 'justify-center' : ''}
-                          `}>
-                          <div className="relative z-10 flex items-center gap-4 w-full">
-                            <item.icon className="w-5 h-5 flex-shrink-0" />
-                            {!collapsed && <div className="flex flex-col flex-1">
-                                <span className="text-sm font-medium">{item.title}</span>
+                        {isConfigItem ? (
+                          <div
+                            onClick={handleConfigClick}
+                            className={`
+                              group flex items-center gap-4 px-5 py-4 rounded-2xl 
+                              transition-all duration-500 ease-out
+                              relative overflow-hidden
+                              backdrop-blur-sm cursor-pointer
+                              ${isItemActive ? "bg-gradient-primary text-white shadow-custom-lg transform scale-[1.02] before:absolute before:inset-0 before:bg-white/10 before:rounded-2xl" : "text-muted-foreground hover:text-foreground hover:bg-gradient-to-r hover:from-accent/40 hover:to-accent/20 hover:scale-[1.01] hover:shadow-custom-sm"}
+                              ${collapsed ? 'justify-center' : ''}
+                            `}
+                          >
+                            <div className="relative z-10 flex items-center gap-4 w-full">
+                              <item.icon className="w-5 h-5 flex-shrink-0" />
+                              {!collapsed && <div className="flex flex-col flex-1">
+                                  <span className="text-sm font-medium">{item.title}</span>
+                                </div>}
+                            </div>
+                            
+                            {/* Enhanced active indicator */}
+                            {isItemActive && <div className="absolute right-3 flex items-center gap-1">
+                                <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
+                                <div className="w-1 h-1 bg-white/70 rounded-full" />
                               </div>}
+                            
+                            {/* Hover effect */}
+                            <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-primary/5 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                           </div>
-                          
-                          {/* Enhanced active indicator */}
-                          {isItemActive && <div className="absolute right-3 flex items-center gap-1">
-                              <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
-                              <div className="w-1 h-1 bg-white/70 rounded-full" />
-                            </div>}
-                          
-                          {/* Hover effect */}
-                          <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-primary/5 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                        </NavLink>
+                        ) : (
+                          <NavLink to={item.url} className={`
+                              group flex items-center gap-4 px-5 py-4 rounded-2xl 
+                              transition-all duration-500 ease-out
+                              relative overflow-hidden
+                              backdrop-blur-sm
+                              ${isItemActive ? "bg-gradient-primary text-white shadow-custom-lg transform scale-[1.02] before:absolute before:inset-0 before:bg-white/10 before:rounded-2xl" : "text-muted-foreground hover:text-foreground hover:bg-gradient-to-r hover:from-accent/40 hover:to-accent/20 hover:scale-[1.01] hover:shadow-custom-sm"}
+                              ${collapsed ? 'justify-center' : ''}
+                            `}>
+                            <div className="relative z-10 flex items-center gap-4 w-full">
+                              <item.icon className="w-5 h-5 flex-shrink-0" />
+                              {!collapsed && <div className="flex flex-col flex-1">
+                                  <span className="text-sm font-medium">{item.title}</span>
+                                </div>}
+                            </div>
+                            
+                            {/* Enhanced active indicator */}
+                            {isItemActive && <div className="absolute right-3 flex items-center gap-1">
+                                <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
+                                <div className="w-1 h-1 bg-white/70 rounded-full" />
+                              </div>}
+                            
+                            {/* Hover effect */}
+                            <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-primary/5 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                          </NavLink>
+                        )}
                       </SidebarMenuButton>
                     </SidebarMenuItem>;
             })}
