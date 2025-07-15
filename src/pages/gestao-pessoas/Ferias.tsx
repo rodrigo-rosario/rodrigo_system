@@ -12,7 +12,7 @@ import { SolicitarFeriasDialog } from './components/SolicitarFeriasDialog';
 import { AprovarFeriasDialog } from './components/AprovarFeriasDialog';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 
 interface Pessoa {
   id: string;
@@ -239,9 +239,35 @@ export function Ferias() {
     const diasDisponiveis = pessoa.saldo_ferias || 0;
     
     return [
-      { name: 'Dias utilizados', value: diasUtilizados, color: 'hsl(var(--ferias-utilizado))' },
-      { name: 'Dias disponíveis', value: diasDisponiveis, color: 'hsl(var(--ferias-disponivel))' }
+      { 
+        name: 'Dias disponíveis', 
+        value: diasDisponiveis, 
+        color: '#10b981',
+        percentage: Math.round((diasDisponiveis / 30) * 100)
+      },
+      { 
+        name: 'Dias utilizados', 
+        value: diasUtilizados, 
+        color: '#f59e0b',
+        percentage: Math.round((diasUtilizados / 30) * 100)
+      }
     ];
+  };
+
+  // Tooltip customizado para o gráfico
+  const CustomTooltip = ({ active, payload }: any) => {
+    if (active && payload && payload.length) {
+      const data = payload[0].payload;
+      return (
+        <div className="bg-background border border-border rounded-lg p-3 shadow-lg">
+          <p className="font-medium">{data.name}</p>
+          <p className="text-sm text-muted-foreground">
+            {data.value} dias ({data.percentage}%)
+          </p>
+        </div>
+      );
+    }
+    return null;
   };
 
   if (loading) {
@@ -327,50 +353,89 @@ export function Ferias() {
                     </div>
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  {/* Gráfico de rosca */}
+                <CardContent className="space-y-6">
+                  {/* Gráfico de rosca refinado */}
                   <div className="flex flex-col items-center">
-                    <div className="relative w-48 h-48">
+                    <div className="relative w-56 h-56 group">
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                           <Pie
                             data={getGraficoData(pessoaSelecionada)}
                             cx="50%"
                             cy="50%"
-                            innerRadius={50}
-                            outerRadius={85}
+                            innerRadius={60}
+                            outerRadius={95}
                             dataKey="value"
-                            strokeWidth={2}
+                            strokeWidth={3}
+                            animationBegin={0}
+                            animationDuration={800}
                           >
                             {getGraficoData(pessoaSelecionada).map((entry, index) => (
-                              <Cell key={`cell-${index}`} fill={entry.color} stroke="white" />
+                              <Cell 
+                                key={`cell-${index}`} 
+                                fill={entry.color} 
+                                stroke="white"
+                                className="transition-all duration-300 hover:opacity-80"
+                              />
                             ))}
                           </Pie>
+                          <Tooltip content={<CustomTooltip />} />
                         </PieChart>
                       </ResponsiveContainer>
                       
-                      {/* Texto central do gráfico */}
+                      {/* Texto central do gráfico com gradiente */}
                       <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <div className="text-center">
-                          <div className="text-2xl font-bold text-success">
+                        <div className="text-center bg-background/80 rounded-full p-4 backdrop-blur-sm border border-border/20">
+                          <div className="text-3xl font-bold bg-gradient-to-r from-green-500 to-emerald-600 bg-clip-text text-transparent">
                             {pessoaSelecionada.saldo_ferias}
                           </div>
-                          <div className="text-sm text-muted-foreground">
-                            dias disponíveis
+                          <div className="text-sm text-muted-foreground font-medium">
+                            dias restantes
+                          </div>
+                          <div className="text-xs text-muted-foreground mt-1">
+                            de 30 dias totais
                           </div>
                         </div>
                       </div>
                     </div>
                     
-                    {/* Legenda personalizada */}
-                    <div className="grid grid-cols-2 gap-4 mt-4 w-full">
-                      <div className="flex items-center gap-2">
-                        <div className="w-4 h-4 rounded-full" style={{ backgroundColor: 'hsl(var(--ferias-disponivel))' }}></div>
-                        <span className="text-sm">Disponíveis: <strong>{pessoaSelecionada.saldo_ferias}</strong></span>
+                    {/* Legenda refinada com cards */}
+                    <div className="grid grid-cols-2 gap-3 mt-6 w-full">
+                      <div className="bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 rounded-lg p-3 transition-all duration-300 hover:shadow-md">
+                        <div className="flex items-center gap-3">
+                          <div className="w-3 h-3 rounded-full bg-green-500 animate-pulse"></div>
+                          <div>
+                            <div className="text-sm font-medium text-green-700 dark:text-green-300">Disponíveis</div>
+                            <div className="text-lg font-bold text-green-800 dark:text-green-200">
+                              {pessoaSelecionada.saldo_ferias} dias
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-4 h-4 rounded-full" style={{ backgroundColor: 'hsl(var(--ferias-utilizado))' }}></div>
-                        <span className="text-sm">Utilizados: <strong>{30 - (pessoaSelecionada.saldo_ferias || 0)}</strong></span>
+                      <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3 transition-all duration-300 hover:shadow-md">
+                        <div className="flex items-center gap-3">
+                          <div className="w-3 h-3 rounded-full bg-amber-500"></div>
+                          <div>
+                            <div className="text-sm font-medium text-amber-700 dark:text-amber-300">Utilizados</div>
+                            <div className="text-lg font-bold text-amber-800 dark:text-amber-200">
+                              {30 - (pessoaSelecionada.saldo_ferias || 0)} dias
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Indicador de progresso */}
+                    <div className="w-full mt-4">
+                      <div className="flex justify-between text-xs text-muted-foreground mb-2">
+                        <span>Progresso anual</span>
+                        <span>{Math.round(((30 - pessoaSelecionada.saldo_ferias) / 30) * 100)}% utilizado</span>
+                      </div>
+                      <div className="w-full bg-muted rounded-full h-2">
+                        <div 
+                          className="bg-gradient-to-r from-green-500 to-amber-500 h-2 rounded-full transition-all duration-1000 ease-out"
+                          style={{ width: `${((30 - pessoaSelecionada.saldo_ferias) / 30) * 100}%` }}
+                        ></div>
                       </div>
                     </div>
                   </div>
