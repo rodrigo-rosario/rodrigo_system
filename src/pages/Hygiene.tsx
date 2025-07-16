@@ -341,54 +341,98 @@ export default function Hygiene() {
       }
 
       if (result.success && result.data) {
-        const apiData = result.data.pessoa || result.data; // Acessar o objeto pessoa corretamente
+        // A API pode retornar estruturas diferentes para CPF e CNPJ
+        const apiData = result.data.pessoa || result.data.empresa || result.data;
+        const isCompany = searchCpfCnpj.replace(/\D/g, '').length === 14;
 
         // Mapear os dados da API para o formato esperado
         const fullData = {
           cpfCnpj: searchCpfCnpj,
-          nomeRazaoSocial: apiData.nome || apiData.razao_social || localData?.cliente || "Não informado",
+          nomeRazaoSocial: isCompany ? 
+            (apiData.razao_social || apiData.nome || "Não informado") : 
+            (apiData.nome || apiData.razao_social || localData?.cliente || "Não informado"),
           nomeFantasia: apiData.nome_fantasia || "Não informado",
-          tipo: result.tipo,
-          situacao: apiData.situacao_cpf || apiData.situacao || "Não informado",
+          tipo: result.tipo || (isCompany ? "Pessoa Jurídica" : "Pessoa Física"),
+          situacao: apiData.situacao_cpf || apiData.situacao_cnpj || apiData.situacao || "Não informado",
+          
+          // Telefones - diferentes estruturas para CPF/CNPJ
           telefones: apiData.celulares ? apiData.celulares.map((cel: any) => ({
             numero: `(${cel.ddd}) ${cel.numero}`,
             tipo: "Celular",
-            whatsapp: cel.whatsapp || false
-          })) : (apiData.telefones || [
+            whatsapp: cel.whatsapp || false,
+            ranking: cel.ranking || 1
+          })) : (apiData.telefones ? apiData.telefones.map((tel: any) => ({
+            numero: tel.numero || tel.telefone,
+            tipo: tel.tipo || "Principal",
+            whatsapp: tel.whatsapp || false
+          })) : [
             { numero: localData?.telefone || "Não informado", tipo: "Principal", whatsapp: false }
           ]),
-          emails: apiData.emails || [
-            { email: "Não informado", tipo: "Principal" }
+          
+          // Emails
+          emails: apiData.emails ? apiData.emails.map((email: any) => ({
+            email: email.email,
+            tipo: email.tipo || "Principal",
+            ranking: email.ranking || 1,
+            possui_cookie: email.possui_cookie || false
+          })) : [
+            { email: "Não informado", tipo: "Principal", ranking: 1 }
           ],
+          
+          // Endereços - estrutura mais completa
           enderecos: apiData.enderecos ? apiData.enderecos.map((end: any) => ({
             tipo: end.tipo || "Principal",
             logradouro: end.endereco || end.logradouro || "Não informado",
             numero: end.numero || "",
+            complemento: end.complemento || "",
             bairro: end.bairro || "Não informado",
             cidade: end.cidade || "Não informado",
             uf: end.uf || "Não informado",
-            cep: end.cep || "Não informado"
+            cep: end.cep || "Não informado",
+            ranking: end.ranking || 1
           })) : [
             {
               tipo: "Principal",
               logradouro: "Não informado",
+              numero: "",
+              complemento: "",
               bairro: "Não informado",
               cidade: "Não informado",
               uf: "Não informado",
               cep: "Não informado"
             }
           ],
+          
+          // Dados específicos por tipo
           dadosAdicionais: {
             dataConsulta: result.data.data_consulta || "Não informado",
-            dataNascimento: apiData.data_nascimento || "Não informado",
-            sexo: apiData.sexo || "Não informado",
-            nomeMae: apiData.nome_mae || "Não informado",
-            renda: apiData.renda || "Não informado",
-            ocupacao: apiData.ocupacao || "Não informado",
-            riscoCredito: apiData.risco_credito?.score_credito || "Não informado",
-            participacaoSocietaria: apiData.participacao_societaria || [],
             fonte: "API Lemit",
-            ...apiData
+            
+            // Dados pessoa física
+            ...(isCompany ? {} : {
+              dataNascimento: apiData.data_nascimento || "Não informado",
+              sexo: apiData.sexo || "Não informado",
+              nomeMae: apiData.nome_mae || "Não informado",
+              renda: apiData.renda || "Não informado",
+              ocupacao: apiData.ocupacao || "Não informado",
+              falecido: apiData.falecido || false,
+              riscoCredito: apiData.risco_credito?.score_credito || "Não informado",
+              participacaoSocietaria: apiData.participacao_societaria || []
+            }),
+            
+            // Dados pessoa jurídica
+            ...(isCompany ? {
+              cnae: apiData.cnae || "Não informado",
+              atividadePrincipal: apiData.atividade_principal || "Não informado",
+              capitalSocial: apiData.capital_social || "Não informado",
+              dataAbertura: apiData.data_abertura || "Não informado",
+              naturezaJuridica: apiData.natureza_juridica || "Não informado",
+              porte: apiData.porte || "Não informado",
+              socios: apiData.socios || []
+            } : {}),
+            
+            // Dados brutos para debug
+            dadosBrutos: apiData
           },
           localData: localData,
           consultadoEm: new Date().toLocaleString()
@@ -1170,19 +1214,133 @@ export default function Hygiene() {
                       </div>
                     )}
 
+                    {/* Dados Principais */}
+                    <div>
+                      <h4 className="font-medium mb-3 flex items-center gap-2">
+                        <User className="h-4 w-4" />
+                        Dados {searchResult.tipo === 'Pessoa Jurídica' ? 'da Empresa' : 'Pessoais'}
+                      </h4>
+                      <div className="bg-background/30 rounded-lg p-4 space-y-3">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <p className="font-medium text-muted-foreground text-xs">Nome/Razão Social</p>
+                            <p className="font-medium">{searchResult.nomeRazaoSocial}</p>
+                          </div>
+                          {searchResult.nomeFantasia !== "Não informado" && (
+                            <div>
+                              <p className="font-medium text-muted-foreground text-xs">Nome Fantasia</p>
+                              <p>{searchResult.nomeFantasia}</p>
+                            </div>
+                          )}
+                          <div>
+                            <p className="font-medium text-muted-foreground text-xs">Situação</p>
+                            <Badge variant={searchResult.situacao === 'REGULAR' || searchResult.situacao === 'ATIVA' ? 'default' : 'destructive'}>
+                              {searchResult.situacao}
+                            </Badge>
+                          </div>
+                          <div>
+                            <p className="font-medium text-muted-foreground text-xs">Consultado em</p>
+                            <p className="text-sm">{searchResult.consultadoEm}</p>
+                          </div>
+                        </div>
+                        
+                        {/* Dados específicos para PJ */}
+                        {searchResult.tipo === 'Pessoa Jurídica' && searchResult.dadosAdicionais && (
+                          <div className="border-t pt-3 space-y-2">
+                            <div className="grid grid-cols-2 gap-4">
+                              {searchResult.dadosAdicionais.cnae && (
+                                <div>
+                                  <p className="font-medium text-muted-foreground text-xs">CNAE</p>
+                                  <p className="text-sm">{searchResult.dadosAdicionais.cnae}</p>
+                                </div>
+                              )}
+                              {searchResult.dadosAdicionais.dataAbertura && (
+                                <div>
+                                  <p className="font-medium text-muted-foreground text-xs">Data Abertura</p>
+                                  <p className="text-sm">{searchResult.dadosAdicionais.dataAbertura}</p>
+                                </div>
+                              )}
+                              {searchResult.dadosAdicionais.porte && (
+                                <div>
+                                  <p className="font-medium text-muted-foreground text-xs">Porte</p>
+                                  <p className="text-sm">{searchResult.dadosAdicionais.porte}</p>
+                                </div>
+                              )}
+                              {searchResult.dadosAdicionais.capitalSocial && (
+                                <div>
+                                  <p className="font-medium text-muted-foreground text-xs">Capital Social</p>
+                                  <p className="text-sm">R$ {Number(searchResult.dadosAdicionais.capitalSocial).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                        
+                        {/* Dados específicos para PF */}
+                        {searchResult.tipo === 'Pessoa Física' && searchResult.dadosAdicionais && (
+                          <div className="border-t pt-3 space-y-2">
+                            <div className="grid grid-cols-2 gap-4">
+                              {searchResult.dadosAdicionais.dataNascimento && searchResult.dadosAdicionais.dataNascimento !== "Não informado" && (
+                                <div>
+                                  <p className="font-medium text-muted-foreground text-xs">Data Nascimento</p>
+                                  <p className="text-sm">{new Date(searchResult.dadosAdicionais.dataNascimento).toLocaleDateString('pt-BR')}</p>
+                                </div>
+                              )}
+                              {searchResult.dadosAdicionais.sexo && searchResult.dadosAdicionais.sexo !== "Não informado" && (
+                                <div>
+                                  <p className="font-medium text-muted-foreground text-xs">Sexo</p>
+                                  <p className="text-sm">{searchResult.dadosAdicionais.sexo}</p>
+                                </div>
+                              )}
+                              {searchResult.dadosAdicionais.nomeMae && searchResult.dadosAdicionais.nomeMae !== "Não informado" && (
+                                <div>
+                                  <p className="font-medium text-muted-foreground text-xs">Nome da Mãe</p>
+                                  <p className="text-sm">{searchResult.dadosAdicionais.nomeMae}</p>
+                                </div>
+                              )}
+                              {searchResult.dadosAdicionais.ocupacao && searchResult.dadosAdicionais.ocupacao !== "Não informado" && (
+                                <div>
+                                  <p className="font-medium text-muted-foreground text-xs">Ocupação</p>
+                                  <p className="text-sm">{searchResult.dadosAdicionais.ocupacao}</p>
+                                </div>
+                              )}
+                              {searchResult.dadosAdicionais.riscoCredito && searchResult.dadosAdicionais.riscoCredito !== "Não informado" && (
+                                <div>
+                                  <p className="font-medium text-muted-foreground text-xs">Risco de Crédito</p>
+                                  <Badge variant="outline">{searchResult.dadosAdicionais.riscoCredito}</Badge>
+                                </div>
+                              )}
+                              {searchResult.dadosAdicionais.renda && searchResult.dadosAdicionais.renda !== "Não informado" && (
+                                <div>
+                                  <p className="font-medium text-muted-foreground text-xs">Renda</p>
+                                  <p className="text-sm">R$ {Number(searchResult.dadosAdicionais.renda).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
                     {/* Phones */}
                     <div>
-                      <h4 className="font-medium mb-2">Telefones</h4>
+                      <h4 className="font-medium mb-3 flex items-center gap-2">
+                        <Phone className="h-4 w-4" />
+                        Telefones ({searchResult.telefones.length})
+                      </h4>
                       <div className="space-y-2">
                         {searchResult.telefones.map((tel: any, index: number) => (
-                          <div key={index} className="flex items-center justify-between p-2 bg-background/30 rounded">
+                          <div key={index} className="flex items-center justify-between p-3 bg-background/30 rounded-lg">
                             <div>
-                              <p className="font-mono text-sm">{tel.numero}</p>
-                              <p className="text-xs text-muted-foreground">{tel.tipo}</p>
+                              <p className="font-mono text-sm font-medium">{tel.numero}</p>
+                              <p className="text-xs text-muted-foreground">{tel.tipo} {tel.ranking && `• Ranking ${tel.ranking}`}</p>
                             </div>
                             <div className="flex gap-1">
                               {tel.whatsapp && (
-                                <Badge variant="default" className="text-xs">WhatsApp</Badge>
+                                <Badge variant="default" className="text-xs">
+                                  <MessageSquare className="h-3 w-3 mr-1" />
+                                  WhatsApp
+                                </Badge>
                               )}
                             </div>
                           </div>
@@ -1192,14 +1350,17 @@ export default function Hygiene() {
 
                     {/* Emails */}
                     <div>
-                      <h4 className="font-medium mb-2">E-mails</h4>
+                      <h4 className="font-medium mb-3">E-mails ({searchResult.emails.length})</h4>
                       <div className="space-y-2">
                         {searchResult.emails.map((email: any, index: number) => (
-                          <div key={index} className="flex items-center justify-between p-2 bg-background/30 rounded">
+                          <div key={index} className="flex items-center justify-between p-3 bg-background/30 rounded-lg">
                             <div>
-                              <p className="text-sm">{email.email}</p>
-                              <p className="text-xs text-muted-foreground">{email.tipo}</p>
+                              <p className="text-sm font-medium">{email.email}</p>
+                              <p className="text-xs text-muted-foreground">{email.tipo} {email.ranking && `• Ranking ${email.ranking}`}</p>
                             </div>
+                            {email.possui_cookie && (
+                              <Badge variant="outline" className="text-xs">Cookie</Badge>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -1207,15 +1368,16 @@ export default function Hygiene() {
 
                     {/* Addresses */}
                     <div>
-                      <h4 className="font-medium mb-2">Endereços</h4>
+                      <h4 className="font-medium mb-3">Endereços ({searchResult.enderecos.length})</h4>
                       <div className="space-y-3">
                         {searchResult.enderecos.map((endereco: any, index: number) => (
                           <div key={index} className="p-3 bg-background/30 rounded-lg">
                             <div className="flex items-center justify-between mb-2">
-                              <Badge variant="outline" className="text-xs">{endereco.tipo}</Badge>
+                              <Badge variant="outline" className="text-xs">{endereco.tipo} {endereco.ranking && `• Ranking ${endereco.ranking}`}</Badge>
                             </div>
                             <div className="text-sm space-y-1">
-                              <p>{endereco.logradouro}</p>
+                              <p className="font-medium">{endereco.logradouro} {endereco.numero && `, ${endereco.numero}`}</p>
+                              {endereco.complemento && <p className="text-muted-foreground">{endereco.complemento}</p>}
                               <p>{endereco.bairro} - {endereco.cidade}/{endereco.uf}</p>
                               <p className="text-muted-foreground">CEP: {endereco.cep}</p>
                             </div>
