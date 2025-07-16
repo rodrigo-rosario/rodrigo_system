@@ -1251,7 +1251,19 @@ export default function Hygiene() {
                               {searchResult.dadosAdicionais.cnae && (
                                 <div>
                                   <p className="font-medium text-muted-foreground text-xs">CNAE</p>
-                                  <p className="text-sm">{searchResult.dadosAdicionais.cnae}</p>
+                                  <div className="text-sm">
+                                    {typeof searchResult.dadosAdicionais.cnae === 'object' ? (
+                                      <div className="space-y-1">
+                                        <p className="font-medium">{searchResult.dadosAdicionais.cnae.numero || ''}</p>
+                                        <p className="text-xs text-muted-foreground">{searchResult.dadosAdicionais.cnae.descricao || ''}</p>
+                                        {searchResult.dadosAdicionais.cnae.tipo && (
+                                          <Badge variant="outline" className="text-xs">{searchResult.dadosAdicionais.cnae.tipo}</Badge>
+                                        )}
+                                      </div>
+                                    ) : (
+                                      <p>{searchResult.dadosAdicionais.cnae}</p>
+                                    )}
+                                  </div>
                                 </div>
                               )}
                               {searchResult.dadosAdicionais.dataAbertura && (
