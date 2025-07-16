@@ -341,7 +341,7 @@ export default function Hygiene() {
       }
 
       if (result.success && result.data) {
-        const apiData = result.data;
+        const apiData = result.data.pessoa || result.data; // Acessar o objeto pessoa corretamente
 
         // Mapear os dados da API para o formato esperado
         const fullData = {
@@ -349,25 +349,44 @@ export default function Hygiene() {
           nomeRazaoSocial: apiData.nome || apiData.razao_social || localData?.cliente || "Não informado",
           nomeFantasia: apiData.nome_fantasia || "Não informado",
           tipo: result.tipo,
-          situacao: apiData.situacao || "Não informado",
-          telefones: apiData.telefones || [
+          situacao: apiData.situacao_cpf || apiData.situacao || "Não informado",
+          telefones: apiData.celulares ? apiData.celulares.map((cel: any) => ({
+            numero: `(${cel.ddd}) ${cel.numero}`,
+            tipo: "Celular",
+            whatsapp: cel.whatsapp || false
+          })) : (apiData.telefones || [
             { numero: localData?.telefone || "Não informado", tipo: "Principal", whatsapp: false }
-          ],
+          ]),
           emails: apiData.emails || [
             { email: "Não informado", tipo: "Principal" }
           ],
-          enderecos: apiData.enderecos || [
+          enderecos: apiData.enderecos ? apiData.enderecos.map((end: any) => ({
+            tipo: end.tipo || "Principal",
+            logradouro: end.endereco || end.logradouro || "Não informado",
+            numero: end.numero || "",
+            bairro: end.bairro || "Não informado",
+            cidade: end.cidade || "Não informado",
+            uf: end.uf || "Não informado",
+            cep: end.cep || "Não informado"
+          })) : [
             {
               tipo: "Principal",
-              logradouro: apiData.endereco || "Não informado",
-              bairro: apiData.bairro || "Não informado",
-              cidade: apiData.cidade || "Não informado",
-              uf: apiData.uf || "Não informado",
-              cep: apiData.cep || "Não informado"
+              logradouro: "Não informado",
+              bairro: "Não informado",
+              cidade: "Não informado",
+              uf: "Não informado",
+              cep: "Não informado"
             }
           ],
           dadosAdicionais: {
-            dataAtualizacao: apiData.data_atualizacao || "Não informado",
+            dataConsulta: result.data.data_consulta || "Não informado",
+            dataNascimento: apiData.data_nascimento || "Não informado",
+            sexo: apiData.sexo || "Não informado",
+            nomeMae: apiData.nome_mae || "Não informado",
+            renda: apiData.renda || "Não informado",
+            ocupacao: apiData.ocupacao || "Não informado",
+            riscoCredito: apiData.risco_credito?.score_credito || "Não informado",
+            participacaoSocietaria: apiData.participacao_societaria || [],
             fonte: "API Lemit",
             ...apiData
           },
