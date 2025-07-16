@@ -6,9 +6,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Search, Filter, Download, Send } from "lucide-react";
+import { Search, Filter, Download, Send, Phone, Shield } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import BlockListAlert from "@/components/BlockListAlert";
+import { TrocarTelefoneDialog } from "@/components/TrocarTelefoneDialog";
+import { IncluirBlockListDialog } from "@/components/IncluirBlockListDialog";
 
 // Configuração detalhada por dia individual
 const dispatchConfigByDay = [{
@@ -99,6 +101,8 @@ const Dispatch = () => {
     importedData
   } = useData();
   const [searchTerm, setSearchTerm] = useState("");
+  const [trocarTelefoneOpen, setTrocarTelefoneOpen] = useState(false);
+  const [incluirBlockListOpen, setIncluirBlockListOpen] = useState(false);
 
   // Função para contar disparos por dia de atraso
   const getDispatchCountByDay = (day: string): number => {
@@ -354,11 +358,26 @@ const Dispatch = () => {
           </p>
         </div>
         <div className="flex gap-2">
+          <Button 
+            variant="outline" 
+            onClick={() => setTrocarTelefoneOpen(true)}
+            className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+          >
+            <Phone className="w-4 h-4 mr-2" />
+            Trocar Telefone
+          </Button>
+          <Button 
+            variant="outline" 
+            onClick={() => setIncluirBlockListOpen(true)}
+            className="border-secondary text-secondary hover:bg-secondary hover:text-secondary-foreground"
+          >
+            <Shield className="w-4 h-4 mr-2" />
+            Incluir em Block List
+          </Button>
           <Button className="bg-gradient-primary text-white shadow-custom-md hover:scale-105 transition-all duration-300" onClick={() => exportAllDsSeparately()}>
             <Download className="w-4 h-4 mr-2" />
             Baixar todos
           </Button>
-          
         </div>
       </div>
 
@@ -434,6 +453,16 @@ const Dispatch = () => {
           </Table>
         </CardContent>
       </Card>
+
+      {/* Diálogos */}
+      <TrocarTelefoneDialog 
+        open={trocarTelefoneOpen} 
+        onOpenChange={setTrocarTelefoneOpen} 
+      />
+      <IncluirBlockListDialog 
+        open={incluirBlockListOpen} 
+        onOpenChange={setIncluirBlockListOpen} 
+      />
     </div>;
 };
 export default Dispatch;

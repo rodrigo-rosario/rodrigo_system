@@ -124,6 +124,39 @@ export type Database = {
           },
         ]
       }
+      blocklist_manual: {
+        Row: {
+          cpf_cnpj_opcional: string | null
+          created_at: string
+          data_inclusao: string
+          id: string
+          motivo: string | null
+          telefone: string
+          updated_at: string
+          usuario_id: string | null
+        }
+        Insert: {
+          cpf_cnpj_opcional?: string | null
+          created_at?: string
+          data_inclusao?: string
+          id?: string
+          motivo?: string | null
+          telefone: string
+          updated_at?: string
+          usuario_id?: string | null
+        }
+        Update: {
+          cpf_cnpj_opcional?: string | null
+          created_at?: string
+          data_inclusao?: string
+          id?: string
+          motivo?: string | null
+          telefone?: string
+          updated_at?: string
+          usuario_id?: string | null
+        }
+        Relationships: []
+      }
       dados_historicos_detalhados: {
         Row: {
           atraso: number
@@ -1165,6 +1198,39 @@ export type Database = {
           ip_address?: unknown | null
           user_agent?: string | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      telefones_substituidos: {
+        Row: {
+          cpf_cnpj: string
+          created_at: string
+          data_troca: string
+          id: string
+          telefone_original: string
+          telefone_substituido: string
+          updated_at: string
+          usuario_id: string | null
+        }
+        Insert: {
+          cpf_cnpj: string
+          created_at?: string
+          data_troca?: string
+          id?: string
+          telefone_original: string
+          telefone_substituido: string
+          updated_at?: string
+          usuario_id?: string | null
+        }
+        Update: {
+          cpf_cnpj?: string
+          created_at?: string
+          data_troca?: string
+          id?: string
+          telefone_original?: string
+          telefone_substituido?: string
+          updated_at?: string
+          usuario_id?: string | null
         }
         Relationships: []
       }

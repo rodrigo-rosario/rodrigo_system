@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -10,6 +10,7 @@ import { AlertTriangle, Edit, Phone, User, Building } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useData } from "@/contexts/DataContext";
 import { MessageSent } from "@/types/data";
+import { supabase } from "@/integrations/supabase/client";
 
 interface BlockedContact {
   telefone: string;
@@ -26,6 +27,26 @@ export default function BlockListAlert() {
   const [editingClient, setEditingClient] = useState<ClienteComDisparo | null>(null);
   const [newPhone, setNewPhone] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [blockListManual, setBlockListManual] = useState<string[]>([]);
+
+  // Carregar block list manual do banco
+  useEffect(() => {
+    const fetchBlockListManual = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('blocklist_manual')
+          .select('telefone');
+        
+        if (error) throw error;
+        
+        setBlockListManual(data?.map(item => item.telefone) || []);
+      } catch (error) {
+        console.error('Erro ao carregar block list manual:', error);
+      }
+    };
+
+    fetchBlockListManual();
+  }, []);
 
   // Carregar block list do localStorage
   const blockedContacts: BlockedContact[] = useMemo(() => {
@@ -43,17 +64,18 @@ export default function BlockListAlert() {
 
   // Verificar quais clientes estão na block list
   const clientsInBlockList = useMemo(() => {
-    if (blockedContacts.length === 0) return [];
-    
-    const blockedPhones = new Set(
-      blockedContacts.map(contact => normalizePhone(contact.telefone))
-    );
+    const allBlockedPhones = new Set([
+      ...blockedContacts.map(contact => normalizePhone(contact.telefone)),
+      ...blockListManual.map(telefone => normalizePhone(telefone))
+    ]);
+
+    if (allBlockedPhones.size === 0) return [];
 
     return messagesSent.filter(client => {
       const clientPhone = normalizePhone(client.telefone || '');
-      return clientPhone && blockedPhones.has(clientPhone);
+      return clientPhone && allBlockedPhones.has(clientPhone);
     });
-  }, [messagesSent, blockedContacts]);
+  }, [messagesSent, blockedContacts, blockListManual]);
 
   const handleEditPhone = (client: ClienteComDisparo) => {
     setEditingClient(client);
@@ -96,7 +118,9 @@ export default function BlockListAlert() {
     return phone;
   };
 
-  if (blockedContacts.length === 0) {
+  const totalBlockedPhones = blockedContacts.length + blockListManual.length;
+
+  if (totalBlockedPhones === 0) {
     return null;
   }
 
@@ -108,7 +132,7 @@ export default function BlockListAlert() {
           Block List Verificada
         </AlertTitle>
         <AlertDescription className="text-green-600 dark:text-green-300">
-          Nenhum cliente na lista de disparo está na block list ({blockedContacts.length} telefones bloqueados).
+          Nenhum cliente na lista de disparo está na block list ({totalBlockedPhones} telefones bloqueados - {blockedContacts.length} locais + {blockListManual.length} manuais).
         </AlertDescription>
       </Alert>
     );
