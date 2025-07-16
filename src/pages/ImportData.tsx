@@ -125,6 +125,7 @@ export default function ImportData() {
   const mapHeaderToField = (header: string): string | null => {
     const normalizedHeader = header.toLowerCase().trim();
     const mappings: Record<string, string> = {
+      'data': 'dataEnvio',
       'data envio': 'dataEnvio',
       'data de envio': 'dataEnvio',
       'dataenvio': 'dataEnvio',
