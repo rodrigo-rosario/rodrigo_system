@@ -179,10 +179,7 @@ export default function ImportData() {
           const rows = jsonData.slice(1) as any[][];
           console.log(`Headers encontrados: ${headers.join(', ')}`);
           console.log(`Linhas de dados: ${rows.length}`);
-          const parsedData: ImportDataType[] = rows.filter(row => {
-            // Filtrar apenas linhas que não são completamente vazias
-            return row.some(cell => cell !== null && cell !== undefined && String(cell).trim() !== '');
-          }).map(row => {
+          const parsedData: ImportDataType[] = rows.map((row, index) => {
             const rowData: any = {};
             headers.forEach((header, i) => {
               const key = mapHeaderToField(header);
@@ -190,6 +187,16 @@ export default function ImportData() {
                 rowData[key] = row[i] || '';
               }
             });
+            
+            // Log detalhado para debug
+            if (index < 3) {
+              console.log(`Linha ${index + 1}:`, {
+                dataEnvio: rowData.dataEnvio,
+                cliente: rowData.cliente,
+                cpfCnpj: rowData.cpfCnpj
+              });
+            }
+            
             return {
               dataEnvio: convertExcelDate(rowData.dataEnvio),
               atraso: Number(rowData.atraso) || 0,
@@ -210,7 +217,7 @@ export default function ImportData() {
               blocklist: String(rowData.blocklist || 'não').toLowerCase()
             };
           });
-          console.log(`Linhas processadas com sucesso: ${parsedData.length}`);
+          console.log(`✅ Registros processados com sucesso: ${parsedData.length} (de ${rows.length} linhas)`);
           resolve(parsedData);
         } catch (error) {
           console.error('Erro no parseExcelFile:', error);
@@ -235,14 +242,21 @@ export default function ImportData() {
             console.log('Erros durante a leitura:', results.errors);
           }
           try {
-            const parsedData: ImportDataType[] = results.data.filter((row: any) => {
-              // Filtrar linhas que não são completamente vazias
-              return Object.values(row).some(value => value !== null && value !== undefined && String(value).trim() !== '');
-            }).map((row: any) => {
+            const parsedData: ImportDataType[] = results.data.map((row: any, index: number) => {
               const getFieldValue = (keywords: string[]) => {
                 const key = Object.keys(row).find(k => keywords.some(keyword => k.toLowerCase().includes(keyword)));
                 return row[key] || '';
               };
+              
+              // Log detalhado para debug das primeiras linhas
+              if (index < 3) {
+                console.log(`CSV Linha ${index + 1}:`, {
+                  dataEnvio: getFieldValue(['data', 'data envio', 'data de envio']),
+                  cliente: getFieldValue(['cliente']),
+                  cpfCnpj: getFieldValue(['cpf', 'cnpj'])
+                });
+              }
+              
               return {
                 dataEnvio: convertExcelDate(getFieldValue(['data', 'data envio', 'data de envio'])),
                 atraso: Number(getFieldValue(['atraso'])) || 0,
@@ -263,6 +277,7 @@ export default function ImportData() {
                 blocklist: String(getFieldValue(['blocklist', 'bloqueio'])).toLowerCase() || 'não'
               };
             });
+            console.log(`✅ CSV processado com sucesso: ${parsedData.length} registros (de ${results.data.length} linhas lidas)`);
             resolve(parsedData);
           } catch (error) {
             reject(error);
