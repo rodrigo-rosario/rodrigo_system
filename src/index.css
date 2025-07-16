@@ -255,7 +255,7 @@
 
   /* Responsive Text Wrapping */
   .text-wrap-responsive {
-    @apply break-words overflow-wrap-anywhere hyphens-auto;
+    @apply break-words hyphens-auto;
   }
 
   /* Responsive Cards */

@@ -37,16 +37,26 @@ export function MaioresValoresLayout({ children }: MaioresValoresLayoutProps) {
         "flex-shrink-0"
       )}>
         <div className="padding-responsive-sm">
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gradient-primary rounded-lg flex items-center justify-center flex-shrink-0">
-              <DollarSign className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
+          <div className="flex items-center justify-between gap-2 sm:gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gradient-primary rounded-lg flex items-center justify-center flex-shrink-0">
+                <DollarSign className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
+              </div>
+              <h2 className={cn(
+                "font-bold text-responsive-base transition-opacity text-wrap-responsive",
+                !sidebarOpen && "opacity-0"
+              )}>
+                Maiores Valores
+              </h2>
             </div>
-            <h2 className={cn(
-              "font-bold text-responsive-base transition-opacity text-wrap-responsive",
-              !sidebarOpen && "opacity-0"
-            )}>
-              Maiores Valores
-            </h2>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="text-responsive-sm p-1.5 sm:p-2"
+            >
+              {sidebarOpen ? '←' : '→'}
+            </Button>
           </div>
         </div>
 
@@ -70,17 +80,6 @@ export function MaioresValoresLayout({ children }: MaioresValoresLayoutProps) {
             );
           })}
         </nav>
-
-        <div className="absolute bottom-3 sm:bottom-4 left-1.5 sm:left-2 right-1.5 sm:right-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="w-full text-responsive-sm"
-          >
-            {sidebarOpen ? '←' : '→'}
-          </Button>
-        </div>
       </div>
 
       {/* Main content - Fully responsive */}

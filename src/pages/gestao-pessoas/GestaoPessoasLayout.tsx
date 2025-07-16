@@ -38,12 +38,22 @@ export function GestaoPessoasLayout({ children }: GestaoPessoasLayoutProps) {
         "flex-shrink-0"
       )}>
         <div className="padding-responsive-sm">
-          <h2 className={cn(
-            "font-bold text-responsive-base text-center transition-opacity text-wrap-responsive",
-            !sidebarOpen && "opacity-0"
-          )}>
-            Gestão de Pessoas
-          </h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className={cn(
+              "font-bold text-responsive-base transition-opacity text-wrap-responsive",
+              !sidebarOpen && "opacity-0"
+            )}>
+              Gestão de Pessoas
+            </h2>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="text-responsive-sm p-1.5 sm:p-2"
+            >
+              {sidebarOpen ? '←' : '→'}
+            </Button>
+          </div>
         </div>
 
         <nav className="space-y-1 sm:space-y-2 px-1.5 sm:px-2">
@@ -66,17 +76,6 @@ export function GestaoPessoasLayout({ children }: GestaoPessoasLayoutProps) {
             );
           })}
         </nav>
-
-        <div className="absolute bottom-3 sm:bottom-4 left-1.5 sm:left-2 right-1.5 sm:right-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="w-full text-responsive-sm"
-          >
-            {sidebarOpen ? '←' : '→'}
-          </Button>
-        </div>
       </div>
 
       {/* Main content - Fully responsive */}
