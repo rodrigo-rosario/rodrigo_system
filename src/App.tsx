@@ -13,7 +13,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import AnalyticsDashboard from "./pages/AnalyticsDashboard";
-import MaioresValores from "./pages/MaioresValores";
+import { MaioresValoresLayout } from "./pages/maiores-valores/MaioresValoresLayout";
 import GestaoPessoas from "./pages/GestaoPessoas";
 import MaioresValoresImportacao from "./pages/maiores-valores/Importacao";
 import MaioresValoresRelatorios from "./pages/maiores-valores/Relatorios";
@@ -64,13 +64,14 @@ const App = () => (
                   <Route path="/gestao-acoes" element={<AnalyticsDashboard />} />
                   <Route path="/maiores-valores/*" element={
                     <ProtectedRoute requiresInternalUser={true}>
-                      <Routes>
-                        <Route index element={<MaioresValores />} />
-                        <Route path="importacao" element={<MaioresValoresImportacao />} />
-                        <Route path="relatorios" element={<MaioresValoresRelatorios />} />
-                        <Route path="historico" element={<MaioresValoresHistorico />} />
-                        <Route path="dashboard" element={<MaioresValoresDashboard />} />
-                      </Routes>
+                      <MaioresValoresLayout>
+                        <Routes>
+                          <Route index element={<MaioresValoresDashboard />} />
+                          <Route path="importacao" element={<MaioresValoresImportacao />} />
+                          <Route path="relatorios" element={<MaioresValoresRelatorios />} />
+                          <Route path="historico" element={<MaioresValoresHistorico />} />
+                        </Routes>
+                      </MaioresValoresLayout>
                     </ProtectedRoute>
                   } />
                   <Route path="/gestao-pessoas/*" element={<GestaoPessoas />} />
