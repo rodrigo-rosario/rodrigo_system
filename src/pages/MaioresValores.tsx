@@ -17,7 +17,8 @@ import {
   TrendingUp,
   BarChart3,
   History,
-  RefreshCw
+  RefreshCw,
+  Menu
 } from "lucide-react";
 
 import { useToast } from "@/hooks/use-toast";
@@ -96,7 +97,12 @@ function MaioresValoresSidebar() {
   };
 
   return (
-    <Sidebar className={collapsed ? "w-14" : "w-72"} collapsible="offcanvas">
+    <Sidebar className={collapsed ? "w-14" : "w-72"} collapsible="icon">
+      <div className="p-2 mb-2">
+        <SidebarTrigger className="p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm">
+          <Menu className="w-4 h-4" />
+        </SidebarTrigger>
+      </div>
       <SidebarContent className={`bg-card/95 backdrop-blur-xl border-r border-border/50 shadow-glass transition-all duration-300`}>
         {/* Modern Header específico para Maiores Valores */}
         <div className="p-6 border-b border-border/20 bg-slate-50">
