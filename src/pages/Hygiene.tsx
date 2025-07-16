@@ -53,6 +53,10 @@ export default function Hygiene() {
   // Estados para filtro de faixa de atraso (mínimo e máximo)
   const [delayMin, setDelayMin] = useState("");
   const [delayMax, setDelayMax] = useState("");
+  
+  // Estados para higienização da base
+  const [isHygienizing, setIsHygienizing] = useState(false);
+  const [hygieneProgress, setHygieneProgress] = useState(0);
 
   // Carregar credenciais do localStorage
   useEffect(() => {
@@ -448,6 +452,116 @@ export default function Hygiene() {
     }
   };
 
+  // Função para higienizar base de dados com Lemit
+  const higienizarTelefones = async () => {
+    if (!lemitApiKey) {
+      toast({
+        title: "API Key não configurada",
+        description: "Configure a API Key da Lemit primeiro.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (messagesSent.length === 0) {
+      toast({
+        title: "Nenhum dado para higienizar",
+        description: "Não há dados de telefones para higienizar. Importe dados primeiro.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsHygienizing(true);
+    setHygieneProgress(0);
+
+    try {
+      const updatedMessages = [...messagesSent];
+      let validados = 0;
+      let invalidos = 0;
+      let comWhatsapp = 0;
+      let erros = 0;
+      
+      for (let i = 0; i < updatedMessages.length; i++) {
+        const item = updatedMessages[i];
+        const telefone = item.telefone?.toString().replace(/\D/g, '');
+
+        if (!telefone || telefone.length < 10) {
+          erros++;
+          setHygieneProgress(((i + 1) / updatedMessages.length) * 100);
+          continue;
+        }
+
+        try {
+          const response = await fetch('https://api.lemit.com.br/validate', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${lemitApiKey}`,
+              'User-ID': lemitUserId || ''
+            },
+            body: JSON.stringify({
+              phone: telefone
+            })
+          });
+
+          const result = await response.json();
+
+          // Atualizar item com dados da validação
+          updatedMessages[i] = {
+            ...item,
+            telefoneValido: result.valid || false,
+            tipoLinha: (result.type === 'mobile' ? 'móvel' : result.type === 'fixed' ? 'fixo' : 'fixo') as 'móvel' | 'fixo',
+            possuiWhatsapp: result.hasWhatsapp || false,
+            operadora: result.carrier || 'desconhecida'
+          };
+
+          if (result.valid) validados++;
+          else invalidos++;
+          
+          if (result.hasWhatsapp) comWhatsapp++;
+
+        } catch (error) {
+          console.error(`Erro ao validar ${telefone}:`, error);
+          erros++;
+          
+          // Marcar como erro na validação
+          updatedMessages[i] = {
+            ...item,
+            telefoneValido: false,
+            tipoLinha: 'fixo' as 'móvel' | 'fixo',
+            possuiWhatsapp: false,
+            operadora: 'erro'
+          };
+        }
+
+        setHygieneProgress(((i + 1) / updatedMessages.length) * 100);
+        
+        // Delay para evitar rate limit
+        if (i < updatedMessages.length - 1) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+      }
+
+      setMessagesSent(updatedMessages);
+
+      toast({
+        title: "Higienização finalizada!",
+        description: `${validados} válidos, ${invalidos} inválidos, ${comWhatsapp} com WhatsApp, ${erros} erros.`,
+      });
+
+    } catch (error) {
+      toast({
+        title: "Erro na higienização",
+        description: "Ocorreu um erro durante a higienização. Verifique suas credenciais.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsHygienizing(false);
+      setHygieneProgress(0);
+    }
+  };
+
   // Função para exportar validação em lote
   const exportBulkValidation = () => {
     const validatedData = messagesSent.filter(m => m.telefoneValido !== undefined);
@@ -691,6 +805,35 @@ export default function Hygiene() {
                   </>
                 )}
               </Button>
+
+              <Button 
+                onClick={higienizarTelefones}
+                disabled={isHygienizing || messagesSent.length === 0 || !lemitApiKey}
+                variant="secondary"
+                className="w-full"
+              >
+                {isHygienizing ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Higienizando...
+                  </>
+                ) : (
+                  <>
+                    <Phone className="h-4 w-4 mr-2" />
+                    Higienizar com Lemit ({messagesSent.length} registros)
+                  </>
+                )}
+              </Button>
+
+              {isHygienizing && (
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span>Progresso da higienização</span>
+                    <span>{Math.round(hygieneProgress)}%</span>
+                  </div>
+                  <Progress value={hygieneProgress} className="w-full" />
+                </div>
+              )}
 
               {/* Export Button and Summary - appears after validation */}
               {validatedCount > 0 && (
