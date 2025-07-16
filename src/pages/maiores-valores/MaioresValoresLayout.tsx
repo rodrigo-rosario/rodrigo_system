@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { DollarSign, BarChart3, History, FileUp, FileText, Home } from 'lucide-react';
+import { DollarSign, BarChart3, History, FileUp, FileText, Home, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
@@ -28,14 +28,42 @@ export function MaioresValoresLayout({ children }: MaioresValoresLayoutProps) {
     return location.pathname === path;
   };
 
+  // Função para fechar menu ao clicar fora
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (sidebarOpen && !(event.target as Element).closest('[data-sidebar]')) {
+        setSidebarOpen(false);
+      }
+    };
+
+    if (sidebarOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [sidebarOpen]);
+
   return (
     <div className="flex min-h-screen bg-background">
+      {/* Overlay para fechar menu ao clicar fora */}
+      {sidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/20 z-10 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar - Padronizado com o menu principal */}
-      <div className={cn(
-        "transition-all duration-300 bg-card/95 backdrop-blur-xl border-r border-border/50 shadow-glass",
-        sidebarOpen ? "w-72" : "w-14",
-        "flex-shrink-0"
-      )}>
+      <div 
+        data-sidebar
+        className={cn(
+          "transition-all duration-300 bg-card/95 backdrop-blur-xl border-r border-border/50 shadow-glass relative z-20",
+          sidebarOpen ? "w-72" : "w-14",
+          "flex-shrink-0"
+        )}
+      >
         {/* Modern Header - Igual ao menu principal */}
         <div className="p-6 border-b border-border/20 bg-slate-50">
           <div className="flex items-center justify-between">
@@ -57,7 +85,7 @@ export function MaioresValoresLayout({ children }: MaioresValoresLayoutProps) {
                 onClick={() => setSidebarOpen(!sidebarOpen)}
                 className="p-2 hover:bg-white/10 rounded-xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm"
               >
-                ←
+                <X className="w-4 h-4" />
               </Button>
             )}
           </div>
