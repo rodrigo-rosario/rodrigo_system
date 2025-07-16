@@ -95,44 +95,43 @@ export default function MaioresValoresDashboard() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-subtle p-4 sm:p-6">
-      <div className="max-w-6xl mx-auto space-y-8">
+    <div className="min-h-screen bg-gradient-subtle padding-responsive-sm">
+      <div className="container-responsive spacing-responsive-md">
         {/* Header centralizado */}
-        <div className="text-center space-y-4">
-          
-          <div className="space-y-2">
-            <h1 className="text-4xl font-bold text-foreground">
+        <div className="text-center spacing-responsive-sm">
+          <div className="spacing-responsive-sm">
+            <h1 className="text-responsive-3xl font-bold text-foreground">
               Dashboard Executivo
             </h1>
-            <h2 className="text-2xl font-semibold text-primary">
+            <h2 className="text-responsive-2xl font-semibold text-primary">
               Maiores Valores
             </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            <p className="text-responsive-base text-muted-foreground container-sm text-wrap-responsive">
               Visão estratégica da concentração de maiores valores e análise de risco
             </p>
           </div>
         </div>
 
         {/* KPIs Centralizados */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid-responsive-4 gap-4 sm:gap-6">
           {kpis.map((kpi, index) => (
-            <Card key={index} className="bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-300 animate-fade-in">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
+            <Card key={index} className="card-responsive bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-300 animate-fade-in">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3 px-3 sm:px-6 pt-4 sm:pt-6">
+                <CardTitle className="text-responsive-sm font-medium text-muted-foreground text-wrap-responsive">
                   {kpi.title}
                 </CardTitle>
-                <div className={`p-2 rounded-lg bg-gradient-primary/10`}>
-                  <kpi.icon className={`w-5 h-5 ${kpi.color}`} />
+                <div className={`p-1.5 sm:p-2 rounded-lg bg-gradient-primary/10`}>
+                  <kpi.icon className={`w-4 h-4 sm:w-5 sm:h-5 ${kpi.color}`} />
                 </div>
               </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-foreground mb-1">
+              <CardContent className="px-3 sm:px-6 pb-4 sm:pb-6">
+                <div className="text-responsive-2xl font-bold text-foreground mb-1">
                   {kpi.value}
                 </div>
-                <p className="text-sm text-muted-foreground mb-3">
+                <p className="text-responsive-sm text-muted-foreground mb-3 text-wrap-responsive">
                   {kpi.description}
                 </p>
-                <Badge variant="outline" className="text-xs bg-white/50">
+                <Badge variant="outline" className="text-xs bg-white/50 text-wrap-responsive">
                   {kpi.trend}
                 </Badge>
               </CardContent>
@@ -141,27 +140,27 @@ export default function MaioresValoresDashboard() {
         </div>
 
         {/* Ranking Centralizado */}
-        <div className="max-w-5xl mx-auto">
-          <Card className="bg-gradient-card border-0 shadow-custom-sm animate-fade-in">
-            <CardHeader className="text-center pb-6">
-              <CardTitle className="text-2xl font-bold text-foreground">
+        <div className="container-lg">
+          <Card className="card-responsive bg-gradient-card border-0 shadow-custom-sm animate-fade-in">
+            <CardHeader className="text-center padding-responsive-sm pb-4 sm:pb-6">
+              <CardTitle className="text-responsive-2xl font-bold text-foreground">
                 🏆 Ranking dos Maiores Valores
               </CardTitle>
-              <CardDescription className="text-lg">
+              <CardDescription className="text-responsive-base text-wrap-responsive">
                 Top 5 clientes com maior concentração de valores em aberto
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
+            <CardContent className="px-3 sm:px-6">
+              <div className="table-responsive">
                 <Table className="min-w-full">
                   <TableHeader>
                     <TableRow className="border-muted/50">
-                      <TableHead className="w-20 text-center font-semibold">Posição</TableHead>
-                      <TableHead className="font-semibold">Cliente</TableHead>
-                      <TableHead className="text-right font-semibold">Valor Total</TableHead>
-                      <TableHead className="text-right font-semibold">% do Total</TableHead>
-                      <TableHead className="text-center font-semibold">Nível de Risco</TableHead>
-                      <TableHead className="text-center font-semibold">Registros</TableHead>
+                      <TableHead className="w-16 sm:w-20 text-center font-semibold text-responsive-sm">Pos.</TableHead>
+                      <TableHead className="font-semibold text-responsive-sm">Cliente</TableHead>
+                      <TableHead className="text-right font-semibold text-responsive-sm hide-mobile">Valor Total</TableHead>
+                      <TableHead className="text-right font-semibold text-responsive-sm">% Total</TableHead>
+                      <TableHead className="text-center font-semibold text-responsive-sm">Risco</TableHead>
+                      <TableHead className="text-center font-semibold text-responsive-sm hide-mobile">Registros</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -186,21 +185,21 @@ export default function MaioresValoresDashboard() {
                           </div>
                         </TableCell>
                         <TableCell className="font-medium">
-                          <div className="max-w-xs truncate" title={cliente.cliente}>
+                          <div className="max-w-32 sm:max-w-xs truncate text-wrap-responsive text-responsive-sm" title={cliente.cliente}>
                             {cliente.cliente}
                           </div>
                         </TableCell>
-                        <TableCell className="text-right">
-                          <div className="font-mono text-lg font-semibold">
+                        <TableCell className="text-right hide-mobile">
+                          <div className="font-mono text-responsive-base font-semibold">
                             {formatCurrency(cliente.valor)}
                           </div>
                         </TableCell>
                         <TableCell className="text-right">
-                          <div className="flex items-center justify-end gap-2">
-                            <span className="font-semibold">
+                          <div className="flex items-center justify-end gap-1 sm:gap-2">
+                            <span className="font-semibold text-responsive-sm">
                               {cliente.percentual.toFixed(1)}%
                             </span>
-                            <div className="w-12 h-2 bg-muted rounded-full overflow-hidden">
+                            <div className="w-8 sm:w-12 h-2 bg-muted rounded-full overflow-hidden">
                               <div 
                                 className="h-full bg-gradient-primary rounded-full transition-all duration-500"
                                 style={{ width: `${Math.min(cliente.percentual, 100)}%` }}
@@ -215,13 +214,13 @@ export default function MaioresValoresDashboard() {
                               cliente.risco === 'Médio' ? 'default' : 
                               'secondary'
                             }
-                            className="font-medium"
+                            className="font-medium text-xs"
                           >
                             {cliente.risco}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-center">
-                          <Badge variant="outline" className="bg-white/50">
+                        <TableCell className="text-center hide-mobile">
+                          <Badge variant="outline" className="bg-white/50 text-xs">
                             {cliente.registros}
                           </Badge>
                         </TableCell>
@@ -232,29 +231,29 @@ export default function MaioresValoresDashboard() {
               </div>
 
               {/* Resumo dos dados */}
-              <div className="mt-6 pt-6 border-t border-muted/50">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
-                  <div className="space-y-1">
-                    <div className="text-sm text-muted-foreground">
+              <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-muted/50">
+                <div className="grid-responsive-3 gap-4 text-center">
+                  <div className="spacing-responsive-sm">
+                    <div className="text-responsive-sm text-muted-foreground">
                       Concentração Top 5
                     </div>
-                    <div className="text-xl font-bold text-primary">
+                    <div className="text-responsive-xl font-bold text-primary">
                       {concentracao.toFixed(1)}%
                     </div>
                   </div>
-                  <div className="space-y-1">
-                    <div className="text-sm text-muted-foreground">
+                  <div className="spacing-responsive-sm">
+                    <div className="text-responsive-sm text-muted-foreground">
                       Clientes de Risco Alto
                     </div>
-                    <div className="text-xl font-bold text-destructive">
+                    <div className="text-responsive-xl font-bold text-destructive">
                       {clientesRiscoAlto}
                     </div>
                   </div>
-                  <div className="space-y-1">
-                    <div className="text-sm text-muted-foreground">
+                  <div className="spacing-responsive-sm">
+                    <div className="text-responsive-sm text-muted-foreground">
                       Total de Registros
                     </div>
-                    <div className="text-xl font-bold text-foreground">
+                    <div className="text-responsive-xl font-bold text-foreground">
                       {stats.totalRegistros}
                     </div>
                   </div>

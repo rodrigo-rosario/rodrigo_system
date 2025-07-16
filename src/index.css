@@ -150,6 +150,119 @@
 }
 
 @layer utilities {
+  /* Responsive Container System */
+  .container-responsive {
+    @apply w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .container-sm {
+    @apply w-full max-w-3xl mx-auto px-4 sm:px-6;
+  }
+
+  .container-lg {
+    @apply w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Responsive Grid System */
+  .grid-responsive-1 {
+    @apply grid grid-cols-1;
+  }
+
+  .grid-responsive-2 {
+    @apply grid grid-cols-1 md:grid-cols-2;
+  }
+
+  .grid-responsive-3 {
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3;
+  }
+
+  .grid-responsive-4 {
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4;
+  }
+
+  .grid-responsive-auto {
+    @apply grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4;
+  }
+
+  /* Responsive Text Sizes */
+  .text-responsive-sm {
+    @apply text-sm lg:text-base;
+  }
+
+  .text-responsive-base {
+    @apply text-base lg:text-lg;
+  }
+
+  .text-responsive-lg {
+    @apply text-lg lg:text-xl;
+  }
+
+  .text-responsive-xl {
+    @apply text-xl lg:text-2xl;
+  }
+
+  .text-responsive-2xl {
+    @apply text-2xl lg:text-3xl;
+  }
+
+  .text-responsive-3xl {
+    @apply text-3xl lg:text-4xl;
+  }
+
+  /* Responsive Spacing */
+  .spacing-responsive-sm {
+    @apply space-y-4 lg:space-y-6;
+  }
+
+  .spacing-responsive-md {
+    @apply space-y-6 lg:space-y-8;
+  }
+
+  .spacing-responsive-lg {
+    @apply space-y-8 lg:space-y-12;
+  }
+
+  /* Responsive Padding */
+  .padding-responsive-sm {
+    @apply p-4 lg:p-6;
+  }
+
+  .padding-responsive-md {
+    @apply p-6 lg:p-8;
+  }
+
+  .padding-responsive-lg {
+    @apply p-8 lg:p-12;
+  }
+
+  /* Responsive Tables */
+  .table-responsive {
+    @apply w-full overflow-x-auto;
+  }
+
+  .table-responsive table {
+    @apply min-w-full;
+  }
+
+  /* Responsive Images */
+  .img-responsive {
+    @apply w-full h-auto object-cover;
+  }
+
+  .img-responsive-contain {
+    @apply w-full h-auto object-contain;
+  }
+
+  /* Responsive Text Wrapping */
+  .text-wrap-responsive {
+    @apply break-words overflow-wrap-anywhere hyphens-auto;
+  }
+
+  /* Responsive Cards */
+  .card-responsive {
+    @apply w-full max-w-none;
+  }
+
   /* Gradientes customizados */
   .bg-gradient-card {
     background: var(--gradient-card);
@@ -225,5 +338,22 @@
 
   .border-info\/20 {
     border-color: hsl(var(--info) / 0.2);
+  }
+
+  /* Mobile-first responsive utilities */
+  .hide-mobile {
+    @apply hidden sm:block;
+  }
+
+  .show-mobile {
+    @apply block sm:hidden;
+  }
+
+  .flex-responsive {
+    @apply flex flex-col sm:flex-row;
+  }
+
+  .flex-responsive-reverse {
+    @apply flex flex-col-reverse sm:flex-row;
   }
 }

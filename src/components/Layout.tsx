@@ -68,36 +68,35 @@ const LayoutContent = ({
       {!isHomePage && !isGestaoPessoasModule && !isMaioresValoresModule && <AppSidebar />}
       
       <div className="flex-1 flex flex-col">
-        {/* Modern Header with Glass Effect */}
-        <header className="h-16 border-b border-border/50 bg-card/80 backdrop-blur-xl flex items-center justify-between px-6 shadow-custom-sm">
-          <div className="flex items-center gap-4">
+        {/* Modern Header with Glass Effect - Fully Responsive */}
+        <header className="h-14 sm:h-16 border-b border-border/50 bg-card/80 backdrop-blur-xl flex items-center justify-between px-3 sm:px-6 shadow-custom-sm">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
             {/* Só mostrar SidebarTrigger se não estiver na página inicial, nem em módulos com sidebars próprios */}
-            {!isHomePage && !isGestaoPessoasModule && !isMaioresValoresModule && <SidebarTrigger className="p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm">
+            {!isHomePage && !isGestaoPessoasModule && !isMaioresValoresModule && <SidebarTrigger className="p-2 sm:p-2.5 hover:bg-white/10 rounded-xl sm:rounded-2xl transition-all duration-300 hover:scale-105 bg-white/5 text-muted-foreground hover:text-foreground backdrop-blur-sm border border-white/10 shadow-sm">
               <Menu className="w-4 h-4" />
             </SidebarTrigger>}
-            <div className="flex flex-col">
-              <h1 className="text-lg font-semibold text-foreground">Sistema de Cobrança</h1>
-              
+            <div className="flex flex-col min-w-0">
+              <h1 className="text-responsive-base font-semibold text-foreground truncate">Sistema de Cobrança</h1>
             </div>
           </div>
           
-          <div className="flex items-center gap-4">
-            {/* Data de atualização */}
-            <div className="text-right">
+          <div className="flex items-center gap-2 sm:gap-4">
+            {/* Data de atualização - Hidden on mobile */}
+            <div className="text-right hide-mobile">
               <UpdateDateTime />
             </div>
             
             {/* User Dropdown */}
             {user && <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center gap-2 p-2 h-auto">
-                    <Avatar className="h-8 w-8">
+                  <Button variant="ghost" className="flex items-center gap-2 p-1.5 sm:p-2 h-auto">
+                    <Avatar className="h-7 w-7 sm:h-8 sm:w-8">
                       <AvatarImage src={profile?.avatar_url || ''} />
                       <AvatarFallback className="bg-primary text-primary-foreground">
-                        <User className="h-4 w-4" />
+                        <User className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </AvatarFallback>
                     </Avatar>
-                    <div className="text-left hidden sm:block">
+                    <div className="text-left hide-mobile">
                       <p className="text-sm font-medium text-foreground">
                         {profile?.full_name || user.email}
                       </p>
@@ -119,37 +118,37 @@ const LayoutContent = ({
                 </DropdownMenuContent>
               </DropdownMenu>}
             
-            <div className="flex items-center bg-white/10 rounded-full p-2 backdrop-blur-sm border border-white/20">
-              <img src="/lovable-uploads/fd172af6-f943-482c-83b6-31f71b116df9.png" alt="Cayena" className="h-8 w-auto object-contain" />
+            <div className="flex items-center bg-white/10 rounded-full p-1.5 sm:p-2 backdrop-blur-sm border border-white/20">
+              <img src="/lovable-uploads/fd172af6-f943-482c-83b6-31f71b116df9.png" alt="Cayena" className="h-6 sm:h-8 w-auto object-contain" />
             </div>
           </div>
         </header>
 
-        {/* Main Content with Modern Layout */}
+        {/* Main Content with Modern Layout - Fully Responsive */}
         <main className="flex-1 overflow-auto">
           {/* Se for o módulo gestão de pessoas ou maiores valores, renderizar sem padding para que o módulo tenha controle total */}
           {isGestaoPessoasModule || isMaioresValoresModule ? (
             children
           ) : (
-            <div className="p-6 max-w-7xl mx-auto">
+            <div className="container-responsive padding-responsive-md">
               {children}
             </div>
           )}
         </main>
 
-        {/* Footer */}
+        {/* Footer - Fully Responsive */}
         <footer className="border-t border-border/50 bg-card/80 backdrop-blur-xl">
-          <div className="max-w-7xl mx-auto px-6 py-4">
-            <div className="flex flex-col sm:flex-row justify-between items-center gap-2 text-sm text-muted-foreground">
-              <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
-                <span>© 2025 Cayena - Soluções inteligentes para gestão de cobrança</span>
-                <span className="hidden sm:inline">•</span>
+          <div className="container-responsive py-3 sm:py-4">
+            <div className="flex flex-col sm:flex-row justify-between items-center gap-2 text-responsive-sm text-muted-foreground">
+              <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-center sm:text-left">
+                <span className="text-wrap-responsive">© 2025 Cayena - Soluções inteligentes para gestão de cobrança</span>
+                <span className="hide-mobile">•</span>
                 <span>v1.0.0</span>
-                <span className="hidden sm:inline">•</span>
+                <span className="hide-mobile">•</span>
                 <span>Ambiente de Produção</span>
               </div>
-              <div>
-                <span>Desenvolvido por Paulo Brenner Souza</span>
+              <div className="text-center sm:text-right">
+                <span className="text-wrap-responsive">Desenvolvido por Paulo Brenner Souza</span>
               </div>
             </div>
           </div>

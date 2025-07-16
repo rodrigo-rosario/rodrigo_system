@@ -31,21 +31,22 @@ export function GestaoPessoasLayout({ children }: GestaoPessoasLayoutProps) {
 
   return (
     <div className="flex min-h-screen bg-background">
-      {/* Sidebar */}
+      {/* Sidebar - Responsive */}
       <div className={cn(
         "transition-all duration-300 bg-card border-r border-border",
-        sidebarOpen ? "w-64" : "w-16"
+        sidebarOpen ? "w-64" : "w-16",
+        "flex-shrink-0"
       )}>
-        <div className="p-4">
+        <div className="padding-responsive-sm">
           <h2 className={cn(
-            "font-bold text-lg text-center transition-opacity",
+            "font-bold text-responsive-base text-center transition-opacity text-wrap-responsive",
             !sidebarOpen && "opacity-0"
           )}>
             Gestão de Pessoas
           </h2>
         </div>
 
-        <nav className="space-y-2 px-2">
+        <nav className="space-y-1 sm:space-y-2 px-1.5 sm:px-2">
           {menuItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -53,34 +54,34 @@ export function GestaoPessoasLayout({ children }: GestaoPessoasLayoutProps) {
                 key={item.path}
                 to={item.path}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2 rounded-lg transition-colors",
+                  "flex items-center gap-2 sm:gap-3 px-2 sm:px-3 py-2 rounded-lg transition-colors text-responsive-sm",
                   isActive(item.path)
                     ? "bg-primary text-primary-foreground"
                     : "hover:bg-muted text-muted-foreground hover:text-foreground"
                 )}
               >
-                <Icon className="h-5 w-5 flex-shrink-0" />
-                {sidebarOpen && <span>{item.label}</span>}
+                <Icon className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
+                {sidebarOpen && <span className="text-wrap-responsive">{item.label}</span>}
               </Link>
             );
           })}
         </nav>
 
-        <div className="absolute bottom-4 left-2 right-2">
+        <div className="absolute bottom-3 sm:bottom-4 left-1.5 sm:left-2 right-1.5 sm:right-2">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="w-full"
+            className="w-full text-responsive-sm"
           >
             {sidebarOpen ? '←' : '→'}
           </Button>
         </div>
       </div>
 
-      {/* Main content */}
-      <div className="flex-1 overflow-auto">
-        <div className="p-6">
+      {/* Main content - Fully responsive */}
+      <div className="flex-1 overflow-auto min-w-0">
+        <div className="padding-responsive-sm">
           {children}
         </div>
       </div>
