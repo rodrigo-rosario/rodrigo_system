@@ -244,7 +244,7 @@ export default function ImportData() {
                 return row[key] || '';
               };
               return {
-                dataEnvio: convertExcelDate(getFieldValue(['data envio', 'data de envio'])),
+                dataEnvio: convertExcelDate(getFieldValue(['data', 'data envio', 'data de envio'])),
                 atraso: Number(getFieldValue(['atraso'])) || 0,
                 cpfCnpj: formatCpfCnpj(getFieldValue(['cpf', 'cnpj'])),
                 cliente: String(getFieldValue(['cliente'])),
@@ -286,13 +286,11 @@ export default function ImportData() {
 
     // Verificar se já existem dados importados no banco
     try {
-      const {
-        data: existingData
-      } = await supabase.from('imported_data_records').select('id', {
-        count: 'exact',
-        head: true
-      });
-      if (existingData && existingData.length > 0) {
+      const { count } = await supabase
+        .from('imported_data_records')
+        .select('*', { count: 'exact', head: true });
+        
+      if (count && count > 0) {
         toast({
           title: "Base já contém dados",
           description: "A base precisa ser limpa antes de importar novos dados. Use o botão 'Limpar Dados' primeiro.",
