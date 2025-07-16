@@ -68,20 +68,20 @@ export default function Hygiene() {
 
   // Função para validar telefone via API Lemit
   const validatePhoneLemit = async (phone: string) => {
-    if (!lemitApiKey || !lemitUserId) {
-      throw new Error('Credenciais da API Lemit não configuradas');
+    if (!lemitApiKey) {
+      throw new Error('API Key da Lemit não configurada');
     }
 
     try {
-      const response = await fetch('https://api.lemit.com.br/v1/validacao/telefone', {
+      const response = await fetch('https://api.lemit.com.br/validate', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${lemitApiKey}`,
+          'User-ID': lemitUserId || ''
         },
         body: JSON.stringify({
-          user_id: lemitUserId,
-          telefone: phone
+          phone: phone
         })
       });
 
@@ -91,10 +91,10 @@ export default function Hygiene() {
 
       const data = await response.json();
       return {
-        valido: data.valido || false,
-        tipoLinha: data.tipo_linha || 'desconhecido',
-        possuiWhatsapp: data.possui_whatsapp || false,
-        operadora: data.operadora || 'desconhecida'
+        valido: data.valid || false,
+        tipoLinha: (data.type === 'mobile' ? 'móvel' : data.type === 'fixed' ? 'fixo' : 'fixo') as 'móvel' | 'fixo',
+        possuiWhatsapp: data.hasWhatsapp || false,
+        operadora: data.carrier || 'desconhecida'
       };
     } catch (error) {
       console.error('Erro na validação Lemit:', error);
