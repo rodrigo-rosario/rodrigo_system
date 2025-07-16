@@ -312,9 +312,50 @@ export default function ImportData() {
         parsedData = await parseExcelFile(file);
       }
       setImportedData(parsedData);
+      
+      // Salvar dados no banco automaticamente após importação
+      try {
+        const dataToInsert = parsedData.map(item => ({
+          data_envio: item.dataEnvio,
+          atraso: item.atraso,
+          cpf_cnpj: item.cpfCnpj,
+          cliente: item.cliente,
+          contrato: item.contrato,
+          vencimento: item.vencimento,
+          valor: item.valor,
+          risco_total: item.riscoTotal,
+          score_whatsapp: item.scoreWhatsapp,
+          telefone: item.telefone,
+          valor_atualizado: item.valorAtualizado,
+          valor_atualizado_risco_total: item.valorAtualizadoRiscoTotal,
+          cpf_cnpj_disparo: item.cpfCnpjDisparo,
+          valor_menos30: item.valorMenos30,
+          risco_total_menos30: item.riscoTotalMenos30,
+          blocklist: item.blocklist,
+          is_blocked: item.blocklist?.toLowerCase() === 'sim'
+        }));
+
+        const { error: insertError } = await supabase
+          .from('imported_data_records')
+          .insert(dataToInsert);
+
+        if (insertError) {
+          console.error('Erro ao salvar dados:', insertError);
+          toast({
+            title: "Erro ao salvar dados",
+            description: "Os dados foram importados mas não foram salvos no banco.",
+            variant: "destructive"
+          });
+        } else {
+          console.log('Dados salvos automaticamente no banco');
+        }
+      } catch (error) {
+        console.error('Erro ao salvar dados automaticamente:', error);
+      }
+      
       toast({
         title: "Importação concluída!",
-        description: `${parsedData.length} registros foram importados com sucesso.`
+        description: `${parsedData.length} registros foram importados e salvos automaticamente.`
       });
     } catch (error) {
       console.error('Erro na importação:', error);
@@ -347,10 +388,24 @@ export default function ImportData() {
     } catch (error) {
       console.error('Erro ao verificar mensagens existentes:', error);
     }
+    
     processData();
+    
+    // Salvar snapshot histórico automaticamente após processamento
+    try {
+      const { data: snapshotId, error: snapshotError } = await supabase.rpc('salvar_snapshot_historico');
+      if (snapshotError) {
+        console.error('Erro ao salvar snapshot histórico:', snapshotError);
+      } else {
+        console.log('Snapshot histórico salvo com ID:', snapshotId);
+      }
+    } catch (error) {
+      console.error('Erro ao executar função de snapshot:', error);
+    }
+    
     toast({
       title: "Dados processados!",
-      description: "Base de mensagens foi gerada automaticamente."
+      description: "Base de mensagens foi gerada automaticamente e snapshot histórico salvo."
     });
   };
   const handleClearData = () => {

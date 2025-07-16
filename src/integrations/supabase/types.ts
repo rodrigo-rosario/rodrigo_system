@@ -124,6 +124,183 @@ export type Database = {
           },
         ]
       }
+      dados_historicos_detalhados: {
+        Row: {
+          atraso: number
+          blocklist: string
+          cliente: string
+          contrato: string
+          cpf_cnpj: string
+          cpf_cnpj_disparo: string
+          created_at: string
+          data_envio: string
+          data_snapshot: string
+          id: string
+          is_blocked: boolean
+          risco_total: number
+          risco_total_menos30: number
+          score_whatsapp: number
+          telefone: string
+          valor: number
+          valor_atualizado: number
+          valor_atualizado_risco_total: number
+          valor_menos30: number
+          vencimento: string
+        }
+        Insert: {
+          atraso?: number
+          blocklist?: string
+          cliente: string
+          contrato: string
+          cpf_cnpj: string
+          cpf_cnpj_disparo: string
+          created_at?: string
+          data_envio: string
+          data_snapshot: string
+          id?: string
+          is_blocked?: boolean
+          risco_total?: number
+          risco_total_menos30?: number
+          score_whatsapp?: number
+          telefone: string
+          valor?: number
+          valor_atualizado?: number
+          valor_atualizado_risco_total?: number
+          valor_menos30?: number
+          vencimento: string
+        }
+        Update: {
+          atraso?: number
+          blocklist?: string
+          cliente?: string
+          contrato?: string
+          cpf_cnpj?: string
+          cpf_cnpj_disparo?: string
+          created_at?: string
+          data_envio?: string
+          data_snapshot?: string
+          id?: string
+          is_blocked?: boolean
+          risco_total?: number
+          risco_total_menos30?: number
+          score_whatsapp?: number
+          telefone?: string
+          valor?: number
+          valor_atualizado?: number
+          valor_atualizado_risco_total?: number
+          valor_menos30?: number
+          vencimento?: string
+        }
+        Relationships: []
+      }
+      dados_historicos_snapshots: {
+        Row: {
+          cliques_botoes: Json | null
+          created_at: string
+          created_by: string | null
+          data_snapshot: string
+          faixa_1_30_dias: number
+          faixa_31_60_dias: number
+          faixa_61_90_dias: number
+          faixa_mais_90_dias: number
+          id: string
+          media_atraso: number
+          mensagens_entregues: number
+          mensagens_enviadas: number
+          mensagens_erro: number
+          mensagens_lidas: number
+          performance_1_30_entregues: number
+          performance_1_30_enviadas: number
+          performance_31_60_entregues: number
+          performance_31_60_enviadas: number
+          performance_61_90_entregues: number
+          performance_61_90_enviadas: number
+          performance_mais_90_entregues: number
+          performance_mais_90_enviadas: number
+          score_alto: number
+          score_baixo: number
+          score_medio: number
+          total_registros: number
+          total_risco: number
+          total_valor: number
+          updated_at: string
+          valor_1000_5000: number
+          valor_5000_10000: number
+          valor_acima_10000: number
+          valor_ate_1000: number
+        }
+        Insert: {
+          cliques_botoes?: Json | null
+          created_at?: string
+          created_by?: string | null
+          data_snapshot: string
+          faixa_1_30_dias?: number
+          faixa_31_60_dias?: number
+          faixa_61_90_dias?: number
+          faixa_mais_90_dias?: number
+          id?: string
+          media_atraso?: number
+          mensagens_entregues?: number
+          mensagens_enviadas?: number
+          mensagens_erro?: number
+          mensagens_lidas?: number
+          performance_1_30_entregues?: number
+          performance_1_30_enviadas?: number
+          performance_31_60_entregues?: number
+          performance_31_60_enviadas?: number
+          performance_61_90_entregues?: number
+          performance_61_90_enviadas?: number
+          performance_mais_90_entregues?: number
+          performance_mais_90_enviadas?: number
+          score_alto?: number
+          score_baixo?: number
+          score_medio?: number
+          total_registros?: number
+          total_risco?: number
+          total_valor?: number
+          updated_at?: string
+          valor_1000_5000?: number
+          valor_5000_10000?: number
+          valor_acima_10000?: number
+          valor_ate_1000?: number
+        }
+        Update: {
+          cliques_botoes?: Json | null
+          created_at?: string
+          created_by?: string | null
+          data_snapshot?: string
+          faixa_1_30_dias?: number
+          faixa_31_60_dias?: number
+          faixa_61_90_dias?: number
+          faixa_mais_90_dias?: number
+          id?: string
+          media_atraso?: number
+          mensagens_entregues?: number
+          mensagens_enviadas?: number
+          mensagens_erro?: number
+          mensagens_lidas?: number
+          performance_1_30_entregues?: number
+          performance_1_30_enviadas?: number
+          performance_31_60_entregues?: number
+          performance_31_60_enviadas?: number
+          performance_61_90_entregues?: number
+          performance_61_90_enviadas?: number
+          performance_mais_90_entregues?: number
+          performance_mais_90_enviadas?: number
+          score_alto?: number
+          score_baixo?: number
+          score_medio?: number
+          total_registros?: number
+          total_risco?: number
+          total_valor?: number
+          updated_at?: string
+          valor_1000_5000?: number
+          valor_5000_10000?: number
+          valor_acima_10000?: number
+          valor_ate_1000?: number
+        }
+        Relationships: []
+      }
       dayoff: {
         Row: {
           compensado: boolean | null
@@ -562,6 +739,57 @@ export type Database = {
           messages_sent?: number
           source?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      mensagens_historicas_detalhadas: {
+        Row: {
+          atraso: number
+          cliente: string
+          contrato: string
+          cpf_cnpj_disparo: string
+          created_at: string
+          data_envio: string
+          data_snapshot: string
+          id: string
+          message_id: string
+          score_whatsapp: number
+          status: string
+          status_entrega: string | null
+          telefone: string
+          valor_atualizado: number
+        }
+        Insert: {
+          atraso?: number
+          cliente: string
+          contrato: string
+          cpf_cnpj_disparo: string
+          created_at?: string
+          data_envio: string
+          data_snapshot: string
+          id?: string
+          message_id: string
+          score_whatsapp?: number
+          status?: string
+          status_entrega?: string | null
+          telefone: string
+          valor_atualizado?: number
+        }
+        Update: {
+          atraso?: number
+          cliente?: string
+          contrato?: string
+          cpf_cnpj_disparo?: string
+          created_at?: string
+          data_envio?: string
+          data_snapshot?: string
+          id?: string
+          message_id?: string
+          score_whatsapp?: number
+          status?: string
+          status_entrega?: string | null
+          telefone?: string
+          valor_atualizado?: number
         }
         Relationships: []
       }
@@ -1122,6 +1350,10 @@ export type Database = {
       }
       registrar_disparo: {
         Args: { p_cpf_cnpj: string; p_telefone: string; p_evento?: string }
+        Returns: string
+      }
+      salvar_snapshot_historico: {
+        Args: { data_ref?: string }
         Returns: string
       }
       user_has_permission: {
