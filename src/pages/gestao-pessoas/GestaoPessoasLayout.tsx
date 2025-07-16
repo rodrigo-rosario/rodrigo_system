@@ -9,6 +9,7 @@ interface GestaoPessoasLayoutProps {
 }
 
 const menuItems = [
+  { path: '/', label: 'Início', icon: Home },
   { path: '/gestao-pessoas', label: 'Pessoas', icon: Users },
   { path: '/gestao-pessoas/ferias', label: 'Férias', icon: Calendar },
   { path: '/gestao-pessoas/day-off', label: 'Day Off', icon: Sun },
@@ -65,16 +66,7 @@ export function GestaoPessoasLayout({ children }: GestaoPessoasLayoutProps) {
           })}
         </nav>
 
-        <div className="absolute bottom-4 left-2 right-2 space-y-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigate('/')}
-            className="w-full justify-start text-xs"
-          >
-            <Home className="h-4 w-4 mr-2" />
-            {sidebarOpen && 'Início'}
-          </Button>
+        <div className="absolute bottom-4 left-2 right-2">
           <Button
             variant="ghost"
             size="sm"

@@ -9,6 +9,7 @@ interface MaioresValoresLayoutProps {
 }
 
 const menuItems = [
+  { path: '/', label: 'Início', icon: Home },
   { path: '/maiores-valores', label: 'Dashboard', icon: BarChart3 },
   { path: '/maiores-valores/relatorios', label: 'Relatórios', icon: FileText },
   { path: '/maiores-valores/historico', label: 'Histórico', icon: History },
@@ -69,16 +70,7 @@ export function MaioresValoresLayout({ children }: MaioresValoresLayoutProps) {
           })}
         </nav>
 
-        <div className="absolute bottom-4 left-2 right-2 space-y-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigate('/')}
-            className="w-full justify-start text-xs"
-          >
-            <Home className="h-4 w-4 mr-2" />
-            {sidebarOpen && 'Início'}
-          </Button>
+        <div className="absolute bottom-4 left-2 right-2">
           <Button
             variant="ghost"
             size="sm"
