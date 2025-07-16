@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Users, Calendar, Sun, Settings } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Users, Calendar, Sun, Settings, Home } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
@@ -19,6 +19,7 @@ const menuItems = [
 export function GestaoPessoasLayout({ children }: GestaoPessoasLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const location = useLocation();
+  const navigate = useNavigate();
 
   const isActive = (path: string) => {
     if (path === '/gestao-pessoas') {
@@ -64,7 +65,16 @@ export function GestaoPessoasLayout({ children }: GestaoPessoasLayoutProps) {
           })}
         </nav>
 
-        <div className="absolute bottom-4 left-2 right-2">
+        <div className="absolute bottom-4 left-2 right-2 space-y-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate('/')}
+            className="w-full justify-start text-xs"
+          >
+            <Home className="h-4 w-4 mr-2" />
+            {sidebarOpen && 'Início'}
+          </Button>
           <Button
             variant="ghost"
             size="sm"
