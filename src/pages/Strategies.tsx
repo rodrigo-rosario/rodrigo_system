@@ -367,30 +367,14 @@ const Strategies = () => {
               filteredRow[filter.label] = row.contrato || '';
               break;
             case "vencimento":
-              let vencimento = row.vencimento;
-              if (vencimento) {
-                // Se já está no formato dd/mm/aaaa correto, manter
-                if (typeof vencimento === 'string' && /^\d{2}\/\d{2}\/\d{4}$/.test(vencimento)) {
-                  filteredRow[filter.label] = vencimento;
-                } else if (typeof vencimento === 'number' && vencimento > 1000) {
-                  // Converter número serial do Excel para data (ajuste correto)
-                  const excelDate = new Date(1900, 0, vencimento - 1);
-                  filteredRow[filter.label] = excelDate.toLocaleDateString('pt-BR');
-                } else if (typeof vencimento === 'string') {
-                  // Se é string mas não está no formato correto, tentar converter
-                  const date = new Date(vencimento);
-                  if (!isNaN(date.getTime())) {
-                    filteredRow[filter.label] = date.toLocaleDateString('pt-BR');
-                  } else {
-                    // Se não conseguir converter, manter o valor original
-                    filteredRow[filter.label] = vencimento;
-                  }
-                } else {
-                  filteredRow[filter.label] = String(vencimento);
-                }
-              } else {
-                filteredRow[filter.label] = '';
-              }
+              console.log('VENCIMENTO DEBUG - row:', row);
+              console.log('VENCIMENTO DEBUG - row.vencimento:', row.vencimento);
+              console.log('VENCIMENTO DEBUG - typeof:', typeof row.vencimento);
+              
+              // Usar o valor exato como foi importado
+              filteredRow[filter.label] = row.vencimento || '';
+              
+              console.log('VENCIMENTO DEBUG - valor final:', filteredRow[filter.label]);
               break;
             case "riscoTotal":
               filteredRow[filter.label] = 'riscoTotal' in row ? row.riscoTotal : 0;
