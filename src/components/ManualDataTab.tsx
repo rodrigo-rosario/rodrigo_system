@@ -7,7 +7,7 @@ import { ptBR } from 'date-fns/locale';
 import { CalendarIcon, Plus, Pencil, Trash2, Search } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
-import { createDateKeyInSaoPaulo } from '@/lib/timezone-utils';
+import { createDateKeyInSaoPaulo, createDateFromKeyInSaoPaulo } from '@/lib/timezone-utils';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -164,14 +164,6 @@ const ManualDataTab = () => {
       // Garantir que a data seja formatada corretamente no fuso horário de São Paulo
       const dateString = createDateKeyInSaoPaulo(data.date);
       
-      console.log('Data original:', data.date);
-      console.log('Data formatada:', dateString);
-      console.log('Componentes da data:', {
-        year: data.date.getFullYear(),
-        month: data.date.getMonth() + 1,
-        day: data.date.getDate()
-      });
-      
       const payload = {
         date: dateString,
         days_late: data.days_late,
@@ -236,7 +228,7 @@ const ManualDataTab = () => {
     setSelectedButtons(buttonClicks);
     
     form.reset({
-      date: new Date(indicator.date),
+      date: createDateFromKeyInSaoPaulo(indicator.date),
       days_late: indicator.days_late,
       messages_sent: indicator.messages_sent,
       messages_delivered: indicator.messages_delivered,
@@ -649,7 +641,7 @@ const ManualDataTab = () => {
                 filteredIndicators.map((indicator) => (
                   <TableRow key={indicator.id}>
                     <TableCell>
-                      {format(new Date(indicator.date), 'dd/MM/yyyy', { locale: ptBR })}
+                      {format(createDateFromKeyInSaoPaulo(indicator.date), 'dd/MM/yyyy', { locale: ptBR })}
                     </TableCell>
                     <TableCell>{indicator.days_late}</TableCell>
                     <TableCell>{indicator.messages_sent.toLocaleString()}</TableCell>
