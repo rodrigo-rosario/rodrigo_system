@@ -228,7 +228,6 @@ export default function BlockListAlert() {
                     <span className="font-mono text-xs">{formatPhone(client.telefone || '')}</span>
                     <span>{client.cliente}</span>
                   </div>
-                  <div className="flex gap-1">
                     <Button
                       size="sm"
                       variant="outline"
@@ -238,16 +237,6 @@ export default function BlockListAlert() {
                       <Edit className="h-3 w-3 mr-1" />
                       Trocar
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-6 px-2 text-xs bg-blue-50 hover:bg-blue-100 border-blue-200"
-                      onClick={() => handleLemitConsultation(client)}
-                      disabled={isConsultingLemit === client.cpfCnpjDisparo}
-                    >
-                      {isConsultingLemit === client.cpfCnpjDisparo ? "..." : "Lemit"}
-                    </Button>
-                  </div>
                 </div>
               ))}
               {clientsInBlockList.length > 5 && (
