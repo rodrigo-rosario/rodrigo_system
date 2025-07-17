@@ -159,10 +159,10 @@ export default function Reports() {
   };
 
   const exportRegistroEnvio = () => {
-    if (messagesSent.length === 0) {
+    if (importedData.length === 0) {
       toast({
         title: "Nenhum dado para exportar",
-        description: "Não há mensagens para gerar o registro de envio.",
+        description: "Não há dados importados para gerar o registro de envio.",
         variant: "destructive",
       });
       return;
@@ -171,29 +171,44 @@ export default function Reports() {
     // Importar XLSX dinamicamente
     import('xlsx').then((XLSX) => {
       const headers = ["CPF/CNPJ", "CONTRATO", "DATA E HORA", "EVENTO", "DESCRIÇÃO", "OPERADOR"];
-      const currentDateTime = new Date().toLocaleString('pt-BR');
       
-      const data = [
-        headers,
-        ...messagesSent.map(msg => [
-          msg.cpfCnpjDisparo,              // CPF/CNPJ - preenchido
-          "",                              // CONTRATO - em branco
-          currentDateTime,                 // DATA E HORA - preenchido com data e hora do dia
-          "Envio em massa de WhatsApp",   // EVENTO - preenchido como "Envio em massa de WhatsApp"
-          "",                              // DESCRIÇÃO - em branco
-          ""                               // OPERADOR - em branco
-        ])
-      ];
+      // Agrupar dados por data de importação
+      const datasByImportDate = importedData.reduce((acc, item) => {
+        const importDate = new Date(item.dataEnvio).toLocaleDateString('pt-BR');
+        if (!acc[importDate]) {
+          acc[importDate] = [];
+        }
+        acc[importDate].push(item);
+        return acc;
+      }, {} as Record<string, any[]>);
 
-      const ws = XLSX.utils.aoa_to_sheet(data);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Registro de Envio");
-      
-      XLSX.writeFile(wb, `registro_envio_${new Date().toISOString().split('T')[0]}.xlsx`);
+      // Criar um arquivo para cada data de importação
+      Object.entries(datasByImportDate).forEach(([importDate, records]) => {
+        const fixedDateTime = `${importDate} 10:00:00`;
+        
+        const data = [
+          headers,
+          ...records.map(record => [
+            record.cpfCnpj,                    // CPF/CNPJ - preencher
+            "",                                // CONTRATO - em branco
+            fixedDateTime,                     // DATA E HORA - data da importação + 10:00
+            "Envio em massa de WhatsApp",     // EVENTO
+            "",                                // DESCRIÇÃO - em branco
+            ""                                 // OPERADOR - em branco
+          ])
+        ];
+
+        const ws = XLSX.utils.aoa_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Registro de Envio");
+        
+        const fileName = `registro_envio_${importDate.replace(/\//g, '-')}.xlsx`;
+        XLSX.writeFile(wb, fileName);
+      });
 
       toast({
-        title: "Registro de envio exportado",
-        description: `Arquivo Excel com ${messagesSent.length} registros foi exportado.`,
+        title: "Registros de envio exportados",
+        description: `${Object.keys(datasByImportDate).length} arquivo(s) Excel exportado(s) por data de importação.`,
       });
     });
   };
@@ -594,7 +609,7 @@ export default function Reports() {
               size="sm" 
               onClick={exportRegistroEnvio}
               className="w-full"
-              disabled={messagesSent.length === 0}
+              disabled={importedData.length === 0}
             >
               <Download className="h-4 w-4 mr-2" />
               Exportar
