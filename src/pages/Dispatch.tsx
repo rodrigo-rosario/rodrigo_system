@@ -456,16 +456,27 @@ const Dispatch = () => {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Button 
-                        size="sm" 
-                        variant="outline" 
-                        onClick={() => openPreview(config.day, config.parameters)} 
-                        disabled={dispatchCount === 0}
-                        className="hover:bg-blue-50 hover:border-blue-200"
-                      >
-                        <Eye className="w-3 h-3 mr-1" />
-                        Prévia
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button 
+                          size="sm" 
+                          variant="outline" 
+                          onClick={() => openPreview(config.day, config.parameters)} 
+                          disabled={dispatchCount === 0}
+                          className="hover:bg-blue-50 hover:border-blue-200"
+                        >
+                          <Eye className="w-3 h-3 mr-1" />
+                          Prévia
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          onClick={() => exportCSVByDay(config.day, config.parameters)}
+                          disabled={dispatchCount === 0}
+                          className="bg-gradient-success text-white shadow-custom-sm hover:scale-105 transition-all duration-200"
+                        >
+                          <Download className="w-3 h-3 mr-1" />
+                          CSV
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>;
             })}
