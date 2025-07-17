@@ -9,6 +9,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import DateFilterButton from "./DateFilterButton";
 import UpdateDateTime from "./UpdateDateTime";
+import { UserLevelBadge } from "./UserLevelBadge";
 interface LayoutProps {
   children: React.ReactNode;
 }
@@ -103,6 +104,7 @@ const LayoutContent = ({
                       <p className="text-xs text-muted-foreground">
                         {user.email}
                       </p>
+                      <UserLevelBadge />
                     </div>
                   </Button>
                 </DropdownMenuTrigger>

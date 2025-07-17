@@ -1414,8 +1414,32 @@ export type Database = {
         Args: { data_nascimento: string }
         Returns: number
       }
+      can_access_module: {
+        Args: { _module: string; _user_id?: string }
+        Returns: boolean
+      }
+      can_access_settings: {
+        Args: { _user_id?: string }
+        Returns: boolean
+      }
       can_approve_ferias: {
         Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      can_approve_users: {
+        Args: { _user_id?: string }
+        Returns: boolean
+      }
+      can_edit_others_data: {
+        Args: { _user_id?: string }
+        Returns: boolean
+      }
+      can_import_data: {
+        Args: { _user_id?: string }
+        Returns: boolean
+      }
+      can_write_data: {
+        Args: { _action: string; _user_id?: string }
         Returns: boolean
       }
       current_user_has_permission: {
@@ -1479,6 +1503,10 @@ export type Database = {
           created_at: string
         }[]
       }
+      get_user_level: {
+        Args: { _user_id?: string }
+        Returns: Database["public"]["Enums"]["user_level"]
+      }
       get_user_stats: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1533,7 +1561,15 @@ export type Database = {
         | "maiores_valores_gestao"
         | "maiores_valores_acesso"
         | "view_gestao_pessoas"
-      user_level: "super_admin" | "admin" | "user" | "guest"
+      user_level:
+        | "super_admin"
+        | "admin"
+        | "level_1"
+        | "level_2"
+        | "level_3"
+        | "external"
+        | "user"
+        | "guest"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1674,7 +1710,16 @@ export const Constants = {
         "maiores_valores_acesso",
         "view_gestao_pessoas",
       ],
-      user_level: ["super_admin", "admin", "user", "guest"],
+      user_level: [
+        "super_admin",
+        "admin",
+        "level_1",
+        "level_2",
+        "level_3",
+        "external",
+        "user",
+        "guest",
+      ],
     },
   },
 } as const

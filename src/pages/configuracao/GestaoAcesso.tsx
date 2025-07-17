@@ -11,6 +11,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Users, Settings, Building2, UserCheck, UserX, Trash2 } from "lucide-react";
 import { CreateUserDialog } from "@/components/CreateUserDialog";
 import { UserPermissionsDialog } from "@/components/UserPermissionsDialog";
+import { UserLevelManager } from "@/components/UserLevelManager";
 import { 
   AlertDialog, 
   AlertDialogAction, 

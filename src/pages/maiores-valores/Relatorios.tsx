@@ -480,7 +480,7 @@ export default function MaioresValoresRelatorios() {
     if (filtroVisao === "cayena") {
       const finalY = (doc as any).lastAutoTable.finalY + 20;
       doc.setFontSize(14);
-      doc.text('Informações Manuais - Clientes com saldo menor que 10k', 14, finalY);
+      doc.text('Clientes com saldo menor que 10k', 14, finalY);
       const manualData = [[`${dadosManuais.clientes} clientes com vencidos total menor que 10k`, `R$ ${dadosManuais.faixa1a7.toLocaleString('pt-BR', {
         minimumFractionDigits: 2
       })}`, `R$ ${dadosManuais.faixa8a14.toLocaleString('pt-BR', {
@@ -563,7 +563,7 @@ export default function MaioresValoresRelatorios() {
 
     // Adicionar dados manuais se filtro for Cayena - organizados como Excel
     if (filtroVisao === "cayena") {
-      wsData.push([], ['Informações Manuais - Clientes com saldo menor que 10k'], ['Descrição', '1 a 7 dias', '8 a 14 dias', '15 a 21 dias', '22 a 30 dias', 'Total Geral', '%TT'], [`${dadosManuais.clientes} clientes com vencidos total menor que 10k`, dadosManuais.faixa1a7 || 0, dadosManuais.faixa8a14 || 0, dadosManuais.faixa15a21 || 0, dadosManuais.faixa22a30 || 0, dadosManuais.totalGeral || 0, dadosManuais.percentual || 0]);
+      wsData.push([], ['Clientes com saldo menor que 10k'], ['Descrição', '1 a 7 dias', '8 a 14 dias', '15 a 21 dias', '22 a 30 dias', 'Total Geral', '%TT'], [`${dadosManuais.clientes} clientes com vencidos total menor que 10k`, dadosManuais.faixa1a7 || 0, dadosManuais.faixa8a14 || 0, dadosManuais.faixa15a21 || 0, dadosManuais.faixa22a30 || 0, dadosManuais.totalGeral || 0, dadosManuais.percentual || 0]);
     }
     const ws = XLSX.utils.aoa_to_sheet(wsData);
     XLSX.utils.book_append_sheet(wb, ws, 'Maiores Valores');
