@@ -66,6 +66,13 @@ export default function DataView() {
   const avgValue = filteredData.length > 0 ? totalValue / uniqueClients : 0;
   const totalRecords = filteredData.length;
   
+  // Debug: Explicar diferença entre registros e clientes únicos
+  console.log('=== ESTATÍSTICAS DE DADOS ===');
+  console.log(`📊 Total de registros: ${totalRecords}`);
+  console.log(`👥 Clientes únicos: ${uniqueClients}`);
+  console.log(`📋 Registros por cliente: ${(totalRecords / uniqueClients).toFixed(1)} em média`);
+  console.log('Explicação: Um cliente pode ter múltiplos registros (contratos, telefones, etc.)');
+  
   const exportData = () => {
     const dataToExport = filteredData.map(item => ({
       'CPF/CNPJ': item.cpfCnpjDisparo,
