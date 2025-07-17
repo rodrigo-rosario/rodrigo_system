@@ -43,7 +43,7 @@ export default function MaioresValoresDashboard() {
       cliente: cliente.cliente,
       valor: cliente.valor,
       percentual: stats.totalImportado > 0 ? (cliente.valor / stats.totalImportado) * 100 : 0,
-      risco: cliente.valor > 500000 ? "Alto" : cliente.valor > 100000 ? "Médio" : "Baixo",
+      risco: cliente.valor >= 100000 ? "Alto" : cliente.valor > 50000 ? "Médio" : "Baixo",
       registros: cliente.registros
     }));
 
@@ -87,7 +87,7 @@ export default function MaioresValoresDashboard() {
     {
       title: "Risco Alto",
       value: clientesRiscoAlto.toString(),
-      description: "Clientes acima R$ 500k",
+      description: "Clientes acima R$ 100k",
       icon: AlertTriangle,
       color: "text-destructive",
       trend: `${topClientes.length} no ranking`
