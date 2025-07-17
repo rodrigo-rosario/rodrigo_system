@@ -367,7 +367,27 @@ const Strategies = () => {
               filteredRow[filter.label] = row.contrato || '';
               break;
             case "vencimento":
-              filteredRow[filter.label] = row.vencimento || '';
+              const vencimento = row.vencimento;
+              if (vencimento) {
+                // Se já está no formato dd/mm/aaaa, manter
+                if (typeof vencimento === 'string' && vencimento.includes('/')) {
+                  filteredRow[filter.label] = vencimento;
+                } else if (typeof vencimento === 'number') {
+                  // Converter número serial do Excel para data
+                  const excelDate = new Date((vencimento - 25569) * 86400 * 1000);
+                  filteredRow[filter.label] = excelDate.toLocaleDateString('pt-BR');
+                } else {
+                  // Tentar converter string para data
+                  const date = new Date(vencimento);
+                  if (!isNaN(date.getTime())) {
+                    filteredRow[filter.label] = date.toLocaleDateString('pt-BR');
+                  } else {
+                    filteredRow[filter.label] = vencimento;
+                  }
+                }
+              } else {
+                filteredRow[filter.label] = '';
+              }
               break;
             case "riscoTotal":
               filteredRow[filter.label] = 'riscoTotal' in row ? row.riscoTotal : 0;
