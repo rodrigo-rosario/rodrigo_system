@@ -12,13 +12,25 @@ serve(async (req) => {
   }
 
   try {
-    const { cpfCnpj, apiKey } = await req.json()
+    const { cpfCnpj } = await req.json()
 
-    if (!cpfCnpj || !apiKey) {
+    if (!cpfCnpj) {
       return new Response(
-        JSON.stringify({ error: 'CPF/CNPJ e API Key são obrigatórios' }),
+        JSON.stringify({ error: 'CPF/CNPJ é obrigatório' }),
         { 
           status: 400, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      )
+    }
+
+    // Pegar a API key dos secrets do Supabase
+    const apiKey = Deno.env.get('LEMIT_API_KEY')
+    if (!apiKey) {
+      return new Response(
+        JSON.stringify({ error: 'API Key da Lemit não configurada' }),
+        { 
+          status: 500, 
           headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
         }
       )

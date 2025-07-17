@@ -90,8 +90,7 @@ export default function BlockListAlert() {
     try {
       const response = await supabase.functions.invoke('lemit-consultation', {
         body: {
-          cpfCnpj: client.cpfCnpjDisparo,
-          apiKey: 'temp-api-key' // TODO: Implementar configuração de API key
+          cpfCnpj: client.cpfCnpjDisparo
         }
       });
 
