@@ -36,26 +36,19 @@ export function UserLevelManager({ targetUserId, currentLevel, onLevelChange }: 
     
     setIsUpdating(true);
     try {
-      // Primeiro, remover todos os níveis existentes do usuário
-      const { error: deleteError } = await supabase
+      // Atualizar ou inserir o nível do usuário
+      const { error: upsertError } = await supabase
         .from('user_roles')
-        .delete()
-        .eq('user_id', targetUserId)
-        .neq('role', 'user'); // Manter a role 'user' básica
-
-      if (deleteError) throw deleteError;
-
-      // Adicionar o novo nível
-      const { error: insertError } = await supabase
-        .from('user_roles')
-        .insert({
+        .upsert({
           user_id: targetUserId,
           role: 'user', // Manter role padrão
           user_level: selectedLevel,
           assigned_by: null // Será preenchido automaticamente
+        }, {
+          onConflict: 'user_id,role'
         });
 
-      if (insertError) throw insertError;
+      if (upsertError) throw upsertError;
 
       toast({
         title: "Nível atualizado",
