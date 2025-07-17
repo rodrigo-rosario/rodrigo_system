@@ -244,10 +244,25 @@ export default function Dashboard() {
     onClick: () => setAlertaRolagemModalOpen(true)
   }];
 
+  // Calcular totais de mensagens para efetividade
+  const totalSent = filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_sent * filterRatio), 0);
+  const totalDelivered = filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_delivered * filterRatio), 0);
+  const totalRead = filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_read * filterRatio), 0);
+
+  // Calcular efetividade de entrega
+  const deliveryEffectiveness = totalSent > 0 ? (totalDelivered / totalSent) * 100 : 0;
+  
+  // Determinar cor baseada na efetividade
+  const getEffectivenessColor = (percentage: number) => {
+    if (percentage >= 70) return "text-success";
+    if (percentage >= 40) return "text-warning";
+    return "text-destructive";
+  };
+
   // Cards de desempenho baseados nos dados manuais filtrados por data
   const performanceCards = [{
     title: "Enviadas",
-    value: filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_sent * filterRatio), 0).toLocaleString(),
+    value: totalSent.toLocaleString(),
     description: "Total de mensagens",
     icon: Send,
     color: "text-primary",
@@ -255,7 +270,7 @@ export default function Dashboard() {
     clickable: false
   }, {
     title: "Entregues",
-    value: filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_delivered * filterRatio), 0).toLocaleString(),
+    value: totalDelivered.toLocaleString(),
     description: "Mensagens entregues",
     icon: CheckCircle,
     color: "text-success",
@@ -263,10 +278,18 @@ export default function Dashboard() {
     clickable: false
   }, {
     title: "Lidas",
-    value: filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_read * filterRatio), 0).toLocaleString(),
+    value: totalRead.toLocaleString(),
     description: "Mensagens lidas",
     icon: Eye,
     color: "text-info",
+    onClick: () => {},
+    clickable: false
+  }, {
+    title: "Efetividade",
+    value: `${deliveryEffectiveness.toFixed(1)}%`,
+    description: "Taxa de entrega",
+    icon: BarChart3,
+    color: getEffectivenessColor(deliveryEffectiveness),
     onClick: () => {},
     clickable: false
   }, {
