@@ -65,10 +65,10 @@ export function getEndOfDayInSaoPaulo(date: Date): Date {
  * Cria uma chave de data (YYYY-MM-DD) no fuso horário de São Paulo
  */
 export function createDateKeyInSaoPaulo(date: Date): string {
-  const saoPauloDate = new Date(date.toLocaleString("en-US", { timeZone: SAO_PAULO_TIMEZONE }));
-  const year = saoPauloDate.getFullYear();
-  const month = String(saoPauloDate.getMonth() + 1).padStart(2, '0');
-  const day = String(saoPauloDate.getDate()).padStart(2, '0');
+  // Usar diretamente os componentes da data para evitar problemas de timezone
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
 
