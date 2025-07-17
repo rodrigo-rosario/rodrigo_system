@@ -62,6 +62,9 @@ interface ActionPlanningContextType {
   updateComment: (id: string, content: string) => Promise<void>;
   deleteComment: (id: string) => Promise<void>;
   getCommentsByDate: (date: string) => ActionComment[];
+  
+  // Refresh manual
+  refreshAllData: () => Promise<void>;
 }
 
 const ActionPlanningContext = createContext<ActionPlanningContextType | undefined>(undefined);
@@ -423,6 +426,37 @@ export const ActionPlanningProvider: React.FC<ActionPlanningProviderProps> = ({ 
     ]).finally(() => setLoading(false));
   }, []); // Remove dependência do user - dados são acessíveis para todos usuários autenticados
 
+  // Refresh automático quando o usuário volta para a página (visibility change)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        console.log('🔄 Página visível novamente, recarregando dados de ações...');
+        Promise.all([
+          loadCampaigns(),
+          loadScheduleItems(),
+          loadComments()
+        ]);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, []);
+
+  // Adicionar função para refresh manual
+  const refreshAllData = async () => {
+    setLoading(true);
+    try {
+      await Promise.all([
+        loadCampaigns(),
+        loadScheduleItems(),
+        loadComments()
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <ActionPlanningContext.Provider
       value={{
@@ -441,6 +475,7 @@ export const ActionPlanningProvider: React.FC<ActionPlanningProviderProps> = ({ 
         updateComment,
         deleteComment,
         getCommentsByDate,
+        refreshAllData,
       }}
     >
       {children}

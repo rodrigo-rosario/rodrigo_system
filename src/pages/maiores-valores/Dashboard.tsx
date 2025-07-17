@@ -6,15 +6,20 @@ import { Users, TrendingUp, DollarSign, AlertTriangle, ArrowLeft } from "lucide-
 import { useAuth } from "@/contexts/AuthContext";
 import { useMaioresValores } from "@/contexts/MaioresValoresContext";
 import { useNavigate } from "react-router-dom";
+import { usePageRefresh } from "@/hooks/usePageRefresh";
 export default function MaioresValoresDashboard() {
   const {
     user
   } = useAuth();
   const {
     data,
-    getStats
+    getStats,
+    refreshAllData
   } = useMaioresValores();
   const navigate = useNavigate();
+  
+  // Automaticamente refresh dados quando navegar para esta página
+  usePageRefresh(refreshAllData, []);
   if (!user) {
     return null;
   }

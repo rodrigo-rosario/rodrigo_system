@@ -15,6 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useActionPlanning } from "@/contexts/ActionPlanningContext";
 import { createDateKeyInSaoPaulo, formatDateInSaoPaulo } from "@/lib/timezone-utils";
 import { SolicitarCampanha } from "@/components/SolicitarCampanha";
+import { usePageRefresh } from "@/hooks/usePageRefresh";
 
 interface ScheduledTag {
   id: string;
@@ -43,8 +44,12 @@ export default function ActionPlanning() {
     updateComment,
     deleteComment,
     createCampaign,
-    loading
+    loading,
+    refreshAllData
   } = useActionPlanning();
+  
+  // Automaticamente refresh dados quando navegar para esta página
+  usePageRefresh(refreshAllData, []);
   
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<'day' | 'week' | 'month' | 'year'>('month');

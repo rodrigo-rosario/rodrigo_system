@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { supabase } from '@/integrations/supabase/client';
 import { CreatePersonDialog } from './components/CreatePersonDialog';
 import { useToast } from '@/hooks/use-toast';
+import { usePageRefresh } from '@/hooks/usePageRefresh';
 
 interface Pessoa {
   id: string;
@@ -46,6 +47,9 @@ export function Inicio() {
   useEffect(() => {
     fetchPessoas();
   }, []);
+
+  // Automaticamente refresh dados quando navegar para esta página
+  usePageRefresh(fetchPessoas, []);
 
   const getInitials = (nome: string) => {
     return nome

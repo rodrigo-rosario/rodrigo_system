@@ -93,6 +93,9 @@ interface MaioresValoresContextType {
   
   // Clear data
   clearAllData: () => Promise<void>;
+  
+  // Refresh manual
+  refreshAllData: () => Promise<void>;
 }
 
 const MaioresValoresContext = createContext<MaioresValoresContextType | undefined>(undefined);
@@ -438,6 +441,35 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
     }
   }, [user?.id]);
 
+  // Refresh automático quando o usuário volta para a página (visibility change)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        console.log('🔄 Página visível novamente, recarregando dados de maiores valores...');
+        fetchData();
+        fetchHistorico();
+        fetchConsolidado();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, []);
+
+  // Adicionar função para refresh manual
+  const refreshAllData = async () => {
+    setLoading(true);
+    try {
+      await Promise.all([
+        fetchData(),
+        fetchHistorico(),
+        fetchConsolidado()
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const value: MaioresValoresContextType = {
     data,
     historico,
@@ -455,7 +487,8 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
     deleteConsolidadoItem,
     getStats,
     getFilteredData,
-    clearAllData
+    clearAllData,
+    refreshAllData
   };
 
   return (

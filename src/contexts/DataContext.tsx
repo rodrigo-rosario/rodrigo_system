@@ -29,6 +29,7 @@ interface DataContextType {
     readRate: number;
     errorRate: number;
   };
+  refreshAllData: () => Promise<void>;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -60,6 +61,30 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     loadMessagesSentFromSupabase();
     getManualIndicators(); // Carregar indicadores manuais na inicialização
   }, []);
+
+  // Refresh automático quando o usuário volta para a página (visibility change)
+  React.useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        console.log('🔄 Página visível novamente, recarregando dados gerais...');
+        loadImportedDataFromSupabase();
+        loadMessagesSentFromSupabase();
+        getManualIndicators();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, []);
+
+  // Adicionar função para refresh manual
+  const refreshAllData = async () => {
+    await Promise.all([
+      loadImportedDataFromSupabase(),
+      loadMessagesSentFromSupabase(),
+      getManualIndicators()
+    ]);
+  };
 
   const processDataFromImported = (dataToProcess: ImportData[] = importedData) => {
     // Processar dados importados e gerar mensagens enviadas
@@ -704,7 +729,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         manualIndicators,
         getManualIndicators,
         updateClientData,
-        getCombinedStats
+        getCombinedStats,
+        refreshAllData
       }}
     >
       {children}
