@@ -169,11 +169,12 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         return;
       }
 
-      // Consolidar todos os registros das importações ativas
+      // Usar apenas a importação mais recente (última importação)
       const allData: ImportData[] = [];
-      importacoes?.forEach(importacao => {
-        if (importacao.registros && Array.isArray(importacao.registros)) {
-          const transformedRecords = importacao.registros.map((record: any) => ({
+      if (importacoes && importacoes.length > 0) {
+        const ultimaImportacao = importacoes[0]; // Primeira posição = mais recente
+        if (ultimaImportacao.registros && Array.isArray(ultimaImportacao.registros)) {
+          const transformedRecords = ultimaImportacao.registros.map((record: any) => ({
             dataEnvio: record.data_envio,
             atraso: record.atraso || 0,
             cpfCnpj: record.cpf_cnpj || '',
@@ -194,9 +195,9 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
           }));
           allData.push(...transformedRecords);
         }
-      });
+      }
 
-      console.log('✅ Dados consolidados carregados:', allData.length, 'registros de', importacoes?.length || 0, 'importações ativas');
+      console.log('✅ Dados da última importação carregados:', allData.length, 'registros');
       setImportedData(allData);
     } catch (error) {
       console.error('Erro ao carregar dados importados:', error);
