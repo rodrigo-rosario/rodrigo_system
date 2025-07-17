@@ -352,8 +352,10 @@ const Strategies = () => {
               filteredRow[filter.label] = row.cliente;
               break;
             case "cpfCnpj":
+              console.log('CPF/CNPJ DEBUG - row:', row);
               // Para pesquisas - usar campo limpo/formatado
               filteredRow[filter.label] = row.cpf_cnpj || row.cpfCnpj || '';
+              console.log('CPF/CNPJ final:', filteredRow[filter.label]);
               break;
             case "atraso":
               filteredRow[filter.label] = row.atraso || 0;
@@ -412,8 +414,12 @@ const Strategies = () => {
               filteredRow[filter.label] = 'valorAtualizadoRiscoTotal' in row ? row.valorAtualizadoRiscoTotal : 0;
               break;
             case "cpfCnpjDisparo":
+              console.log('CPF/CNPJ DISPARO DEBUG - row keys:', Object.keys(row));
+              console.log('CPF/CNPJ DISPARO DEBUG - cpf_cnpj_disparo:', row.cpf_cnpj_disparo);
+              console.log('CPF/CNPJ DISPARO DEBUG - cpfCnpjDisparo:', row.cpfCnpjDisparo);
               // Manter texto exato como foi importado (com prefixos/palavras)
               filteredRow[filter.label] = String(row.cpf_cnpj_disparo || row.cpfCnpjDisparo || '');
+              console.log('CPF/CNPJ DISPARO final:', filteredRow[filter.label]);
               break;
             case "valorMenos30":
               filteredRow[filter.label] = 'valorMenos30' in row ? row.valorMenos30 : 0;
