@@ -57,28 +57,12 @@ export function AccessRequestsManager() {
       
       if (profilesError) throw profilesError;
 
-      // Buscar emails dos usuários
-      const { data: userData, error: userError } = await supabase.auth.admin.listUsers();
-      
-      if (userError) {
-        console.warn('Não foi possível buscar emails dos usuários:', userError);
-      }
-
       const requestsWithUserData = (data || []).map(req => {
         const profile = profilesData?.find(p => p.user_id === req.user_id);
         
-        // Handle the auth user data more safely
-        let userEmail = 'Email não encontrado';
-        if (userData?.users && Array.isArray(userData.users)) {
-          const authUser = userData.users.find((u: any) => u && typeof u === 'object' && 'id' in u && u.id === req.user_id);
-          if (authUser && 'email' in authUser && authUser.email) {
-            userEmail = authUser.email as string;
-          }
-        }
-        
         return {
           ...req,
-          user_email: userEmail,
+          user_email: 'Email protegido',
           user_name: profile?.full_name || 'Nome não informado'
         };
       });

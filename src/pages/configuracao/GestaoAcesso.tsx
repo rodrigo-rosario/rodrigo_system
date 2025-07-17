@@ -142,9 +142,6 @@ export default function GestaoAcesso() {
 
       if (usersError) throw usersError;
 
-      // Buscar emails dos usuários
-      const { data: authData } = await supabase.auth.admin.listUsers();
-      
       // Buscar roles dos usuários
       const { data: rolesData, error: rolesError } = await supabase
         .from('user_roles')
@@ -161,13 +158,12 @@ export default function GestaoAcesso() {
 
       // Combinar todos os dados
       const combinedUsers: UserWithDetails[] = (usersData || []).map(userProfile => {
-        const authUser = authData?.users?.find((u: any) => u.id === userProfile.user_id);
         const userRoles = rolesData?.filter(r => r.user_id === userProfile.user_id) || [];
         const userPermissions = permissionsData?.filter(p => p.user_id === userProfile.user_id) || [];
         
         return {
           ...userProfile,
-          email: authUser?.email || 'Email não encontrado',
+          email: 'Email protegido',
           roles: userRoles.map(r => r.role),
           user_level: userRoles.find(r => r.user_level)?.user_level || null,
           permissions: userPermissions.map(p => p.permission)
