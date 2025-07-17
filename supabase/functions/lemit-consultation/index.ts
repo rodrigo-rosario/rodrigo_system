@@ -12,6 +12,8 @@ serve(async (req) => {
   }
 
   try {
+    console.log('Iniciando consulta Lemit')
+    
     const { cpfCnpj } = await req.json()
 
     if (!cpfCnpj) {

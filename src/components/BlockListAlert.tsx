@@ -95,7 +95,13 @@ export default function BlockListAlert() {
       });
 
       if (response.error) {
-        throw new Error(response.error.message);
+        console.error('Erro detalhado da edge function:', response.error);
+        throw new Error(response.error.message || 'Erro na consulta Lemit');
+      }
+
+      if (!response.data) {
+        console.error('Resposta da edge function sem dados:', response);
+        throw new Error('Resposta inválida da edge function');
       }
 
       const { data } = response.data;
