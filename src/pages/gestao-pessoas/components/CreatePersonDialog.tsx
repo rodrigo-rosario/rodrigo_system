@@ -40,6 +40,8 @@ export function CreatePersonDialog({ open, onOpenChange, onSuccess }: CreatePers
   const onSubmit = async (data: FormData) => {
     setLoading(true);
     try {
+      const { data: { user } } = await supabase.auth.getUser();
+      
       const { error } = await supabase
         .from('pessoas')
         .insert({
@@ -47,6 +49,7 @@ export function CreatePersonDialog({ open, onOpenChange, onSuccess }: CreatePers
           cargo: data.cargo || null,
           data_inicio_cayena: data.data_inicio_cayena ? data.data_inicio_cayena.toISOString().split('T')[0] : null,
           data_nascimento: data.data_nascimento ? data.data_nascimento.toISOString().split('T')[0] : null,
+          created_by: user?.id,
         });
 
       if (error) throw error;
