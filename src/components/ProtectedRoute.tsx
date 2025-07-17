@@ -2,59 +2,64 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { usePermissions } from '@/hooks/usePermissions';
+import { supabase } from '@/integrations/supabase/client';
 import { AccessRestricted } from './AccessRestricted';
 import { AccessDenied } from './AccessDenied';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
+  requiresApproval?: boolean;
   requiresInternalUser?: boolean;
 }
 
-export function ProtectedRoute({ children, requiresInternalUser = false }: ProtectedRouteProps) {
-  const { user, loading, hasRole } = useAuth();
+export function ProtectedRoute({ children, requiresApproval = true, requiresInternalUser = false }: ProtectedRouteProps) {
+  const { user, loading } = useAuth();
   const { canViewMaioresValores, canViewGestaoPessoas, loading: permissionsLoading } = usePermissions();
   const location = useLocation();
-  const [isInternalUser, setIsInternalUser] = useState<boolean | null>(null);
-  const [checkingAccess, setCheckingAccess] = useState(true);
+  const [isApproved, setIsApproved] = useState<boolean | null>(null);
+  const [checkingApproval, setCheckingApproval] = useState(true);
 
   useEffect(() => {
-    const checkUserAccess = async () => {
+    const checkUserApproval = async () => {
       if (!user) {
-        setIsInternalUser(false);
-        setCheckingAccess(false);
+        setIsApproved(false);
+        setCheckingApproval(false);
         return;
       }
 
       try {
-        // Verificar se é usuário interno (admin, manager, master ou cayena_user)
-        const [isAdmin, isManager, isMaster, isCayenaUser] = await Promise.all([
-          hasRole('admin'),
-          hasRole('manager'),
-          hasRole('master'),
-          hasRole('cayena_user')
-        ]);
-
-        const internal = isAdmin || isManager || isMaster || isCayenaUser;
-        setIsInternalUser(internal);
+        const { data, error } = await supabase.rpc('is_user_approved');
+        
+        if (error) {
+          console.error('Erro ao verificar aprovação:', error);
+          setIsApproved(false);
+        } else {
+          setIsApproved(data);
+        }
       } catch (error) {
-        console.error('Erro ao verificar acesso:', error);
-        setIsInternalUser(false);
+        console.error('Erro ao verificar aprovação:', error);
+        setIsApproved(false);
       } finally {
-        setCheckingAccess(false);
+        setCheckingApproval(false);
       }
     };
 
     if (!loading) {
-      checkUserAccess();
+      checkUserApproval();
     }
-  }, [user, loading, hasRole]);
+  }, [user, loading]);
 
-  if (loading || checkingAccess || permissionsLoading) {
+  if (loading || checkingApproval || permissionsLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     );
+  }
+
+  // Se requer aprovação e o usuário não está aprovado
+  if (requiresApproval && !isApproved) {
+    return <AccessRestricted />;
   }
 
   // Verificar permissões específicas por módulo
@@ -68,9 +73,10 @@ export function ProtectedRoute({ children, requiresInternalUser = false }: Prote
     return <AccessDenied moduleName="Gestão de Pessoas" />;
   }
 
-  // Se requer usuário interno e não é um usuário interno
-  if (requiresInternalUser && !isInternalUser) {
-    return <AccessRestricted />;
+  // Verificar se é uma rota de configuração
+  if (currentPath.startsWith('/configuracao')) {
+    // Implementar verificação de permissão para configurações
+    // Por enquanto, permitir acesso para usuários aprovados
   }
 
   return <>{children}</>;

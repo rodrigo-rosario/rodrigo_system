@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      access_requests: {
+        Row: {
+          created_at: string | null
+          id: string
+          reason: string | null
+          requested_at: string | null
+          requested_level: string | null
+          requested_permission: string
+          review_notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          reason?: string | null
+          requested_at?: string | null
+          requested_level?: string | null
+          requested_permission: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          reason?: string | null
+          requested_at?: string | null
+          requested_level?: string | null
+          requested_permission?: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       action_campaigns: {
         Row: {
           color: string
@@ -1080,28 +1125,40 @@ export type Database = {
       }
       profiles: {
         Row: {
+          approved_at: string | null
+          approved_by: string | null
           avatar_url: string | null
           created_at: string
           full_name: string | null
           id: string
+          rejection_reason: string | null
           updated_at: string
           user_id: string
+          user_status: string | null
         }
         Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
           avatar_url?: string | null
           created_at?: string
           full_name?: string | null
           id?: string
+          rejection_reason?: string | null
           updated_at?: string
           user_id: string
+          user_status?: string | null
         }
         Update: {
+          approved_at?: string | null
+          approved_by?: string | null
           avatar_url?: string | null
           created_at?: string
           full_name?: string | null
           id?: string
+          rejection_reason?: string | null
           updated_at?: string
           user_id?: string
+          user_status?: string | null
         }
         Relationships: []
       }
@@ -1406,6 +1463,10 @@ export type Database = {
         Args: { target_user_id: string; new_password: string }
         Returns: boolean
       }
+      approve_user: {
+        Args: { _user_id: string; _level?: string }
+        Returns: boolean
+      }
       assign_master_to_paulo: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -1483,6 +1544,17 @@ export type Database = {
           primeiro_disparo: string
         }[]
       }
+      get_pending_users: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          user_id: string
+          email: string
+          full_name: string
+          avatar_url: string
+          created_at: string
+          user_status: string
+        }[]
+      }
       get_system_logs: {
         Args: {
           _limit?: number
@@ -1528,12 +1600,24 @@ export type Database = {
         Args: { email_address: string }
         Returns: boolean
       }
+      is_user_approved: {
+        Args: { _user_id?: string }
+        Returns: boolean
+      }
       log_system_action: {
         Args: { _action: string; _description?: string; _details?: Json }
         Returns: string
       }
       registrar_disparo: {
         Args: { p_cpf_cnpj: string; p_telefone: string; p_evento?: string }
+        Returns: string
+      }
+      reject_user: {
+        Args: { _user_id: string; _reason: string }
+        Returns: boolean
+      }
+      request_access: {
+        Args: { _permission: string; _level?: string; _reason?: string }
         Returns: string
       }
       salvar_snapshot_historico: {
