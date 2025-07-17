@@ -189,7 +189,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
             telefone: record.telefone || '',
             valorAtualizado: record.valor_atualizado || 0,
             valorAtualizadoRiscoTotal: record.valor_atualizado_risco_total || 0,
-            cpfCnpjDisparo: record.cpf_cnpj_disparo || '',
+            // Preservar o CPF/CNPJ DISPARO exatamente como foi importado (com prefixos como "CNPJ", "CPF", etc.)
+            cpfCnpjDisparo: record.cpf_cnpj_disparo || record.cpfCnpjDisparo || '',
             valorMenos30: record.valor_menos30 || 0,
             riscoTotalMenos30: record.risco_total_menos30 || 0,
             blocklist: record.blocklist || 'não',
@@ -422,7 +423,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const searchByCpf = (cpf: string): SearchResult[] => {
     const cleanCpf = cpf.replace(/\D/g, '');
     const groupedByPhone = messagesSent
-      .filter(msg => msg.cpfCnpjDisparo.replace(/\D/g, '') === cleanCpf)
+      .filter(msg => {
+        // Extrair apenas números do CPF/CNPJ DISPARO para comparação, mas preservar o texto original
+        const msgCpfNumbers = msg.cpfCnpjDisparo.replace(/\D/g, '');
+        return msgCpfNumbers === cleanCpf;
+      })
       .reduce((acc, msg) => {
         const phone = normalizePhone(msg.telefone);
         if (!acc[phone]) {
