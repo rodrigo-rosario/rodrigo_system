@@ -352,6 +352,7 @@ const Strategies = () => {
               filteredRow[filter.label] = row.cliente;
               break;
             case "cpfCnpj":
+              // Para pesquisas - usar campo limpo/formatado
               filteredRow[filter.label] = row.cpf_cnpj || row.cpfCnpj || '';
               break;
             case "atraso":
@@ -411,6 +412,7 @@ const Strategies = () => {
               filteredRow[filter.label] = 'valorAtualizadoRiscoTotal' in row ? row.valorAtualizadoRiscoTotal : 0;
               break;
             case "cpfCnpjDisparo":
+              // Manter texto exato como foi importado (com prefixos/palavras)
               filteredRow[filter.label] = String(row.cpf_cnpj_disparo || row.cpfCnpjDisparo || '');
               break;
             case "valorMenos30":
