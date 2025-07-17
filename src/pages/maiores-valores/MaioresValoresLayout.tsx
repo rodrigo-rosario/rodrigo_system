@@ -3,41 +3,44 @@ import { DollarSign, BarChart3, History, FileUp, FileText, Home } from 'lucide-r
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { ModuleSidebar } from '@/components/ModuleSidebar';
 import { Menu } from 'lucide-react';
-
 interface MaioresValoresLayoutProps {
   children: React.ReactNode;
 }
-
-const menuGroups = [
-  {
-    label: "Principal",
-    items: [
-      { title: "Início", url: "/", icon: Home },
-      { title: "Dashboard", url: "/maiores-valores", icon: BarChart3 },
-    ]
-  },
-  {
-    label: "Análise & Dados",
-    items: [
-      { title: "Relatórios", url: "/maiores-valores/relatorios", icon: FileText },
-      { title: "Histórico", url: "/maiores-valores/historico", icon: History },
-      { title: "Importar Dados", url: "/maiores-valores/importacao", icon: FileUp },
-    ]
-  }
-];
-
-const MaioresValoresLayoutContent = ({ children }: MaioresValoresLayoutProps) => {
-  return (
-    <div className="min-h-screen flex w-full bg-gradient-hero">
-      <ModuleSidebar 
-        moduleTitle="Maiores Valores"
-        moduleIcon={DollarSign}
-        menuGroups={menuGroups}
-        footerInfo={{
-          title: "Maiores Valores",
-          status: "Ativo"
-        }}
-      />
+const menuGroups = [{
+  label: "Principal",
+  items: [{
+    title: "Início",
+    url: "/",
+    icon: Home
+  }, {
+    title: "Dashboard",
+    url: "/maiores-valores",
+    icon: BarChart3
+  }]
+}, {
+  label: "Análise & Dados",
+  items: [{
+    title: "Relatórios",
+    url: "/maiores-valores/relatorios",
+    icon: FileText
+  }, {
+    title: "Histórico",
+    url: "/maiores-valores/historico",
+    icon: History
+  }, {
+    title: "Importar Dados",
+    url: "/maiores-valores/importacao",
+    icon: FileUp
+  }]
+}];
+const MaioresValoresLayoutContent = ({
+  children
+}: MaioresValoresLayoutProps) => {
+  return <div className="min-h-screen flex w-full bg-gradient-hero">
+      <ModuleSidebar moduleTitle="Maiores Valores" moduleIcon={DollarSign} menuGroups={menuGroups} footerInfo={{
+      title: "Maiores Valores",
+      status: "Ativo"
+    }} />
       
       <div className="flex-1 flex flex-col">
         {/* Modern Header with Glass Effect - Fully Responsive */}
@@ -51,9 +54,7 @@ const MaioresValoresLayoutContent = ({ children }: MaioresValoresLayoutProps) =>
             </div>
           </div>
           
-          <div className="flex items-center bg-white/10 rounded-full p-1.5 sm:p-2 backdrop-blur-sm border border-white/20">
-            <img src="/lovable-uploads/fd172af6-f943-482c-83b6-31f71b116df9.png" alt="Cayena" className="h-6 sm:h-8 w-auto object-contain" />
-          </div>
+          
         </header>
 
         {/* Main Content with Modern Layout - Fully Responsive */}
@@ -63,14 +64,12 @@ const MaioresValoresLayoutContent = ({ children }: MaioresValoresLayoutProps) =>
           </div>
         </main>
       </div>
-    </div>
-  );
+    </div>;
 };
-
-export function MaioresValoresLayout({ children }: MaioresValoresLayoutProps) {
-  return (
-    <SidebarProvider defaultOpen={false}>
+export function MaioresValoresLayout({
+  children
+}: MaioresValoresLayoutProps) {
+  return <SidebarProvider defaultOpen={false}>
       <MaioresValoresLayoutContent>{children}</MaioresValoresLayoutContent>
-    </SidebarProvider>
-  );
+    </SidebarProvider>;
 }
