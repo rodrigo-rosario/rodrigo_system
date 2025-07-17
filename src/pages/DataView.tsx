@@ -2,16 +2,18 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Database, Search, Filter, Download, ChevronLeft, ChevronRight, Calendar, Users, DollarSign, TrendingUp } from "lucide-react";
+import { Database, Search, Filter, Download, ChevronLeft, ChevronRight, Calendar, Users, DollarSign, TrendingUp, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useData } from "@/contexts/DataContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import * as XLSX from 'xlsx';
 
 export default function DataView() {
   const { importedData } = useData();
   const [searchTerm, setSearchTerm] = useState("");
+  const [viewMode, setViewMode] = useState<"completa" | "unificada">("unificada");
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = 10;
   
@@ -60,11 +62,14 @@ export default function DataView() {
   const totalPages = Math.ceil(dataGroups.length / itemsPerPage);
   const currentGroups = dataGroups.slice(currentPage * itemsPerPage, (currentPage + 1) * itemsPerPage);
   
-  // Calcular estatísticas
+  // Calcular estatísticas baseado no modo de visualização
   const uniqueClients = new Set(filteredData.map(item => item.cpfCnpjDisparo)).size;
   const totalValue = filteredData.reduce((sum, item) => sum + (item.valorAtualizado || 0), 0);
-  const avgValue = filteredData.length > 0 ? totalValue / uniqueClients : 0;
   const totalRecords = filteredData.length;
+  
+  // Calcular valores baseados no modo de visualização
+  const displayClients = viewMode === "unificada" ? uniqueClients : totalRecords;
+  const avgValue = displayClients > 0 ? totalValue / displayClients : 0;
   
   // Debug: Explicar diferença entre registros e clientes únicos
   console.log('=== ESTATÍSTICAS DE DADOS ===');
@@ -115,12 +120,16 @@ export default function DataView() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Clientes</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              {viewMode === "unificada" ? "Clientes" : "Registros"}
+            </CardTitle>
             <Users className="w-4 h-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{uniqueClients}</div>
-            <p className="text-xs text-muted-foreground">Clientes únicos</p>
+            <div className="text-2xl font-bold">{displayClients}</div>
+            <p className="text-xs text-muted-foreground">
+              {viewMode === "unificada" ? "Clientes únicos" : "Total de registros"}
+            </p>
           </CardContent>
         </Card>
 
@@ -160,23 +169,43 @@ export default function DataView() {
         </Card>
       </div>
 
-      {/* Search */}
+      {/* Filtros */}
       <Card className="bg-gradient-card border-0 shadow-custom-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Filter className="h-5 w-5" />
-            Buscar Dados
+            Filtros
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-            <Input 
-              placeholder="Buscar por cliente, CPF/CNPJ ou contrato..." 
-              value={searchTerm} 
-              onChange={e => setSearchTerm(e.target.value)} 
-              className="pl-10" 
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Campo de busca */}
+            <div className="relative">
+              <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+              <Input 
+                placeholder="Buscar por cliente, CPF/CNPJ ou contrato..." 
+                value={searchTerm} 
+                onChange={e => setSearchTerm(e.target.value)} 
+                className="pl-10" 
+              />
+            </div>
+            
+            {/* Modo de Visualização */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium flex items-center gap-2">
+                <Eye className="h-4 w-4" />
+                Modo de Visualização
+              </label>
+              <Select value={viewMode} onValueChange={(value: "completa" | "unificada") => setViewMode(value)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="unificada">Unificada (Clientes únicos)</SelectItem>
+                  <SelectItem value="completa">Completa (Todos os registros)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </CardContent>
       </Card>
