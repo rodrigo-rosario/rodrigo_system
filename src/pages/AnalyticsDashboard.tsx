@@ -285,14 +285,6 @@ export default function Dashboard() {
     onClick: () => {},
     clickable: false
   }, {
-    title: "Efetividade",
-    value: `${deliveryEffectiveness.toFixed(1)}%`,
-    description: "Taxa de entrega",
-    icon: BarChart3,
-    color: getEffectivenessColor(deliveryEffectiveness),
-    onClick: () => {},
-    clickable: false
-  }, {
     title: "Cliques no botão",
     value: totalButtonClicksFiltered.toLocaleString(),
     description: "Clique para detalhes",
@@ -309,6 +301,14 @@ export default function Dashboard() {
     onClick: () => {},
     clickable: false,
     hasInfo: true
+  }, {
+    title: "Efetividade",
+    value: `${deliveryEffectiveness.toFixed(1)}%`,
+    description: "Taxa de entrega",
+    icon: BarChart3,
+    color: getEffectivenessColor(deliveryEffectiveness),
+    onClick: () => {},
+    clickable: false
   }];
 
   // Dados para gráficos - análise de disparo por dia (filtrados por data)
@@ -528,7 +528,7 @@ export default function Dashboard() {
         </CardHeader>
         <CardContent>
           <TooltipProvider>
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
               {performanceCards.map((card, index) => <div key={index} className={`p-6 rounded-lg border bg-background/50 transition-all duration-200 ${card.clickable ? "cursor-pointer hover:bg-muted/50 hover:shadow-sm" : ""}`} onClick={card.clickable ? card.onClick : undefined}>
                   <div className="flex items-center gap-2 mb-2 w-full">
                     <card.icon className={`h-4 w-4 ${card.color}`} />
