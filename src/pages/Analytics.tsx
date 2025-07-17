@@ -335,7 +335,15 @@ export default function Analytics() {
                     <Calendar
                       mode="single"
                       selected={startDate}
-                      onSelect={setStartDate}
+                      onSelect={(date) => {
+                        if (date) {
+                          // Garantir que a data seja preservada no timezone de São Paulo
+                          const saoPauloDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+                          setStartDate(saoPauloDate);
+                        } else {
+                          setStartDate(undefined);
+                        }
+                      }}
                       initialFocus
                       className="pointer-events-auto"
                       fromYear={1900}
@@ -361,7 +369,15 @@ export default function Analytics() {
                     <Calendar
                       mode="single"
                       selected={endDate}
-                      onSelect={setEndDate}
+                      onSelect={(date) => {
+                        if (date) {
+                          // Garantir que a data seja preservada no timezone de São Paulo
+                          const saoPauloDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+                          setEndDate(saoPauloDate);
+                        } else {
+                          setEndDate(undefined);
+                        }
+                      }}
                       initialFocus
                       className="pointer-events-auto"
                       fromYear={1900}

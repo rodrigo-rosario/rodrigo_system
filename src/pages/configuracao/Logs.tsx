@@ -284,7 +284,15 @@ export default function Logs() {
                   <Calendar
                     mode="single"
                     selected={dateFrom}
-                    onSelect={setDateFrom}
+                    onSelect={(date) => {
+                      if (date) {
+                        // Garantir que a data seja preservada no timezone de São Paulo
+                        const saoPauloDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+                        setDateFrom(saoPauloDate);
+                      } else {
+                        setDateFrom(undefined);
+                      }
+                    }}
                     initialFocus
                     className="pointer-events-auto"
                   />
@@ -311,7 +319,15 @@ export default function Logs() {
                   <Calendar
                     mode="single"
                     selected={dateTo}
-                    onSelect={setDateTo}
+                    onSelect={(date) => {
+                      if (date) {
+                        // Garantir que a data seja preservada no timezone de São Paulo
+                        const saoPauloDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+                        setDateTo(saoPauloDate);
+                      } else {
+                        setDateTo(undefined);
+                      }
+                    }}
                     initialFocus
                     className="pointer-events-auto"
                   />

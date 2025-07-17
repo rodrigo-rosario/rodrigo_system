@@ -669,7 +669,15 @@ export default function Reports() {
                       <CalendarComponent
                         mode="single"
                         selected={selectedDate}
-                        onSelect={setSelectedDate}
+                        onSelect={(date) => {
+                          if (date) {
+                            // Garantir que a data seja preservada no timezone de São Paulo
+                            const saoPauloDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+                            setSelectedDate(saoPauloDate);
+                          } else {
+                            setSelectedDate(undefined);
+                          }
+                        }}
                         disabled={(date) => {
                           // Só permitir datas que tenham dados importados
                           const availableDates = getAvailableImportDates();

@@ -428,7 +428,15 @@ export default function FichaCliente() {
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent>
-                    <Calendar mode="single" selected={filtroDataInicio} onSelect={setFiltroDataInicio} className="pointer-events-auto" />
+                    <Calendar mode="single" selected={filtroDataInicio} onSelect={(date) => {
+                      if (date) {
+                        // Garantir que a data seja preservada no timezone de São Paulo
+                        const saoPauloDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+                        setFiltroDataInicio(saoPauloDate);
+                      } else {
+                        setFiltroDataInicio(undefined);
+                      }
+                    }} className="pointer-events-auto" />
                   </PopoverContent>
                 </Popover>
               </div>
@@ -444,7 +452,15 @@ export default function FichaCliente() {
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent>
-                    <Calendar mode="single" selected={filtroDataFim} onSelect={setFiltroDataFim} className="pointer-events-auto" />
+                    <Calendar mode="single" selected={filtroDataFim} onSelect={(date) => {
+                      if (date) {
+                        // Garantir que a data seja preservada no timezone de São Paulo
+                        const saoPauloDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+                        setFiltroDataFim(saoPauloDate);
+                      } else {
+                        setFiltroDataFim(undefined);
+                      }
+                    }} className="pointer-events-auto" />
                   </PopoverContent>
                 </Popover>
               </div>
@@ -517,10 +533,16 @@ export default function FichaCliente() {
                                 </Button>
                               </PopoverTrigger>
                               <PopoverContent>
-                                <Calendar mode="single" selected={novoRelatorio.data_inclusao} onSelect={date => date && setNovoRelatorio(prev => ({
-                              ...prev,
-                              data_inclusao: date
-                            }))} className="pointer-events-auto" />
+                                <Calendar mode="single" selected={novoRelatorio.data_inclusao} onSelect={date => {
+                                  if (date) {
+                                    // Garantir que a data seja preservada no timezone de São Paulo
+                                    const saoPauloDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+                                    setNovoRelatorio(prev => ({
+                                      ...prev,
+                                      data_inclusao: saoPauloDate
+                                    }));
+                                  }
+                                }} className="pointer-events-auto" />
                               </PopoverContent>
                             </Popover>
                           </div>
@@ -564,10 +586,16 @@ export default function FichaCliente() {
                                   </Button>
                                 </PopoverTrigger>
                                 <PopoverContent>
-                                  <Calendar mode="single" selected={new Date(relatorioEditando.data_inclusao)} onSelect={date => date && setRelatorioEditando({
-                              ...relatorioEditando,
-                              data_inclusao: format(date, 'yyyy-MM-dd')
-                            })} className="pointer-events-auto" />
+                                  <Calendar mode="single" selected={new Date(relatorioEditando.data_inclusao)} onSelect={date => {
+                                    if (date) {
+                                      // Garantir que a data seja preservada no timezone de São Paulo
+                                      const saoPauloDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+                                      setRelatorioEditando({
+                                        ...relatorioEditando,
+                                        data_inclusao: format(saoPauloDate, 'yyyy-MM-dd')
+                                      });
+                                    }
+                                  }} className="pointer-events-auto" />
                                 </PopoverContent>
                               </Popover>
                             </div>
