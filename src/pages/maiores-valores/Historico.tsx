@@ -492,10 +492,7 @@ export default function FichaCliente() {
               <div className="flex justify-between items-center">
                 <CardTitle>Ficha do Cliente</CardTitle>
                 {clienteSelecionado && <div className="flex gap-2">
-                    <Button onClick={exportarFicha} variant="outline" size="sm">
-                      <ImageIcon className="h-4 w-4 mr-2" />
-                      Exportar
-                    </Button>
+                    
                     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                       <DialogTrigger asChild>
                         <Button size="sm">
