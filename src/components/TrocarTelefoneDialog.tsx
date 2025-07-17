@@ -32,6 +32,7 @@ export function TrocarTelefoneDialog({ open, onOpenChange }: TrocarTelefoneDialo
   const [clienteEncontrado, setClienteEncontrado] = useState<ClienteEncontrado | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [telefonesEncontrados, setTelefonesEncontrados] = useState<string[]>([]);
   const { toast } = useToast();
 
   const buscarCliente = async () => {
@@ -113,7 +114,7 @@ export function TrocarTelefoneDialog({ open, onOpenChange }: TrocarTelefoneDialo
       return;
     }
 
-    setIsLoading(true);
+    setIsSearching(true);
 
     try {
       // Consultar API Lemit
@@ -124,7 +125,7 @@ export function TrocarTelefoneDialog({ open, onOpenChange }: TrocarTelefoneDialo
           'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhqeWVydXBpeGV0eWFvemZmanNpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTIzNjU1MjUsImV4cCI6MjA2Nzk0MTUyNX0.qb075v2LrRxsjCRb42tIHU8L91ipotyqAH_KSfErJ58`
         },
         body: JSON.stringify({
-          cpfCnpj: searchTerm,
+          cpfCnpj: clienteEncontrado.cpf_cnpj,
           apiKey: apiKey
         })
       });
@@ -169,7 +170,7 @@ export function TrocarTelefoneDialog({ open, onOpenChange }: TrocarTelefoneDialo
         variant: "destructive",
       });
     } finally {
-      setIsLoading(false);
+      setIsSearching(false);
     }
   };
 
@@ -207,6 +208,7 @@ export function TrocarTelefoneDialog({ open, onOpenChange }: TrocarTelefoneDialo
       setSearchTerm("");
       setNovoTelefone("");
       setClienteEncontrado(null);
+      setTelefonesEncontrados([]);
       onOpenChange(false);
     } catch (error) {
       console.error('Erro ao salvar substituição:', error);
@@ -222,7 +224,7 @@ export function TrocarTelefoneDialog({ open, onOpenChange }: TrocarTelefoneDialo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Phone className="h-5 w-5" />
@@ -274,6 +276,37 @@ export function TrocarTelefoneDialog({ open, onOpenChange }: TrocarTelefoneDialo
                   </p>
                 )}
               </div>
+
+              <div className="mt-4">
+                <Button 
+                  onClick={consultarLemit}
+                  disabled={isSearching}
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  {isSearching ? "Consultando..." : "Consultar na Lemit"}
+                </Button>
+              </div>
+
+              {/* Telefones encontrados na Lemit */}
+              {telefonesEncontrados.length > 0 && (
+                <div className="mt-4">
+                  <Label className="text-sm font-medium">Telefones encontrados na Lemit:</Label>
+                  <div className="space-y-2 mt-2">
+                    {telefonesEncontrados.map((telefone, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center justify-between p-2 border rounded cursor-pointer hover:bg-muted/30"
+                        onClick={() => setNovoTelefone(telefone)}
+                      >
+                        <span className="text-sm">{telefone}</span>
+                        <Button size="sm" variant="outline">
+                          Selecionar
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="space-y-2">
                 <Label htmlFor="novo-telefone">Novo Telefone</Label>
