@@ -177,8 +177,10 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
           const transformedRecords = ultimaImportacao.registros.map((record: any) => ({
             dataEnvio: record.data_envio,
             atraso: record.atraso || 0,
-            // Se cpf_cnpj estiver vazio, usar o cpf_cnpj_disparo sem formatação adicional
-            cpfCnpj: record.cpf_cnpj || record.cpf_cnpj_disparo || '',
+            // Usar campo de pesquisa limpo para cpfCnpj (cpf_cnpj contém apenas números)
+            cpfCnpj: record.cpf_cnpj || '',
+            // Adicionar campo de pesquisa limpo separadamente
+            cpfCnpjPesquisa: record.cpf_cnpj || '',
             cliente: record.cliente || '',
             contrato: record.contrato || '',
             vencimento: record.vencimento || '',
@@ -188,8 +190,10 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
             telefone: record.telefone || '',
             valorAtualizado: record.valor_atualizado || 0,
             valorAtualizadoRiscoTotal: record.valor_atualizado_risco_total || 0,
-            // Preservar o CPF/CNPJ DISPARO exatamente como foi importado (com prefixos como "CNPJ", "CPF", etc.)
-            cpfCnpjDisparo: record.cpf_cnpj_disparo || record.cpfCnpjDisparo || '',
+            // Campo informativo preserva texto descritivo (cpf_cnpj_disparo)
+            cpfCnpjInformativo: record.cpf_cnpj_disparo || '',
+            // Manter compatibilidade
+            cpfCnpjDisparo: record.cpf_cnpj_disparo || '',
             valorMenos30: record.valor_menos30 || 0,
             riscoTotalMenos30: record.risco_total_menos30 || 0,
             blocklist: record.blocklist || 'não',

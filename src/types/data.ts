@@ -4,6 +4,9 @@ export interface ImportData {
   dataEnvio: string; // Nova primeira coluna
   importedAt?: string; // Nova propriedade para data de importação
   atraso: number;
+  // Coluna C: CPF/CNPJ limpo (apenas números) para pesquisa e cruzamento
+  cpfCnpjPesquisa?: string;
+  // Campo formatado para compatibilidade (baseado em cpfCnpjPesquisa)
   cpfCnpj: string;
   cliente: string;
   contrato: string;
@@ -14,6 +17,9 @@ export interface ImportData {
   telefone: string;
   valorAtualizado: number;
   valorAtualizadoRiscoTotal: number; // Nova coluna
+  // Coluna M: CPF/CNPJ com texto descritivo para exibição (preservado exatamente como importado)
+  cpfCnpjInformativo?: string;
+  // Mantido para compatibilidade (apontará para cpfCnpjInformativo)
   cpfCnpjDisparo: string;
   valorMenos30: number; // Nova coluna
   riscoTotalMenos30: number; // Nova coluna

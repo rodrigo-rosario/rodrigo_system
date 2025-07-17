@@ -124,9 +124,10 @@ export default function ImportData() {
       'data de envio': 'dataEnvio',
       'dataenvio': 'dataEnvio',
       'atraso': 'atraso',
-      'cpf/cnpj': 'cpfCnpj',
-      'cpf': 'cpfCnpj',
-      'cnpj': 'cpfCnpj',
+      // Coluna C: CPF/CNPJ limpo para pesquisa e cruzamento
+      'cpf/cnpj': 'cpfCnpjPesquisa',
+      'cpf': 'cpfCnpjPesquisa',
+      'cnpj': 'cpfCnpjPesquisa',
       'cliente': 'cliente',
       'contrato': 'contrato',
       'vencimento': 'vencimento',
@@ -136,7 +137,8 @@ export default function ImportData() {
       'telefone': 'telefone',
       'valor atualizado': 'valorAtualizado',
       'valor atualizado risco total': 'valorAtualizadoRiscoTotal',
-      'cpf/cnpj disparo': 'cpfCnpjDisparo',
+      // Coluna M: CPF/CNPJ com texto descritivo para exibição
+      'cpf/cnpj disparo': 'cpfCnpjInformativo',
       'valor -30%': 'valorMenos30',
       'risco total -30%': 'riscoTotalMenos30',
       'blocklist': 'blocklist'
@@ -194,7 +196,10 @@ export default function ImportData() {
             return {
               dataEnvio: convertExcelDate(rowData.dataEnvio),
               atraso: Number(rowData.atraso) || 0,
-              cpfCnpj: formatCpfCnpj(rowData.cpfCnpj || ''),
+              // Coluna C: CPF/CNPJ limpo (apenas números) para pesquisa/cruzamento
+              cpfCnpjPesquisa: String(rowData.cpfCnpjPesquisa || '').replace(/\D/g, ''),
+              // Manter cpfCnpj para compatibilidade (usando dados de pesquisa formatados)
+              cpfCnpj: formatCpfCnpj(rowData.cpfCnpjPesquisa || ''),
               cliente: String(rowData.cliente || ''),
               contrato: String(rowData.contrato || ''),
               vencimento: String(rowData.vencimento || ''),
@@ -205,8 +210,10 @@ export default function ImportData() {
               // Usar risco total (coluna H) como valor principal
               valorAtualizado: Number(String(rowData.riscoTotal || '').replace(/[^0-9.-]/g, '')) || 0,
               valorAtualizadoRiscoTotal: Number(String(rowData.valorAtualizadoRiscoTotal || '').replace(/[^0-9.-]/g, '')) || 0,
-              // Preservar CPF/CNPJ DISPARO exatamente como veio do arquivo (com prefixos como "CNPJ", "CPF", etc.)
-              cpfCnpjDisparo: String(rowData.cpfCnpjDisparo || '').trim(),
+              // Coluna M: CPF/CNPJ informativo exatamente como veio (com texto descritivo)
+              cpfCnpjInformativo: String(rowData.cpfCnpjInformativo || '').trim(),
+              // Manter cpfCnpjDisparo para compatibilidade
+              cpfCnpjDisparo: String(rowData.cpfCnpjInformativo || '').trim(),
               valorMenos30: Number(String(rowData.valorMenos30 || '').replace(/[^0-9.-]/g, '')) || 0,
               riscoTotalMenos30: Number(String(rowData.riscoTotalMenos30 || '').replace(/[^0-9.-]/g, '')) || 0,
               blocklist: String(rowData.blocklist || 'não').toLowerCase()
@@ -255,6 +262,9 @@ export default function ImportData() {
               return {
                 dataEnvio: convertExcelDate(getFieldValue(['data', 'data envio', 'data de envio'])),
                 atraso: Number(getFieldValue(['atraso'])) || 0,
+                // Coluna C: CPF/CNPJ limpo (apenas números) para pesquisa/cruzamento
+                cpfCnpjPesquisa: String(getFieldValue(['cpf', 'cnpj'])).replace(/\D/g, ''),
+                // Manter cpfCnpj para compatibilidade (usando dados de pesquisa formatados)
                 cpfCnpj: formatCpfCnpj(getFieldValue(['cpf', 'cnpj'])),
                 cliente: String(getFieldValue(['cliente'])),
                 contrato: String(getFieldValue(['contrato'])),
@@ -266,7 +276,9 @@ export default function ImportData() {
                 // Usar risco total como valor principal para CSV também
                 valorAtualizado: Number(getFieldValue(['risco total']).toString().replace(/[^0-9.-]/g, '')) || 0,
                 valorAtualizadoRiscoTotal: Number(getFieldValue(['valor atualizado risco']).toString().replace(/[^0-9.-]/g, '')) || 0,
-                // Preservar CPF/CNPJ DISPARO exatamente como veio do arquivo (com prefixos como "CNPJ", "CPF", etc.)
+                // Coluna M: CPF/CNPJ informativo exatamente como veio (com texto descritivo)
+                cpfCnpjInformativo: String(getFieldValue(['disparo'])).trim() || String(getFieldValue(['cpf', 'cnpj'])).trim(),
+                // Manter cpfCnpjDisparo para compatibilidade
                 cpfCnpjDisparo: String(getFieldValue(['disparo'])).trim() || String(getFieldValue(['cpf', 'cnpj'])).trim(),
                 valorMenos30: Number(getFieldValue(['valor -30', 'valor 30']).toString().replace(/[^0-9.-]/g, '')) || 0,
                 riscoTotalMenos30: Number(getFieldValue(['risco total -30', 'risco 30']).toString().replace(/[^0-9.-]/g, '')) || 0,
@@ -293,7 +305,7 @@ export default function ImportData() {
     }
     
     // Verificar se pelo menos 80% dos registros têm os campos obrigatórios
-    const requiredFields = ['dataEnvio', 'cpfCnpj', 'cliente', 'telefone'];
+    const requiredFields = ['dataEnvio', 'cpfCnpjPesquisa', 'cliente', 'telefone'];
     const totalRecords = data.length;
     
     requiredFields.forEach(field => {
@@ -351,13 +363,14 @@ export default function ImportData() {
       try {
         // Filtrar apenas registros válidos
         const registrosValidos = parsedData.filter(item => 
-          item.cpfCnpj && item.cliente && item.telefone && item.dataEnvio
+          (item.cpfCnpjPesquisa || item.cpfCnpj) && item.cliente && item.telefone && item.dataEnvio
         );
         
         const registrosData = registrosValidos.map(item => ({
           data_envio: item.dataEnvio,
           atraso: item.atraso,
-          cpf_cnpj: item.cpfCnpj,
+          // Usar campo de pesquisa limpo para cpf_cnpj (apenas números)
+          cpf_cnpj: item.cpfCnpjPesquisa || item.cpfCnpj.replace(/\D/g, ''),
           cliente: item.cliente,
           contrato: item.contrato,
           vencimento: item.vencimento,
@@ -367,7 +380,8 @@ export default function ImportData() {
           telefone: item.telefone,
           valor_atualizado: item.valorAtualizado,
           valor_atualizado_risco_total: item.valorAtualizadoRiscoTotal,
-          cpf_cnpj_disparo: item.cpfCnpjDisparo,
+          // Usar campo informativo para cpf_cnpj_disparo (com texto descritivo)
+          cpf_cnpj_disparo: item.cpfCnpjInformativo || item.cpfCnpjDisparo,
           valor_menos30: item.valorMenos30,
           risco_total_menos30: item.riscoTotalMenos30,
           blocklist: item.blocklist,
@@ -399,7 +413,7 @@ export default function ImportData() {
       }
       
       const registrosValidos = parsedData.filter(item => 
-        item.cpfCnpj && item.cliente && item.telefone && item.dataEnvio
+        (item.cpfCnpjPesquisa || item.cpfCnpj) && item.cliente && item.telefone && item.dataEnvio
       );
       
       toast({
@@ -528,10 +542,11 @@ export default function ImportData() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <AlertTriangle className="h-5 w-5 text-warning" />
-                Campos Obrigatórios
+                Estrutura da Planilha
               </CardTitle>
               <CardDescription>
-                Certifique-se de que sua planilha contém todos os campos necessários
+                ⚠️ <strong>Coluna C:</strong> CPF/CNPJ (apenas números) - usado para pesquisa e cruzamento<br/>
+                ⚠️ <strong>Coluna M:</strong> CPF/CNPJ DISPARO (com texto descritivo) - apenas informativo
               </CardDescription>
             </CardHeader>
             <CardContent>
