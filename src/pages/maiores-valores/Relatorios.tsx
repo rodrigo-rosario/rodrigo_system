@@ -10,7 +10,6 @@ import { FileText, Download, Eye, Filter, ArrowLeft, Edit2, Save, X, Plus, Palet
 import { useAuth } from "@/contexts/AuthContext";
 import { useMaioresValores } from "@/contexts/MaioresValoresContext";
 import { useNavigate } from "react-router-dom";
-
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -41,10 +40,16 @@ interface StatusConfig {
   bgColor: string;
   textColor: string;
 }
-
 export default function MaioresValoresRelatorios() {
-  const { user } = useAuth();
-  const { data, updateHistoricoItem, deleteHistoricoItem, addHistoricoItem } = useMaioresValores();
+  const {
+    user
+  } = useAuth();
+  const {
+    data,
+    updateHistoricoItem,
+    deleteHistoricoItem,
+    addHistoricoItem
+  } = useMaioresValores();
   const navigate = useNavigate();
   const [dados, setDados] = useState<ClienteData[]>([]);
   const [editMode, setEditMode] = useState<boolean>(false);
@@ -60,13 +65,32 @@ export default function MaioresValoresRelatorios() {
   const [customWhatsAppMessage, setCustomWhatsAppMessage] = useState<string>("");
   const [showNewStatusInput, setShowNewStatusInput] = useState<string | null>(null);
   const [newStatusName, setNewStatusName] = useState<string>("");
-  const [statusConfigs, setStatusConfigs] = useState<StatusConfig[]>([
-    { name: "Atraso Cbaas", color: "destructive", bgColor: "#ef4444", textColor: "#ffffff" },
-    { name: "Alteração Boleto", color: "warning", bgColor: "#f59e0b", textColor: "#000000" },
-    { name: "Promessa PG", color: "secondary", bgColor: "#6b7280", textColor: "#ffffff" },
-    { name: "Validando", color: "default", bgColor: "#3b82f6", textColor: "#ffffff" },
-    { name: "Cob. Interno", color: "outline", bgColor: "#10b981", textColor: "#ffffff" }
-  ]);
+  const [statusConfigs, setStatusConfigs] = useState<StatusConfig[]>([{
+    name: "Atraso Cbaas",
+    color: "destructive",
+    bgColor: "#ef4444",
+    textColor: "#ffffff"
+  }, {
+    name: "Alteração Boleto",
+    color: "warning",
+    bgColor: "#f59e0b",
+    textColor: "#000000"
+  }, {
+    name: "Promessa PG",
+    color: "secondary",
+    bgColor: "#6b7280",
+    textColor: "#ffffff"
+  }, {
+    name: "Validando",
+    color: "default",
+    bgColor: "#3b82f6",
+    textColor: "#ffffff"
+  }, {
+    name: "Cob. Interno",
+    color: "outline",
+    bgColor: "#10b981",
+    textColor: "#ffffff"
+  }]);
   const [managingColors, setManagingColors] = useState(false);
   const [filtroVisao, setFiltroVisao] = useState<string>("cayena");
   const [filtroFaixa, setFiltroFaixa] = useState<string>("");
@@ -84,11 +108,10 @@ export default function MaioresValoresRelatorios() {
   const [editingManual, setEditingManual] = useState(false);
   const [tempDadosManuais, setTempDadosManuais] = useState(dadosManuais);
   const tableRef = useRef<HTMLDivElement>(null);
-  
   if (!user) {
     return null;
   }
-  
+
   // Processar dados de importação para gerar relatório
   useEffect(() => {
     if (data && data.length > 0) {
@@ -98,7 +121,8 @@ export default function MaioresValoresRelatorios() {
         if (!acc[key]) {
           acc[key] = {
             id: key,
-            status: "", // Status inicial em branco conforme solicitado
+            status: "",
+            // Status inicial em branco conforme solicitado
             cliente: item.cliente,
             cpf_cnpj: item.cpf_cnpj,
             faixa1a7: 0,
@@ -110,12 +134,12 @@ export default function MaioresValoresRelatorios() {
             parecerCayena: ""
           };
         }
-        
+
         // Calcular dias de atraso baseado no vencimento
         const vencimento = new Date(item.vencimento);
         const hoje = new Date();
         const diasAtraso = Math.floor((hoje.getTime() - vencimento.getTime()) / (1000 * 60 * 60 * 24));
-        
+
         // Distribuir valores por faixa de atraso
         if (diasAtraso >= 1 && diasAtraso <= 7) {
           acc[key].faixa1a7 += item.valor;
@@ -126,39 +150,34 @@ export default function MaioresValoresRelatorios() {
         } else if (diasAtraso >= 22 && diasAtraso <= 30) {
           acc[key].faixa22a30 += item.valor;
         }
-        
         acc[key].totalGeral += item.valor;
         return acc;
       }, {} as Record<string, ClienteData>);
-      
+
       // Converter para array e calcular percentuais
       const totalGeral = Object.values(clientesAgrupados).reduce((sum, cliente) => sum + cliente.totalGeral, 0);
-      const dadosProcessados = Object.values(clientesAgrupados)
-        .filter(cliente => cliente.totalGeral > 0) // Filtrar apenas clientes com valores
-        .map(cliente => ({
-          ...cliente,
-          percentual: totalGeral > 0 ? Math.round((cliente.totalGeral / totalGeral) * 100) : 0
-        }))
-        .sort((a, b) => b.totalGeral - a.totalGeral) // Ordenar por valor decrescente
-        .slice(0, 20); // Pegar apenas os 20 maiores
-      
+      const dadosProcessados = Object.values(clientesAgrupados).filter(cliente => cliente.totalGeral > 0) // Filtrar apenas clientes com valores
+      .map(cliente => ({
+        ...cliente,
+        percentual: totalGeral > 0 ? Math.round(cliente.totalGeral / totalGeral * 100) : 0
+      })).sort((a, b) => b.totalGeral - a.totalGeral) // Ordenar por valor decrescente
+      .slice(0, 20); // Pegar apenas os 20 maiores
+
       setDados(dadosProcessados);
     }
   }, [data]);
-
   const handleDeleteCliente = async (clienteId: string) => {
     try {
       setDados(prev => {
         const novosDados = prev.filter(item => item.id !== clienteId);
         const novoTotal = novosDados.reduce((sum, item) => sum + item.totalGeral, 0);
-        
+
         // Recalcular percentuais
         return novosDados.map(item => ({
           ...item,
-          percentual: novoTotal > 0 ? Math.round((item.totalGeral / novoTotal) * 100) : 0
+          percentual: novoTotal > 0 ? Math.round(item.totalGeral / novoTotal * 100) : 0
         }));
       });
-      
       toast({
         title: "Cliente removido",
         description: "Cliente removido do relatório e totais atualizados"
@@ -171,16 +190,15 @@ export default function MaioresValoresRelatorios() {
       });
     }
   };
-
   const handleEditParecer = (id: string, parecer: string) => {
     setEditingParecer(id);
     setTempParecer(parecer);
   };
-
   const handleSaveParecer = (id: string) => {
-    setDados(prev => prev.map(item => 
-      item.id === id ? { ...item, parecerCayena: tempParecer } : item
-    ));
+    setDados(prev => prev.map(item => item.id === id ? {
+      ...item,
+      parecerCayena: tempParecer
+    } : item));
     setEditingParecer(null);
     setTempParecer("");
     toast({
@@ -188,21 +206,19 @@ export default function MaioresValoresRelatorios() {
       description: "O parecer foi salvo com sucesso"
     });
   };
-
   const handleCancelEditParecer = () => {
     setEditingParecer(null);
     setTempParecer("");
   };
-
   const handleEditStatus = (id: string, status: string) => {
     setEditingStatus(id);
     setTempStatus(status);
   };
-
   const handleSaveStatus = (id: string) => {
-    setDados(prev => prev.map(item => 
-      item.id === id ? { ...item, status: tempStatus } : item
-    ));
+    setDados(prev => prev.map(item => item.id === id ? {
+      ...item,
+      status: tempStatus
+    } : item));
     setEditingStatus(null);
     setTempStatus("");
     toast({
@@ -210,7 +226,6 @@ export default function MaioresValoresRelatorios() {
       description: "O status foi salvo com sucesso"
     });
   };
-
   const handleCancelEditStatus = () => {
     setEditingStatus(null);
     setTempStatus("");
@@ -222,27 +237,25 @@ export default function MaioresValoresRelatorios() {
     setTempValor("");
     setTempPercentual("");
   };
-
   const handleEditValor = (id: string, valor: number) => {
     setEditingValor(id);
     setTempValor(valor.toString());
   };
-
   const handleSaveValor = (id: string) => {
     const novoValor = parseFloat(tempValor) || 0;
     setDados(prev => {
-      const novosDados = prev.map(item => 
-        item.id === id ? { ...item, totalGeral: novoValor } : item
-      );
-      
+      const novosDados = prev.map(item => item.id === id ? {
+        ...item,
+        totalGeral: novoValor
+      } : item);
+
       // Recalcular percentuais após mudança do valor
       const novoTotal = novosDados.reduce((sum, item) => sum + item.totalGeral, 0);
       return novosDados.map(item => ({
         ...item,
-        percentual: novoTotal > 0 ? Math.round((item.totalGeral / novoTotal) * 100) : 0
+        percentual: novoTotal > 0 ? Math.round(item.totalGeral / novoTotal * 100) : 0
       }));
     });
-    
     setEditingValor(null);
     setTempValor("");
     toast({
@@ -250,22 +263,20 @@ export default function MaioresValoresRelatorios() {
       description: "O valor total foi salvo e percentuais recalculados"
     });
   };
-
   const handleCancelEditValor = () => {
     setEditingValor(null);
     setTempValor("");
   };
-
   const handleEditPercentual = (id: string, percentual: number) => {
     setEditingPercentual(id);
     setTempPercentual(percentual.toString());
   };
-
   const handleSavePercentual = (id: string) => {
     const novoPercentual = parseFloat(tempPercentual) || 0;
-    setDados(prev => prev.map(item => 
-      item.id === id ? { ...item, percentual: novoPercentual } : item
-    ));
+    setDados(prev => prev.map(item => item.id === id ? {
+      ...item,
+      percentual: novoPercentual
+    } : item));
     setEditingPercentual(null);
     setTempPercentual("");
     toast({
@@ -273,12 +284,10 @@ export default function MaioresValoresRelatorios() {
       description: "O percentual foi salvo com sucesso"
     });
   };
-
   const handleCancelEditPercentual = () => {
     setEditingPercentual(null);
     setTempPercentual("");
   };
-
   const toggleEditMode = () => {
     // Se estiver ativando o modo de edição, não fazemos nada especial
     // Se estiver desativando, garantimos que todos os modos de edição são cancelados
@@ -294,23 +303,19 @@ export default function MaioresValoresRelatorios() {
       setTempPercentual("");
     }
     setEditMode(!editMode);
-    
     toast({
       title: editMode ? "Modo de edição desativado" : "Modo de edição ativado",
       description: editMode ? "Alterações canceladas" : "Você pode editar os campos diretamente na tabela"
     });
   };
-
   const saveAllChanges = () => {
     // Salvar todas as alterações e sair do modo de edição
     setEditMode(false);
-    
     toast({
       title: "Alterações salvas",
       description: "Todos os dados foram atualizados com sucesso"
     });
   };
-
   const handleCreateNewStatus = (clienteId: string) => {
     if (newStatusName.trim()) {
       // Criar nova configuração de status com cor padrão
@@ -320,25 +325,22 @@ export default function MaioresValoresRelatorios() {
         bgColor: "#3b82f6",
         textColor: "#ffffff"
       };
-      
       setStatusConfigs(prev => [...prev, newConfig]);
-      
+
       // Aplicar o novo status ao cliente
-      setDados(prev => prev.map(item => 
-        item.id === clienteId ? { ...item, status: newStatusName.trim() } : item
-      ));
-      
+      setDados(prev => prev.map(item => item.id === clienteId ? {
+        ...item,
+        status: newStatusName.trim()
+      } : item));
       setEditingStatus(null);
       setShowNewStatusInput(null);
       setNewStatusName("");
-      
       toast({
         title: "Novo status criado",
         description: `Status "${newStatusName.trim()}" foi criado e aplicado`
       });
     }
   };
-
   const handleLimparFiltros = () => {
     setFiltroVisao("cayena");
     setFiltroFaixa("");
@@ -349,7 +351,6 @@ export default function MaioresValoresRelatorios() {
       description: "Todos os filtros foram resetados"
     });
   };
-
   const getStatusConfig = (status: string): StatusConfig => {
     const config = statusConfigs.find(s => s.name === status);
     return config || {
@@ -359,25 +360,21 @@ export default function MaioresValoresRelatorios() {
       textColor: "#ffffff"
     };
   };
-
   const updateStatusColor = (statusName: string, bgColor: string, textColor: string) => {
-    setStatusConfigs(prev => prev.map(config => 
-      config.name === statusName 
-        ? { ...config, bgColor, textColor }
-        : config
-    ));
-    
+    setStatusConfigs(prev => prev.map(config => config.name === statusName ? {
+      ...config,
+      bgColor,
+      textColor
+    } : config));
     toast({
       title: "Cor atualizada",
       description: `Cores do status "${statusName}" foram atualizadas`
     });
   };
-
   const handleEditManual = () => {
     setEditingManual(true);
     setTempDadosManuais(dadosManuais);
   };
-
   const handleSaveManual = () => {
     setDadosManuais(tempDadosManuais);
     setEditingManual(false);
@@ -386,22 +383,19 @@ export default function MaioresValoresRelatorios() {
       description: "As informações manuais foram salvas com sucesso"
     });
   };
-
   const handleCancelEditManual = () => {
     setEditingManual(false);
     setTempDadosManuais(dadosManuais);
   };
-
   const updateTempManual = (field: keyof typeof dadosManuais, value: string) => {
     setTempDadosManuais(prev => ({
       ...prev,
       [field]: field === 'clientes' || field === 'percentual' ? parseInt(value) || 0 : parseFloat(value) || 0
     }));
   };
-
   const exportToPDF = () => {
     const doc = new jsPDF('landscape');
-    
+
     // Título
     doc.setFontSize(18);
     doc.text('Relatório de Maiores Valores', 14, 20);
@@ -409,40 +403,68 @@ export default function MaioresValoresRelatorios() {
     doc.text(`Gerado em: ${new Date().toLocaleDateString('pt-BR')}`, 14, 30);
 
     // Tabela principal - formatada como planilha Excel
-    const tableData = dados.map(item => [
-      item.status || '',
-      item.cliente || '',
-      item.cpf_cnpj || '',
-      item.faixa1a7 > 0 ? `R$ ${item.faixa1a7.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : 'R$ 0,00',
-      item.faixa8a14 > 0 ? `R$ ${item.faixa8a14.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : 'R$ 0,00',
-      item.faixa15a21 > 0 ? `R$ ${item.faixa15a21.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : 'R$ 0,00',
-      item.faixa22a30 > 0 ? `R$ ${item.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : 'R$ 0,00',
-      `R$ ${item.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-      `${item.percentual}%`,
-      item.parecerCayena || ''
-    ]);
-
+    const tableData = dados.map(item => [item.status || '', item.cliente || '', item.cpf_cnpj || '', item.faixa1a7 > 0 ? `R$ ${item.faixa1a7.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2
+    })}` : 'R$ 0,00', item.faixa8a14 > 0 ? `R$ ${item.faixa8a14.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2
+    })}` : 'R$ 0,00', item.faixa15a21 > 0 ? `R$ ${item.faixa15a21.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2
+    })}` : 'R$ 0,00', item.faixa22a30 > 0 ? `R$ ${item.faixa22a30.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2
+    })}` : 'R$ 0,00', `R$ ${item.totalGeral.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2
+    })}`, `${item.percentual}%`, item.parecerCayena || '']);
     autoTable(doc, {
       startY: 40,
       head: [['Status', 'Cliente', 'CPF/CNPJ', '1 a 7 dias', '8 a 14 dias', '15 a 21 dias', '22 a 30 dias', 'Total Geral', '%TT', 'Parecer Cayena']],
       body: tableData,
-      styles: { 
-        fontSize: 7, 
+      styles: {
+        fontSize: 7,
         cellPadding: 3,
         halign: 'center',
         valign: 'middle'
       },
       columnStyles: {
-        0: { cellWidth: 25, halign: 'center' },
-        1: { cellWidth: 35, halign: 'left' },
-        2: { cellWidth: 25, halign: 'center' },
-        3: { cellWidth: 25, halign: 'right' },
-        4: { cellWidth: 25, halign: 'right' },
-        5: { cellWidth: 25, halign: 'right' },
-        6: { cellWidth: 25, halign: 'right' },
-        7: { cellWidth: 30, halign: 'right' },
-        8: { cellWidth: 15, halign: 'center' },
-        9: { cellWidth: 40, halign: 'left' }
+        0: {
+          cellWidth: 25,
+          halign: 'center'
+        },
+        1: {
+          cellWidth: 35,
+          halign: 'left'
+        },
+        2: {
+          cellWidth: 25,
+          halign: 'center'
+        },
+        3: {
+          cellWidth: 25,
+          halign: 'right'
+        },
+        4: {
+          cellWidth: 25,
+          halign: 'right'
+        },
+        5: {
+          cellWidth: 25,
+          halign: 'right'
+        },
+        6: {
+          cellWidth: 25,
+          halign: 'right'
+        },
+        7: {
+          cellWidth: 30,
+          halign: 'right'
+        },
+        8: {
+          cellWidth: 15,
+          halign: 'center'
+        },
+        9: {
+          cellWidth: 40,
+          halign: 'left'
+        }
       },
       headStyles: {
         fillColor: [41, 128, 185],
@@ -457,36 +479,35 @@ export default function MaioresValoresRelatorios() {
     // Dados manuais se filtro for Cayena - formatados como Excel
     if (filtroVisao === "cayena") {
       const finalY = (doc as any).lastAutoTable.finalY + 20;
-      
       doc.setFontSize(14);
       doc.text('Informações Manuais - Clientes com saldo menor que 10k', 14, finalY);
-      
-      const manualData = [[
-        `${dadosManuais.clientes} clientes com vencidos total menor que 10k`,
-        `R$ ${dadosManuais.faixa1a7.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-        `R$ ${dadosManuais.faixa8a14.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-        `R$ ${dadosManuais.faixa15a21.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-        `R$ ${dadosManuais.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-        `R$ ${dadosManuais.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-        `${dadosManuais.percentual}%`
-      ]];
-
+      const manualData = [[`${dadosManuais.clientes} clientes com vencidos total menor que 10k`, `R$ ${dadosManuais.faixa1a7.toLocaleString('pt-BR', {
+        minimumFractionDigits: 2
+      })}`, `R$ ${dadosManuais.faixa8a14.toLocaleString('pt-BR', {
+        minimumFractionDigits: 2
+      })}`, `R$ ${dadosManuais.faixa15a21.toLocaleString('pt-BR', {
+        minimumFractionDigits: 2
+      })}`, `R$ ${dadosManuais.faixa22a30.toLocaleString('pt-BR', {
+        minimumFractionDigits: 2
+      })}`, `R$ ${dadosManuais.totalGeral.toLocaleString('pt-BR', {
+        minimumFractionDigits: 2
+      })}`, `${dadosManuais.percentual}%`]];
       autoTable(doc, {
         startY: finalY + 10,
         head: [['Descrição', '1 a 7', '8 a 14', '15 a 21', '22 a 30', 'Total Geral', '%TT']],
         body: manualData,
-        styles: { fontSize: 8, cellPadding: 2 }
+        styles: {
+          fontSize: 8,
+          cellPadding: 2
+        }
       });
     }
-
     doc.save(`relatorio-maiores-valores-${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.pdf`);
-    
     toast({
       title: "PDF exportado",
       description: "Relatório exportado com sucesso!"
     });
   };
-
   const exportToPNG = async () => {
     if (tableRef.current) {
       try {
@@ -495,10 +516,10 @@ export default function MaioresValoresRelatorios() {
         actionButtons.forEach(button => {
           (button as HTMLElement).style.display = 'none';
         });
-
         const canvas = await html2canvas(tableRef.current, {
           backgroundColor: 'white',
-          scale: 4, // Aumentado para melhor qualidade
+          scale: 4,
+          // Aumentado para melhor qualidade
           useCORS: true,
           allowTaint: true,
           width: tableRef.current.scrollWidth,
@@ -507,17 +528,15 @@ export default function MaioresValoresRelatorios() {
           imageTimeout: 0,
           removeContainer: true
         });
-        
+
         // Restaurar botões após captura
         actionButtons.forEach(button => {
           (button as HTMLElement).style.display = '';
         });
-
         const link = document.createElement('a');
         link.download = `relatorio-maiores-valores-${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.png`;
         link.href = canvas.toDataURL('image/png', 1.0);
         link.click();
-        
         toast({
           title: "PNG exportado",
           description: "Imagem de alta qualidade exportada com sucesso!"
@@ -528,7 +547,6 @@ export default function MaioresValoresRelatorios() {
         actionButtons?.forEach(button => {
           (button as HTMLElement).style.display = '';
         });
-        
         toast({
           title: "Erro na exportação",
           description: "Não foi possível exportar a imagem.",
@@ -537,58 +555,25 @@ export default function MaioresValoresRelatorios() {
       }
     }
   };
-
   const exportToExcel = () => {
     const wb = XLSX.utils.book_new();
-    
+
     // Dados principais - formato organizado como Excel
-    const wsData = [
-      ['Status', 'Cliente', 'CPF/CNPJ', '1 a 7 dias', '8 a 14 dias', '15 a 21 dias', '22 a 30 dias', 'Total Geral', '%TT', 'Parecer Cayena'],
-      ...dados.map(item => [
-        item.status || '',
-        item.cliente || '',
-        item.cpf_cnpj || '',
-        item.faixa1a7 > 0 ? item.faixa1a7 : 0,
-        item.faixa8a14 > 0 ? item.faixa8a14 : 0,
-        item.faixa15a21 > 0 ? item.faixa15a21 : 0,
-        item.faixa22a30 > 0 ? item.faixa22a30 : 0,
-        item.totalGeral || 0,
-        item.percentual || 0,
-        item.parecerCayena || ''
-      ])
-    ];
+    const wsData = [['Status', 'Cliente', 'CPF/CNPJ', '1 a 7 dias', '8 a 14 dias', '15 a 21 dias', '22 a 30 dias', 'Total Geral', '%TT', 'Parecer Cayena'], ...dados.map(item => [item.status || '', item.cliente || '', item.cpf_cnpj || '', item.faixa1a7 > 0 ? item.faixa1a7 : 0, item.faixa8a14 > 0 ? item.faixa8a14 : 0, item.faixa15a21 > 0 ? item.faixa15a21 : 0, item.faixa22a30 > 0 ? item.faixa22a30 : 0, item.totalGeral || 0, item.percentual || 0, item.parecerCayena || ''])];
 
     // Adicionar dados manuais se filtro for Cayena - organizados como Excel
     if (filtroVisao === "cayena") {
-      wsData.push(
-        [],
-        ['Informações Manuais - Clientes com saldo menor que 10k'],
-        ['Descrição', '1 a 7 dias', '8 a 14 dias', '15 a 21 dias', '22 a 30 dias', 'Total Geral', '%TT'],
-        [
-          `${dadosManuais.clientes} clientes com vencidos total menor que 10k`,
-          dadosManuais.faixa1a7 || 0,
-          dadosManuais.faixa8a14 || 0,
-          dadosManuais.faixa15a21 || 0,
-          dadosManuais.faixa22a30 || 0,
-          dadosManuais.totalGeral || 0,
-          dadosManuais.percentual || 0
-        ]
-      );
+      wsData.push([], ['Informações Manuais - Clientes com saldo menor que 10k'], ['Descrição', '1 a 7 dias', '8 a 14 dias', '15 a 21 dias', '22 a 30 dias', 'Total Geral', '%TT'], [`${dadosManuais.clientes} clientes com vencidos total menor que 10k`, dadosManuais.faixa1a7 || 0, dadosManuais.faixa8a14 || 0, dadosManuais.faixa15a21 || 0, dadosManuais.faixa22a30 || 0, dadosManuais.totalGeral || 0, dadosManuais.percentual || 0]);
     }
-
     const ws = XLSX.utils.aoa_to_sheet(wsData);
     XLSX.utils.book_append_sheet(wb, ws, 'Maiores Valores');
-    
     XLSX.writeFile(wb, `relatorio-maiores-valores-${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.xlsx`);
-    
     toast({
       title: "Excel exportado",
       description: "Planilha exportada com sucesso!"
     });
   };
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/20 p-4 sm:p-6">
+  return <div className="min-h-screen bg-gradient-to-br from-background to-muted/20 p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-8">
       
       {/* Header */}
@@ -618,7 +603,9 @@ export default function MaioresValoresRelatorios() {
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">
-              {dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+              {dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', {
+                minimumFractionDigits: 2
+              })}
           </div>
         </CardContent>
       </Card>
@@ -669,23 +656,14 @@ export default function MaioresValoresRelatorios() {
               </SelectContent>
             </Select>
 
-            <Input 
-              placeholder="Buscar por Cliente" 
-              value={filtroCliente}
-              onChange={(e) => setFiltroCliente(e.target.value)}
-              className="col-span-1 sm:col-span-2 lg:col-span-1" 
-            />
+            <Input placeholder="Buscar por Cliente" value={filtroCliente} onChange={e => setFiltroCliente(e.target.value)} className="col-span-1 sm:col-span-2 lg:col-span-1" />
             
             <Button className="w-full col-span-1 sm:col-span-2 lg:col-span-1">
               <Filter className="w-4 h-4 mr-2" />
               Aplicar Filtros
             </Button>
 
-            <Button 
-              variant="outline" 
-              onClick={handleLimparFiltros}
-              className="w-full col-span-1 sm:col-span-2 lg:col-span-1"
-            >
+            <Button variant="outline" onClick={handleLimparFiltros} className="w-full col-span-1 sm:col-span-2 lg:col-span-1">
               <X className="w-4 h-4 mr-2" />
               Limpar Filtros
             </Button>
@@ -702,14 +680,7 @@ export default function MaioresValoresRelatorios() {
                   <DialogTitle>Gerenciar Cores dos Status</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4">
-                  {statusConfigs.map((config) => (
-                    <StatusColorPicker 
-                      key={config.name}
-                      status={config.name}
-                      config={config}
-                      onUpdateColor={updateStatusColor}
-                    />
-                  ))}
+                  {statusConfigs.map(config => <StatusColorPicker key={config.name} status={config.name} config={config} onUpdateColor={updateStatusColor} />)}
                 </div>
               </DialogContent>
             </Dialog>
@@ -724,35 +695,21 @@ export default function MaioresValoresRelatorios() {
             <CardTitle>Parecer dos Maiores Valores</CardTitle>
             <div className="flex flex-wrap gap-2">
               {/* Botão Editar */}
-              <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={toggleEditMode}
-              >
-                {editMode ? (
-                  <>
+              <Button variant="outline" size="sm" onClick={toggleEditMode}>
+                {editMode ? <>
                     <X className="w-4 h-4 mr-2" />
                     Cancelar
-                  </>
-                ) : (
-                  <>
+                  </> : <>
                     <Edit2 className="w-4 h-4 mr-2" />
                     Editar
-                  </>
-                )}
+                  </>}
               </Button>
 
               {/* Botão Salvar (visível apenas no modo de edição) */}
-              {editMode && (
-                <Button 
-                  variant="default" 
-                  size="sm" 
-                  onClick={saveAllChanges}
-                >
+              {editMode && <Button variant="default" size="sm" onClick={saveAllChanges}>
                   <Save className="w-4 h-4 mr-2" />
                   Salvar
-                </Button>
-              )}
+                </Button>}
 
               <Dialog>
                 <DialogTrigger asChild>
@@ -766,27 +723,15 @@ export default function MaioresValoresRelatorios() {
                     <DialogTitle>Exportar Relatório</DialogTitle>
                   </DialogHeader>
                   <div className="grid grid-cols-3 gap-4">
-                    <Button 
-                      variant="outline" 
-                      className="flex flex-col items-center p-6 h-auto"
-                      onClick={exportToPDF}
-                    >
+                    <Button variant="outline" className="flex flex-col items-center p-6 h-auto" onClick={exportToPDF}>
                       <FileType className="w-8 h-8 mb-2" />
                       <span>PDF</span>
                     </Button>
-                    <Button 
-                      variant="outline" 
-                      className="flex flex-col items-center p-6 h-auto"
-                      onClick={exportToPNG}
-                    >
+                    <Button variant="outline" className="flex flex-col items-center p-6 h-auto" onClick={exportToPNG}>
                       <ImageIcon className="w-8 h-8 mb-2" />
                       <span>PNG</span>
                     </Button>
-                    <Button 
-                      variant="outline" 
-                      className="flex flex-col items-center p-6 h-auto"
-                      onClick={exportToExcel}
-                    >
+                    <Button variant="outline" className="flex flex-col items-center p-6 h-auto" onClick={exportToExcel}>
                       <FileSpreadsheet className="w-8 h-8 mb-2" />
                       <span>Excel</span>
                     </Button>
@@ -806,129 +751,135 @@ export default function MaioresValoresRelatorios() {
                     <DialogTitle>Compartilhar no WhatsApp</DialogTitle>
                   </DialogHeader>
                    <div className="space-y-4">
-                    {!editingWhatsAppMessage ? (
-                      <div className="space-y-2">
+                    {!editingWhatsAppMessage ? <div className="space-y-2">
                         <div className="flex items-center justify-between">
                           <label className="text-sm font-medium">Mensagem do WhatsApp</label>
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => {
-                              setEditingWhatsAppMessage(true);
-                              setCustomWhatsAppMessage(`Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
-Total geral: ${dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                          <Button variant="outline" size="sm" onClick={() => {
+                        setEditingWhatsAppMessage(true);
+                        setCustomWhatsAppMessage(`Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
+Total geral: ${dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', {
+                          minimumFractionDigits: 2
+                        })}
 
 Distribuição por faixa de atraso:
 
-1 a 7 dias: ${dados.reduce((acc, curr) => acc + curr.faixa1a7, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+1 a 7 dias: ${dados.reduce((acc, curr) => acc + curr.faixa1a7, 0).toLocaleString('pt-BR', {
+                          minimumFractionDigits: 2
+                        })}
 
-8 a 14 dias: ${dados.reduce((acc, curr) => acc + curr.faixa8a14, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+8 a 14 dias: ${dados.reduce((acc, curr) => acc + curr.faixa8a14, 0).toLocaleString('pt-BR', {
+                          minimumFractionDigits: 2
+                        })}
 
-15 a 21 dias: ${dados.reduce((acc, curr) => acc + curr.faixa15a21, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+15 a 21 dias: ${dados.reduce((acc, curr) => acc + curr.faixa15a21, 0).toLocaleString('pt-BR', {
+                          minimumFractionDigits: 2
+                        })}
 
-22 a 30 dias: ${dados.reduce((acc, curr) => acc + curr.faixa22a30, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+22 a 30 dias: ${dados.reduce((acc, curr) => acc + curr.faixa22a30, 0).toLocaleString('pt-BR', {
+                          minimumFractionDigits: 2
+                        })}
 
-Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleString('pt-BR', {
+                          minimumFractionDigits: 2
+                        })}
 
 Foram enviadas mensagens para todos os clientes com saldo acima de R$ 30 mil, e foi solicitado suporte comercial para os clientes com saldo acima de R$ 10 mil.
 
 Casos com suspeita de fraude foram excluídos da análise.`);
-                            }}
-                          >
+                      }}>
                             <Edit2 className="w-4 h-4 mr-2" />
                             Editar
                           </Button>
                         </div>
-                        <Textarea 
-                          readOnly
-                          value={`Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
-Total geral: ${dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                        <Textarea readOnly value={`Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
+Total geral: ${dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', {
+                      minimumFractionDigits: 2
+                    })}
 
 Distribuição por faixa de atraso:
 
-1 a 7 dias: ${dados.reduce((acc, curr) => acc + curr.faixa1a7, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+1 a 7 dias: ${dados.reduce((acc, curr) => acc + curr.faixa1a7, 0).toLocaleString('pt-BR', {
+                      minimumFractionDigits: 2
+                    })}
 
-8 a 14 dias: ${dados.reduce((acc, curr) => acc + curr.faixa8a14, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+8 a 14 dias: ${dados.reduce((acc, curr) => acc + curr.faixa8a14, 0).toLocaleString('pt-BR', {
+                      minimumFractionDigits: 2
+                    })}
 
-15 a 21 dias: ${dados.reduce((acc, curr) => acc + curr.faixa15a21, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+15 a 21 dias: ${dados.reduce((acc, curr) => acc + curr.faixa15a21, 0).toLocaleString('pt-BR', {
+                      minimumFractionDigits: 2
+                    })}
 
-22 a 30 dias: ${dados.reduce((acc, curr) => acc + curr.faixa22a30, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+22 a 30 dias: ${dados.reduce((acc, curr) => acc + curr.faixa22a30, 0).toLocaleString('pt-BR', {
+                      minimumFractionDigits: 2
+                    })}
 
-Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleString('pt-BR', {
+                      minimumFractionDigits: 2
+                    })}
 
 Foram enviadas mensagens para todos os clientes com saldo acima de R$ 30 mil, e foi solicitado suporte comercial para os clientes com saldo acima de R$ 10 mil.
 
-Casos com suspeita de fraude foram excluídos da análise.`}
-                          className="min-h-[200px]"
-                        />
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
+Casos com suspeita de fraude foram excluídos da análise.`} className="min-h-[200px]" />
+                      </div> : <div className="space-y-2">
                         <div className="flex items-center justify-between">
                           <label className="text-sm font-medium">Editar Mensagem do WhatsApp</label>
                           <div className="flex gap-2">
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              onClick={() => {
-                                setEditingWhatsAppMessage(false);
-                                setCustomWhatsAppMessage("");
-                              }}
-                            >
+                            <Button variant="outline" size="sm" onClick={() => {
+                          setEditingWhatsAppMessage(false);
+                          setCustomWhatsAppMessage("");
+                        }}>
                               <X className="w-4 h-4 mr-2" />
                               Cancelar
                             </Button>
-                            <Button 
-                              size="sm"
-                              onClick={() => {
-                                setEditingWhatsAppMessage(false);
-                                toast({
-                                  title: "Mensagem salva",
-                                  description: "A mensagem personalizada foi salva com sucesso!"
-                                });
-                              }}
-                            >
+                            <Button size="sm" onClick={() => {
+                          setEditingWhatsAppMessage(false);
+                          toast({
+                            title: "Mensagem salva",
+                            description: "A mensagem personalizada foi salva com sucesso!"
+                          });
+                        }}>
                               <Save className="w-4 h-4 mr-2" />
                               Salvar
                             </Button>
                           </div>
                         </div>
-                        <Textarea 
-                          value={customWhatsAppMessage}
-                          onChange={(e) => setCustomWhatsAppMessage(e.target.value)}
-                          className="min-h-[200px]"
-                          placeholder="Digite sua mensagem personalizada..."
-                        />
-                      </div>
-                    )}
-                    <Button 
-                      onClick={() => {
-                        const texto = editingWhatsAppMessage && customWhatsAppMessage 
-                          ? customWhatsAppMessage 
-                          : `Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
-Total geral: ${dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                        <Textarea value={customWhatsAppMessage} onChange={e => setCustomWhatsAppMessage(e.target.value)} className="min-h-[200px]" placeholder="Digite sua mensagem personalizada..." />
+                      </div>}
+                    <Button onClick={() => {
+                    const texto = editingWhatsAppMessage && customWhatsAppMessage ? customWhatsAppMessage : `Maiores Valores do ${new Date().toLocaleDateString('pt-BR')}
+Total geral: ${dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', {
+                      minimumFractionDigits: 2
+                    })}
 
 Distribuição por faixa de atraso:
 
-1 a 7 dias: ${dados.reduce((acc, curr) => acc + curr.faixa1a7, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+1 a 7 dias: ${dados.reduce((acc, curr) => acc + curr.faixa1a7, 0).toLocaleString('pt-BR', {
+                      minimumFractionDigits: 2
+                    })}
 
-8 a 14 dias: ${dados.reduce((acc, curr) => acc + curr.faixa8a14, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+8 a 14 dias: ${dados.reduce((acc, curr) => acc + curr.faixa8a14, 0).toLocaleString('pt-BR', {
+                      minimumFractionDigits: 2
+                    })}
 
-15 a 21 dias: ${dados.reduce((acc, curr) => acc + curr.faixa15a21, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+15 a 21 dias: ${dados.reduce((acc, curr) => acc + curr.faixa15a21, 0).toLocaleString('pt-BR', {
+                      minimumFractionDigits: 2
+                    })}
 
-22 a 30 dias: ${dados.reduce((acc, curr) => acc + curr.faixa22a30, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+22 a 30 dias: ${dados.reduce((acc, curr) => acc + curr.faixa22a30, 0).toLocaleString('pt-BR', {
+                      minimumFractionDigits: 2
+                    })}
 
-Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+Abaixo de R$ 10 mil – Saldo em Carteira: ${dadosManuais.totalGeral.toLocaleString('pt-BR', {
+                      minimumFractionDigits: 2
+                    })}
 
 Foram enviadas mensagens para todos os clientes com saldo acima de R$ 30 mil, e foi solicitado suporte comercial para os clientes com saldo acima de R$ 10 mil.
 
 Casos com suspeita de fraude foram excluídos da análise.`;
-                        
-                        const url = `https://wa.me/?text=${encodeURIComponent(texto)}`;
-                        window.open(url, '_blank');
-                      }}
-                      className="w-full"
-                    >
+                    const url = `https://wa.me/?text=${encodeURIComponent(texto)}`;
+                    window.open(url, '_blank');
+                  }} className="w-full">
                       Abrir WhatsApp
                     </Button>
                   </div>
@@ -954,11 +905,9 @@ Casos com suspeita de fraude foram excluídos da análise.`;
               </TableRow>
             </TableHeader>
             <TableBody>
-              {dados.map((cliente) => (
-                <TableRow key={cliente.id}>
+              {dados.map(cliente => <TableRow key={cliente.id}>
                   <TableCell>
-                    {editingStatus === cliente.id ? (
-                      <div className="space-y-2">
+                    {editingStatus === cliente.id ? <div className="space-y-2">
                         {/* Selecionar status existente */}
                         <div className="flex items-center gap-2">
                           <Select value={tempStatus} onValueChange={setTempStatus}>
@@ -966,17 +915,14 @@ Casos com suspeita de fraude foram excluídos da análise.`;
                               <SelectValue placeholder="Selecionar status" />
                             </SelectTrigger>
                             <SelectContent>
-                              {statusConfigs.map((config) => (
-                                <SelectItem key={config.name} value={config.name}>
+                              {statusConfigs.map(config => <SelectItem key={config.name} value={config.name}>
                                   <div className="flex items-center gap-2">
-                                    <div 
-                                      className="w-3 h-3 rounded-full" 
-                                      style={{ backgroundColor: config.bgColor }}
-                                    />
+                                    <div className="w-3 h-3 rounded-full" style={{
+                              backgroundColor: config.bgColor
+                            }} />
                                     {config.name}
                                   </div>
-                                </SelectItem>
-                              ))}
+                                </SelectItem>)}
                             </SelectContent>
                           </Select>
                           <Button size="sm" onClick={() => handleSaveStatus(cliente.id)}>
@@ -989,42 +935,24 @@ Casos com suspeita de fraude foram excluídos da análise.`;
                         
                         {/* Criar novo status */}
                         <div className="flex items-center gap-2">
-                          <Input
-                            placeholder="Novo status..."
-                            value={newStatusName}
-                            onChange={(e) => setNewStatusName(e.target.value)}
-                            className="w-40 text-sm"
-                            onKeyPress={(e) => {
-                              if (e.key === 'Enter') {
-                                handleCreateNewStatus(cliente.id);
-                              }
-                            }}
-                          />
-                          <Button 
-                            size="sm" 
-                            variant="outline"
-                            onClick={() => handleCreateNewStatus(cliente.id)}
-                            disabled={!newStatusName.trim()}
-                          >
+                          <Input placeholder="Novo status..." value={newStatusName} onChange={e => setNewStatusName(e.target.value)} className="w-40 text-sm" onKeyPress={e => {
+                      if (e.key === 'Enter') {
+                        handleCreateNewStatus(cliente.id);
+                      }
+                    }} />
+                          <Button size="sm" variant="outline" onClick={() => handleCreateNewStatus(cliente.id)} disabled={!newStatusName.trim()}>
                             <Plus className="w-3 h-3" />
                           </Button>
                         </div>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <Badge 
-                          className="cursor-pointer"
-                          style={{ 
-                            backgroundColor: getStatusConfig(cliente.status).bgColor,
-                            color: getStatusConfig(cliente.status).textColor,
-                            border: 'none'
-                          }}
-                          onClick={() => handleEditStatus(cliente.id, cliente.status)}
-                        >
+                      </div> : <div className="flex items-center gap-2">
+                        <Badge className="cursor-pointer" style={{
+                    backgroundColor: getStatusConfig(cliente.status).bgColor,
+                    color: getStatusConfig(cliente.status).textColor,
+                    border: 'none'
+                  }} onClick={() => handleEditStatus(cliente.id, cliente.status)}>
                           {cliente.status}
                         </Badge>
-                      </div>
-                    )}
+                      </div>}
                   </TableCell>
                   <TableCell className="min-w-[300px] max-w-[400px]">
                     <div className="whitespace-normal break-words" title={cliente.cliente}>
@@ -1032,169 +960,146 @@ Casos com suspeita de fraude foram excluídos da análise.`;
                     </div>
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    {cliente.faixa1a7 > 0 ? cliente.faixa1a7.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-'}
+                    {cliente.faixa1a7 > 0 ? cliente.faixa1a7.toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2
+                }) : '-'}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    {cliente.faixa8a14 > 0 ? cliente.faixa8a14.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-'}
+                    {cliente.faixa8a14 > 0 ? cliente.faixa8a14.toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2
+                }) : '-'}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    {cliente.faixa15a21 > 0 ? cliente.faixa15a21.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-'}
+                    {cliente.faixa15a21 > 0 ? cliente.faixa15a21.toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2
+                }) : '-'}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    {cliente.faixa22a30 > 0 ? cliente.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-'}
+                    {cliente.faixa22a30 > 0 ? cliente.faixa22a30.toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2
+                }) : '-'}
                   </TableCell>
                   <TableCell className="text-right font-mono font-bold">
-                    {editMode || editingValor === cliente.id ? (
-                      <div className="flex items-center gap-2">
-                        <Input 
-                          value={editingValor === cliente.id ? tempValor : cliente.totalGeral.toString()}
-                          onChange={(e) => {
-                            if (editingValor === cliente.id) {
-                              setTempValor(e.target.value);
-                            } else {
-                              const novoValor = parseFloat(e.target.value) || 0;
-                              setDados(prev => {
-                                const novosDados = prev.map(item => 
-                                  item.id === cliente.id ? { ...item, totalGeral: novoValor } : item
-                                );
-                                
-                                // Recalcular percentuais após mudança do valor
-                                const novoTotal = novosDados.reduce((sum, item) => sum + item.totalGeral, 0);
-                                return novosDados.map(item => ({
-                                  ...item,
-                                  percentual: novoTotal > 0 ? Math.round((item.totalGeral / novoTotal) * 100) : 0
-                                }));
-                              });
-                            }
-                          }}
-                          className="text-sm w-32 text-right"
-                          placeholder="0.00"
-                          type="number"
-                          step="0.01"
-                        />
-                        {editingValor === cliente.id && (
-                          <>
+                    {editMode || editingValor === cliente.id ? <div className="flex items-center gap-2">
+                        <Input value={editingValor === cliente.id ? tempValor : cliente.totalGeral.toString()} onChange={e => {
+                    if (editingValor === cliente.id) {
+                      setTempValor(e.target.value);
+                    } else {
+                      const novoValor = parseFloat(e.target.value) || 0;
+                      setDados(prev => {
+                        const novosDados = prev.map(item => item.id === cliente.id ? {
+                          ...item,
+                          totalGeral: novoValor
+                        } : item);
+
+                        // Recalcular percentuais após mudança do valor
+                        const novoTotal = novosDados.reduce((sum, item) => sum + item.totalGeral, 0);
+                        return novosDados.map(item => ({
+                          ...item,
+                          percentual: novoTotal > 0 ? Math.round(item.totalGeral / novoTotal * 100) : 0
+                        }));
+                      });
+                    }
+                  }} className="text-sm w-32 text-right" placeholder="0.00" type="number" step="0.01" />
+                        {editingValor === cliente.id && <>
                             <Button size="sm" onClick={() => handleSaveValor(cliente.id)}>
                               <Save className="w-3 h-3" />
                             </Button>
                             <Button size="sm" variant="outline" onClick={handleCancelEditValor}>
                               <X className="w-3 h-3" />
                             </Button>
-                          </>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="p-1 rounded flex items-center justify-end gap-2">
-                        <span>{(cliente.totalGeral || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
-                      </div>
-                    )}
+                          </>}
+                      </div> : <div className="p-1 rounded flex items-center justify-end gap-2">
+                        <span>{(cliente.totalGeral || 0).toLocaleString('pt-BR', {
+                      minimumFractionDigits: 2
+                    })}</span>
+                      </div>}
                   </TableCell>
                   <TableCell className="text-right font-bold">
-                    {editMode || editingPercentual === cliente.id ? (
-                      <div className="flex items-center gap-2">
-                        <Input 
-                          value={editingPercentual === cliente.id ? tempPercentual : cliente.percentual.toString()}
-                          onChange={(e) => {
-                            if (editingPercentual === cliente.id) {
-                              setTempPercentual(e.target.value);
-                            } else {
-                              const novoPercentual = parseFloat(e.target.value) || 0;
-                              setDados(prev => prev.map(item => 
-                                item.id === cliente.id ? { ...item, percentual: novoPercentual } : item
-                              ));
-                            }
-                          }}
-                          className="text-sm w-20 text-right"
-                          placeholder="0"
-                          type="number"
-                          min="0"
-                          max="100"
-                        />
+                    {editMode || editingPercentual === cliente.id ? <div className="flex items-center gap-2">
+                        <Input value={editingPercentual === cliente.id ? tempPercentual : cliente.percentual.toString()} onChange={e => {
+                    if (editingPercentual === cliente.id) {
+                      setTempPercentual(e.target.value);
+                    } else {
+                      const novoPercentual = parseFloat(e.target.value) || 0;
+                      setDados(prev => prev.map(item => item.id === cliente.id ? {
+                        ...item,
+                        percentual: novoPercentual
+                      } : item));
+                    }
+                  }} className="text-sm w-20 text-right" placeholder="0" type="number" min="0" max="100" />
                         <span className="text-sm">%</span>
-                        {editingPercentual === cliente.id && (
-                          <>
+                        {editingPercentual === cliente.id && <>
                             <Button size="sm" onClick={() => handleSavePercentual(cliente.id)}>
                               <Save className="w-3 h-3" />
                             </Button>
                             <Button size="sm" variant="outline" onClick={handleCancelEditPercentual}>
                               <X className="w-3 h-3" />
                             </Button>
-                          </>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="p-1 rounded flex items-center justify-end gap-2">
+                          </>}
+                      </div> : <div className="p-1 rounded flex items-center justify-end gap-2">
                         <span>{cliente.percentual || 0}%</span>
-                      </div>
-                    )}
+                      </div>}
                   </TableCell>
                   <TableCell className="min-w-[200px] max-w-[300px]">
-                    {editMode || editingParecer === cliente.id ? (
-                      <div className="flex items-center gap-2">
-                        <Input 
-                          value={editingParecer === cliente.id ? tempParecer : cliente.parecerCayena || ""}
-                          onChange={(e) => {
-                            if (editingParecer === cliente.id) {
-                              setTempParecer(e.target.value);
-                            } else {
-                              setDados(prev => prev.map(item => 
-                                item.id === cliente.id ? { ...item, parecerCayena: e.target.value } : item
-                              ));
-                            }
-                          }}
-                          className="text-sm"
-                          placeholder="Digite o parecer..."
-                        />
-                        {editingParecer === cliente.id && (
-                          <>
+                    {editMode || editingParecer === cliente.id ? <div className="flex items-center gap-2">
+                        <Input value={editingParecer === cliente.id ? tempParecer : cliente.parecerCayena || ""} onChange={e => {
+                    if (editingParecer === cliente.id) {
+                      setTempParecer(e.target.value);
+                    } else {
+                      setDados(prev => prev.map(item => item.id === cliente.id ? {
+                        ...item,
+                        parecerCayena: e.target.value
+                      } : item));
+                    }
+                  }} className="text-sm" placeholder="Digite o parecer..." />
+                        {editingParecer === cliente.id && <>
                             <Button size="sm" onClick={() => handleSaveParecer(cliente.id)}>
                               <Save className="w-3 h-3" />
                             </Button>
                             <Button size="sm" variant="outline" onClick={handleCancelEditParecer}>
                               <X className="w-3 h-3" />
                             </Button>
-                          </>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="text-sm p-1 rounded flex items-center">
+                          </>}
+                      </div> : <div className="text-sm p-1 rounded flex items-center">
                         <span className="truncate">{cliente.parecerCayena}</span>
-                      </div>
-                    )}
+                      </div>}
                   </TableCell>
                    <TableCell className="text-center">
-                    <Button 
-                      size="sm" 
-                      variant="destructive"
-                      onClick={() => handleDeleteCliente(cliente.id)}
-                      className="h-8 w-8 p-0"
-                      title="Excluir cliente do relatório"
-                      data-export-hide
-                    >
+                    <Button size="sm" variant="destructive" onClick={() => handleDeleteCliente(cliente.id)} className="h-8 w-8 p-0" title="Excluir cliente do relatório" data-export-hide>
                       <Trash2 className="w-3 h-3" />
                     </Button>
                   </TableCell>
-                </TableRow>
-              ))}
+                </TableRow>)}
               {/* Linha de totais */}
               <TableRow className="bg-muted/50 font-bold">
                 <TableCell colSpan={2} className="text-right font-bold">
                   TOTAL GERAL
                 </TableCell>
                 <TableCell className="text-right font-mono font-bold">
-                  {dados.reduce((acc, curr) => acc + curr.faixa1a7, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  {dados.reduce((acc, curr) => acc + curr.faixa1a7, 0).toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2
+                })}
                 </TableCell>
                 <TableCell className="text-right font-mono font-bold">
-                  {dados.reduce((acc, curr) => acc + curr.faixa8a14, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  {dados.reduce((acc, curr) => acc + curr.faixa8a14, 0).toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2
+                })}
                 </TableCell>
                 <TableCell className="text-right font-mono font-bold">
-                  {dados.reduce((acc, curr) => acc + curr.faixa15a21, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  {dados.reduce((acc, curr) => acc + curr.faixa15a21, 0).toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2
+                })}
                 </TableCell>
                 <TableCell className="text-right font-mono font-bold">
-                  {dados.reduce((acc, curr) => acc + curr.faixa22a30, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  {dados.reduce((acc, curr) => acc + curr.faixa22a30, 0).toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2
+                })}
                 </TableCell>
                 <TableCell className="text-right font-mono font-bold">
-                  {dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  {dados.reduce((acc, curr) => acc + curr.totalGeral, 0).toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2
+                })}
                 </TableCell>
                 <TableCell className="text-right font-bold">
                   {Math.round(dados.reduce((acc, curr) => acc + curr.percentual, 0))}%
@@ -1212,14 +1117,12 @@ Casos com suspeita de fraude foram excluídos da análise.`;
       </Card>
 
       {/* Seção de Dados Manuais - apenas quando filtro é Cayena */}
-      {filtroVisao === "cayena" && (
-        <Card>
+      {filtroVisao === "cayena" && <Card>
           <CardHeader>
             <div className="flex justify-between items-center">
-              <CardTitle>Informações Manuais - Clientes com saldo menor que 10k</CardTitle>
+              <CardTitle>Clientes com saldo menor que 10k</CardTitle>
               <div className="flex gap-2">
-                {editingManual ? (
-                  <>
+                {editingManual ? <>
                     <Button size="sm" onClick={handleSaveManual}>
                       <Save className="w-4 h-4 mr-2" />
                       Salvar
@@ -1228,13 +1131,10 @@ Casos com suspeita de fraude foram excluídos da análise.`;
                       <X className="w-4 h-4 mr-2" />
                       Cancelar
                     </Button>
-                  </>
-                ) : (
-                  <Button size="sm" variant="outline" onClick={handleEditManual}>
+                  </> : <Button size="sm" variant="outline" onClick={handleEditManual}>
                     <Edit2 className="w-4 h-4 mr-2" />
                     Editar
-                  </Button>
-                )}
+                  </Button>}
               </div>
             </div>
           </CardHeader>
@@ -1254,107 +1154,47 @@ Casos com suspeita de fraude foram excluídos da análise.`;
               <TableBody>
                 <TableRow>
                   <TableCell className="font-medium">
-                    {editingManual ? (
-                      <div className="flex items-center gap-2">
-                        (<Input 
-                          type="number"
-                          value={tempDadosManuais.clientes}
-                          onChange={(e) => updateTempManual('clientes', e.target.value)}
-                          className="w-20 text-sm"
-                        /> clientes) com vencidos total menor que 10k
-                      </div>
-                    ) : (
-                      `(${dadosManuais.clientes} clientes) com vencidos total menor que 10k`
-                    )}
+                    {editingManual ? <div className="flex items-center gap-2">
+                        (<Input type="number" value={tempDadosManuais.clientes} onChange={e => updateTempManual('clientes', e.target.value)} className="w-20 text-sm" /> clientes) com vencidos total menor que 10k
+                      </div> : `(${dadosManuais.clientes} clientes) com vencidos total menor que 10k`}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    {editingManual ? (
-                      <Input 
-                        type="number"
-                        step="0.01"
-                        value={tempDadosManuais.faixa1a7}
-                        onChange={(e) => updateTempManual('faixa1a7', e.target.value)}
-                        className="w-32 text-sm text-right"
-                      />
-                    ) : (
-                      dadosManuais.faixa1a7.toLocaleString('pt-BR', { minimumFractionDigits: 2 })
-                    )}
+                    {editingManual ? <Input type="number" step="0.01" value={tempDadosManuais.faixa1a7} onChange={e => updateTempManual('faixa1a7', e.target.value)} className="w-32 text-sm text-right" /> : dadosManuais.faixa1a7.toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2
+                })}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    {editingManual ? (
-                      <Input 
-                        type="number"
-                        step="0.01"
-                        value={tempDadosManuais.faixa8a14}
-                        onChange={(e) => updateTempManual('faixa8a14', e.target.value)}
-                        className="w-32 text-sm text-right"
-                      />
-                    ) : (
-                      dadosManuais.faixa8a14.toLocaleString('pt-BR', { minimumFractionDigits: 2 })
-                    )}
+                    {editingManual ? <Input type="number" step="0.01" value={tempDadosManuais.faixa8a14} onChange={e => updateTempManual('faixa8a14', e.target.value)} className="w-32 text-sm text-right" /> : dadosManuais.faixa8a14.toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2
+                })}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    {editingManual ? (
-                      <Input 
-                        type="number"
-                        step="0.01"
-                        value={tempDadosManuais.faixa15a21}
-                        onChange={(e) => updateTempManual('faixa15a21', e.target.value)}
-                        className="w-32 text-sm text-right"
-                      />
-                    ) : (
-                      dadosManuais.faixa15a21.toLocaleString('pt-BR', { minimumFractionDigits: 2 })
-                    )}
+                    {editingManual ? <Input type="number" step="0.01" value={tempDadosManuais.faixa15a21} onChange={e => updateTempManual('faixa15a21', e.target.value)} className="w-32 text-sm text-right" /> : dadosManuais.faixa15a21.toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2
+                })}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    {editingManual ? (
-                      <Input 
-                        type="number"
-                        step="0.01"
-                        value={tempDadosManuais.faixa22a30}
-                        onChange={(e) => updateTempManual('faixa22a30', e.target.value)}
-                        className="w-32 text-sm text-right"
-                      />
-                    ) : (
-                      dadosManuais.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 })
-                    )}
+                    {editingManual ? <Input type="number" step="0.01" value={tempDadosManuais.faixa22a30} onChange={e => updateTempManual('faixa22a30', e.target.value)} className="w-32 text-sm text-right" /> : dadosManuais.faixa22a30.toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2
+                })}
                   </TableCell>
                   <TableCell className="text-right font-mono font-bold">
-                    {editingManual ? (
-                      <Input 
-                        type="number"
-                        step="0.01"
-                        value={tempDadosManuais.totalGeral}
-                        onChange={(e) => updateTempManual('totalGeral', e.target.value)}
-                        className="w-32 text-sm text-right font-bold"
-                      />
-                    ) : (
-                      dadosManuais.totalGeral.toLocaleString('pt-BR', { minimumFractionDigits: 2 })
-                    )}
+                    {editingManual ? <Input type="number" step="0.01" value={tempDadosManuais.totalGeral} onChange={e => updateTempManual('totalGeral', e.target.value)} className="w-32 text-sm text-right font-bold" /> : dadosManuais.totalGeral.toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2
+                })}
                   </TableCell>
                   <TableCell className="text-right font-bold">
-                    {editingManual ? (
-                      <div className="flex items-center justify-end gap-1">
-                        <Input 
-                          type="number"
-                          value={tempDadosManuais.percentual}
-                          onChange={(e) => updateTempManual('percentual', e.target.value)}
-                          className="w-16 text-sm text-right"
-                        />
+                    {editingManual ? <div className="flex items-center justify-end gap-1">
+                        <Input type="number" value={tempDadosManuais.percentual} onChange={e => updateTempManual('percentual', e.target.value)} className="w-16 text-sm text-right" />
                         <span>%</span>
-                      </div>
-                    ) : (
-                      `${dadosManuais.percentual}%`
-                    )}
+                      </div> : `${dadosManuais.percentual}%`}
                   </TableCell>
                 </TableRow>
               </TableBody>
             </Table>
           </CardContent>
-        </Card>
-      )}
-    </div>
-  );
+        </Card>}
+    </div>;
 }
 
 // Componente para editar cores dos status
@@ -1363,36 +1203,56 @@ interface StatusColorPickerProps {
   config: StatusConfig;
   onUpdateColor: (statusName: string, bgColor: string, textColor: string) => void;
 }
-
-function StatusColorPicker({ status, config, onUpdateColor }: StatusColorPickerProps) {
+function StatusColorPicker({
+  status,
+  config,
+  onUpdateColor
+}: StatusColorPickerProps) {
   const [bgColor, setBgColor] = useState(config.bgColor);
   const [textColor, setTextColor] = useState(config.textColor);
-
   const handleSave = () => {
     onUpdateColor(status, bgColor, textColor);
   };
-
-  const predefinedColors = [
-    { bg: "#ef4444", text: "#ffffff", name: "Vermelho" },
-    { bg: "#f59e0b", text: "#000000", name: "Amarelo" },
-    { bg: "#10b981", text: "#ffffff", name: "Verde" },
-    { bg: "#3b82f6", text: "#ffffff", name: "Azul" },
-    { bg: "#8b5cf6", text: "#ffffff", name: "Roxo" },
-    { bg: "#6b7280", text: "#ffffff", name: "Cinza" },
-    { bg: "#f97316", text: "#ffffff", name: "Laranja" },
-    { bg: "#06b6d4", text: "#ffffff", name: "Ciano" }
-  ];
-
-  return (
-    <div className="space-y-4">
+  const predefinedColors = [{
+    bg: "#ef4444",
+    text: "#ffffff",
+    name: "Vermelho"
+  }, {
+    bg: "#f59e0b",
+    text: "#000000",
+    name: "Amarelo"
+  }, {
+    bg: "#10b981",
+    text: "#ffffff",
+    name: "Verde"
+  }, {
+    bg: "#3b82f6",
+    text: "#ffffff",
+    name: "Azul"
+  }, {
+    bg: "#8b5cf6",
+    text: "#ffffff",
+    name: "Roxo"
+  }, {
+    bg: "#6b7280",
+    text: "#ffffff",
+    name: "Cinza"
+  }, {
+    bg: "#f97316",
+    text: "#ffffff",
+    name: "Laranja"
+  }, {
+    bg: "#06b6d4",
+    text: "#ffffff",
+    name: "Ciano"
+  }];
+  return <div className="space-y-4">
       <div className="flex items-center justify-center p-4 border rounded-lg">
-        <Badge 
-          style={{ 
-            backgroundColor: bgColor,
-            color: textColor,
-            border: 'none'
-          }}
-        >
+        <Badge style={{
+        backgroundColor: bgColor,
+        color: textColor,
+        border: 'none'
+      }}>
           {status}
         </Badge>
       </div>
@@ -1400,20 +1260,15 @@ function StatusColorPicker({ status, config, onUpdateColor }: StatusColorPickerP
       <div>
         <label className="text-sm font-medium mb-2 block">Cores Predefinidas</label>
         <div className="grid grid-cols-4 gap-2">
-          {predefinedColors.map((color, index) => (
-            <button
-              key={index}
-              className="w-full h-8 rounded border-2 border-gray-200 hover:border-gray-400 flex items-center justify-center text-xs font-medium"
-              style={{ backgroundColor: color.bg, color: color.text }}
-              onClick={() => {
-                setBgColor(color.bg);
-                setTextColor(color.text);
-              }}
-              title={color.name}
-            >
+          {predefinedColors.map((color, index) => <button key={index} className="w-full h-8 rounded border-2 border-gray-200 hover:border-gray-400 flex items-center justify-center text-xs font-medium" style={{
+          backgroundColor: color.bg,
+          color: color.text
+        }} onClick={() => {
+          setBgColor(color.bg);
+          setTextColor(color.text);
+        }} title={color.name}>
               {status.slice(0, 3)}
-            </button>
-          ))}
+            </button>)}
         </div>
       </div>
 
@@ -1421,36 +1276,16 @@ function StatusColorPicker({ status, config, onUpdateColor }: StatusColorPickerP
         <div>
           <label className="text-sm font-medium mb-2 block">Cor de Fundo</label>
           <div className="flex items-center gap-2">
-            <input
-              type="color"
-              value={bgColor}
-              onChange={(e) => setBgColor(e.target.value)}
-              className="w-8 h-8 rounded border"
-            />
-            <Input
-              value={bgColor}
-              onChange={(e) => setBgColor(e.target.value)}
-              className="flex-1 text-sm"
-              placeholder="#ffffff"
-            />
+            <input type="color" value={bgColor} onChange={e => setBgColor(e.target.value)} className="w-8 h-8 rounded border" />
+            <Input value={bgColor} onChange={e => setBgColor(e.target.value)} className="flex-1 text-sm" placeholder="#ffffff" />
           </div>
         </div>
 
         <div>
           <label className="text-sm font-medium mb-2 block">Cor do Texto</label>
           <div className="flex items-center gap-2">
-            <input
-              type="color"
-              value={textColor}
-              onChange={(e) => setTextColor(e.target.value)}
-              className="w-8 h-8 rounded border"
-            />
-            <Input
-              value={textColor}
-              onChange={(e) => setTextColor(e.target.value)}
-              className="flex-1 text-sm"
-              placeholder="#000000"
-            />
+            <input type="color" value={textColor} onChange={e => setTextColor(e.target.value)} className="w-8 h-8 rounded border" />
+            <Input value={textColor} onChange={e => setTextColor(e.target.value)} className="flex-1 text-sm" placeholder="#000000" />
           </div>
         </div>
       </div>
@@ -1458,6 +1293,5 @@ function StatusColorPicker({ status, config, onUpdateColor }: StatusColorPickerP
       <Button onClick={handleSave} className="w-full">
         Salvar Cores
       </Button>
-    </div>
-  );
+    </div>;
 }
