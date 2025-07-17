@@ -56,59 +56,59 @@ const App = () => (
             <MaioresValoresProvider>
               <UpdateDateTimeProvider>
                 <ActionPlanningProvider>
-                <Toaster />
-                <Sonner />
-                <BrowserRouter>
-              <Layout>
-                <Routes>
-                  <Route path="/auth" element={<Auth />} />
-                  <Route path="/" element={<Home />} />
-                  <Route path="/dashboard" element={<Dashboard />} />
-                  <Route path="/gestao-acoes" element={<AnalyticsDashboard />} />
-                  <Route path="/maiores-valores/*" element={
-                    <ProtectedRoute requiresInternalUser={true}>
-                      <MaioresValoresLayout>
-                        <Routes>
-                          <Route index element={<MaioresValoresDashboard />} />
-                          <Route path="importacao" element={<MaioresValoresImportacao />} />
-                          <Route path="relatorios" element={<MaioresValoresRelatorios />} />
-                          <Route path="historico" element={<MaioresValoresHistorico />} />
-                        </Routes>
-                      </MaioresValoresLayout>
-                    </ProtectedRoute>
-                  } />
-                  <Route path="/gestao-pessoas/*" element={<GestaoPessoas />} />
-                  <Route path="/import" element={<ImportData />} />
-                  <Route path="/search" element={<Search />} />
-                  <Route path="/data" element={<DataView />} />
-                  <Route path="/hygiene" element={<Hygiene />} />
-                  <Route path="/dispatch" element={<Dispatch />} />
-                  <Route path="/messages" element={<Messages />} />
-                  <Route path="/strategies" element={<Strategies />} />
-                  <Route path="/templates" element={<Templates />} />
-                  <Route path="/reports" element={<Reports />} />
-                  <Route path="/analytics" element={<Analytics />} />
-                  <Route path="/configuracao/*" element={
-                    <ProtectedRoute requiresInternalUser={true}>
-                      <ConfiguracaoLayout />
-                    </ProtectedRoute>
-                  }>
-                    <Route path="data-atualizacao" element={<DataAtualizacao />} />
-                    <Route path="api-lemit" element={<ApiLemit />} />
-                    <Route path="block-list" element={<BlockList />} />
-                    <Route path="registro-dados" element={<RegistroDados />} />
-                    <Route path="registros-envio" element={<RegistrosEnvio />} />
-                    <Route path="historico-importacoes" element={<HistoricoImportacoes />} />
-                    <Route path="gestao-acesso" element={<GestaoAcesso />} />
-                    <Route path="logs" element={<Logs />} />
-                  </Route>
-                  <Route path="/planning" element={<ActionPlanning />} />
-                  <Route path="/historico-dados" element={<HistoricoDados />} />
-                  <Route path="/profile" element={<Profile />} />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </Layout>
-              </BrowserRouter>
+                  <BrowserRouter>
+                    <Layout>
+                      <Routes>
+                        <Route path="/auth" element={<Auth />} />
+                        <Route path="/" element={<Home />} />
+                        <Route path="/dashboard" element={<Dashboard />} />
+                        <Route path="/gestao-acoes" element={<AnalyticsDashboard />} />
+                        <Route path="/maiores-valores/*" element={
+                          <ProtectedRoute requiresInternalUser={true}>
+                            <MaioresValoresLayout>
+                              <Routes>
+                                <Route index element={<MaioresValoresDashboard />} />
+                                <Route path="importacao" element={<MaioresValoresImportacao />} />
+                                <Route path="relatorios" element={<MaioresValoresRelatorios />} />
+                                <Route path="historico" element={<MaioresValoresHistorico />} />
+                              </Routes>
+                            </MaioresValoresLayout>
+                          </ProtectedRoute>
+                        } />
+                        <Route path="/gestao-pessoas/*" element={<GestaoPessoas />} />
+                        <Route path="/import" element={<ImportData />} />
+                        <Route path="/search" element={<Search />} />
+                        <Route path="/data" element={<DataView />} />
+                        <Route path="/hygiene" element={<Hygiene />} />
+                        <Route path="/dispatch" element={<Dispatch />} />
+                        <Route path="/messages" element={<Messages />} />
+                        <Route path="/strategies" element={<Strategies />} />
+                        <Route path="/templates" element={<Templates />} />
+                        <Route path="/reports" element={<Reports />} />
+                        <Route path="/analytics" element={<Analytics />} />
+                        <Route path="/configuracao/*" element={
+                          <ProtectedRoute requiresInternalUser={true}>
+                            <ConfiguracaoLayout />
+                          </ProtectedRoute>
+                        }>
+                          <Route path="data-atualizacao" element={<DataAtualizacao />} />
+                          <Route path="api-lemit" element={<ApiLemit />} />
+                          <Route path="block-list" element={<BlockList />} />
+                          <Route path="registro-dados" element={<RegistroDados />} />
+                          <Route path="registros-envio" element={<RegistrosEnvio />} />
+                          <Route path="historico-importacoes" element={<HistoricoImportacoes />} />
+                          <Route path="gestao-acesso" element={<GestaoAcesso />} />
+                          <Route path="logs" element={<Logs />} />
+                        </Route>
+                        <Route path="/planning" element={<ActionPlanning />} />
+                        <Route path="/historico-dados" element={<HistoricoDados />} />
+                        <Route path="/profile" element={<Profile />} />
+                        <Route path="*" element={<NotFound />} />
+                      </Routes>
+                    </Layout>
+                    <Toaster />
+                    <Sonner />
+                  </BrowserRouter>
                 </ActionPlanningProvider>
               </UpdateDateTimeProvider>
             </MaioresValoresProvider>

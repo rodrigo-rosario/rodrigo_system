@@ -164,6 +164,14 @@ const ManualDataTab = () => {
       // Garantir que a data seja formatada corretamente no fuso horário de São Paulo
       const dateString = createDateKeyInSaoPaulo(data.date);
       
+      console.log('Data original:', data.date);
+      console.log('Data formatada:', dateString);
+      console.log('Componentes da data:', {
+        year: data.date.getFullYear(),
+        month: data.date.getMonth() + 1,
+        day: data.date.getDate()
+      });
+      
       const payload = {
         date: dateString,
         days_late: data.days_late,

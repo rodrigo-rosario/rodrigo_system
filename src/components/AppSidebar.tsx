@@ -3,7 +3,7 @@ import { BarChart3, Database, FileText, Home, Phone, Settings, Upload, Search, S
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { useUpdateDateTime } from "@/contexts/UpdateDateTimeContext";
+
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -89,9 +89,6 @@ export function AppSidebar() {
   } = useSidebar();
   const location = useLocation();
   const collapsed = state === "collapsed";
-  const {
-    setLastUpdateDateTime
-  } = useUpdateDateTime();
   const [dialogOpen, setDialogOpen] = useState(false);
   const {
     user,
