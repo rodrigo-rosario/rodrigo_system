@@ -79,7 +79,17 @@ export default function Dashboard() {
   
   // Calcular valores baseados no modo de visualização
   const displayClients = viewMode === "unificada" ? uniqueClients : totalMessages;
-  const avgTicket = displayClients > 0 ? totalValue / displayClients : 0;
+  
+  // Calcular valor total baseado no modo de visualização
+  const displayValue = viewMode === "unificada" 
+    ? Array.from(new Set(filteredMessages.map(m => m.cpfCnpjDisparo))).reduce((sum, cpfCnpj) => {
+        // Para cada cliente único, somar todos os seus valores
+        const clientMessages = filteredMessages.filter(m => m.cpfCnpjDisparo === cpfCnpj);
+        return sum + clientMessages.reduce((clientSum, msg) => clientSum + (msg.valorAtualizado || 0), 0);
+      }, 0)
+    : totalValue;
+  
+  const avgTicket = displayClients > 0 ? displayValue / displayClients : 0;
 
   // Top 10 Maiores Clientes - ordenar por valor e desempate por dias
   const topClients = Array.from(new Set(filteredMessages.map(m => m.cpfCnpjDisparo))).map(cpfCnpj => {
@@ -208,10 +218,10 @@ export default function Dashboard() {
     color: "text-primary"
   }, {
     title: "Valor",
-    value: `R$ ${totalValue.toLocaleString('pt-BR', {
+    value: `R$ ${displayValue.toLocaleString('pt-BR', {
       minimumFractionDigits: 2
     })}`,
-    description: "Valor total",
+    description: viewMode === "unificada" ? "Valor por clientes únicos" : "Valor total de registros",
     icon: FileText,
     color: "text-success"
   }, {
