@@ -130,17 +130,6 @@ export function UserLevelManager({ targetUserId, currentLevel, onLevelChange }: 
           </Select>
         </div>
 
-        <div className="space-y-1">
-          <h4 className="text-xs font-medium">Descrição dos níveis:</h4>
-          <div className="text-[10px] text-muted-foreground space-y-0.5">
-            <p><strong>Administrador:</strong> Acesso completo a todos os módulos e funcionalidades</p>
-            <p><strong>Nível 3:</strong> Acesso completo, pode aprovar usuários, mas não pode editar dados de outros</p>
-            <p><strong>Nível 2:</strong> Acesso a todos os módulos, pode importar dados, sem configurações</p>
-            <p><strong>Nível 1:</strong> Acesso básico, sem importações ou configurações</p>
-            <p><strong>Acesso Externo:</strong> Apenas comentários e estratégias</p>
-          </div>
-        </div>
-
         <Button 
           onClick={handleUpdateLevel} 
           disabled={!selectedLevel || isUpdating}
