@@ -60,14 +60,17 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(({
       try {
         const parsedDate = parse(inputVal, 'dd/MM/yyyy', new Date());
         if (isValid(parsedDate)) {
+          // Garantir que a data seja no timezone de São Paulo (meio-dia para evitar problemas de timezone)
+          const saoPauloDate = new Date(parsedDate.getFullYear(), parsedDate.getMonth(), parsedDate.getDate(), 12, 0, 0);
+          
           // Verifica restrições
           const today = new Date();
           const isValidDate = 
-            (!disableFuture || parsedDate <= today) &&
-            (!disablePast || parsedDate >= today);
+            (!disableFuture || saoPauloDate <= today) &&
+            (!disablePast || saoPauloDate >= today);
           
           if (isValidDate) {
-            onChange?.(parsedDate);
+            onChange?.(saoPauloDate);
           }
         }
       } catch (error) {
@@ -81,10 +84,10 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(({
 
   const handleCalendarSelect = (date: Date | undefined) => {
     if (date) {
-      // Corrigir timezone - usar UTC para garantir data exata
-      const localDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-      setInputValue(format(localDate, 'dd/MM/yyyy'));
-      onChange?.(localDate);
+      // Garantir que a data selecionada seja preservada no timezone de São Paulo
+      const saoPauloDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+      setInputValue(format(saoPauloDate, 'dd/MM/yyyy'));
+      onChange?.(saoPauloDate);
     } else {
       setInputValue('');
       onChange?.(undefined);

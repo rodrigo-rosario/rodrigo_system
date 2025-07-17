@@ -155,7 +155,15 @@ export default function DateFilterButton({ onDateRangeChange, className, selecte
                 <Calendar
                   mode="single"
                   selected={customRange.from}
-                  onSelect={(date) => setCustomRange(prev => ({ ...prev, from: date }))}
+                  onSelect={(date) => {
+                    if (date) {
+                      // Garantir que a data seja preservada no timezone local
+                      const localDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
+                      setCustomRange(prev => ({ ...prev, from: localDate }));
+                    } else {
+                      setCustomRange(prev => ({ ...prev, from: undefined }));
+                    }
+                  }}
                   locale={ptBR}
                   className="pointer-events-auto"
                 />
@@ -166,7 +174,15 @@ export default function DateFilterButton({ onDateRangeChange, className, selecte
                 <Calendar
                   mode="single"
                   selected={customRange.to}
-                  onSelect={(date) => setCustomRange(prev => ({ ...prev, to: date }))}
+                  onSelect={(date) => {
+                    if (date) {
+                      // Garantir que a data seja preservada no timezone local
+                      const localDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
+                      setCustomRange(prev => ({ ...prev, to: localDate }));
+                    } else {
+                      setCustomRange(prev => ({ ...prev, to: undefined }));
+                    }
+                  }}
                   locale={ptBR}
                   className="pointer-events-auto"
                 />

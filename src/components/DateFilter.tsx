@@ -14,13 +14,13 @@ export default function DateFilter() {
   const [endDate, setEndDate] = useState<Date | undefined>(dateFilter.end || undefined);
 
   const handleQuickFilter = (days: number) => {
-    // Garantir que as datas sejam do fuso horário local
-    const end = new Date();
-    end.setHours(23, 59, 59, 999); // Fim do dia
+    // Garantir que as datas sejam do fuso horário de São Paulo
+    const now = new Date();
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
     
-    const start = new Date();
-    start.setDate(start.getDate() - days + 1); // Incluir hoje no filtro
-    start.setHours(0, 0, 0, 0); // Início do dia
+    const startDate = new Date(now);
+    startDate.setDate(startDate.getDate() - days + 1);
+    const start = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate(), 0, 0, 0, 0);
     
     setStartDate(start);
     setEndDate(end);
@@ -120,8 +120,13 @@ export default function DateFilter() {
                   mode="single"
                   selected={startDate}
                   onSelect={(date) => {
-                    setStartDate(date);
-                    // Não fechar automaticamente para permitir seleção de múltiplas datas
+                    if (date) {
+                      // Garantir que a data seja preservada com hora 00:00:00 no timezone local
+                      const localDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
+                      setStartDate(localDate);
+                    } else {
+                      setStartDate(undefined);
+                    }
                   }}
                   initialFocus
                   className="pointer-events-auto"
@@ -154,8 +159,13 @@ export default function DateFilter() {
                   mode="single"
                   selected={endDate}
                   onSelect={(date) => {
-                    setEndDate(date);
-                    // Não fechar automaticamente para permitir seleção de múltiplas datas
+                    if (date) {
+                      // Garantir que a data seja preservada com hora 23:59:59 no timezone local
+                      const localDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
+                      setEndDate(localDate);
+                    } else {
+                      setEndDate(undefined);
+                    }
                   }}
                   initialFocus
                   className="pointer-events-auto"
