@@ -367,14 +367,39 @@ const Strategies = () => {
               filteredRow[filter.label] = row.contrato || '';
               break;
             case "vencimento":
-              console.log('VENCIMENTO DEBUG - row:', row);
-              console.log('VENCIMENTO DEBUG - row.vencimento:', row.vencimento);
-              console.log('VENCIMENTO DEBUG - typeof:', typeof row.vencimento);
-              
-              // Usar o valor exato como foi importado
-              filteredRow[filter.label] = row.vencimento || '';
-              
-              console.log('VENCIMENTO DEBUG - valor final:', filteredRow[filter.label]);
+              let vencimento = row.vencimento;
+              if (vencimento) {
+                // Se já está no formato dd/mm/aaaa correto, manter
+                if (typeof vencimento === 'string' && /^\d{2}\/\d{2}\/\d{4}$/.test(vencimento)) {
+                  filteredRow[filter.label] = vencimento;
+                } else if (typeof vencimento === 'string' && /^\d+$/.test(vencimento)) {
+                  // Converter número serial do Excel (como string) para data
+                  const serialNumber = parseInt(vencimento);
+                  if (serialNumber > 1000) {
+                    // Fórmula correta para converter serial do Excel para data
+                    const excelEpoch = new Date(1900, 0, 1); // 1 de janeiro de 1900
+                    const date = new Date(excelEpoch.getTime() + (serialNumber - 2) * 24 * 60 * 60 * 1000);
+                    filteredRow[filter.label] = date.toLocaleDateString('pt-BR');
+                  } else {
+                    filteredRow[filter.label] = vencimento;
+                  }
+                } else if (typeof vencimento === 'number' && vencimento > 1000) {
+                  // Converter número serial do Excel para data
+                  const excelEpoch = new Date(1900, 0, 1);
+                  const date = new Date(excelEpoch.getTime() + (vencimento - 2) * 24 * 60 * 60 * 1000);
+                  filteredRow[filter.label] = date.toLocaleDateString('pt-BR');
+                } else {
+                  // Tentar converter como data normal
+                  const date = new Date(vencimento);
+                  if (!isNaN(date.getTime())) {
+                    filteredRow[filter.label] = date.toLocaleDateString('pt-BR');
+                  } else {
+                    filteredRow[filter.label] = vencimento;
+                  }
+                }
+              } else {
+                filteredRow[filter.label] = '';
+              }
               break;
             case "riscoTotal":
               filteredRow[filter.label] = 'riscoTotal' in row ? row.riscoTotal : 0;
