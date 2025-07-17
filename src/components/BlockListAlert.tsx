@@ -28,6 +28,7 @@ export default function BlockListAlert() {
   const [newPhone, setNewPhone] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [blockListManual, setBlockListManual] = useState<string[]>([]);
+  const [isConsultingLemit, setIsConsultingLemit] = useState<string | null>(null);
 
   // Carregar block list manual do banco
   useEffect(() => {
@@ -81,6 +82,67 @@ export default function BlockListAlert() {
     setEditingClient(client);
     setNewPhone(client.telefone || '');
     setIsDialogOpen(true);
+  };
+
+  const handleLemitConsultation = async (client: ClienteComDisparo) => {
+    setIsConsultingLemit(client.cpfCnpjDisparo);
+    
+    try {
+      const response = await supabase.functions.invoke('lemit-consultation', {
+        body: {
+          cpfCnpj: client.cpfCnpjDisparo,
+          apiKey: 'temp-api-key' // TODO: Implementar configuração de API key
+        }
+      });
+
+      if (response.error) {
+        throw new Error(response.error.message);
+      }
+
+      const { data } = response.data;
+      
+      // Buscar telefones válidos nos dados retornados
+      const telefones = [];
+      if (data.telefone) telefones.push(data.telefone);
+      if (data.celular) telefones.push(data.celular);
+      if (data.telefones && Array.isArray(data.telefones)) {
+        telefones.push(...data.telefones);
+      }
+
+      const telefonesLimpos = telefones
+        .filter(tel => tel && typeof tel === 'string')
+        .map(tel => tel.replace(/\D/g, ''))
+        .filter(tel => tel.length >= 10);
+
+      const telefoneAtual = normalizePhone(client.telefone || '');
+      const novoTelefone = telefonesLimpos.find(tel => tel !== telefoneAtual);
+
+      if (novoTelefone) {
+        setEditingClient(client);
+        setNewPhone(novoTelefone);
+        setIsDialogOpen(true);
+        
+        toast({
+          title: "Telefone encontrado na Lemit",
+          description: `Novo telefone sugerido: ${formatPhone(novoTelefone)}`
+        });
+      } else {
+        toast({
+          title: "Nenhum dado novo encontrado",
+          description: "Não foram encontrados telefones diferentes na consulta Lemit",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error('Erro na consulta Lemit:', error);
+      toast({
+        title: "Erro na consulta Lemit",
+        description: error instanceof Error ? error.message : "Erro desconhecido",
+        variant: "destructive"
+      });
+    } finally {
+      setIsConsultingLemit(null);
+    }
   };
 
   const handleSavePhone = () => {
@@ -175,9 +237,10 @@ export default function BlockListAlert() {
                       size="sm"
                       variant="outline"
                       className="h-6 px-2 text-xs bg-blue-50 hover:bg-blue-100 border-blue-200"
-                      onClick={() => {/* Implementar consulta Lemit */}}
+                      onClick={() => handleLemitConsultation(client)}
+                      disabled={isConsultingLemit === client.cpfCnpjDisparo}
                     >
-                      Lemit
+                      {isConsultingLemit === client.cpfCnpjDisparo ? "..." : "Lemit"}
                     </Button>
                   </div>
                 </div>
