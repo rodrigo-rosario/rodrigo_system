@@ -11,6 +11,7 @@ import { useData } from "@/contexts/DataContext";
 import BlockListAlert from "@/components/BlockListAlert";
 import { TrocarTelefoneDialog } from "@/components/TrocarTelefoneDialog";
 import { IncluirBlockListDialog } from "@/components/IncluirBlockListDialog";
+import { ConsultarLemitDialog } from "@/components/ConsultarLemitDialog";
 
 // Configuração detalhada por dia individual
 const dispatchConfigByDay = [{
@@ -103,6 +104,7 @@ const Dispatch = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [trocarTelefoneOpen, setTrocarTelefoneOpen] = useState(false);
   const [incluirBlockListOpen, setIncluirBlockListOpen] = useState(false);
+  const [consultarLemitOpen, setConsultarLemitOpen] = useState(false);
 
   // Função para contar disparos por dia de atraso
   const getDispatchCountByDay = (day: string): number => {
@@ -360,6 +362,14 @@ const Dispatch = () => {
         <div className="flex gap-2">
           <Button 
             variant="outline" 
+            onClick={() => setConsultarLemitOpen(true)}
+            className="border-blue-500 text-blue-600 hover:bg-blue-50"
+          >
+            <Search className="w-4 h-4 mr-2" />
+            Consultar na Lemit
+          </Button>
+          <Button 
+            variant="outline" 
             onClick={() => setTrocarTelefoneOpen(true)}
             className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
           >
@@ -455,13 +465,17 @@ const Dispatch = () => {
       </Card>
 
       {/* Diálogos */}
+      <ConsultarLemitDialog 
+        open={consultarLemitOpen} 
+        onOpenChange={setConsultarLemitOpen} 
+      />
       <TrocarTelefoneDialog 
         open={trocarTelefoneOpen} 
         onOpenChange={setTrocarTelefoneOpen} 
       />
       <IncluirBlockListDialog 
         open={incluirBlockListOpen} 
-        onOpenChange={setIncluirBlockListOpen} 
+        onOpenChange={setIncluirBlockListOpen}
       />
     </div>;
 };

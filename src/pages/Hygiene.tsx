@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { 
   Phone,
   CheckCircle,
@@ -27,6 +28,7 @@ import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
 import { formatCpfCnpj } from "@/lib/utils";
 import * as XLSX from 'xlsx';
+import { RegistrosHigienizacaoTab } from "@/components/RegistrosHigienizacaoTab";
 
 import { useEffect } from "react";
 
