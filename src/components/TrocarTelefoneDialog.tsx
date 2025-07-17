@@ -184,6 +184,16 @@ export function TrocarTelefoneDialog({ open, onOpenChange }: TrocarTelefoneDialo
       return;
     }
 
+    // Verificar se o novo telefone é diferente do anterior
+    if (novoTelefone.trim() === clienteEncontrado.telefone) {
+      toast({
+        title: "Aviso",
+        description: "O novo telefone é igual ao atual. Nenhuma alteração foi feita.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsSaving(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -195,6 +205,11 @@ export function TrocarTelefoneDialog({ open, onOpenChange }: TrocarTelefoneDialo
           telefone_original: clienteEncontrado.telefone,
           telefone_substituido: novoTelefone,
           usuario_id: user?.id,
+          tipo: 'móvel',
+          observacao: 'Pesquisa sistema de cobrança',
+          status: 'ativo',
+          whatsapp: 1,
+          autorizado: 1
         });
 
       if (error) throw error;

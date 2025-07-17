@@ -1275,34 +1275,52 @@ export type Database = {
       }
       telefones_substituidos: {
         Row: {
+          autorizado: number | null
           cpf_cnpj: string
           created_at: string
           data_troca: string
           id: string
+          observacao: string | null
+          retorno_ura: string | null
+          status: string | null
           telefone_original: string
           telefone_substituido: string
+          tipo: string | null
           updated_at: string
           usuario_id: string | null
+          whatsapp: number | null
         }
         Insert: {
+          autorizado?: number | null
           cpf_cnpj: string
           created_at?: string
           data_troca?: string
           id?: string
+          observacao?: string | null
+          retorno_ura?: string | null
+          status?: string | null
           telefone_original: string
           telefone_substituido: string
+          tipo?: string | null
           updated_at?: string
           usuario_id?: string | null
+          whatsapp?: number | null
         }
         Update: {
+          autorizado?: number | null
           cpf_cnpj?: string
           created_at?: string
           data_troca?: string
           id?: string
+          observacao?: string | null
+          retorno_ura?: string | null
+          status?: string | null
           telefone_original?: string
           telefone_substituido?: string
+          tipo?: string | null
           updated_at?: string
           usuario_id?: string | null
+          whatsapp?: number | null
         }
         Relationships: []
       }
