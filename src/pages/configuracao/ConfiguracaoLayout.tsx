@@ -32,11 +32,11 @@ const menuItems = [
     color: "from-red-500 to-red-600"
   },
   {
-    id: "registro-dados",
+    id: "historico-importacoes",
     title: "Histórico de Importações",
     description: "Visualizar registros de dados",
     icon: Database,
-    path: "/configuracao/registro-dados",
+    path: "/configuracao/historico-importacoes",
     color: "from-indigo-500 to-indigo-600"
   },
   {

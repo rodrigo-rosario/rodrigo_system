@@ -5,40 +5,34 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Upload, FileSpreadsheet, CheckCircle, AlertTriangle, Download, Trash2, ArrowLeft, Home, Undo2, Filter, Calendar } from "lucide-react";
+import { Upload, FileSpreadsheet, CheckCircle, AlertTriangle } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
 import { formatCpfCnpj } from "@/lib/utils";
 import type { ImportData as ImportDataType } from "@/types/data";
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
-import { useNavigate } from "react-router-dom";
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ManualDataTab from "@/components/ManualDataTab";
-import ConfirmationDialog from "@/components/ConfirmationDialog";
+
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+
 export default function ImportData() {
+  const { user } = useAuth();
   const [isUploading, setIsUploading] = useState(false);
   const [fileName, setFileName] = useState("");
-  const [filterValue, setFilterValue] = useState("");
-  const [filterClient, setFilterClient] = useState("");
-  const [filterStatus, setFilterStatus] = useState("todos");
-  const [dateFrom, setDateFrom] = useState<Date | null>(null);
-  const [dateTo, setDateTo] = useState<Date | null>(null);
-  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  
   const fileInputRef = useRef<HTMLInputElement>(null);
   const {
     importedData,
-    setImportedData,
-    processData,
-    clearData,
-    messagesSent,
-    setMessagesSent
+    setImportedData
   } = useData();
   const {
     toast
   } = useToast();
-  const navigate = useNavigate();
+  
 
   // Função para normalizar telefones (remove +55 do início)
   const normalizePhone = (phone: string): string => {
@@ -299,23 +293,6 @@ export default function ImportData() {
       return;
     }
 
-    // Verificar se já existem dados importados no banco
-    try {
-      const { count } = await supabase
-        .from('imported_data_records')
-        .select('*', { count: 'exact', head: true });
-        
-      if (count && count > 0) {
-        toast({
-          title: "Base já contém dados",
-          description: "A base precisa ser limpa antes de importar novos dados. Use o botão 'Limpar Dados' primeiro.",
-          variant: "destructive"
-        });
-        return;
-      }
-    } catch (error) {
-      console.error('Erro ao verificar dados existentes:', error);
-    }
     setIsUploading(true);
     setFileName(file.name);
     try {
@@ -327,9 +304,9 @@ export default function ImportData() {
       }
       setImportedData(parsedData);
       
-      // Salvar dados no banco automaticamente após importação
+      // Salvar na nova estrutura de banco_importacoes
       try {
-        const dataToInsert = parsedData.map(item => ({
+        const registrosData = parsedData.map(item => ({
           data_envio: item.dataEnvio,
           atraso: item.atraso,
           cpf_cnpj: item.cpfCnpj,
@@ -350,26 +327,31 @@ export default function ImportData() {
         }));
 
         const { error: insertError } = await supabase
-          .from('imported_data_records')
-          .insert(dataToInsert);
+          .from('banco_importacoes')
+          .insert({
+            nome_arquivo: file.name,
+            operador: user?.email || 'Usuário desconhecido',
+            status: 'Importado',
+            registros: registrosData
+          });
 
         if (insertError) {
-          console.error('Erro ao salvar dados:', insertError);
+          console.error('Erro ao salvar importação:', insertError);
           toast({
             title: "Erro ao salvar dados",
             description: "Os dados foram importados mas não foram salvos no banco.",
             variant: "destructive"
           });
         } else {
-          console.log('Dados salvos automaticamente no banco');
+          console.log('Importação salva no histórico');
         }
       } catch (error) {
-        console.error('Erro ao salvar dados automaticamente:', error);
+        console.error('Erro ao salvar importação:', error);
       }
       
       toast({
         title: "Importação concluída!",
-        description: `${parsedData.length} registros foram importados e salvos automaticamente.`
+        description: `${parsedData.length} registros foram importados e salvos no histórico.`
       });
     } catch (error) {
       console.error('Erro na importação:', error);
@@ -380,83 +362,6 @@ export default function ImportData() {
       });
     } finally {
       setIsUploading(false);
-    }
-  };
-  const handleProcessData = async () => {
-    // Verificar se já existem mensagens processadas no banco
-    try {
-      const {
-        data: existingMessages
-      } = await supabase.from('messages_sent_records').select('id', {
-        count: 'exact',
-        head: true
-      });
-      if (existingMessages && existingMessages.length > 0) {
-        toast({
-          title: "Base já processada",
-          description: "A base já foi processada. Use 'Limpar Dados' para reprocessar.",
-          variant: "destructive"
-        });
-        return;
-      }
-    } catch (error) {
-      console.error('Erro ao verificar mensagens existentes:', error);
-    }
-    
-    processData();
-    
-    // Salvar snapshot histórico automaticamente após processamento
-    try {
-      const { data: snapshotId, error: snapshotError } = await supabase.rpc('salvar_snapshot_historico');
-      if (snapshotError) {
-        console.error('Erro ao salvar snapshot histórico:', snapshotError);
-      } else {
-        console.log('Snapshot histórico salvo com ID:', snapshotId);
-      }
-    } catch (error) {
-      console.error('Erro ao executar função de snapshot:', error);
-    }
-    
-    toast({
-      title: "Dados processados!",
-      description: "Base de mensagens foi gerada automaticamente e snapshot histórico salvo."
-    });
-  };
-  const handleClearData = () => {
-    clearData();
-    setFileName("");
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-    toast({
-      title: "Dados limpos",
-      description: "Todos os dados foram removidos do sistema."
-    });
-  };
-  const downloadTemplate = () => {
-    const headers = ["DATA DE ENVIO", "ATRASO", "CPF/CNPJ", "CLIENTE", "CONTRATO", "VENCIMENTO", "VALOR", "RISCO TOTAL", "SCORE WHATSAPP", "TELEFONE", "VALOR ATUALIZADO", "VALOR ATUALIZADO RISCO TOTAL", "CPF/CNPJ DISPARO", "VALOR -30%", "RISCO TOTAL -30%"];
-    const csvContent = headers.join(",") + "\n" + "45849,30,12345678901,João Silva,CNT001234,45750,1500.00,2000.00,3,11999887766,1650.00,2200.00,12345678901,1050.00,1400.00";
-    const blob = new Blob([csvContent], {
-      type: "text/csv;charset=utf-8;"
-    });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "template_importacao.csv";
-    link.click();
-  };
-  const handleReverseData = () => {
-    if (messagesSent.length > 0) {
-      setMessagesSent([]);
-      toast({
-        title: "Estorno realizado",
-        description: "Base de disparos foi estornada com sucesso."
-      });
-    } else {
-      toast({
-        title: "Nenhuma base para estornar",
-        description: "Não há base de disparos processada para estornar.",
-        variant: "destructive"
-      });
     }
   };
   const requiredFields = ["ATRASO", "CPF/CNPJ", "CLIENTE", "CONTRATO", "VENCIMENTO", "VALOR", "RISCO TOTAL", "SCORE WHATSAPP", "TELEFONE", "VALOR ATUALIZADO", "VALOR ATUALIZADO RISCO TOTAL", "CPF/CNPJ DISPARO", "VALOR -30%", "RISCO TOTAL -30%"];
@@ -557,13 +462,10 @@ export default function ImportData() {
 
                 <Separator />
 
-                <div className="flex flex-col sm:flex-row gap-3">
-                  
-                  
-                  <Button variant="outline" onClick={() => setConfirmClearOpen(true)} className="flex-1 sm:flex-initial">
-                    <Trash2 className="h-4 w-4 mr-2" />
-                    Limpar Dados
-                  </Button>
+                <div className="text-center">
+                  <p className="text-sm text-muted-foreground">
+                    Os dados são automaticamente salvos no histórico de importações.
+                  </p>
                 </div>
               </CardContent>
             </Card>}
@@ -595,6 +497,6 @@ export default function ImportData() {
         </TabsContent>
       </Tabs>
 
-      <ConfirmationDialog open={confirmClearOpen} onOpenChange={setConfirmClearOpen} onConfirm={handleClearData} title="Deseja excluir?" description="Todos os dados importados serão removidos permanentemente." />
+      
     </div>;
 }

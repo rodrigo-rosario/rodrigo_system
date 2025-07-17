@@ -124,6 +124,42 @@ export type Database = {
           },
         ]
       }
+      banco_importacoes: {
+        Row: {
+          created_at: string
+          data_importacao: string
+          id: string
+          nome_arquivo: string
+          observacao_estorno: string | null
+          operador: string
+          registros: Json
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          data_importacao?: string
+          id?: string
+          nome_arquivo: string
+          observacao_estorno?: string | null
+          operador: string
+          registros?: Json
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          data_importacao?: string
+          id?: string
+          nome_arquivo?: string
+          observacao_estorno?: string | null
+          operador?: string
+          registros?: Json
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       blocklist_manual: {
         Row: {
           cpf_cnpj_opcional: string | null
