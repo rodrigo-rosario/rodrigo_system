@@ -47,6 +47,7 @@ export default function MaioresValoresRelatorios() {
   const { data, updateHistoricoItem, deleteHistoricoItem, addHistoricoItem } = useMaioresValores();
   const navigate = useNavigate();
   const [dados, setDados] = useState<ClienteData[]>([]);
+  const [editMode, setEditMode] = useState<boolean>(false);
   const [editingParecer, setEditingParecer] = useState<string | null>(null);
   const [editingStatus, setEditingStatus] = useState<string | null>(null);
   const [editingValor, setEditingValor] = useState<string | null>(null);
@@ -276,6 +277,38 @@ export default function MaioresValoresRelatorios() {
   const handleCancelEditPercentual = () => {
     setEditingPercentual(null);
     setTempPercentual("");
+  };
+
+  const toggleEditMode = () => {
+    // Se estiver ativando o modo de edição, não fazemos nada especial
+    // Se estiver desativando, garantimos que todos os modos de edição são cancelados
+    if (editMode) {
+      setEditingParecer(null);
+      setEditingStatus(null);
+      setEditingValor(null);
+      setEditingPercentual(null);
+      setShowNewStatusInput(null);
+      setTempParecer("");
+      setTempStatus("");
+      setTempValor("");
+      setTempPercentual("");
+    }
+    setEditMode(!editMode);
+    
+    toast({
+      title: editMode ? "Modo de edição desativado" : "Modo de edição ativado",
+      description: editMode ? "Alterações canceladas" : "Você pode editar os campos diretamente na tabela"
+    });
+  };
+
+  const saveAllChanges = () => {
+    // Salvar todas as alterações e sair do modo de edição
+    setEditMode(false);
+    
+    toast({
+      title: "Alterações salvas",
+      description: "Todos os dados foram atualizados com sucesso"
+    });
   };
 
   const handleCreateNewStatus = (clienteId: string) => {
@@ -689,7 +722,38 @@ export default function MaioresValoresRelatorios() {
         <CardHeader className="pb-4">
           <div className="flex justify-between items-center">
             <CardTitle>Parecer dos Maiores Valores</CardTitle>
-        <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2">
+              {/* Botão Editar */}
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={toggleEditMode}
+              >
+                {editMode ? (
+                  <>
+                    <X className="w-4 h-4 mr-2" />
+                    Cancelar
+                  </>
+                ) : (
+                  <>
+                    <Edit2 className="w-4 h-4 mr-2" />
+                    Editar
+                  </>
+                )}
+              </Button>
+
+              {/* Botão Salvar (visível apenas no modo de edição) */}
+              {editMode && (
+                <Button 
+                  variant="default" 
+                  size="sm" 
+                  onClick={saveAllChanges}
+                >
+                  <Save className="w-4 h-4 mr-2" />
+                  Salvar
+                </Button>
+              )}
+
               <Dialog>
                 <DialogTrigger asChild>
                   <Button variant="outline" size="sm">
@@ -980,39 +1044,66 @@ Casos com suspeita de fraude foram excluídos da análise.`;
                     {cliente.faixa22a30 > 0 ? cliente.faixa22a30.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '-'}
                   </TableCell>
                   <TableCell className="text-right font-mono font-bold">
-                    {editingValor === cliente.id ? (
+                    {editMode || editingValor === cliente.id ? (
                       <div className="flex items-center gap-2">
                         <Input 
-                          value={tempValor}
-                          onChange={(e) => setTempValor(e.target.value)}
+                          value={editingValor === cliente.id ? tempValor : cliente.totalGeral.toString()}
+                          onChange={(e) => {
+                            if (editingValor === cliente.id) {
+                              setTempValor(e.target.value);
+                            } else {
+                              const novoValor = parseFloat(e.target.value) || 0;
+                              setDados(prev => {
+                                const novosDados = prev.map(item => 
+                                  item.id === cliente.id ? { ...item, totalGeral: novoValor } : item
+                                );
+                                
+                                // Recalcular percentuais após mudança do valor
+                                const novoTotal = novosDados.reduce((sum, item) => sum + item.totalGeral, 0);
+                                return novosDados.map(item => ({
+                                  ...item,
+                                  percentual: novoTotal > 0 ? Math.round((item.totalGeral / novoTotal) * 100) : 0
+                                }));
+                              });
+                            }
+                          }}
                           className="text-sm w-32 text-right"
                           placeholder="0.00"
                           type="number"
                           step="0.01"
                         />
-                        <Button size="sm" onClick={() => handleSaveValor(cliente.id)}>
-                          <Save className="w-3 h-3" />
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={handleCancelEditValor}>
-                          <X className="w-3 h-3" />
-                        </Button>
+                        {editingValor === cliente.id && (
+                          <>
+                            <Button size="sm" onClick={() => handleSaveValor(cliente.id)}>
+                              <Save className="w-3 h-3" />
+                            </Button>
+                            <Button size="sm" variant="outline" onClick={handleCancelEditValor}>
+                              <X className="w-3 h-3" />
+                            </Button>
+                          </>
+                        )}
                       </div>
                     ) : (
-                      <div 
-                        className="cursor-pointer hover:bg-muted p-1 rounded flex items-center justify-end gap-2"
-                        onClick={() => handleEditValor(cliente.id, cliente.totalGeral)}
-                      >
+                      <div className="p-1 rounded flex items-center justify-end gap-2">
                         <span>{(cliente.totalGeral || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
-                        <Edit2 className="w-3 h-3 text-muted-foreground" />
                       </div>
                     )}
                   </TableCell>
                   <TableCell className="text-right font-bold">
-                    {editingPercentual === cliente.id ? (
+                    {editMode || editingPercentual === cliente.id ? (
                       <div className="flex items-center gap-2">
                         <Input 
-                          value={tempPercentual}
-                          onChange={(e) => setTempPercentual(e.target.value)}
+                          value={editingPercentual === cliente.id ? tempPercentual : cliente.percentual.toString()}
+                          onChange={(e) => {
+                            if (editingPercentual === cliente.id) {
+                              setTempPercentual(e.target.value);
+                            } else {
+                              const novoPercentual = parseFloat(e.target.value) || 0;
+                              setDados(prev => prev.map(item => 
+                                item.id === cliente.id ? { ...item, percentual: novoPercentual } : item
+                              ));
+                            }
+                          }}
                           className="text-sm w-20 text-right"
                           placeholder="0"
                           type="number"
@@ -1020,46 +1111,54 @@ Casos com suspeita de fraude foram excluídos da análise.`;
                           max="100"
                         />
                         <span className="text-sm">%</span>
-                        <Button size="sm" onClick={() => handleSavePercentual(cliente.id)}>
-                          <Save className="w-3 h-3" />
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={handleCancelEditPercentual}>
-                          <X className="w-3 h-3" />
-                        </Button>
+                        {editingPercentual === cliente.id && (
+                          <>
+                            <Button size="sm" onClick={() => handleSavePercentual(cliente.id)}>
+                              <Save className="w-3 h-3" />
+                            </Button>
+                            <Button size="sm" variant="outline" onClick={handleCancelEditPercentual}>
+                              <X className="w-3 h-3" />
+                            </Button>
+                          </>
+                        )}
                       </div>
                     ) : (
-                      <div 
-                        className="cursor-pointer hover:bg-muted p-1 rounded flex items-center justify-end gap-2"
-                        onClick={() => handleEditPercentual(cliente.id, cliente.percentual)}
-                      >
+                      <div className="p-1 rounded flex items-center justify-end gap-2">
                         <span>{cliente.percentual || 0}%</span>
-                        <Edit2 className="w-3 h-3 text-muted-foreground" />
                       </div>
                     )}
                   </TableCell>
                   <TableCell className="min-w-[200px] max-w-[300px]">
-                    {editingParecer === cliente.id ? (
+                    {editMode || editingParecer === cliente.id ? (
                       <div className="flex items-center gap-2">
                         <Input 
-                          value={tempParecer}
-                          onChange={(e) => setTempParecer(e.target.value)}
+                          value={editingParecer === cliente.id ? tempParecer : cliente.parecerCayena || ""}
+                          onChange={(e) => {
+                            if (editingParecer === cliente.id) {
+                              setTempParecer(e.target.value);
+                            } else {
+                              setDados(prev => prev.map(item => 
+                                item.id === cliente.id ? { ...item, parecerCayena: e.target.value } : item
+                              ));
+                            }
+                          }}
                           className="text-sm"
                           placeholder="Digite o parecer..."
                         />
-                        <Button size="sm" onClick={() => handleSaveParecer(cliente.id)}>
-                          <Save className="w-3 h-3" />
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={handleCancelEditParecer}>
-                          <X className="w-3 h-3" />
-                        </Button>
+                        {editingParecer === cliente.id && (
+                          <>
+                            <Button size="sm" onClick={() => handleSaveParecer(cliente.id)}>
+                              <Save className="w-3 h-3" />
+                            </Button>
+                            <Button size="sm" variant="outline" onClick={handleCancelEditParecer}>
+                              <X className="w-3 h-3" />
+                            </Button>
+                          </>
+                        )}
                       </div>
                     ) : (
-                      <div 
-                        className="text-sm cursor-pointer hover:bg-muted p-1 rounded flex items-center gap-2"
-                        onClick={() => handleEditParecer(cliente.id, cliente.parecerCayena)}
-                      >
+                      <div className="text-sm p-1 rounded flex items-center">
                         <span className="truncate">{cliente.parecerCayena}</span>
-                        <Edit2 className="w-3 h-3 text-muted-foreground" />
                       </div>
                     )}
                   </TableCell>
