@@ -29,6 +29,7 @@ export default function Dashboard() {
     return null;
   }
   const [walletFilter, setWalletFilter] = useState<'all' | 'cayena' | 'versuo'>('all');
+  const [viewMode, setViewMode] = useState<"completa" | "unificada">("unificada");
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedClients, setSelectedClients] = useState<MessageSent[]>([]);
   const [modalTitle, setModalTitle] = useState('');
@@ -72,10 +73,13 @@ export default function Dashboard() {
   const combinedStats = getCombinedStats();
   const totalMessages = filteredMessages.length;
 
-  // Calcular clientes únicos e ticket médio
+  // Calcular clientes únicos e ticket médio baseado no modo de visualização
   const uniqueClients = new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size;
   const totalValue = filteredMessages.reduce((sum, msg) => sum + (msg.valorAtualizado || 0), 0);
-  const avgTicket = uniqueClients > 0 ? totalValue / uniqueClients : 0;
+  
+  // Calcular valores baseados no modo de visualização
+  const displayClients = viewMode === "unificada" ? uniqueClients : totalMessages;
+  const avgTicket = displayClients > 0 ? totalValue / displayClients : 0;
 
   // Top 10 Maiores Clientes - ordenar por valor e desempate por dias
   const topClients = Array.from(new Set(filteredMessages.map(m => m.cpfCnpjDisparo))).map(cpfCnpj => {
@@ -197,9 +201,9 @@ export default function Dashboard() {
     clickable?: boolean;
     onClick?: () => void;
   }> = [{
-    title: "Clientes",
-    value: uniqueClients.toLocaleString(),
-    description: "Clientes únicos",
+    title: viewMode === "unificada" ? "Clientes" : "Registros",
+    value: displayClients.toLocaleString(),
+    description: viewMode === "unificada" ? "Clientes únicos" : "Total de registros",
     icon: Users,
     color: "text-primary"
   }, {
@@ -411,6 +415,16 @@ export default function Dashboard() {
                 <SelectItem value="versuo">Versuo (8+ dias)</SelectItem>
               </SelectContent>
             </Select>
+            
+            <Select value={viewMode} onValueChange={(value: "completa" | "unificada") => setViewMode(value)}>
+              <SelectTrigger className="w-56">
+                <SelectValue placeholder="Modo de Visualização" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="unificada">Unificada (Clientes únicos)</SelectItem>
+                <SelectItem value="completa">Completa (Todos os registros)</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           
           {/* Botão Limpar Filtros */}
@@ -419,6 +433,7 @@ export default function Dashboard() {
             onClick={() => {
               setDateFilter({ start: null, end: null });
               setWalletFilter('all');
+              setViewMode('unificada');
             }}
             className="flex items-center gap-2"
           >
