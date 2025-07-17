@@ -21,37 +21,37 @@ export function UserLevelBadge() {
         return {
           icon: <Crown className="w-2 h-2" />,
           label: permissions.getLevelDisplayName(),
-          className: "bg-gradient-to-r from-red-500/10 to-red-600/10 text-red-700"
+          className: "bg-muted text-muted-foreground"
         };
       case 'level_3':
         return {
           icon: <Star className="w-2 h-2" />,
           label: "L3",
-          className: "bg-gradient-to-r from-blue-500/10 to-blue-600/10 text-blue-700"
+          className: "bg-muted text-muted-foreground"
         };
       case 'level_2':
         return {
           icon: <Shield className="w-2 h-2" />,
           label: "L2",
-          className: "bg-gradient-to-r from-green-500/10 to-green-600/10 text-green-700"
+          className: "bg-muted text-muted-foreground"
         };
       case 'level_1':
         return {
           icon: <User className="w-2 h-2" />,
           label: "L1",
-          className: "bg-gradient-to-r from-slate-500/10 to-slate-600/10 text-slate-700"
+          className: "bg-muted text-muted-foreground"
         };
       case 'external':
         return {
           icon: <Globe className="w-2 h-2" />,
           label: "Ext",
-          className: "bg-gradient-to-r from-orange-500/10 to-orange-600/10 text-orange-700"
+          className: "bg-muted text-muted-foreground"
         };
       default:
         return {
           icon: <User className="w-2 h-2" />,
           label: "User",
-          className: "bg-gradient-to-r from-gray-500/10 to-gray-600/10 text-gray-700"
+          className: "bg-muted text-muted-foreground"
         };
     }
   };
