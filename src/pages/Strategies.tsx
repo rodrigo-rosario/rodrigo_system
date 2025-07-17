@@ -352,7 +352,7 @@ const Strategies = () => {
               filteredRow[filter.label] = row.cliente;
               break;
             case "cpfCnpj":
-              filteredRow[filter.label] = row.cpfCnpj || row.cpf_cnpj || '';
+              filteredRow[filter.label] = row.cpf_cnpj || row.cpfCnpj || '';
               break;
             case "atraso":
               filteredRow[filter.label] = row.atraso || 0;
@@ -367,23 +367,7 @@ const Strategies = () => {
               filteredRow[filter.label] = row.contrato || '';
               break;
             case "vencimento":
-              const vencimento = row.vencimento;
-              if (vencimento) {
-                // Se já está no formato dd/mm/aaaa, manter
-                if (typeof vencimento === 'string' && vencimento.includes('/')) {
-                  filteredRow[filter.label] = vencimento;
-                } else {
-                  // Tentar converter para dd/mm/aaaa
-                  const date = new Date(vencimento);
-                  if (!isNaN(date.getTime())) {
-                    filteredRow[filter.label] = date.toLocaleDateString('pt-BR');
-                  } else {
-                    filteredRow[filter.label] = vencimento;
-                  }
-                }
-              } else {
-                filteredRow[filter.label] = '';
-              }
+              filteredRow[filter.label] = row.vencimento || '';
               break;
             case "riscoTotal":
               filteredRow[filter.label] = 'riscoTotal' in row ? row.riscoTotal : 0;
@@ -395,7 +379,7 @@ const Strategies = () => {
               filteredRow[filter.label] = 'valorAtualizadoRiscoTotal' in row ? row.valorAtualizadoRiscoTotal : 0;
               break;
             case "cpfCnpjDisparo":
-              filteredRow[filter.label] = row.cpfCnpjDisparo || row.cpf_cnpj_disparo || '';
+              filteredRow[filter.label] = String(row.cpf_cnpj_disparo || row.cpfCnpjDisparo || '');
               break;
             case "valorMenos30":
               filteredRow[filter.label] = 'valorMenos30' in row ? row.valorMenos30 : 0;
@@ -422,27 +406,6 @@ const Strategies = () => {
           </p>
         </div>
         <div className="flex gap-2">
-          {/* Resumo dos Dados Importados */}
-          <Card className="p-4 bg-primary/5 border-primary/20">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <Settings className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-sm">Dados Importados</h3>
-                <p className="text-xs text-muted-foreground">Resumo dos dados carregados no sistema</p>
-                <div className="flex items-center gap-4 mt-1">
-                  <Badge variant="outline" className="text-xs">
-                    {importedData.length} registros importados
-                  </Badge>
-                  <Badge variant="outline" className="text-xs">
-                    {messagesSent.length} mensagens processadas
-                  </Badge>
-                </div>
-              </div>
-            </div>
-          </Card>
-          
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="outline" disabled={savedStrategies.length === 0}>
@@ -903,11 +866,7 @@ const Strategies = () => {
                                 <TableCell key={cellIndex} className="whitespace-nowrap">
                                    {typeof value === 'number' && value > 1000 
                                      ? value.toLocaleString('pt-BR')
-                                     : typeof value === 'string' && value.includes('/') && value.length >= 8
-                                       ? value // Já está no formato dd/mm/aaaa
-                                       : value instanceof Date
-                                         ? value.toLocaleDateString('pt-BR')
-                                         : value
+                                     : value
                                    }
                                 </TableCell>
                               ))}
