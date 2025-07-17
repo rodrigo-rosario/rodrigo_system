@@ -173,13 +173,12 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       const allData: ImportData[] = [];
       if (importacoes && importacoes.length > 0) {
         const ultimaImportacao = importacoes[0]; // Primeira posição = mais recente
-        console.log('🔍 DEBUG - Estrutura da importação:', ultimaImportacao);
-        console.log('🔍 DEBUG - Primeiro registro:', ultimaImportacao.registros?.[0]);
         if (ultimaImportacao.registros && Array.isArray(ultimaImportacao.registros)) {
           const transformedRecords = ultimaImportacao.registros.map((record: any) => ({
             dataEnvio: record.data_envio,
             atraso: record.atraso || 0,
-            cpfCnpj: record.cpf_cnpj || '',
+            // Se cpf_cnpj estiver vazio, usar o cpf_cnpj_disparo sem formatação adicional
+            cpfCnpj: record.cpf_cnpj || record.cpf_cnpj_disparo || '',
             cliente: record.cliente || '',
             contrato: record.contrato || '',
             vencimento: record.vencimento || '',

@@ -205,7 +205,8 @@ export default function ImportData() {
               // Usar risco total (coluna H) como valor principal
               valorAtualizado: Number(String(rowData.riscoTotal || '').replace(/[^0-9.-]/g, '')) || 0,
               valorAtualizadoRiscoTotal: Number(String(rowData.valorAtualizadoRiscoTotal || '').replace(/[^0-9.-]/g, '')) || 0,
-              cpfCnpjDisparo: formatCpfCnpj(rowData.cpfCnpjDisparo || ''),
+              // Preservar CPF/CNPJ DISPARO exatamente como veio do arquivo (com prefixos como "CNPJ", "CPF", etc.)
+              cpfCnpjDisparo: String(rowData.cpfCnpjDisparo || '').trim(),
               valorMenos30: Number(String(rowData.valorMenos30 || '').replace(/[^0-9.-]/g, '')) || 0,
               riscoTotalMenos30: Number(String(rowData.riscoTotalMenos30 || '').replace(/[^0-9.-]/g, '')) || 0,
               blocklist: String(rowData.blocklist || 'não').toLowerCase()
@@ -265,7 +266,8 @@ export default function ImportData() {
                 // Usar risco total como valor principal para CSV também
                 valorAtualizado: Number(getFieldValue(['risco total']).toString().replace(/[^0-9.-]/g, '')) || 0,
                 valorAtualizadoRiscoTotal: Number(getFieldValue(['valor atualizado risco']).toString().replace(/[^0-9.-]/g, '')) || 0,
-                cpfCnpjDisparo: formatCpfCnpj(getFieldValue(['disparo'])) || formatCpfCnpj(getFieldValue(['cpf', 'cnpj'])),
+                // Preservar CPF/CNPJ DISPARO exatamente como veio do arquivo (com prefixos como "CNPJ", "CPF", etc.)
+                cpfCnpjDisparo: String(getFieldValue(['disparo'])).trim() || String(getFieldValue(['cpf', 'cnpj'])).trim(),
                 valorMenos30: Number(getFieldValue(['valor -30', 'valor 30']).toString().replace(/[^0-9.-]/g, '')) || 0,
                 riscoTotalMenos30: Number(getFieldValue(['risco total -30', 'risco 30']).toString().replace(/[^0-9.-]/g, '')) || 0,
                 blocklist: String(getFieldValue(['blocklist', 'bloqueio'])).toLowerCase() || 'não'
