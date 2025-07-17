@@ -14,7 +14,10 @@ import { useToast } from "@/hooks/use-toast";
 import { useData } from "@/contexts/DataContext";
 import { supabase } from "@/integrations/supabase/client";
 import * as XLSX from 'xlsx';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
 import ConfirmationDialog from "@/components/ConfirmationDialog";
+import { ExportStrategyModal } from "@/components/ExportStrategyModal";
 
 const availableFilters = [
   { id: "atraso", label: "Atraso", required: false },
@@ -50,6 +53,7 @@ const Strategies = () => {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [strategyToDelete, setStrategyToDelete] = useState<{id: string, name: string} | null>(null);
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
   const itemsPerPage = 20;
   const { toast } = useToast();
   const { importedData, messagesSent } = useData();
@@ -190,7 +194,7 @@ const Strategies = () => {
   };
 
 
-  const exportReport = () => {
+  const handleExportStrategy = (fileName: string, format: 'pdf' | 'xlsx' | 'csv') => {
     const filteredData = getSelectedFilterData();
     
     if (filteredData.length === 0) {
@@ -202,30 +206,47 @@ const Strategies = () => {
       return;
     }
 
-    const fileName = prompt("Digite o nome do arquivo (sem extensão):");
-    if (!fileName?.trim()) {
-      toast({
-        title: "Erro na exportação",
-        description: "Nome do arquivo é obrigatório.",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    const format = prompt("Escolha o formato: Digite 'xlsx' para Excel ou 'csv' para CSV:");
-    if (!format || !['xlsx', 'csv'].includes(format.toLowerCase())) {
-      toast({
-        title: "Erro na exportação",
-        description: "Formato inválido. Digite 'xlsx' ou 'csv'.",
-        variant: "destructive"
-      });
-      return;
-    }
-
     try {
       const headers = Object.keys(filteredData[0]);
       
-      if (format.toLowerCase() === 'xlsx') {
+      if (format === 'pdf') {
+        // Exportar como PDF
+        const doc = new jsPDF();
+        
+        // Configurar título
+        doc.setFontSize(16);
+        doc.text('Estratégia Personalizada', 20, 20);
+        doc.setFontSize(12);
+        doc.text(`Total de registros: ${filteredData.length}`, 20, 30);
+        doc.text(`Data: ${new Date().toLocaleDateString('pt-BR')}`, 20, 40);
+        
+        // Preparar dados para a tabela
+        const tableData = filteredData.map(row => 
+          headers.map(header => {
+            const value = row[header];
+            return typeof value === 'number' && value > 1000 
+              ? value.toLocaleString('pt-BR')
+              : String(value || '');
+          })
+        );
+        
+        // Adicionar tabela
+        (doc as any).autoTable({
+          head: [headers],
+          body: tableData,
+          startY: 50,
+          styles: { fontSize: 8 },
+          headStyles: { fillColor: [63, 81, 181] },
+          margin: { top: 60 }
+        });
+        
+        doc.save(`${fileName.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`);
+        
+        toast({
+          title: "Arquivo exportado!",
+          description: `${filteredData.length} registros exportados para "${fileName}.pdf"`
+        });
+      } else if (format === 'xlsx') {
         // Exportar como XLSX
         const worksheet = XLSX.utils.json_to_sheet(filteredData);
         const workbook = XLSX.utils.book_new();
@@ -236,7 +257,7 @@ const Strategies = () => {
           title: "Arquivo exportado!",
           description: `${filteredData.length} registros exportados para "${fileName}.xlsx"`
         });
-      } else {
+      } else if (format === 'csv') {
         // Exportar como CSV
         const csvContent = [
           headers.join(','), // Cabeçalho
@@ -564,7 +585,20 @@ const Strategies = () => {
             <RotateCcw className="w-4 h-4 mr-2" />
             Limpar Filtros
           </Button>
-          <Button variant="outline" onClick={exportReport}>
+          <Button 
+            variant="outline" 
+            onClick={() => {
+              if (getSelectedFilterData().length === 0) {
+                toast({
+                  title: "Erro na exportação",
+                  description: "Nenhum dado disponível para exportar. Configure os filtros primeiro.",
+                  variant: "destructive"
+                });
+                return;
+              }
+              setExportModalOpen(true);
+            }}
+          >
             <Download className="w-4 h-4 mr-2" />
             Exportar
           </Button>
@@ -973,6 +1007,12 @@ const Strategies = () => {
         title="Deseja limpar os filtros?"
         description="Todos os filtros configurados serão removidos."
         variant="default"
+      />
+
+      <ExportStrategyModal
+        open={exportModalOpen}
+        onOpenChange={setExportModalOpen}
+        onExport={handleExportStrategy}
       />
     </div>
   );
