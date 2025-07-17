@@ -3,7 +3,7 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Settings, Clock, Shield, List, Database, Users, ChevronRight, Activity } from "lucide-react";
+import { Settings, Clock, Shield, List, Database, Users, ChevronRight, Activity, FileSpreadsheet } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const menuItems = [
@@ -38,6 +38,14 @@ const menuItems = [
     icon: Database,
     path: "/configuracao/historico-importacoes",
     color: "from-indigo-500 to-indigo-600"
+  },
+  {
+    id: "registros-envio",
+    title: "Registros de Envio",
+    description: "Baixar arquivos XLSX gerados",
+    icon: FileSpreadsheet,
+    path: "/configuracao/registros-envio",
+    color: "from-emerald-500 to-emerald-600"
   },
   {
     id: "gestao-acesso",

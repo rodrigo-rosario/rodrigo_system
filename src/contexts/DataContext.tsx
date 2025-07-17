@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { ImportData, MessageSent, SearchResult, ManualIndicator } from '../types/data';
 import { supabase } from '@/integrations/supabase/client';
 import { getCurrentDateInSaoPaulo, getCurrentTimeInSaoPaulo, formatDateInSaoPaulo } from '@/lib/timezone-utils';
+import { useRegistroEnvio } from '@/hooks/useRegistroEnvio';
 
 interface DataContextType {
   importedData: ImportData[];
@@ -51,6 +52,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [dateFilter, setDateFilter] = useState<{ start: Date | null; end: Date | null }>({ start: null, end: null });
   const [manualIndicators, setManualIndicators] = useState<ManualIndicator[]>([]);
   const [isLoadingManualIndicators, setIsLoadingManualIndicators] = useState(false);
+  const { gerarRegistroEnvio } = useRegistroEnvio();
 
   // Carregar dados do Supabase ao inicializar
   React.useEffect(() => {
@@ -318,6 +320,16 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       await saveImportedDataToSupabase(dataWithBlockCheck);
     } catch (error) {
       console.error('Erro ao persistir dados no Supabase:', error);
+    }
+    
+    // Gerar registro de envio automaticamente
+    try {
+      console.log('🔄 Gerando registro de envio automaticamente...');
+      const dataAtual = formatDateInSaoPaulo(now);
+      await gerarRegistroEnvio(dataWithBlockCheck, dataAtual, importRecord.arquivo);
+      console.log('✅ Registro de envio gerado automaticamente');
+    } catch (error) {
+      console.error('❌ Erro ao gerar registro de envio:', error);
     }
     
     // Processar dados automaticamente após importação

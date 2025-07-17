@@ -1105,6 +1105,42 @@ export type Database = {
         }
         Relationships: []
       }
+      registros_envio_arquivos: {
+        Row: {
+          arquivo_url: string
+          created_at: string
+          created_by: string | null
+          data_importacao: string
+          id: string
+          nome_arquivo: string
+          status: string
+          total_registros: number
+          updated_at: string
+        }
+        Insert: {
+          arquivo_url: string
+          created_at?: string
+          created_by?: string | null
+          data_importacao: string
+          id?: string
+          nome_arquivo: string
+          status?: string
+          total_registros?: number
+          updated_at?: string
+        }
+        Update: {
+          arquivo_url?: string
+          created_at?: string
+          created_by?: string | null
+          data_importacao?: string
+          id?: string
+          nome_arquivo?: string
+          status?: string
+          total_registros?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       saved_strategies: {
         Row: {
           apenas_com_whatsapp: boolean | null

@@ -33,6 +33,7 @@ import DataAtualizacao from "./pages/configuracao/DataAtualizacao";
 import ApiLemit from "./pages/configuracao/ApiLemit";
 import BlockList from "./pages/configuracao/BlockList";
 import RegistroDados from "./pages/configuracao/RegistroDados";
+import RegistrosEnvio from "./pages/configuracao/RegistrosEnvio";
 import HistoricoImportacoes from "./pages/configuracao/HistoricoImportacoes";
 import GestaoAcesso from "./pages/configuracao/GestaoAcesso";
 import Logs from "./pages/configuracao/Logs";
@@ -96,6 +97,7 @@ const App = () => (
                     <Route path="api-lemit" element={<ApiLemit />} />
                     <Route path="block-list" element={<BlockList />} />
                     <Route path="registro-dados" element={<RegistroDados />} />
+                    <Route path="registros-envio" element={<RegistrosEnvio />} />
                     <Route path="historico-importacoes" element={<HistoricoImportacoes />} />
                     <Route path="gestao-acesso" element={<GestaoAcesso />} />
                     <Route path="logs" element={<Logs />} />
