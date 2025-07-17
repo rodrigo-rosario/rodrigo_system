@@ -144,7 +144,7 @@ export default function GestaoAcesso() {
 
       // Combinar todos os dados
       const combinedUsers: UserWithDetails[] = (usersData || []).map(userProfile => {
-        const authUser = authData?.users?.find(u => u.id === userProfile.user_id);
+        const authUser = authData?.users?.find((u: any) => u.id === userProfile.user_id);
         const userRoles = rolesData?.filter(r => r.user_id === userProfile.user_id) || [];
         const userPermissions = permissionsData?.filter(p => p.user_id === userProfile.user_id) || [];
         

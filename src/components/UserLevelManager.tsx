@@ -94,35 +94,35 @@ export function UserLevelManager({ targetUserId, currentLevel, onLevelChange }: 
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Gerenciar Nível do Usuário</CardTitle>
-        <CardDescription>
+    <Card className="max-w-md">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-base">Gerenciar Nível do Usuário</CardTitle>
+        <CardDescription className="text-xs">
           Altere o nível de acesso e permissões do usuário
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3">
         {currentLevel && (
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium">Nível atual:</span>
-            <Badge variant="secondary">
+            <span className="text-xs font-medium">Nível atual:</span>
+            <Badge variant="secondary" className="text-xs">
               {levelOptions.find(l => l.value === currentLevel)?.label || 'Usuário'}
             </Badge>
           </div>
         )}
 
-        <div className="space-y-2">
-          <label className="text-sm font-medium">Novo nível:</label>
+        <div className="space-y-1">
+          <label className="text-xs font-medium">Novo nível:</label>
           <Select value={selectedLevel} onValueChange={(value) => setSelectedLevel(value as UserLevel | '')}>
-            <SelectTrigger>
-              <SelectValue placeholder="Selecione um nível" />
+            <SelectTrigger className="h-8">
+              <SelectValue placeholder="Selecione..." />
             </SelectTrigger>
             <SelectContent>
               {levelOptions.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   <div className="flex items-center gap-2">
-                    <option.icon className="w-4 h-4" />
-                    {option.label}
+                    <option.icon className="w-3 h-3" />
+                    <span className="text-xs">{option.label}</span>
                   </div>
                 </SelectItem>
               ))}
@@ -130,9 +130,9 @@ export function UserLevelManager({ targetUserId, currentLevel, onLevelChange }: 
           </Select>
         </div>
 
-        <div className="space-y-2">
-          <h4 className="text-sm font-medium">Descrição dos níveis:</h4>
-          <div className="text-xs text-muted-foreground space-y-1">
+        <div className="space-y-1">
+          <h4 className="text-xs font-medium">Descrição dos níveis:</h4>
+          <div className="text-[10px] text-muted-foreground space-y-0.5">
             <p><strong>Administrador:</strong> Acesso completo a todos os módulos e funcionalidades</p>
             <p><strong>Nível 3:</strong> Acesso completo, pode aprovar usuários, mas não pode editar dados de outros</p>
             <p><strong>Nível 2:</strong> Acesso a todos os módulos, pode importar dados, sem configurações</p>
@@ -144,7 +144,8 @@ export function UserLevelManager({ targetUserId, currentLevel, onLevelChange }: 
         <Button 
           onClick={handleUpdateLevel} 
           disabled={!selectedLevel || isUpdating}
-          className="w-full"
+          className="w-full h-8 text-xs"
+          size="sm"
         >
           {isUpdating ? 'Atualizando...' : 'Atualizar Nível'}
         </Button>
