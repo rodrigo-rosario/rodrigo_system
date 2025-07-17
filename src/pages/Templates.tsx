@@ -11,7 +11,6 @@ import {
   MessageSquare, 
   Plus, 
   Edit, 
-  Copy, 
   Trash2, 
   Image as ImageIcon, 
   Eye,
@@ -19,11 +18,10 @@ import {
   Calendar,
   Link2,
   Check,
-  Send
+  Copy
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-import MessagePreviewModal from "@/components/MessagePreviewModal";
 import { supabase } from "@/integrations/supabase/client";
 
 interface Template {
@@ -49,38 +47,39 @@ const Templates = () => {
   const [activeTab, setActiveTab] = useState("lista");
   const [editingTemplate, setEditingTemplate] = useState<Template | null>(null);
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
-  const [previewModalOpen, setPreviewModalOpen] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  // Carregar templates do banco de dados
+  // Carregar templates do banco de dados - otimizado para carregamento rápido
   const loadTemplates = async () => {
     try {
+      // Buscar apenas os campos necessários para otimizar a consulta
       const { data, error } = await supabase
         .from('message_templates')
-        .select('*')
-        .order('created_at', { ascending: true });
+        .select('id, nome, dias_atraso_minimo, dias_atraso_maximo, mensagem, possui_imagem, imagem_url, link_url, botoes, created_at')
+        .order('created_at', { ascending: false }) // Mudando para descendente para mostrar mais recentes primeiro
+        .limit(50); // Limitando para evitar sobrecarga
 
       if (error) throw error;
 
-      const formattedTemplates: Template[] = data.map(template => ({
+      // Processamento otimizado dos dados
+      const formattedTemplates: Template[] = (data || []).map(template => ({
         id: template.id,
         nome: template.nome,
         diasAtraso: {
-          minimo: template.dias_atraso_minimo,
-          maximo: template.dias_atraso_maximo
+          minimo: template.dias_atraso_minimo || 0,
+          maximo: template.dias_atraso_maximo || 999
         },
-        mensagem: template.mensagem,
-        possuiImagem: template.possui_imagem,
-        imagemUrl: template.imagem_url,
-        linkUrl: template.link_url,
-        botoes: Array.isArray(template.botoes) ? template.botoes.map((botao: any) => ({
+        mensagem: template.mensagem || '',
+        possuiImagem: template.possui_imagem || false,
+        imagemUrl: template.imagem_url || undefined,
+        linkUrl: template.link_url || undefined,
+        botoes: template.botoes ? (Array.isArray(template.botoes) ? template.botoes.map((botao: any) => ({
           id: botao.id?.toString() || Math.random().toString(),
           label: botao.label || ""
-        })) : [],
+        })) : []) : [],
         criadoEm: new Date(template.created_at)
       }));
 
@@ -92,16 +91,14 @@ const Templates = () => {
         description: "Não foi possível carregar os templates do banco de dados",
         variant: "destructive"
       });
+    } finally {
+      setInitialLoading(false);
     }
   };
 
-  // Carregar templates ao montar o componente
+  // Carregar templates ao montar o componente - sem loading inicial separado
   useEffect(() => {
-    const initializeTemplates = async () => {
-      await loadTemplates();
-      setInitialLoading(false);
-    };
-    initializeTemplates();
+    loadTemplates();
   }, []);
 
   // Estados do formulário
@@ -268,44 +265,6 @@ const Templates = () => {
     setActiveTab("criar");
   };
 
-  const duplicateTemplate = async (template: Template) => {
-    setLoading(true);
-    try {
-      const templateData = {
-        nome: `${template.nome} (Cópia)`,
-        dias_atraso_minimo: template.diasAtraso.minimo,
-        dias_atraso_maximo: template.diasAtraso.maximo,
-        mensagem: template.mensagem,
-        possui_imagem: template.possuiImagem,
-        imagem_url: template.imagemUrl || null,
-        link_url: template.linkUrl || null,
-        botoes: template.botoes
-      };
-
-      const { error } = await supabase
-        .from('message_templates')
-        .insert([templateData]);
-
-      if (error) throw error;
-
-      toast({
-        title: "Template duplicado",
-        description: `Template duplicado como "${templateData.nome}"`
-      });
-
-      // Recarregar templates
-      await loadTemplates();
-    } catch (error) {
-      console.error('Erro ao duplicar template:', error);
-      toast({
-        title: "Erro ao duplicar template",
-        description: "Não foi possível duplicar o template",
-        variant: "destructive"
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const deleteTemplate = async (id: string) => {
     setLoading(true);
@@ -354,50 +313,6 @@ const Templates = () => {
     }
   };
 
-  // Função para testar template
-  const testTemplate = (template: Template) => {
-    setSelectedTemplate(template);
-    setPreviewModalOpen(true);
-  };
-
-  // Função para testar template atual (em edição)
-  const testCurrentTemplate = () => {
-    if (!formData.mensagem.trim()) {
-      toast({
-        title: "Mensagem obrigatória",
-        description: "Digite uma mensagem para testar",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    const currentTemplate: Template = {
-      id: "preview",
-      nome: formData.nome || "Template em edição",
-      diasAtraso: {
-        minimo: parseInt(formData.diasAtrasoMin) || 0,
-        maximo: parseInt(formData.diasAtrasoMax) || 999
-      },
-      mensagem: formData.mensagem,
-      possuiImagem: formData.possuiImagem,
-      imagemUrl: formData.possuiImagem ? formData.imagemUrl : undefined,
-      linkUrl: formData.linkUrl,
-      botoes: formData.botoes.filter(botao => botao.label.trim()),
-      criadoEm: new Date()
-    };
-
-    setSelectedTemplate(currentTemplate);
-    setPreviewModalOpen(true);
-  };
-
-  // Simular envio de mensagem
-  const handleSendMessage = (message: string) => {
-    console.log("Mensagem sendo enviada:", message);
-    toast({
-      title: "Teste de envio",
-      description: "Esta é uma simulação. Em produção, a mensagem seria enviada via WhatsApp.",
-    });
-  };
 
   const renderPreview = () => {
     const mensagemPreview = formData.mensagem.replace(/{{(\w+)}}/g, (match, variable) => {
@@ -474,7 +389,6 @@ const Templates = () => {
   if (initialLoading) {
     return (
       <div className="p-6 space-y-6">
-        
         <div className="flex justify-between items-start">
           <div>
             <h1 className="text-3xl font-bold text-foreground mb-2">Templates de Mensagem</h1>
@@ -482,23 +396,12 @@ const Templates = () => {
               Crie e gerencie templates reutilizáveis para suas campanhas
             </p>
           </div>
-          <Button 
-            onClick={() => {
-              resetForm();
-              setActiveTab("criar");
-            }}
-            className="bg-gradient-primary text-white shadow-custom-md hover:scale-105 transition-all duration-300"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Novo Template
-          </Button>
         </div>
 
-        <div className="flex justify-center items-center py-12">
-          <div className="text-center space-y-4">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-            <p className="text-muted-foreground">Carregando templates...</p>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-48 bg-muted/20 rounded-lg animate-pulse" />
+          ))}
         </div>
       </div>
     );
@@ -564,33 +467,18 @@ const Templates = () => {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => testTemplate(template)}
-                          className="h-8 w-8 text-green-600 hover:bg-green-50"
-                          title="Testar mensagem"
-                        >
-                          <Send className="w-3 h-3" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
                           onClick={() => editTemplate(template)}
                           className="h-8 w-8"
+                          title="Editar template"
                         >
                           <Edit className="w-3 h-3" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => duplicateTemplate(template)}
-                          className="h-8 w-8"
-                        >
-                          <Copy className="w-3 h-3" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
                           onClick={() => deleteTemplate(template.id)}
                           className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                          title="Excluir template"
                         >
                           <Trash2 className="w-3 h-3" />
                         </Button>
@@ -827,15 +715,6 @@ const Templates = () => {
                 </CardHeader>
                 <CardContent className="p-0 space-y-3">
                   {renderPreview()}
-                  <Button 
-                    onClick={testCurrentTemplate}
-                    variant="outline"
-                    className="w-full"
-                    disabled={!formData.mensagem.trim()}
-                  >
-                    <Send className="w-4 h-4 mr-2" />
-                    Testar Mensagem
-                  </Button>
                 </CardContent>
               </Card>
             </div>
@@ -843,25 +722,6 @@ const Templates = () => {
         </TabsContent>
       </Tabs>
 
-      {/* Modal de Pré-visualização da Mensagem */}
-      {selectedTemplate && (
-        <MessagePreviewModal
-          isOpen={previewModalOpen}
-          onClose={() => {
-            setPreviewModalOpen(false);
-            setSelectedTemplate(null);
-          }}
-          originalMessage={selectedTemplate.mensagem}
-          clientData={{
-            nome: "João Silva",
-            telefone: "21999887766",
-            valor: "R$ 1.250,00",
-            atraso: "45 dias",
-            contrato: "123456"
-          }}
-          onSendMessage={handleSendMessage}
-        />
-      )}
     </div>
   );
 };
