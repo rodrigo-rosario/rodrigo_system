@@ -37,6 +37,8 @@ import { UserPermissionsDialog } from "@/components/UserPermissionsDialog";
 import { UserLevelManager } from "@/components/UserLevelManager";
 import { UserApprovalManager } from "@/components/UserApprovalManager";
 import { AccessRequestsManager } from "@/components/AccessRequestsManager";
+import { UserListTable } from "@/components/UserListTable";
+import { UserListCards } from "@/components/UserListCards";
 import { 
   AlertDialog, 
   AlertDialogAction, 
@@ -97,9 +99,22 @@ export default function GestaoAcesso() {
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [levelFilter, setLevelFilter] = useState<string>("all");
   
-  // Verificar permissões
-  const canManageUsers = userLevelPerms.canApproveUsers();
-  const isCurrentUserCayena = user?.email?.endsWith('@cayena.com') || false;
+  // Estados para permissões
+  const [canManageUsers, setCanManageUsers] = useState(false);
+  const [isCurrentUserCayena, setIsCurrentUserCayena] = useState(false);
+
+  // Verificar permissões de forma assíncrona
+  useEffect(() => {
+    const checkPermissions = async () => {
+      if (user && userLevelPerms) {
+        const canApprove = await userLevelPerms.canApproveUsers();
+        setCanManageUsers(canApprove);
+        setIsCurrentUserCayena(user.email?.endsWith('@cayena.com') || false);
+      }
+    };
+    
+    checkPermissions();
+  }, [user, userLevelPerms]);
 
   useEffect(() => {
     if (user) {
@@ -464,126 +479,28 @@ export default function GestaoAcesso() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="overflow-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Usuário</TableHead>
-                      <TableHead>Email</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Roles</TableHead>
-                      <TableHead>Nível</TableHead>
-                      <TableHead>Permissões</TableHead>
-                      <TableHead>Data Criação</TableHead>
-                      <TableHead>Ações</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredUsers.map((userData) => (
-                      <TableRow key={userData.user_id} className={userData.user_id === user?.id ? "bg-muted/50" : ""}>
-                        <TableCell>
-                          <div className="flex items-center gap-3">
-                            <Avatar className="h-8 w-8">
-                              <AvatarImage src={userData.avatar_url || ''} />
-                              <AvatarFallback>
-                                {userData.full_name?.charAt(0) || userData.email?.charAt(0) || 'U'}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div>
-                              <p className="font-medium">
-                                {userData.full_name || 'Nome não informado'}
-                                {userData.user_id === user?.id && (
-                                  <Badge variant="outline" className="ml-2 text-xs">Você</Badge>
-                                )}
-                              </p>
-                            </div>
-                          </div>
-                        </TableCell>
-                        
-                        <TableCell>
-                          <span className="text-muted-foreground">{userData.email}</span>
-                        </TableCell>
-                        
-                        <TableCell>
-                          {getStatusBadge(userData.user_status)}
-                        </TableCell>
-                        
-                        <TableCell>
-                          <div className="flex flex-wrap gap-1">
-                            {getRoleBadges(userData.roles)}
-                          </div>
-                        </TableCell>
-                        
-                        <TableCell>
-                          {getLevelBadge(userData.user_level)}
-                        </TableCell>
-                        
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <Badge variant="outline" className="text-xs">
-                              {userData.permissions.length} permissões
-                            </Badge>
-                          </div>
-                        </TableCell>
-                        
-                        <TableCell>
-                          <span className="text-muted-foreground text-sm">
-                            {new Date(userData.created_at).toLocaleDateString('pt-BR')}
-                          </span>
-                        </TableCell>
-                        
-                        <TableCell>
-                          <div className="flex gap-1">
-                            <UserPermissionsDialog 
-                              userId={userData.user_id} 
-                              userName={userData.full_name || userData.email} 
-                            />
-                            
-                            {canManageUsers && (
-                              <UserLevelManager 
-                                targetUserId={userData.user_id}
-                                currentLevel={userData.user_level as any}
-                                onLevelChange={fetchData}
-                              />
-                            )}
-                            
-                            {userData.user_id !== user?.id && isCurrentUserCayena && (
-                              <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                  <Button variant="ghost" size="sm" className="h-8 px-2 text-red-600 hover:text-red-700 hover:bg-red-50">
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                  <AlertDialogHeader>
-                                    <AlertDialogTitle>Confirmar Exclusão</AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                      Tem certeza que deseja excluir o usuário "{userData.full_name || userData.email}"? 
-                                      Esta ação não pode ser desfeita.
-                                    </AlertDialogDescription>
-                                  </AlertDialogHeader>
-                                  <AlertDialogFooter>
-                                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                                    <AlertDialogAction 
-                                      onClick={() => {
-                                        // deleteUser(userData.user_id, userData.full_name || userData.email);
-                                        toast({ title: "Funcionalidade em desenvolvimento" });
-                                      }}
-                                      className="bg-red-600 hover:bg-red-700"
-                                    >
-                                      Excluir
-                                    </AlertDialogAction>
-                                  </AlertDialogFooter>
-                                </AlertDialogContent>
-                              </AlertDialog>
-                            )}
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+              {/* Lista de usuários responsiva */}
+              <UserListTable 
+                users={filteredUsers}
+                currentUserId={user?.id}
+                canManageUsers={canManageUsers}
+                isCurrentUserCayena={isCurrentUserCayena}
+                onDataChange={fetchData}
+                getStatusBadge={getStatusBadge}
+                getRoleBadges={getRoleBadges}
+                getLevelBadge={getLevelBadge}
+              />
+              
+              <UserListCards 
+                users={filteredUsers}
+                currentUserId={user?.id}
+                canManageUsers={canManageUsers}
+                isCurrentUserCayena={isCurrentUserCayena}
+                onDataChange={fetchData}
+                getStatusBadge={getStatusBadge}
+                getRoleBadges={getRoleBadges}
+                getLevelBadge={getLevelBadge}
+              />
             </CardContent>
           </Card>
         </TabsContent>
