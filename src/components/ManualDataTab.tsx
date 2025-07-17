@@ -7,6 +7,7 @@ import { ptBR } from 'date-fns/locale';
 import { CalendarIcon, Plus, Pencil, Trash2, Search } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
+import { createDateKeyInSaoPaulo } from '@/lib/timezone-utils';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -160,9 +161,8 @@ const ManualDataTab = () => {
         ([buttonName, count]) => `${buttonName}: ${count}`
       );
       
-      // Garantir que a data seja formatada corretamente no fuso horário local
-      const localDate = new Date(data.date.getTime() - (data.date.getTimezoneOffset() * 60000));
-      const dateString = localDate.toISOString().split('T')[0];
+      // Garantir que a data seja formatada corretamente no fuso horário de São Paulo
+      const dateString = createDateKeyInSaoPaulo(data.date);
       
       const payload = {
         date: dateString,
@@ -277,9 +277,8 @@ const ManualDataTab = () => {
   const filteredIndicators = indicators.filter(indicator => {
     let matchesDate = true;
     if (filterDate) {
-      // Garantir que a comparação de data seja feita corretamente 
-      const localDate = new Date(filterDate.getTime() - (filterDate.getTimezoneOffset() * 60000));
-      const dateString = localDate.toISOString().split('T')[0];
+      // Garantir que a comparação de data seja feita corretamente usando São Paulo timezone
+      const dateString = createDateKeyInSaoPaulo(filterDate);
       matchesDate = indicator.date === dateString;
     }
     const matchesDaysLate = !filterDaysLate || indicator.days_late.toString().includes(filterDaysLate);
@@ -358,7 +357,15 @@ const ManualDataTab = () => {
                             <CalendarComponent
                               mode="single"
                               selected={field.value}
-                              onSelect={field.onChange}
+                              onSelect={(date) => {
+                                if (date) {
+                                  // Garantir que a data seja preservada no timezone de São Paulo
+                                  const saoPauloDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+                                  field.onChange(saoPauloDate);
+                                } else {
+                                  field.onChange(undefined);
+                                }
+                              }}
                               initialFocus
                               className="pointer-events-auto"
                             />
@@ -564,7 +571,15 @@ const ManualDataTab = () => {
                   <CalendarComponent
                     mode="single"
                     selected={filterDate}
-                    onSelect={setFilterDate}
+                    onSelect={(date) => {
+                      if (date) {
+                        // Garantir que a data seja preservada no timezone de São Paulo
+                        const saoPauloDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+                        setFilterDate(saoPauloDate);
+                      } else {
+                        setFilterDate(null);
+                      }
+                    }}
                     className="pointer-events-auto"
                   />
                   <div className="p-3 border-t">
