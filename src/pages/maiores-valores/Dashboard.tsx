@@ -136,7 +136,7 @@ export default function MaioresValoresDashboard() {
         <div className="container-lg">
           <Card className="card-responsive bg-gradient-card border-0 shadow-custom-sm animate-fade-in">
             <CardHeader className="text-center padding-responsive-sm pb-4 sm:pb-6">
-              <CardTitle className="text-responsive-2xl font-bold text-foreground">
+              <CardTitle className="text-responsive-2xl font-bold text-foreground mx-0 my-0 py-[4px]">
                 🏆 Ranking dos Maiores Valores
               </CardTitle>
               <CardDescription className="text-responsive-base text-wrap-responsive">
