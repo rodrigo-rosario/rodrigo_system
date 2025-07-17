@@ -41,31 +41,17 @@ export const useRegistroEnvio = () => {
         nomeArquivoOriginal 
       });
 
-      // Preparar dados para o Excel
+      // Preparar dados para o Excel no formato específico solicitado
+      const dataImportacaoFormatada = new Date(dataImportacao).toLocaleDateString('pt-BR');
+      const dataHoraFixa = `${dataImportacaoFormatada} 10:00:00`;
+      
       const dadosExcel = dadosImportados.map((item, index) => ({
-        'Linha': index + 1,
-        'Data de Envio': new Date(item.dataEnvio).toLocaleDateString('pt-BR'),
-        'CPF/CNPJ': item.cpfCnpj,
-        'Cliente': item.cliente,
-        'Contrato': item.contrato,
-        'Telefone': item.telefone,
-        'Atraso (dias)': item.atraso,
-        'Valor Original': item.valor?.toLocaleString('pt-BR', { 
-          style: 'currency', 
-          currency: 'BRL' 
-        }) || 'R$ 0,00',
-        'Valor Atualizado': item.valorAtualizado?.toLocaleString('pt-BR', { 
-          style: 'currency', 
-          currency: 'BRL' 
-        }) || 'R$ 0,00',
-        'Risco Total': item.riscoTotal?.toLocaleString('pt-BR', { 
-          style: 'currency', 
-          currency: 'BRL' 
-        }) || 'R$ 0,00',
-        'Score WhatsApp': item.scoreWhatsapp,
-        'Vencimento': item.vencimento,
-        'Blocklist': item.blocklist === 'sim' ? 'SIM' : 'NÃO',
-        'Status': 'PROCESSADO'
+        'CPF/CNPJ': item.cpfCnpj,           // CPF/CNPJ - preencher
+        'CONTRATO': '',                      // CONTRATO - em branco
+        'DATA E HORA': dataHoraFixa,        // DATA E HORA - data da importação + 10:00
+        'EVENTO': 'Envio em massa de WhatsApp', // EVENTO
+        'DESCRIÇÃO': '',                     // DESCRIÇÃO - em branco
+        'OPERADOR': ''                       // OPERADOR - em branco
       }));
 
       // Criar workbook
@@ -74,20 +60,12 @@ export const useRegistroEnvio = () => {
 
       // Ajustar largura das colunas
       const columnWidths = [
-        { wch: 8 },   // Linha
-        { wch: 12 },  // Data de Envio
         { wch: 18 },  // CPF/CNPJ
-        { wch: 30 },  // Cliente
-        { wch: 15 },  // Contrato
-        { wch: 15 },  // Telefone
-        { wch: 12 },  // Atraso
-        { wch: 15 },  // Valor Original
-        { wch: 15 },  // Valor Atualizado
-        { wch: 15 },  // Risco Total
-        { wch: 10 },  // Score
-        { wch: 12 },  // Vencimento
-        { wch: 10 },  // Blocklist
-        { wch: 12 }   // Status
+        { wch: 15 },  // CONTRATO
+        { wch: 20 },  // DATA E HORA
+        { wch: 30 },  // EVENTO
+        { wch: 20 },  // DESCRIÇÃO
+        { wch: 15 }   // OPERADOR
       ];
       worksheet['!cols'] = columnWidths;
 
