@@ -126,43 +126,51 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     processDataFromImported();
   };
 
-  // Carregar dados importados do Supabase
+  // Carregar dados importados do Supabase baseado nas importações ativas
   const loadImportedDataFromSupabase = async () => {
-    console.log('🔄 Carregando dados importados do Supabase - TODOS OS DADOS');
+    console.log('🔄 Carregando dados de importações ativas do Supabase');
     try {
-      const { data, error } = await supabase
-        .from('imported_data_records')
-        .select('*')
-        .order('imported_at', { ascending: false });
+      // Buscar apenas importações com status "Importado"
+      const { data: importacoes, error: importError } = await supabase
+        .from('banco_importacoes')
+        .select('registros')
+        .eq('status', 'Importado')
+        .order('data_importacao', { ascending: false });
 
-      if (error) {
-        console.error('❌ Erro ao carregar dados importados:', error);
+      if (importError) {
+        console.error('❌ Erro ao carregar importações:', importError);
         return;
       }
 
-      console.log('✅ Dados importados carregados:', data?.length || 0, 'registros');
-      const transformedData: ImportData[] = (data || []).map(record => ({
-        dataEnvio: record.data_envio,
-        importedAt: record.imported_at, // Adicionar data de importação
-        atraso: record.atraso,
-        cpfCnpj: record.cpf_cnpj,
-        cliente: record.cliente,
-        contrato: record.contrato,
-        vencimento: record.vencimento,
-        valor: record.valor,
-        riscoTotal: record.risco_total,
-        scoreWhatsapp: record.score_whatsapp,
-        telefone: record.telefone,
-        valorAtualizado: record.valor_atualizado,
-        valorAtualizadoRiscoTotal: record.valor_atualizado_risco_total,
-        cpfCnpjDisparo: record.cpf_cnpj_disparo,
-        valorMenos30: record.valor_menos30,
-        riscoTotalMenos30: record.risco_total_menos30,
-        blocklist: record.blocklist,
-        isBlocked: record.is_blocked
-      }));
-      
-      setImportedData(transformedData);
+      // Consolidar todos os registros das importações ativas
+      const allData: ImportData[] = [];
+      importacoes?.forEach(importacao => {
+        if (importacao.registros && Array.isArray(importacao.registros)) {
+          const transformedRecords = importacao.registros.map((record: any) => ({
+            dataEnvio: record.data_envio,
+            atraso: record.atraso || 0,
+            cpfCnpj: record.cpf_cnpj || '',
+            cliente: record.cliente || '',
+            contrato: record.contrato || '',
+            vencimento: record.vencimento || '',
+            valor: record.valor || 0,
+            riscoTotal: record.risco_total || 0,
+            scoreWhatsapp: record.score_whatsapp || 0,
+            telefone: record.telefone || '',
+            valorAtualizado: record.valor_atualizado || 0,
+            valorAtualizadoRiscoTotal: record.valor_atualizado_risco_total || 0,
+            cpfCnpjDisparo: record.cpf_cnpj_disparo || '',
+            valorMenos30: record.valor_menos30 || 0,
+            riscoTotalMenos30: record.risco_total_menos30 || 0,
+            blocklist: record.blocklist || 'não',
+            isBlocked: record.is_blocked || false
+          }));
+          allData.push(...transformedRecords);
+        }
+      });
+
+      console.log('✅ Dados consolidados carregados:', allData.length, 'registros de', importacoes?.length || 0, 'importações ativas');
+      setImportedData(allData);
     } catch (error) {
       console.error('Erro ao carregar dados importados:', error);
     }
@@ -419,11 +427,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     });
   };
 
-  // Filtrar mensagens por data
+  // Filtrar mensagens por data (usando data real da linha importada, não data de importação)
   const getFilteredMessages = (): MessageSent[] => {
     if (!dateFilter.start && !dateFilter.end) return messagesSent;
 
-    console.log('=== DEBUG FILTRO DATA ===');
+    console.log('=== DEBUG FILTRO DATA (usando data_envio real) ===');
     console.log('Filtro start:', dateFilter.start);
     console.log('Filtro end:', dateFilter.end);
     console.log('Total mensagens antes do filtro:', messagesSent.length);
@@ -433,15 +441,9 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       
       console.log('Processando mensagem com dataEnvio:', msg.dataEnvio, 'tipo:', typeof msg.dataEnvio);
       
-      // Buscar dados importados correspondentes para verificar data de importação
-      const importedRecord = importedData.find(record => 
-        record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 
-        record.contrato === msg.contrato
-      );
-      
-      // Priorizar data de importação se disponível
-      const dateToUse = importedRecord?.importedAt || msg.dataEnvio;
-      console.log('Data escolhida para filtro:', dateToUse, importedRecord?.importedAt ? '(imported_at)' : '(data_envio)');
+      // Usar SEMPRE a data real da linha (dataEnvio), nunca a data de importação
+      const dateToUse = msg.dataEnvio;
+      console.log('Data da linha (dataEnvio) para filtro:', dateToUse);
       
       // Se a data já está em formato ISO, usar diretamente
       if (typeof dateToUse === 'string' && dateToUse.includes('T')) {

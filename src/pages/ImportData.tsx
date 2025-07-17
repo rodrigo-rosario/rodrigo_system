@@ -281,6 +281,34 @@ export default function ImportData() {
       });
     });
   };
+  // Validar estrutura do arquivo
+  const validateFileStructure = (data: ImportDataType[]): { isValid: boolean; errors: string[] } => {
+    const errors: string[] = [];
+    
+    if (data.length === 0) {
+      errors.push("Arquivo está vazio ou não contém dados válidos");
+      return { isValid: false, errors };
+    }
+    
+    // Verificar se pelo menos 80% dos registros têm os campos obrigatórios
+    const requiredFields = ['dataEnvio', 'cpfCnpj', 'cliente', 'telefone'];
+    const totalRecords = data.length;
+    
+    requiredFields.forEach(field => {
+      const validRecords = data.filter(record => {
+        const value = record[field as keyof ImportDataType];
+        return value && String(value).trim() !== '';
+      }).length;
+      
+      const percentage = (validRecords / totalRecords) * 100;
+      if (percentage < 80) {
+        errors.push(`Campo "${field}" está ausente em mais de 20% dos registros`);
+      }
+    });
+    
+    return { isValid: errors.length === 0, errors };
+  };
+
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -302,11 +330,29 @@ export default function ImportData() {
       } else {
         parsedData = await parseExcelFile(file);
       }
+      
+      // Validar estrutura antes de prosseguir
+      const validation = validateFileStructure(parsedData);
+      if (!validation.isValid) {
+        toast({
+          title: "Estrutura do arquivo inválida",
+          description: validation.errors.join('. '),
+          variant: "destructive"
+        });
+        setIsUploading(false);
+        return;
+      }
+      
       setImportedData(parsedData);
       
       // Salvar na nova estrutura de banco_importacoes
       try {
-        const registrosData = parsedData.map(item => ({
+        // Filtrar apenas registros válidos
+        const registrosValidos = parsedData.filter(item => 
+          item.cpfCnpj && item.cliente && item.telefone && item.dataEnvio
+        );
+        
+        const registrosData = registrosValidos.map(item => ({
           data_envio: item.dataEnvio,
           atraso: item.atraso,
           cpf_cnpj: item.cpfCnpj,
@@ -332,6 +378,7 @@ export default function ImportData() {
             nome_arquivo: file.name,
             operador: user?.email || 'Usuário desconhecido',
             status: 'Importado',
+            quantidade_registros: registrosValidos.length,
             registros: registrosData
           });
 
@@ -349,9 +396,13 @@ export default function ImportData() {
         console.error('Erro ao salvar importação:', error);
       }
       
+      const registrosValidos = parsedData.filter(item => 
+        item.cpfCnpj && item.cliente && item.telefone && item.dataEnvio
+      );
+      
       toast({
         title: "Importação concluída!",
-        description: `${parsedData.length} registros foram importados e salvos no histórico.`
+        description: `${registrosValidos.length} registros válidos foram importados e salvos no histórico.`
       });
     } catch (error) {
       console.error('Erro na importação:', error);

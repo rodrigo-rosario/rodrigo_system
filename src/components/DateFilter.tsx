@@ -19,7 +19,7 @@ export default function DateFilter() {
     end.setHours(23, 59, 59, 999); // Fim do dia
     
     const start = new Date();
-    start.setDate(start.getDate() - days);
+    start.setDate(start.getDate() - days + 1); // Incluir hoje no filtro
     start.setHours(0, 0, 0, 0); // Início do dia
     
     setStartDate(start);
@@ -57,6 +57,13 @@ export default function DateFilter() {
         <div className="space-y-2">
           <span className="text-sm font-medium">Períodos rápidos:</span>
           <div className="grid grid-cols-2 gap-2">
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => handleQuickFilter(1)}
+            >
+              Hoje
+            </Button>
             <Button 
               variant="outline" 
               size="sm"
