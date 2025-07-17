@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { format } from "date-fns";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -7,6 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { 
   FileText,
   Download,
@@ -15,15 +19,19 @@ import {
   DollarSign,
   Filter,
   Phone,
-  PhoneOff
+  PhoneOff,
+  CalendarIcon
 } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 export default function Reports() {
   const { messagesSent, importedData } = useData();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("report1");
+  const [selectedDate, setSelectedDate] = useState<Date>();
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   
   // Estados dos filtros
   const [filters, setFilters] = useState({
@@ -158,11 +166,40 @@ export default function Reports() {
     });
   };
 
-  const exportRegistroEnvio = () => {
-    if (importedData.length === 0) {
+  // Função para obter datas de importação disponíveis
+  const getAvailableImportDates = () => {
+    const datasByDate = importedData.reduce((acc, item) => {
+      const importDate = new Date(item.dataEnvio).toDateString();
+      if (!acc[importDate]) {
+        acc[importDate] = [];
+      }
+      acc[importDate].push(item);
+      return acc;
+    }, {} as Record<string, any[]>);
+
+    return Object.keys(datasByDate).map(dateStr => new Date(dateStr)).sort((a, b) => b.getTime() - a.getTime());
+  };
+
+  const exportRegistroEnvioByDate = (selectedDate: Date) => {
+    if (!selectedDate) {
       toast({
-        title: "Nenhum dado para exportar",
-        description: "Não há dados importados para gerar o registro de envio.",
+        title: "Data não selecionada",
+        description: "Por favor, selecione uma data para exportar.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Filtrar dados pela data selecionada
+    const selectedDateStr = selectedDate.toDateString();
+    const recordsForDate = importedData.filter(item => 
+      new Date(item.dataEnvio).toDateString() === selectedDateStr
+    );
+
+    if (recordsForDate.length === 0) {
+      toast({
+        title: "Nenhum dado encontrado",
+        description: "Não há dados importados para a data selecionada.",
         variant: "destructive",
       });
       return;
@@ -171,45 +208,35 @@ export default function Reports() {
     // Importar XLSX dinamicamente
     import('xlsx').then((XLSX) => {
       const headers = ["CPF/CNPJ", "CONTRATO", "DATA E HORA", "EVENTO", "DESCRIÇÃO", "OPERADOR"];
+      const importDate = selectedDate.toLocaleDateString('pt-BR');
+      const fixedDateTime = `${importDate} 10:00:00`;
       
-      // Agrupar dados por data de importação
-      const datasByImportDate = importedData.reduce((acc, item) => {
-        const importDate = new Date(item.dataEnvio).toLocaleDateString('pt-BR');
-        if (!acc[importDate]) {
-          acc[importDate] = [];
-        }
-        acc[importDate].push(item);
-        return acc;
-      }, {} as Record<string, any[]>);
+      const data = [
+        headers,
+        ...recordsForDate.map(record => [
+          record.cpfCnpj,                    // CPF/CNPJ - preencher
+          "",                                // CONTRATO - em branco
+          fixedDateTime,                     // DATA E HORA - data da importação + 10:00
+          "Envio em massa de WhatsApp",     // EVENTO
+          "",                                // DESCRIÇÃO - em branco
+          ""                                 // OPERADOR - em branco
+        ])
+      ];
 
-      // Criar um arquivo para cada data de importação
-      Object.entries(datasByImportDate).forEach(([importDate, records]) => {
-        const fixedDateTime = `${importDate} 10:00:00`;
-        
-        const data = [
-          headers,
-          ...records.map(record => [
-            record.cpfCnpj,                    // CPF/CNPJ - preencher
-            "",                                // CONTRATO - em branco
-            fixedDateTime,                     // DATA E HORA - data da importação + 10:00
-            "Envio em massa de WhatsApp",     // EVENTO
-            "",                                // DESCRIÇÃO - em branco
-            ""                                 // OPERADOR - em branco
-          ])
-        ];
-
-        const ws = XLSX.utils.aoa_to_sheet(data);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Registro de Envio");
-        
-        const fileName = `registro_envio_${importDate.replace(/\//g, '-')}.xlsx`;
-        XLSX.writeFile(wb, fileName);
-      });
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Registro de Envio");
+      
+      const fileName = `registro_envio_${importDate.replace(/\//g, '-')}.xlsx`;
+      XLSX.writeFile(wb, fileName);
 
       toast({
-        title: "Registros de envio exportados",
-        description: `${Object.keys(datasByImportDate).length} arquivo(s) Excel exportado(s) por data de importação.`,
+        title: "Registro de envio exportado",
+        description: `Arquivo Excel com ${recordsForDate.length} registros da data ${importDate} foi exportado.`,
       });
+      
+      setIsDatePickerOpen(false);
+      setSelectedDate(undefined);
     });
   };
 
@@ -604,16 +631,99 @@ export default function Reports() {
                 <p className="text-sm text-muted-foreground">Log de disparos</p>
               </div>
             </div>
-            <Button 
-              variant="outline" 
-              size="sm" 
-              onClick={exportRegistroEnvio}
-              className="w-full"
-              disabled={importedData.length === 0}
-            >
-              <Download className="h-4 w-4 mr-2" />
-              Exportar
-            </Button>
+            <Dialog open={isDatePickerOpen} onOpenChange={setIsDatePickerOpen}>
+              <DialogTrigger asChild>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full"
+                  disabled={importedData.length === 0}
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Exportar
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Escolher Data para Exportar</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div className="text-sm text-muted-foreground">
+                    Selecione a data de importação que deseja exportar como registro de envio:
+                  </div>
+                  
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "w-full justify-start text-left font-normal",
+                          !selectedDate && "text-muted-foreground"
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {selectedDate ? format(selectedDate, "dd/MM/yyyy") : "Selecione uma data"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <CalendarComponent
+                        mode="single"
+                        selected={selectedDate}
+                        onSelect={setSelectedDate}
+                        disabled={(date) => {
+                          // Só permitir datas que tenham dados importados
+                          const availableDates = getAvailableImportDates();
+                          return !availableDates.some(availableDate => 
+                            availableDate.toDateString() === date.toDateString()
+                          );
+                        }}
+                        initialFocus
+                        className={cn("p-3 pointer-events-auto")}
+                      />
+                    </PopoverContent>
+                  </Popover>
+
+                  {/* Mostrar datas disponíveis */}
+                  <div className="text-sm">
+                    <div className="font-medium mb-2">Datas disponíveis:</div>
+                    <div className="space-y-1 max-h-32 overflow-y-auto">
+                      {getAvailableImportDates().map((date) => (
+                        <div 
+                          key={date.toISOString()} 
+                          className="text-xs text-muted-foreground bg-background/50 p-2 rounded cursor-pointer hover:bg-background/80"
+                          onClick={() => setSelectedDate(date)}
+                        >
+                          {format(date, "dd/MM/yyyy")} - {importedData.filter(item => 
+                            new Date(item.dataEnvio).toDateString() === date.toDateString()
+                          ).length} registros
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => {
+                        setIsDatePickerOpen(false);
+                        setSelectedDate(undefined);
+                      }}
+                      className="flex-1"
+                    >
+                      Cancelar
+                    </Button>
+                    <Button 
+                      onClick={() => selectedDate && exportRegistroEnvioByDate(selectedDate)}
+                      disabled={!selectedDate}
+                      className="flex-1"
+                    >
+                      <Download className="h-4 w-4 mr-2" />
+                      Exportar
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
           </CardContent>
         </Card>
       </div>
