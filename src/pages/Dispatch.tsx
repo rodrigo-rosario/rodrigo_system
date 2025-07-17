@@ -6,11 +6,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Search, Filter, Download, Send, Phone, Shield } from "lucide-react";
+import { Search, Filter, Download, Send, Phone, Shield, Eye } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
+import { useToast } from "@/hooks/use-toast";
 import BlockListAlert from "@/components/BlockListAlert";
 import { TrocarTelefoneDialog } from "@/components/TrocarTelefoneDialog";
 import { IncluirBlockListDialog } from "@/components/IncluirBlockListDialog";
+import { DispatchPreviewModal } from "@/components/DispatchPreviewModal";
 import { ConsultarLemitDialog } from "@/components/ConsultarLemitDialog";
 
 // Configuração detalhada por dia individual
@@ -97,13 +99,13 @@ const dispatchConfigByDay = [{
   parameters: ["Telefone", "Nome", "CPF/CNPJ DISPARO", "Valor"]
 }];
 const Dispatch = () => {
-  const {
-    messagesSent,
-    importedData
-  } = useData();
+  const { messagesSent, importedData } = useData();
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [trocarTelefoneOpen, setTrocarTelefoneOpen] = useState(false);
   const [incluirBlockListOpen, setIncluirBlockListOpen] = useState(false);
+  const [previewModalOpen, setPreviewModalOpen] = useState(false);
+  const [selectedDay, setSelectedDay] = useState<{day: string, parameters: string[]}>({day: "", parameters: []});
   const [consultarLemitOpen, setConsultarLemitOpen] = useState(false);
 
   // Função para contar disparos por dia de atraso
@@ -237,7 +239,13 @@ const Dispatch = () => {
     });
   };
 
-  // Função para exportar CSV por dia
+  // Função para abrir prévia antes de exportar
+  const openPreview = (day: string, parameters: string[]) => {
+    setSelectedDay({ day, parameters });
+    setPreviewModalOpen(true);
+  };
+
+  // Função para exportar CSV por dia (chamada diretamente ou via modal)
   const exportCSVByDay = (day: string, parameters: string[]) => {
     let filteredData;
     if (day.includes("-")) {
@@ -251,7 +259,11 @@ const Dispatch = () => {
       filteredData = messagesSent.filter(msg => parseInt(msg.atraso?.toString() || "0") === dayNumber);
     }
     if (filteredData.length === 0) {
-      alert(`Nenhum dado encontrado para ${day}`);
+      toast({
+        title: "Nenhum dado encontrado",
+        description: `Nenhum dado encontrado para ${day}`,
+        variant: "destructive",
+      });
       return;
     }
 
@@ -419,7 +431,7 @@ const Dispatch = () => {
                 <TableHead>Dia</TableHead>
                 <TableHead>Parâmetros Exigidos</TableHead>
                 <TableHead>Quantidade de Disparos</TableHead>
-                <TableHead>Download</TableHead>
+                <TableHead>Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -444,9 +456,15 @@ const Dispatch = () => {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Button size="sm" variant="outline" onClick={() => exportCSVByDay(config.day, config.parameters)} disabled={dispatchCount === 0}>
-                        <Download className="w-3 h-3 mr-1" />
-                        CSV
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        onClick={() => openPreview(config.day, config.parameters)} 
+                        disabled={dispatchCount === 0}
+                        className="hover:bg-blue-50 hover:border-blue-200"
+                      >
+                        <Eye className="w-3 h-3 mr-1" />
+                        Prévia
                       </Button>
                     </TableCell>
                   </TableRow>;
@@ -457,6 +475,12 @@ const Dispatch = () => {
       </Card>
 
       {/* Diálogos */}
+      <DispatchPreviewModal
+        open={previewModalOpen}
+        onOpenChange={setPreviewModalOpen}
+        day={selectedDay.day}
+        parameters={selectedDay.parameters}
+      />
       <TrocarTelefoneDialog 
         open={trocarTelefoneOpen} 
         onOpenChange={setTrocarTelefoneOpen} 
