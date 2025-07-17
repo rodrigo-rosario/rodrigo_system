@@ -92,6 +92,87 @@ export function TrocarTelefoneDialog({ open, onOpenChange }: TrocarTelefoneDialo
     }
   };
 
+  const consultarLemit = async () => {
+    if (!clienteEncontrado) {
+      toast({
+        title: "Nenhum cliente selecionado",
+        description: "Busque um cliente primeiro.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Buscar API Key do localStorage
+    const apiKey = localStorage.getItem('lemit_api_key');
+    if (!apiKey) {
+      toast({
+        title: "API Key não configurada",
+        description: "Configure a API Key da Lemit na aba de Higienização primeiro.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      // Consultar API Lemit
+      const response = await fetch('https://hjyerupixetyaozffjsi.supabase.co/functions/v1/lemit-consultation', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhqeWVydXBpeGV0eWFvemZmanNpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTIzNjU1MjUsImV4cCI6MjA2Nzk0MTUyNX0.qb075v2LrRxsjCRb42tIHU8L91ipotyqAH_KSfErJ58`
+        },
+        body: JSON.stringify({
+          cpfCnpj: searchTerm,
+          apiKey: apiKey
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Erro na consulta');
+      }
+
+      if (result.success && result.data) {
+        const apiData = result.data.pessoa || result.data.empresa || result.data;
+        
+        // Extrair telefones da resposta da API
+        let telefones: string[] = [];
+        
+        if (apiData.celulares) {
+          telefones = apiData.celulares.map((cel: any) => `(${cel.ddd}) ${cel.numero}`);
+        } else if (apiData.telefones) {
+          telefones = apiData.telefones.map((tel: any) => tel.numero || tel.telefone);
+        }
+
+        setTelefonesEncontrados(telefones);
+
+        toast({
+          title: "Consulta realizada!",
+          description: `Encontrados ${telefones.length} telefones na Lemit.`,
+        });
+      } else {
+        toast({
+          title: "Dados não encontrados",
+          description: "Nenhum telefone encontrado na API Lemit.",
+          variant: "destructive",
+        });
+      }
+
+    } catch (error) {
+      console.error('Erro na consulta:', error);
+      toast({
+        title: "Erro na consulta",
+        description: "Ocorreu um erro ao consultar a API Lemit.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const salvarSubstituicao = async () => {
     if (!clienteEncontrado || !novoTelefone.trim()) {
       toast({

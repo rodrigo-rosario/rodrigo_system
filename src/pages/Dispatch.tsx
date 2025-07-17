@@ -362,14 +362,6 @@ const Dispatch = () => {
         <div className="flex gap-2">
           <Button 
             variant="outline" 
-            onClick={() => setConsultarLemitOpen(true)}
-            className="border-blue-500 text-blue-600 hover:bg-blue-50"
-          >
-            <Search className="w-4 h-4 mr-2" />
-            Consultar na Lemit
-          </Button>
-          <Button 
-            variant="outline" 
             onClick={() => setTrocarTelefoneOpen(true)}
             className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
           >
@@ -465,10 +457,6 @@ const Dispatch = () => {
       </Card>
 
       {/* Diálogos */}
-      <ConsultarLemitDialog 
-        open={consultarLemitOpen} 
-        onOpenChange={setConsultarLemitOpen} 
-      />
       <TrocarTelefoneDialog 
         open={trocarTelefoneOpen} 
         onOpenChange={setTrocarTelefoneOpen} 
