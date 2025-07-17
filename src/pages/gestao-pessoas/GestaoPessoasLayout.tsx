@@ -3,47 +3,51 @@ import { Users, Calendar, Sun, Settings, Home } from 'lucide-react';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { ModuleSidebar } from '@/components/ModuleSidebar';
 import { Menu } from 'lucide-react';
-
 interface GestaoPessoasLayoutProps {
   children: React.ReactNode;
 }
-
-const menuGroups = [
-  {
-    label: "Principal",
-    items: [
-      { title: "Início", url: "/", icon: Home },
-      { title: "Pessoas", url: "/gestao-pessoas", icon: Users },
-    ]
-  },
-  {
-    label: "Gestão de Tempo",
-    items: [
-      { title: "Férias", url: "/gestao-pessoas/ferias", icon: Calendar },
-      { title: "Day Off", url: "/gestao-pessoas/day-off", icon: Sun },
-      { title: "Aniversários", url: "/gestao-pessoas/aniversarios", icon: Calendar },
-    ]
-  },
-  {
-    label: "Sistema",
-    items: [
-      { title: "Configurações", url: "/gestao-pessoas/configuracoes", icon: Settings },
-    ]
-  }
-];
-
-const GestaoPessoasLayoutContent = ({ children }: GestaoPessoasLayoutProps) => {
-  return (
-    <div className="min-h-screen flex w-full bg-gradient-hero">
-      <ModuleSidebar 
-        moduleTitle="Gestão de Pessoas"
-        moduleIcon={Users}
-        menuGroups={menuGroups}
-        footerInfo={{
-          title: "Gestão de Pessoas",
-          status: "Ativo"
-        }}
-      />
+const menuGroups = [{
+  label: "Principal",
+  items: [{
+    title: "Início",
+    url: "/",
+    icon: Home
+  }, {
+    title: "Pessoas",
+    url: "/gestao-pessoas",
+    icon: Users
+  }]
+}, {
+  label: "Gestão de Tempo",
+  items: [{
+    title: "Férias",
+    url: "/gestao-pessoas/ferias",
+    icon: Calendar
+  }, {
+    title: "Day Off",
+    url: "/gestao-pessoas/day-off",
+    icon: Sun
+  }, {
+    title: "Aniversários",
+    url: "/gestao-pessoas/aniversarios",
+    icon: Calendar
+  }]
+}, {
+  label: "Sistema",
+  items: [{
+    title: "Configurações",
+    url: "/gestao-pessoas/configuracoes",
+    icon: Settings
+  }]
+}];
+const GestaoPessoasLayoutContent = ({
+  children
+}: GestaoPessoasLayoutProps) => {
+  return <div className="min-h-screen flex w-full bg-gradient-hero">
+      <ModuleSidebar moduleTitle="Gestão de Pessoas" moduleIcon={Users} menuGroups={menuGroups} footerInfo={{
+      title: "Gestão de Pessoas",
+      status: "Ativo"
+    }} />
       
       <div className="flex-1 flex flex-col">
         {/* Modern Header with Glass Effect - Fully Responsive */}
@@ -57,9 +61,7 @@ const GestaoPessoasLayoutContent = ({ children }: GestaoPessoasLayoutProps) => {
             </div>
           </div>
           
-          <div className="flex items-center bg-white/10 rounded-full p-1.5 sm:p-2 backdrop-blur-sm border border-white/20">
-            <img src="/lovable-uploads/fd172af6-f943-482c-83b6-31f71b116df9.png" alt="Cayena" className="h-6 sm:h-8 w-auto object-contain" />
-          </div>
+          
         </header>
 
         {/* Main Content with Modern Layout - Fully Responsive */}
@@ -69,14 +71,12 @@ const GestaoPessoasLayoutContent = ({ children }: GestaoPessoasLayoutProps) => {
           </div>
         </main>
       </div>
-    </div>
-  );
+    </div>;
 };
-
-export function GestaoPessoasLayout({ children }: GestaoPessoasLayoutProps) {
-  return (
-    <SidebarProvider defaultOpen={false}>
+export function GestaoPessoasLayout({
+  children
+}: GestaoPessoasLayoutProps) {
+  return <SidebarProvider defaultOpen={false}>
       <GestaoPessoasLayoutContent>{children}</GestaoPessoasLayoutContent>
-    </SidebarProvider>
-  );
+    </SidebarProvider>;
 }
