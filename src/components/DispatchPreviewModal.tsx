@@ -193,12 +193,6 @@ export function DispatchPreviewModal({ open, onOpenChange, day, parameters }: Pr
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Fechar
             </Button>
-            {filteredData.length > 0 && (
-              <Button onClick={downloadCSV} className="bg-primary hover:bg-primary/90">
-                <Download className="w-4 h-4 mr-2" />
-                Baixar {day.toUpperCase()}.csv
-              </Button>
-            )}
           </div>
         </div>
       </DialogContent>
