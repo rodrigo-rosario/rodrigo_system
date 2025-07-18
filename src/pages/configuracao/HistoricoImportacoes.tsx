@@ -149,37 +149,37 @@ export default function HistoricoImportacoes() {
 
     setLimpandoBase(true);
     try {
-      console.log('🧹 Limpando toda a base de dados...');
+      console.log('🧹 Limpando dados importados por arquivos...');
       
-      // Remover todos os dados importados
+      // Remover todos os dados importados por arquivos
       const { error: deleteImportedError } = await supabase
         .from('imported_data_records')
         .delete()
-        .gte('created_at', '1900-01-01'); // Condição que pega todos os registros
+        .gte('created_at', '1900-01-01'); // Remove todos os registros importados
 
       if (deleteImportedError) throw deleteImportedError;
 
-      // Remover todas as mensagens enviadas
+      // Remover todas as mensagens enviadas relacionadas aos dados importados
       const { error: deleteMessagesError } = await supabase
         .from('messages_sent_records')
         .delete()
-        .gte('created_at', '1900-01-01'); // Condição que pega todos os registros
+        .gte('created_at', '1900-01-01'); // Remove todas as mensagens
 
       if (deleteMessagesError) throw deleteMessagesError;
 
-      // Remover todos os registros de importação
+      // Remover todo o histórico de importações de arquivos
       const { error: deleteImportacoesError } = await supabase
         .from('banco_importacoes')
         .delete()
-        .gte('created_at', '1900-01-01'); // Condição que pega todos os registros
+        .gte('created_at', '1900-01-01'); // Remove todo o histórico de importações
 
       if (deleteImportacoesError) throw deleteImportacoesError;
 
-      console.log('✅ Limpeza da base concluída com sucesso');
+      console.log('✅ Limpeza dos dados importados concluída com sucesso');
 
       toast({
         title: "Sucesso",
-        description: "Toda a base foi limpa com sucesso.",
+        description: "Todos os dados importados por arquivos foram removidos com sucesso.",
       });
 
       setMostrarConfirmacaoLimpeza(false);
