@@ -57,7 +57,47 @@ export default function HistoricoImportacoes() {
 
   const estornarImportacao = async (id: string) => {
     try {
-      const { error } = await supabase
+      console.log('Estornando importação:', id);
+      
+      // Primeiro, buscar os dados da importação para saber qual data de importação remover
+      const { data: importacao, error: fetchError } = await supabase
+        .from('banco_importacoes')
+        .select('data_importacao')
+        .eq('id', id)
+        .single();
+
+      if (fetchError) throw fetchError;
+
+      const dataImportacao = importacao.data_importacao;
+      console.log('Data da importação a ser estornada:', dataImportacao);
+
+      // Limpar dados relacionados à essa importação específica
+      console.log('🧹 Limpando dados da importação...');
+      
+      // Remover dados importados desta data específica
+      const { error: deleteImportedError } = await supabase
+        .from('imported_data_records')
+        .delete()
+        .eq('imported_at', dataImportacao);
+
+      if (deleteImportedError) {
+        console.error('Erro ao remover dados importados:', deleteImportedError);
+        throw deleteImportedError;
+      }
+
+      // Remover mensagens enviadas desta importação (se existirem)
+      const { error: deleteMessagesError } = await supabase
+        .from('messages_sent_records')
+        .delete()
+        .eq('data_envio', dataImportacao);
+
+      if (deleteMessagesError) {
+        console.error('Erro ao remover mensagens:', deleteMessagesError);
+        // Não falhar se não encontrar mensagens para remover
+      }
+
+      // Atualizar o status da importação para estornado
+      const { error: updateError } = await supabase
         .from('banco_importacoes')
         .update({
           status: 'Estornado',
@@ -65,11 +105,13 @@ export default function HistoricoImportacoes() {
         })
         .eq('id', id);
 
-      if (error) throw error;
+      if (updateError) throw updateError;
+
+      console.log('✅ Estorno concluído com sucesso');
 
       toast({
         title: "Sucesso",
-        description: "Importação estornada com sucesso.",
+        description: "Importação estornada e dados removidos com sucesso.",
       });
 
       setEstornandoId(null);
@@ -82,6 +124,7 @@ export default function HistoricoImportacoes() {
         description: "Erro ao estornar importação.",
         variant: "destructive",
       });
+      setEstornandoId(null);
     }
   };
 
