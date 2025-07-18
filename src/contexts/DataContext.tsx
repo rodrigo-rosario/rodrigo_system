@@ -153,57 +153,48 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     processDataFromImported();
   };
 
-  // Carregar dados importados do Supabase baseado nas importações ativas
+  // Carregar dados importados do Supabase da tabela de dados reais
   const loadImportedDataFromSupabase = async () => {
     console.log('🔄 Carregando dados de importações ativas do Supabase');
     try {
-      // Buscar apenas importações com status "Importado"
-      const { data: importacoes, error: importError } = await supabase
-        .from('banco_importacoes')
-        .select('registros')
-        .eq('status', 'Importado')
-        .order('data_importacao', { ascending: false });
+      // Buscar dados diretamente da tabela imported_data_records
+      const { data: records, error } = await supabase
+        .from('imported_data_records')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-      if (importError) {
-        console.error('❌ Erro ao carregar importações:', importError);
+      if (error) {
+        console.error('❌ Erro ao carregar dados importados:', error);
         return;
       }
 
-      // Usar apenas a importação mais recente (última importação)
-      const allData: ImportData[] = [];
-      if (importacoes && importacoes.length > 0) {
-        const ultimaImportacao = importacoes[0]; // Primeira posição = mais recente
-        if (ultimaImportacao.registros && Array.isArray(ultimaImportacao.registros)) {
-          const transformedRecords = ultimaImportacao.registros.map((record: any) => ({
-            dataEnvio: record.data_envio,
-            atraso: record.atraso || 0,
-            // Usar campo de pesquisa limpo para cpfCnpj (cpf_cnpj contém apenas números)
-            cpfCnpj: record.cpf_cnpj || '',
-            // Adicionar campo de pesquisa limpo separadamente
-            cpfCnpjPesquisa: record.cpf_cnpj || '',
-            cliente: record.cliente || '',
-            contrato: record.contrato || '',
-            vencimento: record.vencimento || '',
-            valor: record.valor || 0,
-            riscoTotal: record.risco_total || 0,
-            scoreWhatsapp: record.score_whatsapp || 0,
-            telefone: record.telefone || '',
-            valorAtualizado: record.valor_atualizado || 0,
-            valorAtualizadoRiscoTotal: record.valor_atualizado_risco_total || 0,
-            // Campo informativo preserva texto descritivo (cpf_cnpj_disparo)
-            cpfCnpjInformativo: record.cpf_cnpj_disparo || '',
-            // Manter compatibilidade
-            cpfCnpjDisparo: record.cpf_cnpj_disparo || '',
-            valorMenos30: record.valor_menos30 || 0,
-            riscoTotalMenos30: record.risco_total_menos30 || 0,
-            blocklist: record.blocklist || 'não',
-            isBlocked: record.is_blocked || false
-          }));
-          allData.push(...transformedRecords);
-        }
-      }
+      const allData: ImportData[] = (records || []).map(record => ({
+        dataEnvio: record.data_envio,
+        atraso: record.atraso || 0,
+        // Usar campo de pesquisa limpo para cpfCnpj (cpf_cnpj contém apenas números)
+        cpfCnpj: record.cpf_cnpj || '',
+        // Adicionar campo de pesquisa limpo separadamente
+        cpfCnpjPesquisa: record.cpf_cnpj || '',
+        cliente: record.cliente || '',
+        contrato: record.contrato || '',
+        vencimento: record.vencimento || '',
+        valor: record.valor || 0,
+        riscoTotal: record.risco_total || 0,
+        scoreWhatsapp: record.score_whatsapp || 0,
+        telefone: record.telefone || '',
+        valorAtualizado: record.valor_atualizado || 0,
+        valorAtualizadoRiscoTotal: record.valor_atualizado_risco_total || 0,
+        // Campo informativo preserva texto descritivo (cpf_cnpj_disparo)
+        cpfCnpjInformativo: record.cpf_cnpj_disparo || '',
+        // Manter compatibilidade
+        cpfCnpjDisparo: record.cpf_cnpj_disparo || '',
+        valorMenos30: record.valor_menos30 || 0,
+        riscoTotalMenos30: record.risco_total_menos30 || 0,
+        blocklist: record.blocklist || 'não',
+        isBlocked: record.is_blocked || false
+      }));
 
-      console.log('✅ Dados da última importação carregados:', allData.length, 'registros');
+      console.log('✅ Dados carregados:', allData.length, 'registros');
       setImportedData(allData);
     } catch (error) {
       console.error('Erro ao carregar dados importados:', error);
