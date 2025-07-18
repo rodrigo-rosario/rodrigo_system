@@ -54,3 +54,9 @@ export function formatCpfCnpj(value: string | number): string {
   
   return cleanValue;
 }
+
+// Função para remover máscara do CPF/CNPJ (retorna apenas números)
+export function removeCpfCnpjMask(value: string | number): string {
+  if (!value) return '';
+  return String(value).replace(/\D/g, '');
+}

@@ -13,6 +13,7 @@ import { Filter, Download, Play, Phone, Settings, DollarSign, MessageCircle, Clo
 import { useToast } from "@/hooks/use-toast";
 import { useData } from "@/contexts/DataContext";
 import { supabase } from "@/integrations/supabase/client";
+import { formatCpfCnpj, removeCpfCnpjMask } from "@/lib/utils";
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
@@ -373,10 +374,9 @@ const Strategies = () => {
               filteredRow[filter.label] = row.cliente;
               break;
             case "cpfCnpj":
-              console.log('CPF/CNPJ DEBUG - row:', row);
-              // Para pesquisas - usar campo limpo/formatado
-              filteredRow[filter.label] = row.cpf_cnpj || row.cpfCnpj || '';
-              console.log('CPF/CNPJ final:', filteredRow[filter.label]);
+              // Campo CPF/CNPJ deve aparecer SEM máscara (apenas números)
+              const cpfCnpjRaw = row.cpf_cnpj || row.cpfCnpj || '';
+              filteredRow[filter.label] = removeCpfCnpjMask(cpfCnpjRaw);
               break;
             case "atraso":
               filteredRow[filter.label] = row.atraso || 0;
@@ -435,10 +435,9 @@ const Strategies = () => {
               filteredRow[filter.label] = 'valorAtualizadoRiscoTotal' in row ? row.valorAtualizadoRiscoTotal : 0;
               break;
             case "cpfCnpjDisparo":
-              // IMPORTANTE: Para filtros e pesquisas, usar sempre o campo limpo (cpfCnpj)
-              // O campo cpfCnpjDisparo/cpfCnpjInformativo é APENAS para exibição
-              // Para exibição em relatórios, usar o campo informativo
-              filteredRow[filter.label] = String(row.cpfCnpjInformativo || row.cpf_cnpj_disparo || row.cpfCnpjDisparo || '');
+              // Campo CPF/CNPJ Disparo deve aparecer COM máscara (formatado)
+              const cpfCnpjDisparo = row.cpfCnpjInformativo || row.cpf_cnpj_disparo || row.cpfCnpjDisparo || '';
+              filteredRow[filter.label] = formatCpfCnpj(cpfCnpjDisparo);
               break;
             case "valorMenos30":
               filteredRow[filter.label] = 'valorMenos30' in row ? row.valorMenos30 : 0;
