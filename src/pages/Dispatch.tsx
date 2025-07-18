@@ -383,7 +383,7 @@ const Dispatch = () => {
           <Button 
             variant="outline" 
             onClick={() => setIncluirBlockListOpen(true)}
-            className="border-secondary text-secondary hover:bg-secondary hover:text-secondary-foreground"
+            className="border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
           >
             <Shield className="w-4 h-4 mr-2" />
             Incluir em Block List
