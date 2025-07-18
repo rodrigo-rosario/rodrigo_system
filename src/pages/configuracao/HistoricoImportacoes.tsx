@@ -155,7 +155,7 @@ export default function HistoricoImportacoes() {
       const { error: deleteImportedError } = await supabase
         .from('imported_data_records')
         .delete()
-        .neq('id', '');
+        .gte('created_at', '1900-01-01'); // Condição que pega todos os registros
 
       if (deleteImportedError) throw deleteImportedError;
 
@@ -163,7 +163,7 @@ export default function HistoricoImportacoes() {
       const { error: deleteMessagesError } = await supabase
         .from('messages_sent_records')
         .delete()
-        .neq('id', '');
+        .gte('created_at', '1900-01-01'); // Condição que pega todos os registros
 
       if (deleteMessagesError) throw deleteMessagesError;
 
@@ -171,7 +171,7 @@ export default function HistoricoImportacoes() {
       const { error: deleteImportacoesError } = await supabase
         .from('banco_importacoes')
         .delete()
-        .neq('id', '');
+        .gte('created_at', '1900-01-01'); // Condição que pega todos os registros
 
       if (deleteImportacoesError) throw deleteImportacoesError;
 
