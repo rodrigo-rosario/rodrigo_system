@@ -205,13 +205,24 @@ export default function ImportData() {
               cpfCnpjClean: cpfCnpjClean
             });
             
+            // Se cpfCnpjPesquisa (Coluna C) está vazio, usar cpfCnpjInformativo (Coluna M) e extrair números
+            if (!cpfCnpjClean && rowData.cpfCnpjInformativo) {
+              const numbersFromInformativo = String(rowData.cpfCnpjInformativo).replace(/\D/g, '');
+              console.log('Extraindo números da Coluna M:', rowData.cpfCnpjInformativo, '->', numbersFromInformativo);
+            }
+            
+            // Se cpfCnpjPesquisa (Coluna C) está vazio, usar números extraídos da Coluna M
+            const finalCpfCnpjPesquisa = cpfCnpjClean || String(rowData.cpfCnpjInformativo || '').replace(/\D/g, '');
+            
+            console.log('CPF/CNPJ final:', finalCpfCnpjPesquisa);
+            
             return {
               dataEnvio: convertExcelDate(rowData.dataEnvio),
               atraso: Number(rowData.atraso) || 0,
               // Coluna C: CPF/CNPJ limpo (apenas números) para pesquisa/cruzamento
-              cpfCnpjPesquisa: cpfCnpjClean,
+              cpfCnpjPesquisa: finalCpfCnpjPesquisa,
               // Manter cpfCnpj para compatibilidade (usando dados de pesquisa formatados)
-              cpfCnpj: formatCpfCnpj(cpfCnpjClean),
+              cpfCnpj: formatCpfCnpj(finalCpfCnpjPesquisa),
               cliente: String(rowData.cliente || ''),
               contrato: String(rowData.contrato || ''),
               vencimento: String(rowData.vencimento || ''),
