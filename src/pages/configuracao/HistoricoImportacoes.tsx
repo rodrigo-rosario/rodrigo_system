@@ -8,8 +8,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Trash2 } from "lucide-react";
+import { Trash2, AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -31,6 +32,9 @@ export default function HistoricoImportacoes() {
   const [loading, setLoading] = useState(true);
   const [estornandoId, setEstornandoId] = useState<string | null>(null);
   const [motivoEstorno, setMotivoEstorno] = useState("");
+  const [mostrarConfirmacaoLimpeza, setMostrarConfirmacaoLimpeza] = useState(false);
+  const [senha, setSenha] = useState("");
+  const [limpandoBase, setLimpandoBase] = useState(false);
 
   useEffect(() => {
     carregarImportacoes();
@@ -133,6 +137,69 @@ export default function HistoricoImportacoes() {
     }
   };
 
+  const limparTodaBase = async () => {
+    if (senha !== "231518") {
+      toast({
+        title: "Erro",
+        description: "Senha incorreta.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLimpandoBase(true);
+    try {
+      console.log('🧹 Limpando toda a base de dados...');
+      
+      // Remover todos os dados importados
+      const { error: deleteImportedError } = await supabase
+        .from('imported_data_records')
+        .delete()
+        .neq('id', '');
+
+      if (deleteImportedError) throw deleteImportedError;
+
+      // Remover todas as mensagens enviadas
+      const { error: deleteMessagesError } = await supabase
+        .from('messages_sent_records')
+        .delete()
+        .neq('id', '');
+
+      if (deleteMessagesError) throw deleteMessagesError;
+
+      // Remover todos os registros de importação
+      const { error: deleteImportacoesError } = await supabase
+        .from('banco_importacoes')
+        .delete()
+        .neq('id', '');
+
+      if (deleteImportacoesError) throw deleteImportacoesError;
+
+      console.log('✅ Limpeza da base concluída com sucesso');
+
+      toast({
+        title: "Sucesso",
+        description: "Toda a base foi limpa com sucesso.",
+      });
+
+      setMostrarConfirmacaoLimpeza(false);
+      setSenha("");
+      carregarImportacoes();
+      
+      // Atualizar dados no contexto
+      await refreshAllData();
+    } catch (error) {
+      console.error('Erro ao limpar base:', error);
+      toast({
+        title: "Erro",
+        description: "Erro ao limpar a base de dados.",
+        variant: "destructive",
+      });
+    } finally {
+      setLimpandoBase(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -147,8 +214,61 @@ export default function HistoricoImportacoes() {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Histórico de Importações</CardTitle>
+          <Dialog open={mostrarConfirmacaoLimpeza} onOpenChange={setMostrarConfirmacaoLimpeza}>
+            <DialogTrigger asChild>
+              <Button variant="destructive" size="sm">
+                <AlertTriangle className="w-4 h-4 mr-1" />
+                Limpar Toda Base
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <AlertTriangle className="w-5 h-5 text-destructive" />
+                  Confirmar Limpeza Total
+                </DialogTitle>
+                <DialogDescription>
+                  Esta ação irá remover TODOS os dados importados, mensagens enviadas e histórico de importações.
+                  Esta ação NÃO PODE ser desfeita.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium">
+                    Digite a senha para confirmar:
+                  </label>
+                  <Input
+                    type="password"
+                    value={senha}
+                    onChange={(e) => setSenha(e.target.value)}
+                    placeholder="Digite a senha..."
+                    className="mt-1"
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button 
+                  variant="outline" 
+                  onClick={() => {
+                    setMostrarConfirmacaoLimpeza(false);
+                    setSenha("");
+                  }}
+                  disabled={limpandoBase}
+                >
+                  Cancelar
+                </Button>
+                <Button 
+                  variant="destructive"
+                  onClick={limparTodaBase}
+                  disabled={limpandoBase}
+                >
+                  {limpandoBase ? "Limpando..." : "Confirmar Limpeza"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </CardHeader>
         <CardContent>
           {importacoes.length === 0 ? (
