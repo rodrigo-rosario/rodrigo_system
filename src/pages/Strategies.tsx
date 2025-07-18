@@ -348,8 +348,8 @@ const Strategies = () => {
     // Aplicar filtro de WhatsApp se selecionado
     if (apenasComWhatsapp) {
       sourceData = sourceData.filter(row => {
-        // Para dados importados, verificar se tem WhatsApp baseado no scoreWhatsapp
-        if ('scoreWhatsapp' in row && row.scoreWhatsapp > 0) {
+        // Para dados importados, verificar se tem WhatsApp ativo (score 1)
+        if ('scoreWhatsapp' in row && row.scoreWhatsapp === 1) {
           return true;
         }
         // Para mensagens processadas, verificar possuiWhatsapp
