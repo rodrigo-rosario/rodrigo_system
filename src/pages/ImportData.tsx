@@ -173,7 +173,8 @@ export default function ImportData() {
           }
           const headers = jsonData[0] as string[];
           const rows = jsonData.slice(1) as any[][];
-          console.log(`Headers encontrados: ${headers.join(', ')}`);
+          console.log(`Headers encontrados:`, headers);
+          console.log(`Mapeamento dos headers:`, headers.map(h => ({ original: h, mapeado: mapHeaderToField(h) })));
           console.log(`Linhas de dados: ${rows.length}`);
           const parsedData: ImportDataType[] = rows.map((row, index) => {
             const rowData: any = {};
@@ -186,10 +187,12 @@ export default function ImportData() {
             
             // Log detalhado para debug
             if (index < 3) {
-              console.log(`Linha ${index + 1}:`, {
+              console.log(`Linha ${index + 1} - rowData completo:`, rowData);
+              console.log(`Headers mapeados:`, {
                 dataEnvio: rowData.dataEnvio,
                 cliente: rowData.cliente,
-                cpfCnpj: rowData.cpfCnpj
+                cpfCnpjPesquisa: rowData.cpfCnpjPesquisa,
+                cpfCnpjInformativo: rowData.cpfCnpjInformativo
               });
             }
             
