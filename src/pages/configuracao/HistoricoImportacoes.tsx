@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useData } from "@/contexts/DataContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -24,6 +25,7 @@ interface ImportacaoHistorico {
 
 export default function HistoricoImportacoes() {
   const { user } = useAuth();
+  const { refreshAllData } = useData();
   const { toast } = useToast();
   const [importacoes, setImportacoes] = useState<ImportacaoHistorico[]>([]);
   const [loading, setLoading] = useState(true);
@@ -117,6 +119,9 @@ export default function HistoricoImportacoes() {
       setEstornandoId(null);
       setMotivoEstorno("");
       carregarImportacoes();
+      
+      // Atualizar dados no contexto para refletir nos cards do dashboard
+      await refreshAllData();
     } catch (error) {
       console.error('Erro ao estornar importação:', error);
       toast({
