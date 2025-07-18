@@ -193,13 +193,22 @@ export default function ImportData() {
               });
             }
             
+            // Extrair apenas números da Coluna C para cpfCnpjPesquisa
+            const cpfCnpjClean = String(rowData.cpfCnpjPesquisa || '').replace(/\D/g, '');
+            
+            console.log('CPF/CNPJ DEBUG - row:', {
+              cpfCnpjPesquisa_raw: rowData.cpfCnpjPesquisa,
+              cpfCnpjInformativo_raw: rowData.cpfCnpjInformativo,
+              cpfCnpjClean: cpfCnpjClean
+            });
+            
             return {
               dataEnvio: convertExcelDate(rowData.dataEnvio),
               atraso: Number(rowData.atraso) || 0,
               // Coluna C: CPF/CNPJ limpo (apenas números) para pesquisa/cruzamento
-              cpfCnpjPesquisa: String(rowData.cpfCnpjPesquisa || '').replace(/\D/g, ''),
+              cpfCnpjPesquisa: cpfCnpjClean,
               // Manter cpfCnpj para compatibilidade (usando dados de pesquisa formatados)
-              cpfCnpj: formatCpfCnpj(rowData.cpfCnpjPesquisa || ''),
+              cpfCnpj: formatCpfCnpj(cpfCnpjClean),
               cliente: String(rowData.cliente || ''),
               contrato: String(rowData.contrato || ''),
               vencimento: String(rowData.vencimento || ''),
