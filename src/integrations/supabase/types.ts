@@ -825,6 +825,7 @@ export type Database = {
           messages_error: number
           messages_read: number
           messages_sent: number
+          messages_sent_dispatches: number | null
           source: string | null
           updated_at: string
         }
@@ -838,6 +839,7 @@ export type Database = {
           messages_error?: number
           messages_read?: number
           messages_sent?: number
+          messages_sent_dispatches?: number | null
           source?: string | null
           updated_at?: string
         }
@@ -851,6 +853,7 @@ export type Database = {
           messages_error?: number
           messages_read?: number
           messages_sent?: number
+          messages_sent_dispatches?: number | null
           source?: string | null
           updated_at?: string
         }
