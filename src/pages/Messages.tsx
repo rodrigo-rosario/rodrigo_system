@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { 
   MessageSquare, 
@@ -18,11 +19,36 @@ import {
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
 
+type DelayRange = "1-7" | "8-30" | "31-60" | "61-120" | "121+";
+
 export default function Messages() {
   const { messagesSent } = useData();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [selectedDelayRanges, setSelectedDelayRanges] = useState<DelayRange[]>([]);
+
+  // Helper function to check if delay is in selected ranges
+  const isDelayInSelectedRanges = (delay: number): boolean => {
+    if (selectedDelayRanges.length === 0) return true; // Se nenhuma faixa selecionada, mostrar todos
+    
+    return selectedDelayRanges.some(range => {
+      switch (range) {
+        case "1-7":
+          return delay >= 1 && delay <= 7;
+        case "8-30":
+          return delay >= 8 && delay <= 30;
+        case "31-60":
+          return delay >= 31 && delay <= 60;
+        case "61-120":
+          return delay >= 61 && delay <= 120;
+        case "121+":
+          return delay >= 121;
+        default:
+          return false;
+      }
+    });
+  };
 
   const filteredMessages = messagesSent.filter(message => {
     const matchesSearch = !searchTerm || 
@@ -31,8 +57,9 @@ export default function Messages() {
       message.contrato.toLowerCase().includes(searchTerm.toLowerCase());
     
     const matchesStatus = statusFilter === "all" || message.status === statusFilter;
+    const matchesDelayRange = isDelayInSelectedRanges(message.atraso);
     
-    return matchesSearch && matchesStatus;
+    return matchesSearch && matchesStatus && matchesDelayRange;
   });
 
   const getStatusIcon = (status: string) => {
@@ -198,6 +225,59 @@ export default function Messages() {
                 </SelectContent>
               </Select>
             </div>
+          </div>
+          
+          {/* Filtros por Faixa de Dias em Atraso */}
+          <div className="space-y-3 border-t pt-4">
+            <label className="text-sm font-medium">Faixa de Dias em Atraso</label>
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+              {[
+                { value: "1-7" as DelayRange, label: "1–7 dias", count: messagesSent.filter(m => m.atraso >= 1 && m.atraso <= 7).length },
+                { value: "8-30" as DelayRange, label: "8–30 dias", count: messagesSent.filter(m => m.atraso >= 8 && m.atraso <= 30).length },
+                { value: "31-60" as DelayRange, label: "31–60 dias", count: messagesSent.filter(m => m.atraso >= 31 && m.atraso <= 60).length },
+                { value: "61-120" as DelayRange, label: "61–120 dias", count: messagesSent.filter(m => m.atraso >= 61 && m.atraso <= 120).length },
+                { value: "121+" as DelayRange, label: "121+ dias", count: messagesSent.filter(m => m.atraso >= 121).length }
+              ].map((range) => (
+                <div key={range.value} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`delay-${range.value}`}
+                    checked={selectedDelayRanges.includes(range.value)}
+                    onCheckedChange={(checked) => {
+                      if (checked) {
+                        setSelectedDelayRanges(prev => [...prev, range.value]);
+                      } else {
+                        setSelectedDelayRanges(prev => prev.filter(r => r !== range.value));
+                      }
+                    }}
+                  />
+                  <label
+                    htmlFor={`delay-${range.value}`}
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                  >
+                    {range.label}
+                    <span className="ml-1 text-xs text-muted-foreground">({range.count})</span>
+                  </label>
+                </div>
+              ))}
+            </div>
+            {selectedDelayRanges.length > 0 && (
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs text-muted-foreground">Filtros ativos:</span>
+                {selectedDelayRanges.map((range) => (
+                  <Badge key={range} variant="secondary" className="text-xs">
+                    {range === "121+" ? "121+ dias" : `${range} dias`}
+                  </Badge>
+                ))}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSelectedDelayRanges([])}
+                  className="h-auto p-1 text-xs text-muted-foreground hover:text-foreground"
+                >
+                  Limpar
+                </Button>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
