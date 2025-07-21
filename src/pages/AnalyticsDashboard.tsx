@@ -157,9 +157,10 @@ export default function Dashboard() {
   const filteredManualByDate = manualIndicators.filter(indicator => {
     if (!dateFilter.start && !dateFilter.end) return true;
     
-    // Garantir que a data do indicador seja interpretada como São Paulo
-    const indicatorDate = new Date(indicator.date + 'T12:00:00');
+    // Converter a data do indicador para Date (já está no formato YYYY-MM-DD)
+    const indicatorDate = new Date(indicator.date + 'T00:00:00');
     
+    // Normalizar as datas para comparação (início do dia)
     const startDateOnly = dateFilter.start ? new Date(dateFilter.start.getFullYear(), dateFilter.start.getMonth(), dateFilter.start.getDate()) : null;
     const endDateOnly = dateFilter.end ? new Date(dateFilter.end.getFullYear(), dateFilter.end.getMonth(), dateFilter.end.getDate()) : null;
     
@@ -406,14 +407,32 @@ export default function Dashboard() {
     }
   });
 
-  // Dados para gráfico de linhas - performance ao longo do tempo (filtrados por data)
-  const lineChartData = filteredManualByDate.map(item => ({
-    date: new Date(item.date).toLocaleDateString('pt-BR'),
-    'Mensagens Enviadas': Math.round(item.messages_sent * filterRatio),
-    'Mensagens Entregues': Math.round(item.messages_delivered * filterRatio),
-    'Mensagens Lidas': Math.round(item.messages_read * filterRatio),
-    'Respostas': Math.round(totalButtonClicksFiltered / Math.max(filteredManualByDate.length, 1)) // Distribuir cliques por dia
-  }));
+  // Dados para gráfico de linhas - performance ao longo do tempo (agrupados por data e somados)
+  const lineChartDataGrouped = filteredManualByDate.reduce((acc, item) => {
+    const dateStr = new Date(item.date).toLocaleDateString('pt-BR');
+    
+    if (!acc[dateStr]) {
+      acc[dateStr] = {
+        date: dateStr,
+        'Mensagens Enviadas': 0,
+        'Mensagens Entregues': 0,
+        'Mensagens Lidas': 0,
+        'Respostas': 0
+      };
+    }
+    
+    acc[dateStr]['Mensagens Enviadas'] += Math.round(item.messages_sent * ratio);
+    acc[dateStr]['Mensagens Entregues'] += Math.round(item.messages_delivered * ratio);
+    acc[dateStr]['Mensagens Lidas'] += Math.round(item.messages_read * ratio);
+    acc[dateStr]['Respostas'] += item.button_clicks.reduce((clickSum, click) => {
+      const clickCount = parseInt(click.split(': ')[1]) || 0;
+      return clickSum + Math.round(clickCount * ratio);
+    }, 0);
+    
+    return acc;
+  }, {} as Record<string, any>);
+  
+  const lineChartData = Object.values(lineChartDataGrouped);
 
   // Dados para o funil (filtrados por data)
   const funnelData = [{
