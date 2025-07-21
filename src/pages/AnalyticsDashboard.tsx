@@ -247,10 +247,20 @@ export default function Dashboard() {
   }];
 
   // Calcular totais de mensagens para efetividade
-  const totalSentDispatches = filteredManualByDate.reduce((sum, item) => sum + Math.round(((item as any).messages_sent_dispatches || 0) * filterRatio), 0);
-  const totalSentMeta = filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_sent * filterRatio), 0);
-  const totalDelivered = filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_delivered * filterRatio), 0);
-  const totalRead = filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_read * filterRatio), 0);
+  // Se há filtro por carteira (cayena = 1-7 dias), filtrar os indicadores manuais pela faixa e não aplicar ratio
+  const manualIndicatorsForCalculation = walletFilter === 'cayena' 
+    ? filteredManualByDate.filter(item => item.days_late >= 1 && item.days_late <= 7)
+    : walletFilter === 'versuo'
+    ? filteredManualByDate.filter(item => item.days_late >= 8)
+    : filteredManualByDate;
+  
+  const useRatio = walletFilter === 'all';
+  const ratio = useRatio ? filterRatio : 1;
+  
+  const totalSentDispatches = manualIndicatorsForCalculation.reduce((sum, item) => sum + Math.round(((item as any).messages_sent_dispatches || 0) * ratio), 0);
+  const totalSentMeta = manualIndicatorsForCalculation.reduce((sum, item) => sum + Math.round(item.messages_sent * ratio), 0);
+  const totalDelivered = manualIndicatorsForCalculation.reduce((sum, item) => sum + Math.round(item.messages_delivered * ratio), 0);
+  const totalRead = manualIndicatorsForCalculation.reduce((sum, item) => sum + Math.round(item.messages_read * ratio), 0);
   const totalNotDelivered = totalSentMeta - totalDelivered;
 
   // Calcular efetividade de entrega
