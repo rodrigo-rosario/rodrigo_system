@@ -707,53 +707,57 @@ const ManualDataTab = () => {
               <TableRow>
                 <TableHead>Data</TableHead>
                 <TableHead>Dias Atraso</TableHead>
-                <TableHead>Enviadas</TableHead>
+                <TableHead>Disparos</TableHead>
+                <TableHead>Meta</TableHead>
                 <TableHead>Entregues</TableHead>
                 <TableHead>Lidas</TableHead>
                 <TableHead>Erros</TableHead>
                 <TableHead>Botões</TableHead>
-                <TableHead>Fonte</TableHead>
                 <TableHead>Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-6">
+                   <TableCell colSpan={9} className="text-center py-6">
                     Carregando...
                   </TableCell>
                 </TableRow>
               ) : filteredIndicators.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-6">
+                   <TableCell colSpan={9} className="text-center py-6">
                     Nenhum registro encontrado
                   </TableCell>
                 </TableRow>
               ) : (
                 filteredIndicators.map((indicator) => (
                   <TableRow key={indicator.id}>
-                    <TableCell>
-                      {format(createDateFromKeyInSaoPaulo(indicator.date), 'dd/MM/yyyy', { locale: ptBR })}
-                    </TableCell>
-                    <TableCell>{indicator.days_late}</TableCell>
-                    <TableCell>{indicator.messages_sent.toLocaleString()}</TableCell>
-                    <TableCell>{indicator.messages_delivered.toLocaleString()}</TableCell>
-                    <TableCell>{indicator.messages_read.toLocaleString()}</TableCell>
-                    <TableCell>{indicator.messages_error.toLocaleString()}</TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap gap-1">
-                        {indicator.button_clicks.map((button, index) => (
-                          <Badge key={index} variant="secondary" className="text-xs">
-                            {button}
-                          </Badge>
-                        ))}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={indicator.source === 'manual' ? 'default' : 'outline'}>
-                        {indicator.source === 'manual' ? 'Manual' : 'Importado'}
-                      </Badge>
-                    </TableCell>
+                     <TableCell>
+                       {format(createDateFromKeyInSaoPaulo(indicator.date), 'dd/MM/yyyy', { locale: ptBR })}
+                     </TableCell>
+                     <TableCell>{indicator.days_late}</TableCell>
+                     <TableCell>
+                       <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700">
+                         {(indicator.messages_sent_dispatches || 0).toLocaleString()}
+                       </Badge>
+                     </TableCell>
+                     <TableCell>{indicator.messages_sent.toLocaleString()}</TableCell>
+                     <TableCell>{indicator.messages_delivered.toLocaleString()}</TableCell>
+                     <TableCell>{indicator.messages_read.toLocaleString()}</TableCell>
+                     <TableCell>
+                       <Badge variant="destructive" className="text-xs">
+                         {indicator.messages_error.toLocaleString()}
+                       </Badge>
+                     </TableCell>
+                     <TableCell>
+                       <div className="flex flex-wrap gap-1">
+                         {indicator.button_clicks.map((button, index) => (
+                           <Badge key={index} variant="secondary" className="text-xs">
+                             {button}
+                           </Badge>
+                         ))}
+                       </div>
+                     </TableCell>
                     <TableCell>
                       <div className="flex gap-2">
                         <Button
