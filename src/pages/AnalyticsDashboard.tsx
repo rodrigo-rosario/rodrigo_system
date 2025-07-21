@@ -4,7 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye, BarChart3, TrendingUp, Send, Filter, MousePointer, Info, LogIn } from "lucide-react";
+import { Users, MessageSquare, AlertTriangle, FileText, CheckCircle, Clock, Eye, BarChart3, TrendingUp, Send, Filter, MousePointer, Info, LogIn, Target } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useData } from "@/contexts/DataContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -245,12 +245,14 @@ export default function Dashboard() {
   }];
 
   // Calcular totais de mensagens para efetividade
-  const totalSent = filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_sent * filterRatio), 0);
+  const totalSentDispatches = filteredManualByDate.reduce((sum, item) => sum + Math.round(((item as any).messages_sent_dispatches || 0) * filterRatio), 0);
+  const totalSentMeta = filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_sent * filterRatio), 0);
   const totalDelivered = filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_delivered * filterRatio), 0);
   const totalRead = filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_read * filterRatio), 0);
+  const totalNotDelivered = totalSentMeta - totalDelivered;
 
   // Calcular efetividade de entrega
-  const deliveryEffectiveness = totalSent > 0 ? (totalDelivered / totalSent) * 100 : 0;
+  const deliveryEffectiveness = totalSentMeta > 0 ? (totalDelivered / totalSentMeta) * 100 : 0;
   
   // Determinar cor baseada na efetividade
   const getEffectivenessColor = (percentage: number) => {
@@ -261,11 +263,19 @@ export default function Dashboard() {
 
   // Cards de desempenho baseados nos dados manuais filtrados por data
   const performanceCards = [{
-    title: "Enviadas",
-    value: totalSent.toLocaleString(),
-    description: "Total de mensagens",
+    title: "Enviadas Disparos",
+    value: totalSentDispatches.toLocaleString(),
+    description: "Soma de clientes de disparos",
     icon: Send,
     color: "text-primary",
+    onClick: () => {},
+    clickable: false
+  }, {
+    title: "Enviados Meta",
+    value: totalSentMeta.toLocaleString(),
+    description: "Soma de enviados meta",
+    icon: Target,
+    color: "text-blue-600",
     onClick: () => {},
     clickable: false
   }, {
@@ -293,9 +303,9 @@ export default function Dashboard() {
     onClick: () => setButtonClicksModalOpen(true),
     clickable: true
   }, {
-    title: "Falhas",
-    value: filteredManualByDate.reduce((sum, item) => sum + Math.round(item.messages_error * filterRatio), 0).toLocaleString(),
-    description: "Mensagens falhadas",
+    title: "Não entregues",
+    value: Math.max(0, totalNotDelivered).toLocaleString(),
+    description: "Mensagens não entregues",
     icon: AlertTriangle,
     color: "text-destructive",
     onClick: () => {},
@@ -528,7 +538,7 @@ export default function Dashboard() {
         </CardHeader>
         <CardContent>
           <TooltipProvider>
-            <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4">
               {performanceCards.map((card, index) => <div key={index} className={`p-6 rounded-lg border bg-background/50 transition-all duration-200 ${card.clickable ? "cursor-pointer hover:bg-muted/50 hover:shadow-sm" : ""}`} onClick={card.clickable ? card.onClick : undefined}>
                   <div className="flex items-center gap-2 mb-2 w-full">
                     <card.icon className={`h-4 w-4 ${card.color}`} />
