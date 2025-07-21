@@ -39,7 +39,8 @@ export default function Reports() {
     atrasoMax: "",
     valorMin: "",
     valorMax: "",
-    temTelefone: "todos" // "sim", "nao", "todos"
+    temTelefone: "todos", // "sim", "nao", "todos"
+    selectedDelayRanges: [] as string[]
   });
 
   // Função para aplicar filtros
@@ -297,7 +298,8 @@ export default function Reports() {
       atrasoMax: "",
       valorMin: "",
       valorMax: "",
-      temTelefone: "todos"
+      temTelefone: "todos",
+      selectedDelayRanges: []
     });
   };
 
@@ -620,9 +622,9 @@ export default function Reports() {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-200 cursor-pointer">
+        <Card className="bg-gradient-card border-0 shadow-custom-sm hover:shadow-custom-md transition-all duration-200">
           <CardContent className="p-6">
-            <div className="flex items-center gap-3 mb-3">
+            <div className="flex items-center gap-3 mb-4">
               <div className="p-2 bg-primary/10 rounded-lg">
                 <FileText className="h-5 w-5 text-primary" />
               </div>
@@ -631,107 +633,255 @@ export default function Reports() {
                 <p className="text-sm text-muted-foreground">Log de disparos</p>
               </div>
             </div>
-            <Dialog open={isDatePickerOpen} onOpenChange={setIsDatePickerOpen}>
-              <DialogTrigger asChild>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="w-full"
-                  disabled={importedData.length === 0}
-                >
-                  <Download className="h-4 w-4 mr-2" />
-                  Exportar
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                  <DialogTitle>Escolher Data para Exportar</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <div className="text-sm text-muted-foreground">
-                    Selecione a data de importação que deseja exportar como registro de envio:
-                  </div>
-                  
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className={cn(
-                          "w-full justify-start text-left font-normal",
-                          !selectedDate && "text-muted-foreground"
-                        )}
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {selectedDate ? format(selectedDate, "dd/MM/yyyy") : "Selecione uma data"}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <CalendarComponent
-                        mode="single"
-                        selected={selectedDate}
-                        onSelect={(date) => {
-                          if (date) {
-                            // Garantir que a data seja preservada no timezone de São Paulo
-                            const saoPauloDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
-                            setSelectedDate(saoPauloDate);
-                          } else {
-                            setSelectedDate(undefined);
-                          }
-                        }}
-                        disabled={(date) => {
-                          // Só permitir datas que tenham dados importados
-                          const availableDates = getAvailableImportDates();
-                          return !availableDates.some(availableDate => 
-                            availableDate.toDateString() === date.toDateString()
-                          );
-                        }}
-                        initialFocus
-                        className={cn("p-3 pointer-events-auto")}
-                      />
-                    </PopoverContent>
-                  </Popover>
 
-                  {/* Mostrar datas disponíveis */}
-                  <div className="text-sm">
-                    <div className="font-medium mb-2">Datas disponíveis:</div>
-                    <div className="space-y-1 max-h-32 overflow-y-auto">
-                      {getAvailableImportDates().map((date) => (
-                        <div 
-                          key={date.toISOString()} 
-                          className="text-xs text-muted-foreground bg-background/50 p-2 rounded cursor-pointer hover:bg-background/80"
-                          onClick={() => setSelectedDate(date)}
-                        >
-                          {format(date, "dd/MM/yyyy")} - {importedData.filter(item => 
-                            new Date(item.dataEnvio).toDateString() === date.toDateString()
-                          ).length} registros
-                        </div>
-                      ))}
+            {/* Filtros por Faixa de Dias em Atraso */}
+            <div className="space-y-4 mb-4 border rounded-lg p-4 bg-background/50">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium">Filtrar por Faixa de Dias em Atraso</label>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setFilters(prev => ({ ...prev, selectedDelayRanges: [] }))}
+                  disabled={!filters.selectedDelayRanges || filters.selectedDelayRanges.length === 0}
+                >
+                  Limpar Filtros
+                </Button>
+              </div>
+              
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                {[
+                  { value: "1-7", label: "1–7 dias", count: importedData.filter(m => m.atraso >= 1 && m.atraso <= 7).length },
+                  { value: "8-30", label: "8–30 dias", count: importedData.filter(m => m.atraso >= 8 && m.atraso <= 30).length },
+                  { value: "31-60", label: "31–60 dias", count: importedData.filter(m => m.atraso >= 31 && m.atraso <= 60).length },
+                  { value: "61-120", label: "61–120 dias", count: importedData.filter(m => m.atraso >= 61 && m.atraso <= 120).length },
+                  { value: "121+", label: "121+ dias", count: importedData.filter(m => m.atraso >= 121).length }
+                ].map((range) => (
+                  <div key={range.value} className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      id={`delay-range-${range.value}`}
+                      checked={filters.selectedDelayRanges?.includes(range.value) || false}
+                      onChange={(e) => {
+                        const isChecked = e.target.checked;
+                        setFilters(prev => ({
+                          ...prev,
+                          selectedDelayRanges: isChecked
+                            ? [...(prev.selectedDelayRanges || []), range.value]
+                            : (prev.selectedDelayRanges || []).filter(r => r !== range.value)
+                        }));
+                      }}
+                      className="rounded border-border"
+                    />
+                    <label
+                      htmlFor={`delay-range-${range.value}`}
+                      className="text-sm font-medium leading-none cursor-pointer"
+                    >
+                      {range.label}
+                      <span className="ml-1 text-xs text-muted-foreground">({range.count})</span>
+                    </label>
+                  </div>
+                ))}
+              </div>
+
+              {filters.selectedDelayRanges && filters.selectedDelayRanges.length > 0 && (
+                <div className="flex items-center gap-2 flex-wrap pt-2 border-t">
+                  <span className="text-xs text-muted-foreground">Filtros ativos:</span>
+                  {filters.selectedDelayRanges.map((range) => (
+                    <Badge key={range} variant="secondary" className="text-xs">
+                      {range === "121+" ? "121+ dias" : `${range} dias`}
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Resumo dos dados filtrados */}
+            {(() => {
+              const filteredLogData = importedData.filter(item => {
+                if (!filters.selectedDelayRanges || filters.selectedDelayRanges.length === 0) return true;
+                
+                return filters.selectedDelayRanges.some(range => {
+                  switch (range) {
+                    case "1-7":
+                      return item.atraso >= 1 && item.atraso <= 7;
+                    case "8-30":
+                      return item.atraso >= 8 && item.atraso <= 30;
+                    case "31-60":
+                      return item.atraso >= 31 && item.atraso <= 60;
+                    case "61-120":
+                      return item.atraso >= 61 && item.atraso <= 120;
+                    case "121+":
+                      return item.atraso >= 121;
+                    default:
+                      return false;
+                  }
+                });
+              });
+
+              return (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                    <div className="text-sm">
+                      <span className="font-medium">Total de registros: </span>
+                      <Badge variant="outline">{filteredLogData.length}</Badge>
+                    </div>
+                    <div className="text-sm">
+                      <span className="font-medium">Valor total: </span>
+                      <Badge variant="outline">
+                        R$ {filteredLogData.reduce((sum, item) => sum + (item.valorAtualizado || 0), 0).toLocaleString()}
+                      </Badge>
                     </div>
                   </div>
 
                   <div className="flex gap-2">
+                    <Dialog open={isDatePickerOpen} onOpenChange={setIsDatePickerOpen}>
+                      <DialogTrigger asChild>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="flex-1"
+                          disabled={importedData.length === 0}
+                        >
+                          <Calendar className="h-4 w-4 mr-2" />
+                          Exportar por Data
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-md">
+                        <DialogHeader>
+                          <DialogTitle>Escolher Data para Exportar</DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          <div className="text-sm text-muted-foreground">
+                            Selecione a data de importação que deseja exportar como registro de envio:
+                          </div>
+                          
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant="outline"
+                                className={cn(
+                                  "w-full justify-start text-left font-normal",
+                                  !selectedDate && "text-muted-foreground"
+                                )}
+                              >
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {selectedDate ? format(selectedDate, "dd/MM/yyyy") : "Selecione uma data"}
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                              <CalendarComponent
+                                mode="single"
+                                selected={selectedDate}
+                                onSelect={(date) => {
+                                  if (date) {
+                                    const saoPauloDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+                                    setSelectedDate(saoPauloDate);
+                                  } else {
+                                    setSelectedDate(undefined);
+                                  }
+                                }}
+                                disabled={(date) => {
+                                  const availableDates = getAvailableImportDates();
+                                  return !availableDates.some(availableDate => 
+                                    availableDate.toDateString() === date.toDateString()
+                                  );
+                                }}
+                                initialFocus
+                                className={cn("p-3 pointer-events-auto")}
+                              />
+                            </PopoverContent>
+                          </Popover>
+
+                          <div className="text-sm">
+                            <div className="font-medium mb-2">Datas disponíveis:</div>
+                            <div className="space-y-1 max-h-32 overflow-y-auto">
+                              {getAvailableImportDates().map((date) => (
+                                <div 
+                                  key={date.toISOString()} 
+                                  className="text-xs text-muted-foreground bg-background/50 p-2 rounded cursor-pointer hover:bg-background/80"
+                                  onClick={() => setSelectedDate(date)}
+                                >
+                                  {format(date, "dd/MM/yyyy")} - {importedData.filter(item => 
+                                    new Date(item.dataEnvio).toDateString() === date.toDateString()
+                                  ).length} registros
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="flex gap-2">
+                            <Button 
+                              variant="outline" 
+                              onClick={() => {
+                                setIsDatePickerOpen(false);
+                                setSelectedDate(undefined);
+                              }}
+                              className="flex-1"
+                            >
+                              Cancelar
+                            </Button>
+                            <Button 
+                              onClick={() => selectedDate && exportRegistroEnvioByDate(selectedDate)}
+                              disabled={!selectedDate}
+                              className="flex-1"
+                            >
+                              <Download className="h-4 w-4 mr-2" />
+                              Exportar
+                            </Button>
+                          </div>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+
                     <Button 
-                      variant="outline" 
+                      size="sm" 
+                      className="flex-1"
+                      disabled={filteredLogData.length === 0}
                       onClick={() => {
-                        setIsDatePickerOpen(false);
-                        setSelectedDate(undefined);
+                        // Exportar dados filtrados
+                        const headers = [
+                          "Data Envio", "Atraso", "CPF/CNPJ", "Cliente", "Contrato", 
+                          "Vencimento", "Valor", "Risco Total", "Score WhatsApp", 
+                          "Telefone", "Valor Atualizado", "Blocked"
+                        ];
+
+                        const csvContent = [
+                          headers.join(","),
+                          ...filteredLogData.map(item => [
+                            item.dataEnvio,
+                            item.atraso,
+                            item.cpfCnpj,
+                            `"${item.cliente}"`,
+                            item.contrato,
+                            item.vencimento,
+                            item.valor,
+                            item.riscoTotal,
+                            item.scoreWhatsapp,
+                            item.telefone,
+                            item.valorAtualizado,
+                            item.isBlocked ? 'Sim' : 'Não'
+                          ].join(","))
+                        ].join("\n");
+
+                        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+                        const link = document.createElement("a");
+                        link.href = URL.createObjectURL(blob);
+                        link.download = `registro_envio_filtrado_${new Date().toISOString().split('T')[0]}.csv`;
+                        link.click();
+
+                        toast({
+                          title: "Exportação concluída",
+                          description: `${filteredLogData.length} registros exportados com filtros aplicados.`,
+                        });
                       }}
-                      className="flex-1"
-                    >
-                      Cancelar
-                    </Button>
-                    <Button 
-                      onClick={() => selectedDate && exportRegistroEnvioByDate(selectedDate)}
-                      disabled={!selectedDate}
-                      className="flex-1"
                     >
                       <Download className="h-4 w-4 mr-2" />
-                      Exportar
+                      Exportar Filtrado ({filteredLogData.length})
                     </Button>
                   </div>
                 </div>
-              </DialogContent>
-            </Dialog>
+              );
+            })()}
           </CardContent>
         </Card>
       </div>
