@@ -157,7 +157,9 @@ export default function Dashboard() {
   const filteredManualByDate = manualIndicators.filter(indicator => {
     if (!dateFilter.start && !dateFilter.end) return true;
     
-    const indicatorDate = new Date(indicator.date);
+    // Garantir que a data do indicador seja interpretada como São Paulo
+    const indicatorDate = new Date(indicator.date + 'T12:00:00');
+    
     const startDateOnly = dateFilter.start ? new Date(dateFilter.start.getFullYear(), dateFilter.start.getMonth(), dateFilter.start.getDate()) : null;
     const endDateOnly = dateFilter.end ? new Date(dateFilter.end.getFullYear(), dateFilter.end.getMonth(), dateFilter.end.getDate()) : null;
     
