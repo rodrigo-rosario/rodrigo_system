@@ -635,28 +635,29 @@ export default function Reports() {
             </div>
 
             {/* Filtros por Faixa de Dias em Atraso */}
-            <div className="space-y-4 mb-4 border rounded-lg p-4 bg-background/50">
-              <div className="flex items-center justify-between">
-                <label className="text-sm font-medium">Filtrar por Faixa de Dias em Atraso</label>
+            <div className="space-y-4 mb-6 border rounded-lg p-4 bg-background/50">
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="text-sm font-semibold text-foreground">Filtrar por Faixa de Dias em Atraso</h4>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setFilters(prev => ({ ...prev, selectedDelayRanges: [] }))}
                   disabled={!filters.selectedDelayRanges || filters.selectedDelayRanges.length === 0}
+                  className="text-xs"
                 >
                   Limpar Filtros
                 </Button>
               </div>
               
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
                 {[
-                  { value: "1-7", label: "1–7 dias", count: importedData.filter(m => m.atraso >= 1 && m.atraso <= 7).length },
-                  { value: "8-30", label: "8–30 dias", count: importedData.filter(m => m.atraso >= 8 && m.atraso <= 30).length },
-                  { value: "31-60", label: "31–60 dias", count: importedData.filter(m => m.atraso >= 31 && m.atraso <= 60).length },
-                  { value: "61-120", label: "61–120 dias", count: importedData.filter(m => m.atraso >= 61 && m.atraso <= 120).length },
-                  { value: "121+", label: "121+ dias", count: importedData.filter(m => m.atraso >= 121).length }
+                  { value: "1-7", label: "1–7", sublabel: "dias", count: importedData.filter(m => m.atraso >= 1 && m.atraso <= 7).length },
+                  { value: "8-30", label: "8–30", sublabel: "dias", count: importedData.filter(m => m.atraso >= 8 && m.atraso <= 30).length },
+                  { value: "31-60", label: "31–60", sublabel: "dias", count: importedData.filter(m => m.atraso >= 31 && m.atraso <= 60).length },
+                  { value: "61-120", label: "61–120", sublabel: "dias", count: importedData.filter(m => m.atraso >= 61 && m.atraso <= 120).length },
+                  { value: "121+", label: "121+", sublabel: "dias", count: importedData.filter(m => m.atraso >= 121).length }
                 ].map((range) => (
-                  <div key={range.value} className="flex items-center space-x-2">
+                  <div key={range.value} className="flex items-start space-x-2 p-3 border rounded-lg bg-background/80 hover:bg-background transition-colors">
                     <input
                       type="checkbox"
                       id={`delay-range-${range.value}`}
@@ -670,27 +671,34 @@ export default function Reports() {
                             : (prev.selectedDelayRanges || []).filter(r => r !== range.value)
                         }));
                       }}
-                      className="rounded border-border"
+                      className="mt-1 rounded border-border"
                     />
-                    <label
-                      htmlFor={`delay-range-${range.value}`}
-                      className="text-sm font-medium leading-none cursor-pointer"
-                    >
-                      {range.label}
-                      <span className="ml-1 text-xs text-muted-foreground">({range.count})</span>
-                    </label>
+                    <div className="flex-1 min-w-0">
+                      <label
+                        htmlFor={`delay-range-${range.value}`}
+                        className="block text-sm font-medium leading-tight cursor-pointer"
+                      >
+                        {range.label}
+                      </label>
+                      <div className="flex items-center gap-1 mt-1">
+                        <span className="text-xs text-muted-foreground">{range.sublabel}</span>
+                        <span className="text-xs font-medium text-primary">({range.count})</span>
+                      </div>
+                    </div>
                   </div>
                 ))}
               </div>
 
               {filters.selectedDelayRanges && filters.selectedDelayRanges.length > 0 && (
-                <div className="flex items-center gap-2 flex-wrap pt-2 border-t">
-                  <span className="text-xs text-muted-foreground">Filtros ativos:</span>
-                  {filters.selectedDelayRanges.map((range) => (
-                    <Badge key={range} variant="secondary" className="text-xs">
-                      {range === "121+" ? "121+ dias" : `${range} dias`}
-                    </Badge>
-                  ))}
+                <div className="pt-3 border-t">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-medium text-muted-foreground">Filtros ativos:</span>
+                    {filters.selectedDelayRanges.map((range) => (
+                      <Badge key={range} variant="default" className="text-xs">
+                        {range} dias
+                      </Badge>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -838,40 +846,35 @@ export default function Reports() {
                       className="flex-1"
                       disabled={filteredLogData.length === 0}
                       onClick={() => {
-                        // Exportar dados filtrados
-                        const headers = [
-                          "Data Envio", "Atraso", "CPF/CNPJ", "Cliente", "Contrato", 
-                          "Vencimento", "Valor", "Risco Total", "Score WhatsApp", 
-                          "Telefone", "Valor Atualizado", "Blocked"
-                        ];
+                        // Exportar dados filtrados no formato solicitado
+                        import('xlsx').then((XLSX) => {
+                          const headers = ["CPF/CNPJ", "CONTRATO", "DATA E HORA", "EVENTO", "DESCRIÇÃO", "OPERADOR"];
+                          const currentDate = new Date().toLocaleDateString('pt-BR');
+                          const fixedDateTime = `${currentDate} 10:00:00`;
+                          
+                          const data = [
+                            headers,
+                            ...filteredLogData.map(item => [
+                              item.cpfCnpj,                    // CPF/CNPJ - preenchido
+                              "",                              // CONTRATO - em branco
+                              fixedDateTime,                   // DATA E HORA - data de hoje + 10:00:00
+                              "Envio em massa de WhatsApp",   // EVENTO
+                              "",                              // DESCRIÇÃO - em branco
+                              ""                               // OPERADOR - em branco
+                            ])
+                          ];
 
-                        const csvContent = [
-                          headers.join(","),
-                          ...filteredLogData.map(item => [
-                            item.dataEnvio,
-                            item.atraso,
-                            item.cpfCnpj,
-                            `"${item.cliente}"`,
-                            item.contrato,
-                            item.vencimento,
-                            item.valor,
-                            item.riscoTotal,
-                            item.scoreWhatsapp,
-                            item.telefone,
-                            item.valorAtualizado,
-                            item.isBlocked ? 'Sim' : 'Não'
-                          ].join(","))
-                        ].join("\n");
+                          const ws = XLSX.utils.aoa_to_sheet(data);
+                          const wb = XLSX.utils.book_new();
+                          XLSX.utils.book_append_sheet(wb, ws, "Registro de Envio Filtrado");
+                          
+                          const fileName = `registro_envio_filtrado_${new Date().toISOString().split('T')[0]}.xlsx`;
+                          XLSX.writeFile(wb, fileName);
 
-                        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-                        const link = document.createElement("a");
-                        link.href = URL.createObjectURL(blob);
-                        link.download = `registro_envio_filtrado_${new Date().toISOString().split('T')[0]}.csv`;
-                        link.click();
-
-                        toast({
-                          title: "Exportação concluída",
-                          description: `${filteredLogData.length} registros exportados com filtros aplicados.`,
+                          toast({
+                            title: "Exportação concluída",
+                            description: `${filteredLogData.length} registros exportados com filtros aplicados.`,
+                          });
                         });
                       }}
                     >
