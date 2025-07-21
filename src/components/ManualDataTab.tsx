@@ -784,6 +784,59 @@ const ManualDataTab = () => {
         </CardContent>
       </Card>
 
+      {/* Totais */}
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>Totais Gerais</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            <div className="text-center">
+              <p className="text-sm text-muted-foreground">Enviadas Disparos</p>
+              <p className="text-2xl font-bold text-primary">
+                {filteredIndicators.reduce((sum, indicator) => sum + (indicator.messages_sent_dispatches || 0), 0).toLocaleString()}
+              </p>
+            </div>
+            <div className="text-center">
+              <p className="text-sm text-muted-foreground">Enviados Meta</p>
+              <p className="text-2xl font-bold text-primary">
+                {filteredIndicators.reduce((sum, indicator) => sum + indicator.messages_sent, 0).toLocaleString()}
+              </p>
+            </div>
+            <div className="text-center">
+              <p className="text-sm text-muted-foreground">Entregues</p>
+              <p className="text-2xl font-bold text-green-600">
+                {filteredIndicators.reduce((sum, indicator) => sum + indicator.messages_delivered, 0).toLocaleString()}
+              </p>
+            </div>
+            <div className="text-center">
+              <p className="text-sm text-muted-foreground">Lidas</p>
+              <p className="text-2xl font-bold text-blue-600">
+                {filteredIndicators.reduce((sum, indicator) => sum + indicator.messages_read, 0).toLocaleString()}
+              </p>
+            </div>
+            <div className="text-center">
+              <p className="text-sm text-muted-foreground">Não Entregues</p>
+              <p className="text-2xl font-bold text-red-600">
+                {filteredIndicators.reduce((sum, indicator) => sum + indicator.messages_error, 0).toLocaleString()}
+              </p>
+            </div>
+            <div className="text-center">
+              <p className="text-sm text-muted-foreground">Total Botões</p>
+              <p className="text-2xl font-bold text-purple-600">
+                {filteredIndicators.reduce((sum, indicator) => {
+                  const buttonTotal = indicator.button_clicks.reduce((buttonSum, click) => {
+                    const count = parseInt(click.split(': ')[1]) || 0;
+                    return buttonSum + count;
+                  }, 0);
+                  return sum + buttonTotal;
+                }, 0).toLocaleString()}
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       <ConfirmationDialog
         open={confirmDeleteOpen}
         onOpenChange={setConfirmDeleteOpen}
