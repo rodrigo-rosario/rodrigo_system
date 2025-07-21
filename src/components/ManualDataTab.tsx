@@ -37,8 +37,11 @@ const formSchema = z.object({
   days_late: z.number({
     required_error: 'Dias em atraso é obrigatório',
   }).min(0, 'Deve ser um número positivo'),
+  messages_sent_dispatches: z.number({
+    required_error: 'Mensagens enviadas (disparos) é obrigatório',
+  }).min(0, 'Deve ser um número positivo'),
   messages_sent: z.number({
-    required_error: 'Mensagens enviadas é obrigatório',
+    required_error: 'Mensagens enviadas (meta) é obrigatório',
   }).min(0, 'Deve ser um número positivo'),
   messages_delivered: z.number({
     required_error: 'Mensagens entregues é obrigatório', 
@@ -61,6 +64,7 @@ interface ManualIndicator {
   id: string;
   date: string;
   days_late: number;
+  messages_sent_dispatches?: number;
   messages_sent: number;
   messages_delivered: number;
   messages_read: number;
@@ -81,12 +85,14 @@ const ManualDataTab = () => {
   const [selectedButtons, setSelectedButtons] = useState<Record<string, number>>({});
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [autoDispatches, setAutoDispatches] = useState<number>(0);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       date: new Date(),
       days_late: 0,
+      messages_sent_dispatches: 0,
       messages_sent: 0,
       messages_delivered: 0,
       messages_read: 0,
@@ -152,6 +158,31 @@ const ManualDataTab = () => {
     }));
   };
 
+  // Função para buscar a quantidade de clientes únicos com determinado atraso
+  const fetchDispatchCount = async (daysLate: number) => {
+    try {
+      const { data, error } = await supabase
+        .from('imported_data_records')
+        .select('cpf_cnpj_disparo')
+        .eq('atraso', daysLate);
+
+      if (error) throw error;
+      
+      // Contar clientes únicos
+      const uniqueClients = [...new Set(data?.map(record => record.cpf_cnpj_disparo) || [])];
+      return uniqueClients.length;
+    } catch (error) {
+      console.error('Erro ao buscar dados de disparos:', error);
+      return 0;
+    }
+  };
+
+  // Função para calcular mensagens de erro automaticamente
+  const calculateErrorMessages = (dispatches: number, meta: number) => {
+    const errors = dispatches - meta;
+    return Math.max(0, errors); // Não permitir números negativos
+  };
+
   const onSubmit = async (data: FormData) => {
     try {
       setLoading(true);
@@ -167,6 +198,7 @@ const ManualDataTab = () => {
       const payload = {
         date: dateString,
         days_late: data.days_late,
+        messages_sent_dispatches: data.messages_sent_dispatches,
         messages_sent: data.messages_sent,
         messages_delivered: data.messages_delivered,
         messages_read: data.messages_read,
@@ -230,6 +262,7 @@ const ManualDataTab = () => {
     form.reset({
       date: createDateFromKeyInSaoPaulo(indicator.date),
       days_late: indicator.days_late,
+      messages_sent_dispatches: indicator.messages_sent_dispatches || 0,
       messages_sent: indicator.messages_sent,
       messages_delivered: indicator.messages_delivered,
       messages_read: indicator.messages_read,
@@ -291,6 +324,7 @@ const ManualDataTab = () => {
     form.reset({
       date: new Date(),
       days_late: 0,
+      messages_sent_dispatches: 0,
       messages_sent: 0,
       messages_delivered: 0,
       messages_read: 0,
@@ -387,9 +421,22 @@ const ManualDataTab = () => {
                             type="number"
                             placeholder="Ex: 1, 7, 15, 90"
                             value={field.value || ''}
-                            onChange={(e) => {
+                            onChange={async (e) => {
                               const value = e.target.value;
-                              field.onChange(value === '' ? 0 : parseInt(value) || 0);
+                              const daysLate = value === '' ? 0 : parseInt(value) || 0;
+                              field.onChange(daysLate);
+                              
+                              // Buscar automaticamente a quantidade de disparos
+                              if (daysLate > 0) {
+                                const dispatchCount = await fetchDispatchCount(daysLate);
+                                form.setValue('messages_sent_dispatches', dispatchCount);
+                                setAutoDispatches(dispatchCount);
+                                
+                                // Recalcular mensagens de erro
+                                const metaValue = form.getValues('messages_sent');
+                                const errorCount = calculateErrorMessages(dispatchCount, metaValue);
+                                form.setValue('messages_error', errorCount);
+                              }
                             }}
                             min="0"
                             step="1"
@@ -402,10 +449,10 @@ const ManualDataTab = () => {
 
                   <FormField
                     control={form.control}
-                    name="messages_sent"
+                    name="messages_sent_dispatches"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Mensagens enviadas</FormLabel>
+                        <FormLabel>Mensagens enviadas (disparos)</FormLabel>
                         <FormControl>
                           <Input
                             type="number"
@@ -413,7 +460,48 @@ const ManualDataTab = () => {
                             value={field.value || ''}
                             onChange={(e) => {
                               const value = e.target.value;
-                              field.onChange(value === '' ? 0 : parseInt(value) || 0);
+                              const dispatches = value === '' ? 0 : parseInt(value) || 0;
+                              field.onChange(dispatches);
+                              
+                              // Recalcular mensagens de erro
+                              const metaValue = form.getValues('messages_sent');
+                              const errorCount = calculateErrorMessages(dispatches, metaValue);
+                              form.setValue('messages_error', errorCount);
+                            }}
+                            min="0"
+                            step="1"
+                            readOnly
+                            className="bg-muted"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                        <p className="text-xs text-muted-foreground">
+                          Preenchido automaticamente com base nos dias em atraso
+                        </p>
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="messages_sent"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Mensagens enviadas (meta)</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            placeholder="0"
+                            value={field.value || ''}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              const meta = value === '' ? 0 : parseInt(value) || 0;
+                              field.onChange(meta);
+                              
+                              // Recalcular mensagens de erro
+                              const dispatchesValue = form.getValues('messages_sent_dispatches');
+                              const errorCount = calculateErrorMessages(dispatchesValue, meta);
+                              form.setValue('messages_error', errorCount);
                             }}
                             min="0"
                             step="1"
@@ -489,9 +577,13 @@ const ManualDataTab = () => {
                             }}
                             min="0"
                             step="1"
+                            className="bg-muted"
                           />
                         </FormControl>
                         <FormMessage />
+                        <p className="text-xs text-muted-foreground">
+                          Calculado automaticamente: Disparos - Meta
+                        </p>
                       </FormItem>
                     )}
                   />
