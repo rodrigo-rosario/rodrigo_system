@@ -313,6 +313,14 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   };
 
   const setImportedDataWithLog = async (data: ImportData[]) => {
+    console.log(`🔄 setImportedDataWithLog chamado com ${data.length} registros`);
+    console.log(`📋 Primeira amostra dos dados:`, data.slice(0, 3).map(d => ({
+      cliente: d.cliente,
+      qtdeContratos: d.qtdeContratos,
+      linkBoleto: d.linkBoleto,
+      atraso: d.atraso
+    })));
+    
     // Registrar importação no localStorage (histórico)
     const now = getCurrentDateInSaoPaulo();
     const importRecord = {
@@ -338,29 +346,42 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
                  blockedNumbers.has(item.telefone || '')
     }));
 
-    setImportedData(dataWithBlockCheck);
+    setImportedData(data);
+    console.log(`✅ setImportedData executado - Dados definidos: ${data.length} registros`);
     
-    // Salvar no Supabase
-    try {
-      await saveImportedDataToSupabase(dataWithBlockCheck);
-    } catch (error) {
-      console.error('Erro ao persistir dados no Supabase:', error);
+    // Log específico para dados de boleto
+    const clientsWithBoleto = data.filter(record => 
+      record.qtdeContratos === 1 && 
+      record.linkBoleto && 
+      record.linkBoleto.trim() !== '' &&
+      record.atraso >= 1 && 
+      record.atraso <= 15
+    );
+    console.log(`🎯 Clientes com critérios para 1-15-boleto: ${clientsWithBoleto.length}`);
+    
+    // Processar dados importados para gerar mensagens
+    processDataFromImported(data);
+    console.log(`🔄 processDataFromImported executado`);
+    
+    // Salvar no banco após definir no estado
+    if (data.length > 0) {
+      try {
+        await saveImportedDataToSupabase(data);
+        console.log(`💾 Dados salvos no Supabase com sucesso`);
+      } catch (error) {
+        console.error('❌ Erro ao salvar no Supabase:', error);
+      }
     }
     
-    // Gerar registro de envio automaticamente
-    try {
-      console.log('🔄 Gerando registro de envio automaticamente...');
-      const dataAtual = formatDateInSaoPaulo(now);
-      await gerarRegistroEnvio(dataWithBlockCheck, dataAtual, importRecord.arquivo);
-      console.log('✅ Registro de envio gerado automaticamente');
-    } catch (error) {
-      console.error('❌ Erro ao gerar registro de envio:', error);
+    // Gerar registro de envio se tiver dados
+    if (data.length > 0) {
+      try {
+        await gerarRegistroEnvio(data, formatDateInSaoPaulo(now), 'dados_importados.xlsx');
+        console.log(`📝 Registro de envio gerado com sucesso`);
+      } catch (error) {
+        console.error('❌ Erro ao gerar registro de envio:', error);
+      }
     }
-    
-    // Processar dados automaticamente após importação
-    setTimeout(() => {
-      processDataFromImported(dataWithBlockCheck);
-    }, 100);
   };
 
   // Função para normalizar telefones (remove +55 do início)

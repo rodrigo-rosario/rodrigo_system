@@ -114,27 +114,56 @@ const Dispatch = () => {
   const [consultarLemitOpen, setConsultarLemitOpen] = useState(false);
   const [boletoFilter, setBoletoFilter] = useState<string>("Todas");
 
-  // Função para contar disparos por dia de atraso
+  // Função para contar disparros por dia de atraso
   const getDispatchCountByDay = (day: string): number => {
+    console.log(`🎯 DEBUG getDispatchCountByDay - Contando para: ${day}`);
+    console.log(`📊 Total importedData: ${importedData.length}`);
+    console.log(`📊 Total messagesSent: ${messagesSent.length}`);
+    
     if (day === "1-15-boleto") {
+      console.log(`🔍 FILTRO 1-15-BOLETO - Iniciando contagem`);
+      console.log(`📋 Dados importados disponíveis: ${importedData.length}`);
+      
       // Para clientes com link de boleto na faixa 1-15 dias
-      let clientsWithBoleto = importedData.filter(record => 
-        record.qtdeContratos === 1 && 
-        record.linkBoleto && 
-        record.linkBoleto.trim() !== '' &&
-        record.atraso >= 1 && 
-        record.atraso <= 15
-      );
+      let clientsWithBoleto = importedData.filter(record => {
+        const hasContract = record.qtdeContratos === 1;
+        const hasLink = record.linkBoleto && record.linkBoleto.trim() !== '';
+        const inRange = record.atraso >= 1 && record.atraso <= 15;
+        
+        console.log(`📋 Cliente ${record.cliente}:`, {
+          qtdeContratos: record.qtdeContratos,
+          hasContract,
+          linkBoleto: record.linkBoleto,
+          hasLink,
+          atraso: record.atraso,
+          inRange,
+          allCriteria: hasContract && hasLink && inRange
+        });
+        
+        return hasContract && hasLink && inRange;
+      });
+      
+      console.log(`✅ Clientes com boleto encontrados ANTES do filtro de faixa: ${clientsWithBoleto.length}`);
 
       // Aplicar filtro de faixa se não for "Todas"
       if (boletoFilter !== "Todas") {
+        console.log(`🎛️ Aplicando filtro de faixa: ${boletoFilter}`);
         if (boletoFilter === "1-7") {
-          clientsWithBoleto = clientsWithBoleto.filter(record => record.atraso >= 1 && record.atraso <= 7);
+          clientsWithBoleto = clientsWithBoleto.filter(record => {
+            const inSubRange = record.atraso >= 1 && record.atraso <= 7;
+            console.log(`📋 Cliente ${record.cliente} (atraso ${record.atraso}): ${inSubRange ? 'INCLUÍDO' : 'EXCLUÍDO'} no filtro 1-7`);
+            return inSubRange;
+          });
         } else if (boletoFilter === "8-15") {
-          clientsWithBoleto = clientsWithBoleto.filter(record => record.atraso >= 8 && record.atraso <= 15);
+          clientsWithBoleto = clientsWithBoleto.filter(record => {
+            const inSubRange = record.atraso >= 8 && record.atraso <= 15;
+            console.log(`📋 Cliente ${record.cliente} (atraso ${record.atraso}): ${inSubRange ? 'INCLUÍDO' : 'EXCLUÍDO'} no filtro 8-15`);
+            return inSubRange;
+          });
         }
       }
 
+      console.log(`✅ Total final de clientes 1-15-boleto: ${clientsWithBoleto.length}`);
       return clientsWithBoleto.length;
     } else if (day.includes("-")) {
       // Para faixas como d31-60, d61-120
