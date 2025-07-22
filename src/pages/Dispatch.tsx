@@ -112,23 +112,43 @@ const Dispatch = () => {
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<{day: string, parameters: string[]}>({day: "", parameters: []});
   const [consultarLemitOpen, setConsultarLemitOpen] = useState(false);
+  const [boletoFilter, setBoletoFilter] = useState<string>("Todas");
 
   // Função para contar disparos por dia de atraso
   const getDispatchCountByDay = (day: string): number => {
-    if (day === "clientes-com-link-boleto") {
-      // Para clientes com link de boleto: qtdeContratos = 1 e linkBoleto não vazio
-      return importedData.filter(record => 
+    if (day === "1-15-boleto") {
+      // Para clientes com link de boleto na faixa 1-15 dias
+      let clientsWithBoleto = importedData.filter(record => 
         record.qtdeContratos === 1 && 
         record.linkBoleto && 
-        record.linkBoleto.trim() !== ''
-      ).length;
+        record.linkBoleto.trim() !== '' &&
+        record.atraso >= 1 && 
+        record.atraso <= 15
+      );
+
+      // Aplicar filtro de faixa se não for "Todas"
+      if (boletoFilter !== "Todas") {
+        if (boletoFilter === "1-7") {
+          clientsWithBoleto = clientsWithBoleto.filter(record => record.atraso >= 1 && record.atraso <= 7);
+        } else if (boletoFilter === "8-15") {
+          clientsWithBoleto = clientsWithBoleto.filter(record => record.atraso >= 8 && record.atraso <= 15);
+        }
+      }
+
+      return clientsWithBoleto.length;
     } else if (day.includes("-")) {
       // Para faixas como d31-60, d61-120
       const [start, end] = day.replace("d", "").split("-").map(Number);
       // Excluir clientes que já estão no parâmetro de link de boleto
       const clientsWithBoleto = new Set(
         importedData
-          .filter(record => record.qtdeContratos === 1 && record.linkBoleto && record.linkBoleto.trim() !== '')
+          .filter(record => 
+            record.qtdeContratos === 1 && 
+            record.linkBoleto && 
+            record.linkBoleto.trim() !== '' &&
+            record.atraso >= 1 && 
+            record.atraso <= 15
+          )
           .map(record => record.cpfCnpjDisparo)
       );
       
@@ -142,7 +162,13 @@ const Dispatch = () => {
       // Excluir clientes que já estão no parâmetro de link de boleto
       const clientsWithBoleto = new Set(
         importedData
-          .filter(record => record.qtdeContratos === 1 && record.linkBoleto && record.linkBoleto.trim() !== '')
+          .filter(record => 
+            record.qtdeContratos === 1 && 
+            record.linkBoleto && 
+            record.linkBoleto.trim() !== '' &&
+            record.atraso >= 1 && 
+            record.atraso <= 15
+          )
           .map(record => record.cpfCnpjDisparo)
       );
       
@@ -278,18 +304,29 @@ const Dispatch = () => {
   const exportCSVByDay = (day: string, parameters: string[]) => {
     let filteredData;
     
-    if (day === "clientes-com-link-boleto") {
-      // Para clientes com link de boleto, usar dados importados diretamente
-      const clientsWithBoleto = importedData.filter(record => 
+    if (day === "1-15-boleto") {
+      // Para clientes com link de boleto na faixa 1-15 dias, usar dados importados diretamente
+      let clientsWithBoleto = importedData.filter(record => 
         record.qtdeContratos === 1 && 
         record.linkBoleto && 
-        record.linkBoleto.trim() !== ''
+        record.linkBoleto.trim() !== '' &&
+        record.atraso >= 1 && 
+        record.atraso <= 15
       );
+
+      // Aplicar filtro de faixa se não for "Todas"
+      if (boletoFilter !== "Todas") {
+        if (boletoFilter === "1-7") {
+          clientsWithBoleto = clientsWithBoleto.filter(record => record.atraso >= 1 && record.atraso <= 7);
+        } else if (boletoFilter === "8-15") {
+          clientsWithBoleto = clientsWithBoleto.filter(record => record.atraso >= 8 && record.atraso <= 15);
+        }
+      }
       
       if (clientsWithBoleto.length === 0) {
         toast({
           title: "Nenhum dado encontrado",
-          description: "Nenhum cliente com link de boleto encontrado",
+          description: "Nenhum cliente com link de boleto encontrado na faixa selecionada",
           variant: "destructive",
         });
         return;
@@ -322,7 +359,7 @@ const Dispatch = () => {
       const link = document.createElement("a");
       const url = URL.createObjectURL(blob);
       link.setAttribute("href", url);
-      link.setAttribute("download", `clientes_com_link_boleto.csv`);
+      link.setAttribute("download", `1-15-boleto_${boletoFilter.toLowerCase()}.csv`);
       link.style.visibility = "hidden";
       document.body.appendChild(link);
       link.click();
@@ -336,7 +373,13 @@ const Dispatch = () => {
       // Excluir clientes que já estão no parâmetro de link de boleto
       const clientsWithBoleto = new Set(
         importedData
-          .filter(record => record.qtdeContratos === 1 && record.linkBoleto && record.linkBoleto.trim() !== '')
+          .filter(record => 
+            record.qtdeContratos === 1 && 
+            record.linkBoleto && 
+            record.linkBoleto.trim() !== '' &&
+            record.atraso >= 1 && 
+            record.atraso <= 15
+          )
           .map(record => record.cpfCnpjDisparo)
       );
       
@@ -548,9 +591,25 @@ const Dispatch = () => {
               const dispatchCount = getDispatchCountByDay(config.day);
               return <TableRow key={index}>
                     <TableCell>
-                      <Badge variant="outline" className="font-mono">
-                        {config.day}
-                      </Badge>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="font-mono">
+                          {config.day}
+                        </Badge>
+                        {config.hasFilter && (
+                          <Select value={boletoFilter} onValueChange={setBoletoFilter}>
+                            <SelectTrigger className="w-20 h-8 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {config.filterOptions?.map((option) => (
+                                <SelectItem key={option} value={option} className="text-xs">
+                                  {option}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
