@@ -392,7 +392,13 @@ const Dispatch = () => {
       // Excluir clientes que já estão no parâmetro de link de boleto
       const clientsWithBoleto = new Set(
         importedData
-          .filter(record => record.qtdeContratos === 1 && record.linkBoleto && record.linkBoleto.trim() !== '')
+          .filter(record => 
+            record.qtdeContratos === 1 && 
+            record.linkBoleto && 
+            record.linkBoleto.trim() !== '' &&
+            record.atraso >= 1 && 
+            record.atraso <= 15
+          )
           .map(record => record.cpfCnpjDisparo)
       );
       
