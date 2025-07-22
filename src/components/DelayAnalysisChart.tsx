@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Clock, Download, BarChart3, TableIcon, FileImage, FileText, ChevronDown } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { formatNumberBR, formatCurrencyBR } from '@/lib/utils';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
@@ -197,8 +198,8 @@ export default function DelayAnalysisChart({ data, viewMode, onViewModeChange }:
               ${data.map((item, index) => `
                 <tr style="background: white; border-bottom: 1px solid #f1f5f9;">
                   <td style="padding: 12px 0; font-family: 'Inter', sans-serif; font-weight: 400; color: #737373; border: none;">${item.range}</td>
-                  <td style="padding: 12px 0; text-align: right; font-family: 'Inter', sans-serif; font-weight: 400; color: #737373; border: none;">${item.count.toLocaleString()}</td>
-                  <td style="padding: 12px 0; text-align: right; font-family: 'Inter', sans-serif; font-weight: 400; color: #737373; border: none;">R$ ${Number(item.value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+                  <td style="padding: 12px 0; text-align: right; font-family: 'Inter', sans-serif; font-weight: 400; color: #737373; border: none;">${formatNumberBR(item.count)}</td>
+                  <td style="padding: 12px 0; text-align: right; font-family: 'Inter', sans-serif; font-weight: 400; color: #737373; border: none;">${formatCurrencyBR(item.value)}</td>
                 </tr>
               `).join('')}
             </tbody>
@@ -284,13 +285,12 @@ export default function DelayAnalysisChart({ data, viewMode, onViewModeChange }:
                 <YAxis yAxisId="right" orientation="right" />
                 <RechartsTooltip
                   formatter={(value, name) => {
-                    if (name === 'Quantidade') {
-                      return [value.toLocaleString(), 'Quantidade'];
-                    } else {
-                      return [`R$ ${Number(value).toLocaleString('pt-BR', {
-                        minimumFractionDigits: 2
-                      })}`, 'Valor'];
-                    }
+                     const numValue = Array.isArray(value) ? value[0] : value;
+                     if (name === 'Quantidade') {
+                       return [formatNumberBR(numValue), 'Quantidade'];
+                     } else {
+                       return [formatCurrencyBR(numValue), 'Valor'];
+                     }
                   }}
                 />
                 <Legend />
@@ -341,12 +341,10 @@ export default function DelayAnalysisChart({ data, viewMode, onViewModeChange }:
                   {data.map((item, index) => (
                     <TableRow key={index}>
                       <TableCell className="font-medium">{item.range}</TableCell>
-                      <TableCell className="text-right">{item.count.toLocaleString()}</TableCell>
-                      <TableCell className="text-right">
-                        R$ {Number(item.value).toLocaleString('pt-BR', {
-                          minimumFractionDigits: 2
-                        })}
-                      </TableCell>
+                       <TableCell className="text-right">{formatNumberBR(item.count)}</TableCell>
+                       <TableCell className="text-right">
+                         {formatCurrencyBR(item.value)}
+                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

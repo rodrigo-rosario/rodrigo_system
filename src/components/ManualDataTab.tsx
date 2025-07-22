@@ -20,7 +20,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
+import { cn, formatNumberBR } from '@/lib/utils';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 
 const buttonOptions = [
@@ -737,17 +737,17 @@ const ManualDataTab = () => {
                      </TableCell>
                      <TableCell>{indicator.days_late}</TableCell>
                      <TableCell>
-                       <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700">
-                         {(indicator.messages_sent_dispatches || 0).toLocaleString()}
-                       </Badge>
-                     </TableCell>
-                     <TableCell>{indicator.messages_sent.toLocaleString()}</TableCell>
-                     <TableCell>{indicator.messages_delivered.toLocaleString()}</TableCell>
-                     <TableCell>{indicator.messages_read.toLocaleString()}</TableCell>
-                     <TableCell>
-                       <Badge variant="destructive" className="text-xs">
-                         {indicator.messages_error.toLocaleString()}
-                       </Badge>
+                        <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700">
+                          {formatNumberBR(indicator.messages_sent_dispatches || 0)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>{formatNumberBR(indicator.messages_sent)}</TableCell>
+                      <TableCell>{formatNumberBR(indicator.messages_delivered)}</TableCell>
+                      <TableCell>{formatNumberBR(indicator.messages_read)}</TableCell>
+                      <TableCell>
+                        <Badge variant="destructive" className="text-xs">
+                          {formatNumberBR(indicator.messages_error)}
+                        </Badge>
                      </TableCell>
                      <TableCell>
                        <div className="flex flex-wrap gap-1">
@@ -794,43 +794,43 @@ const ManualDataTab = () => {
             <div className="text-center">
               <p className="text-sm text-muted-foreground">Enviadas Disparos</p>
               <p className="text-2xl font-bold text-primary">
-                {filteredIndicators.reduce((sum, indicator) => sum + (indicator.messages_sent_dispatches || 0), 0).toLocaleString()}
+                {formatNumberBR(filteredIndicators.reduce((sum, indicator) => sum + (indicator.messages_sent_dispatches || 0), 0))}
               </p>
             </div>
             <div className="text-center">
               <p className="text-sm text-muted-foreground">Enviados Meta</p>
               <p className="text-2xl font-bold text-primary">
-                {filteredIndicators.reduce((sum, indicator) => sum + indicator.messages_sent, 0).toLocaleString()}
+                {formatNumberBR(filteredIndicators.reduce((sum, indicator) => sum + indicator.messages_sent, 0))}
               </p>
             </div>
             <div className="text-center">
               <p className="text-sm text-muted-foreground">Entregues</p>
               <p className="text-2xl font-bold text-green-600">
-                {filteredIndicators.reduce((sum, indicator) => sum + indicator.messages_delivered, 0).toLocaleString()}
+                {formatNumberBR(filteredIndicators.reduce((sum, indicator) => sum + indicator.messages_delivered, 0))}
               </p>
             </div>
             <div className="text-center">
               <p className="text-sm text-muted-foreground">Lidas</p>
               <p className="text-2xl font-bold text-blue-600">
-                {filteredIndicators.reduce((sum, indicator) => sum + indicator.messages_read, 0).toLocaleString()}
+                {formatNumberBR(filteredIndicators.reduce((sum, indicator) => sum + indicator.messages_read, 0))}
               </p>
             </div>
             <div className="text-center">
               <p className="text-sm text-muted-foreground">Não Entregues</p>
               <p className="text-2xl font-bold text-red-600">
-                {filteredIndicators.reduce((sum, indicator) => sum + indicator.messages_error, 0).toLocaleString()}
+                {formatNumberBR(filteredIndicators.reduce((sum, indicator) => sum + indicator.messages_error, 0))}
               </p>
             </div>
             <div className="text-center">
               <p className="text-sm text-muted-foreground">Total Botões</p>
               <p className="text-2xl font-bold text-purple-600">
-                {filteredIndicators.reduce((sum, indicator) => {
+                {formatNumberBR(filteredIndicators.reduce((sum, indicator) => {
                   const buttonTotal = indicator.button_clicks.reduce((buttonSum, click) => {
                     const count = parseInt(click.split(': ')[1]) || 0;
                     return buttonSum + count;
                   }, 0);
                   return sum + buttonTotal;
-                }, 0).toLocaleString()}
+                }, 0))}
               </p>
             </div>
           </div>

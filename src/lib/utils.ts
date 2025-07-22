@@ -60,3 +60,61 @@ export function removeCpfCnpjMask(value: string | number): string {
   if (!value) return '';
   return String(value).replace(/\D/g, '');
 }
+
+// Função para formatar números no padrão brasileiro
+export function formatNumberBR(value: number | string | null | undefined): string {
+  if (value === null || value === undefined || value === '') return '0';
+  
+  const numValue = typeof value === 'string' ? parseFloat(value) : Number(value);
+  
+  if (isNaN(numValue)) return '0';
+  
+  return numValue.toLocaleString('pt-BR', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  });
+}
+
+// Função para formatar valores monetários no padrão brasileiro
+export function formatCurrencyBR(value: number | string | null | undefined): string {
+  if (value === null || value === undefined || value === '') return 'R$ 0,00';
+  
+  const numValue = typeof value === 'string' ? parseFloat(value) : Number(value);
+  
+  if (isNaN(numValue)) return 'R$ 0,00';
+  
+  return numValue.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+// Função para formatar decimais no padrão brasileiro (com vírgula)
+export function formatDecimalBR(value: number | string | null | undefined, decimals: number = 2): string {
+  if (value === null || value === undefined || value === '') return '0,00';
+  
+  const numValue = typeof value === 'string' ? parseFloat(value) : Number(value);
+  
+  if (isNaN(numValue)) return '0,00';
+  
+  return numValue.toLocaleString('pt-BR', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  });
+}
+
+// Função para formatar porcentagem no padrão brasileiro
+export function formatPercentageBR(value: number | string | null | undefined, decimals: number = 1): string {
+  if (value === null || value === undefined || value === '') return '0,0%';
+  
+  const numValue = typeof value === 'string' ? parseFloat(value) : Number(value);
+  
+  if (isNaN(numValue)) return '0,0%';
+  
+  return `${numValue.toLocaleString('pt-BR', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  })}%`;
+}

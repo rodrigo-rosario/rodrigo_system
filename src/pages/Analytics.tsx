@@ -8,7 +8,7 @@ import { useData } from "@/contexts/DataContext";
 import { useMaioresValores } from "@/contexts/MaioresValoresContext";
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrencyBR, formatNumberBR, formatPercentageBR } from "@/lib/utils";
 import type { DelayRange } from "@/types/data";
 
 interface ExtendedDelayRange extends DelayRange {
@@ -219,25 +219,25 @@ export default function Analytics() {
 
   const statCards = [{
     title: "Total de Mensagens",
-    value: stats.totalMensagens.toLocaleString(),
+    value: formatNumberBR(stats.totalMensagens),
     description: "disparos realizados",
     icon: MessageSquare,
     color: "text-primary"
   }, {
     title: "Taxa de Entrega",
-    value: `${stats.percentualEntregues.toFixed(1)}%`,
+    value: formatPercentageBR(stats.percentualEntregues),
     description: "mensagens entregues",
     icon: TrendingUp,
     color: "text-success"
   }, {
     title: "Taxa de Leitura",
-    value: `${stats.percentualLidas.toFixed(1)}%`,
+    value: formatPercentageBR(stats.percentualLidas),
     description: "mensagens lidas",
     icon: Users,
     color: "text-info"
   }, {
     title: "Valor Total",
-    value: `R$ ${stats.valorTotalCobranca.toLocaleString()}`,
+    value: formatCurrencyBR(stats.valorTotalCobranca),
     description: "em cobrança",
     icon: DollarSign,
     color: "text-warning"
@@ -483,11 +483,11 @@ export default function Analytics() {
                           <span className="font-medium ml-1">{range.messagesSent}</span> mensagens
                         </div>
                       </div>
-                      <div className="text-right">
-                        <p className="font-bold text-xl">R$ {range.valorTotal.toLocaleString()}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {percentualValor.toFixed(1)}% do valor total
-                        </p>
+                       <div className="text-right">
+                         <p className="font-bold text-xl">{formatCurrencyBR(range.valorTotal)}</p>
+                         <p className="text-xs text-muted-foreground">
+                           {formatPercentageBR(percentualValor)} do valor total
+                         </p>
                       </div>
                     </div>
                   </div>
@@ -499,18 +499,18 @@ export default function Analytics() {
                         Métricas de Cobrança
                       </h4>
                       <div className="grid grid-cols-3 gap-4">
-                        <div className="text-center p-4 bg-background/60 rounded-lg border border-border/40">
-                          <p className="text-2xl font-bold text-primary">{range.quantidade}</p>
-                          <p className="text-xs text-muted-foreground mt-1">Quantidade</p>
-                        </div>
-                        <div className="text-center p-4 bg-background/60 rounded-lg border border-border/40">
-                          <p className="text-2xl font-bold text-success">R$ {range.valorTotal.toLocaleString()}</p>
-                          <p className="text-xs text-muted-foreground mt-1">Valor Total</p>
-                        </div>
-                        <div className="text-center p-4 bg-background/60 rounded-lg border border-border/40">
-                          <p className="text-2xl font-bold text-warning">R$ {range.ticketMedio.toLocaleString()}</p>
-                          <p className="text-xs text-muted-foreground mt-1">Ticket Médio</p>
-                        </div>
+                         <div className="text-center p-4 bg-background/60 rounded-lg border border-border/40">
+                           <p className="text-2xl font-bold text-primary">{formatNumberBR(range.quantidade)}</p>
+                           <p className="text-xs text-muted-foreground mt-1">Quantidade</p>
+                         </div>
+                         <div className="text-center p-4 bg-background/60 rounded-lg border border-border/40">
+                           <p className="text-2xl font-bold text-success">{formatCurrencyBR(range.valorTotal)}</p>
+                           <p className="text-xs text-muted-foreground mt-1">Valor Total</p>
+                         </div>
+                         <div className="text-center p-4 bg-background/60 rounded-lg border border-border/40">
+                           <p className="text-2xl font-bold text-warning">{formatCurrencyBR(range.ticketMedio)}</p>
+                           <p className="text-xs text-muted-foreground mt-1">Ticket Médio</p>
+                         </div>
                       </div>
                     </div>
 
@@ -522,23 +522,23 @@ export default function Analytics() {
                       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800">
                           <MessageSquare className="h-6 w-6 text-blue-600 mx-auto mb-2" />
-                          <p className="text-xl font-bold text-blue-600">{range.messagesSent}</p>
-                          <p className="text-xs text-muted-foreground">Enviadas</p>
-                        </div>
-                        <div className="text-center p-4 bg-green-50 dark:bg-green-950/30 rounded-lg border border-green-200 dark:border-green-800">
-                          <Check className="h-6 w-6 text-green-600 mx-auto mb-2" />
-                          <p className="text-xl font-bold text-green-600">{range.messagesDelivered}</p>
-                          <p className="text-xs text-muted-foreground">Entregues</p>
-                        </div>
-                        <div className="text-center p-4 bg-indigo-50 dark:bg-indigo-950/30 rounded-lg border border-indigo-200 dark:border-indigo-800">
-                          <CheckCheck className="h-6 w-6 text-indigo-600 mx-auto mb-2" />
-                          <p className="text-xl font-bold text-indigo-600">{range.messagesRead}</p>
-                          <p className="text-xs text-muted-foreground">Lidas</p>
-                        </div>
-                        <div className="text-center p-4 bg-orange-50 dark:bg-orange-950/30 rounded-lg border border-orange-200 dark:border-orange-800">
-                          <Reply className="h-6 w-6 text-orange-600 mx-auto mb-2" />
-                          <p className="text-xl font-bold text-orange-600">{range.buttonClicks}</p>
-                          <p className="text-xs text-muted-foreground">Respostas</p>
+                           <p className="text-xl font-bold text-blue-600">{formatNumberBR(range.messagesSent)}</p>
+                           <p className="text-xs text-muted-foreground">Enviadas</p>
+                         </div>
+                         <div className="text-center p-4 bg-green-50 dark:bg-green-950/30 rounded-lg border border-green-200 dark:border-green-800">
+                           <Check className="h-6 w-6 text-green-600 mx-auto mb-2" />
+                           <p className="text-xl font-bold text-green-600">{formatNumberBR(range.messagesDelivered)}</p>
+                           <p className="text-xs text-muted-foreground">Entregues</p>
+                         </div>
+                         <div className="text-center p-4 bg-indigo-50 dark:bg-indigo-950/30 rounded-lg border border-indigo-200 dark:border-indigo-800">
+                           <CheckCheck className="h-6 w-6 text-indigo-600 mx-auto mb-2" />
+                           <p className="text-xl font-bold text-indigo-600">{formatNumberBR(range.messagesRead)}</p>
+                           <p className="text-xs text-muted-foreground">Lidas</p>
+                         </div>
+                         <div className="text-center p-4 bg-orange-50 dark:bg-orange-950/30 rounded-lg border border-orange-200 dark:border-orange-800">
+                           <Reply className="h-6 w-6 text-orange-600 mx-auto mb-2" />
+                           <p className="text-xl font-bold text-orange-600">{formatNumberBR(range.buttonClicks)}</p>
+                           <p className="text-xs text-muted-foreground">Respostas</p>
                         </div>
                       </div>
                     </div>
@@ -551,26 +551,26 @@ export default function Analytics() {
                       <div className="grid grid-cols-3 gap-4">
                         <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-green-50 to-green-100 dark:from-green-950/30 dark:to-green-900/30 p-4 border border-green-200 dark:border-green-800">
                           <div className="relative z-10">
-                            <p className="text-2xl font-bold text-green-700 dark:text-green-400">
-                              {range.deliveryRate.toFixed(1)}%
-                            </p>
-                            <p className="text-xs text-green-600 dark:text-green-300 font-medium">Taxa de Entrega</p>
-                          </div>
-                        </div>
-                        <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-indigo-50 to-indigo-100 dark:from-indigo-950/30 dark:to-indigo-900/30 p-4 border border-indigo-200 dark:border-indigo-800">
-                          <div className="relative z-10">
-                            <p className="text-2xl font-bold text-indigo-700 dark:text-indigo-400">
-                              {range.readRate.toFixed(1)}%
-                            </p>
-                            <p className="text-xs text-indigo-600 dark:text-indigo-300 font-medium">Taxa de Leitura</p>
-                          </div>
-                        </div>
-                        <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-950/30 dark:to-orange-900/30 p-4 border border-orange-200 dark:border-orange-800">
-                          <div className="relative z-10">
-                            <p className="text-2xl font-bold text-orange-700 dark:text-orange-400">
-                              {range.effectivenessRate.toFixed(1)}%
-                            </p>
-                            <p className="text-xs text-orange-600 dark:text-orange-300 font-medium">Efetividade</p>
+                             <p className="text-2xl font-bold text-green-700 dark:text-green-400">
+                               {formatPercentageBR(range.deliveryRate)}
+                             </p>
+                             <p className="text-xs text-green-600 dark:text-green-300 font-medium">Taxa de Entrega</p>
+                           </div>
+                         </div>
+                         <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-indigo-50 to-indigo-100 dark:from-indigo-950/30 dark:to-indigo-900/30 p-4 border border-indigo-200 dark:border-indigo-800">
+                           <div className="relative z-10">
+                             <p className="text-2xl font-bold text-indigo-700 dark:text-indigo-400">
+                               {formatPercentageBR(range.readRate)}
+                             </p>
+                             <p className="text-xs text-indigo-600 dark:text-indigo-300 font-medium">Taxa de Leitura</p>
+                           </div>
+                         </div>
+                         <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-950/30 dark:to-orange-900/30 p-4 border border-orange-200 dark:border-orange-800">
+                           <div className="relative z-10">
+                             <p className="text-2xl font-bold text-orange-700 dark:text-orange-400">
+                               {formatPercentageBR(range.effectivenessRate)}
+                             </p>
+                             <p className="text-xs text-orange-600 dark:text-orange-300 font-medium">Efetividade</p>
                           </div>
                         </div>
                       </div>
@@ -582,9 +582,9 @@ export default function Analytics() {
                         <span className="text-sm font-medium text-muted-foreground">
                           Proporção do Total
                         </span>
-                        <span className="text-sm font-bold text-foreground">
-                          {percentualQuantidade.toFixed(1)}%
-                        </span>
+                         <span className="text-sm font-bold text-foreground">
+                           {formatPercentageBR(percentualQuantidade)}
+                         </span>
                       </div>
                       <div className="w-full bg-background rounded-full h-3 border border-border/40">
                         <div 
@@ -627,7 +627,7 @@ export default function Analytics() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold text-sm">R$ {cliente.valorAtualizado.toLocaleString()}</p>
+                    <p className="font-semibold text-sm">{formatCurrencyBR(cliente.valorAtualizado)}</p>
                     <Badge variant="destructive" className="text-xs">
                       Falha
                     </Badge>
@@ -655,19 +655,19 @@ export default function Analytics() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="text-center p-4 bg-background/60 rounded-lg border border-border/40">
-                <p className="text-2xl font-bold text-primary">{maioresValoresStats.totalRegistros}</p>
+                <p className="text-2xl font-bold text-primary">{formatNumberBR(maioresValoresStats.totalRegistros)}</p>
                 <p className="text-xs text-muted-foreground mt-1">Total de Registros</p>
               </div>
               <div className="text-center p-4 bg-background/60 rounded-lg border border-border/40">
-                <p className="text-2xl font-bold text-success">R$ {maioresValoresStats.totalImportado.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-success">{formatCurrencyBR(maioresValoresStats.totalImportado)}</p>
                 <p className="text-xs text-muted-foreground mt-1">Valor Total</p>
               </div>
               <div className="text-center p-4 bg-background/60 rounded-lg border border-border/40">
-                <p className="text-2xl font-bold text-warning">R$ {maioresValoresStats.valorMedio.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-warning">{formatCurrencyBR(maioresValoresStats.valorMedio)}</p>
                 <p className="text-xs text-muted-foreground mt-1">Valor Médio</p>
               </div>
               <div className="text-center p-4 bg-background/60 rounded-lg border border-border/40">
-                <p className="text-2xl font-bold text-info">{maioresValoresStats.clientesUnicos}</p>
+                <p className="text-2xl font-bold text-info">{formatNumberBR(maioresValoresStats.clientesUnicos)}</p>
                 <p className="text-xs text-muted-foreground mt-1">Clientes Únicos</p>
               </div>
             </div>

@@ -3,6 +3,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { Button } from "@/components/ui/button";
 import { BarChart3, TrendingUp } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
+import { formatNumberBR } from "@/lib/utils";
 import { useState } from "react";
 
 export default function DispatchChart() {
@@ -80,11 +81,11 @@ export default function DispatchChart() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="p-3 bg-background/50 rounded-lg">
             <div className="text-sm text-muted-foreground">Total de Disparos</div>
-            <div className="text-2xl font-bold text-primary">{totalDispatches.toLocaleString()}</div>
+            <div className="text-2xl font-bold text-primary">{formatNumberBR(totalDispatches)}</div>
           </div>
           <div className="p-3 bg-background/50 rounded-lg">
             <div className="text-sm text-muted-foreground">Média por Dia</div>
-            <div className="text-2xl font-bold text-primary">{averagePerDay.toLocaleString()}</div>
+            <div className="text-2xl font-bold text-primary">{formatNumberBR(averagePerDay)}</div>
           </div>
           <div className="p-3 bg-background/50 rounded-lg">
             <div className="text-sm text-muted-foreground">Dias com Disparo</div>
@@ -107,7 +108,10 @@ export default function DispatchChart() {
                   <YAxis className="text-xs" />
                   <Tooltip 
                     labelFormatter={(label) => `Data: ${formatDate(label)}`}
-                    formatter={(value) => [`${value} disparos`, 'Quantidade']}
+                    formatter={(value) => {
+                      const numValue = Array.isArray(value) ? value[0] : value;
+                      return [`${formatNumberBR(numValue)} disparos`, 'Quantidade'];
+                    }}
                     contentStyle={{
                       backgroundColor: 'hsl(var(--background))',
                       border: '1px solid hsl(var(--border))',
@@ -134,7 +138,10 @@ export default function DispatchChart() {
                   <YAxis className="text-xs" />
                   <Tooltip 
                     labelFormatter={(label) => `Data: ${formatDate(label)}`}
-                    formatter={(value) => [`${value} disparos`, 'Quantidade']}
+                    formatter={(value) => {
+                      const numValue = Array.isArray(value) ? value[0] : value;
+                      return [`${formatNumberBR(numValue)} disparos`, 'Quantidade'];
+                    }}
                     contentStyle={{
                       backgroundColor: 'hsl(var(--background))',
                       border: '1px solid hsl(var(--border))',
