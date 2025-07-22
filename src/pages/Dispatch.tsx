@@ -124,7 +124,7 @@ const Dispatch = () => {
       console.log(`🔍 FILTRO 1-15-BOLETO - Iniciando contagem`);
       console.log(`📋 Dados importados disponíveis: ${importedData.length}`);
       
-      // FILTRO SUPER RIGOROSO: SÓ CLIENTES COM LINK DE BOLETO VÁLIDO
+      // FILTRO RIGOROSO: SÓ CLIENTES COM LINK DE BOLETO VÁLIDO
       let clientsWithBoleto = importedData.filter(record => {
         const hasContract = record.qtdeContratos === 1;
         const linkBoleto = String(record.linkBoleto || '').trim();
@@ -134,30 +134,14 @@ const Dispatch = () => {
         // CRITÉRIO OBRIGATÓRIO: DEVE ter link de boleto válido E não vazio
         const allCriteria = hasContract && hasValidLink && inRange;
         
-        // Log detalhado especialmente para ANDREA GONTAN
-        if (record.cliente && record.cliente.includes('ANDREA GONTAN')) {
-          console.log(`🚨 CLIENTE ESPECÍFICO - ${record.cliente}: {
-  "qtdeContratos": ${record.qtdeContratos},
-  "hasContract": ${hasContract},
-  "linkBoleto": "${linkBoleto}",
-  "hasValidLink": ${hasValidLink},
-  "atraso": ${record.atraso},
-  "inRange": ${inRange},
-  "DEVE_APARECER_1_15_BOLETO": ${allCriteria}
-}`);
+        // Log para TODOS os casos sem link válido na faixa 1-15
+        if (inRange && hasContract && !hasValidLink) {
+          console.log(`❌ EXCLUÍDO DO 1-15-BOLETO - ${record.cliente}: sem link válido (link: "${linkBoleto}")`);
         }
         
-        // Log apenas para primeiros registros
-        if (importedData.indexOf(record) < 10) {
-          console.log(`📋 Cliente ${record.cpfCnpj} ${record.cliente}: {
-  "qtdeContratos": ${record.qtdeContratos},
-  "hasContract": ${hasContract},
-  "linkBoleto": "${linkBoleto}",
-  "hasValidLink": ${hasValidLink},
-  "atraso": ${record.atraso},
-  "inRange": ${inRange},
-  "allCriteria": ${allCriteria}
-}`);
+        // Log para casos incluídos
+        if (allCriteria) {
+          console.log(`✅ INCLUÍDO NO 1-15-BOLETO - ${record.cliente}: com link válido`);
         }
         
         // REGRA ABSOLUTA: SÓ INCLUIR SE TIVER LINK DE BOLETO VÁLIDO
