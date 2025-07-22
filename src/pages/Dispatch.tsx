@@ -124,30 +124,43 @@ const Dispatch = () => {
       console.log(`🔍 FILTRO 1-15-BOLETO - Iniciando contagem`);
       console.log(`📋 Dados importados disponíveis: ${importedData.length}`);
       
-      // REGRA OBRIGATÓRIA: Clientes SEM link de boleto NÃO podem aparecer em 1-15-boleto
+      // FILTRO SUPER RIGOROSO: SÓ CLIENTES COM LINK DE BOLETO VÁLIDO
       let clientsWithBoleto = importedData.filter(record => {
         const hasContract = record.qtdeContratos === 1;
-        const linkBoleto = record.linkBoleto || '';
-        const hasLink = linkBoleto.trim() !== ''; // DEVE ter link válido
+        const linkBoleto = String(record.linkBoleto || '').trim();
+        const hasValidLink = linkBoleto !== '' && linkBoleto !== 'undefined' && linkBoleto !== 'null';
         const inRange = record.atraso >= 1 && record.atraso <= 15;
         
-        // CRITÉRIO OBRIGATÓRIO: DEVE ter link de boleto válido
-        const allCriteria = hasContract && hasLink && inRange;
+        // CRITÉRIO OBRIGATÓRIO: DEVE ter link de boleto válido E não vazio
+        const allCriteria = hasContract && hasValidLink && inRange;
+        
+        // Log detalhado especialmente para ANDREA GONTAN
+        if (record.cliente && record.cliente.includes('ANDREA GONTAN')) {
+          console.log(`🚨 CLIENTE ESPECÍFICO - ${record.cliente}: {
+  "qtdeContratos": ${record.qtdeContratos},
+  "hasContract": ${hasContract},
+  "linkBoleto": "${linkBoleto}",
+  "hasValidLink": ${hasValidLink},
+  "atraso": ${record.atraso},
+  "inRange": ${inRange},
+  "DEVE_APARECER_1_15_BOLETO": ${allCriteria}
+}`);
+        }
         
         // Log apenas para primeiros registros
-        if (importedData.indexOf(record) < 20) {
+        if (importedData.indexOf(record) < 10) {
           console.log(`📋 Cliente ${record.cpfCnpj} ${record.cliente}: {
   "qtdeContratos": ${record.qtdeContratos},
   "hasContract": ${hasContract},
   "linkBoleto": "${linkBoleto}",
-  "hasLink": ${hasLink},
+  "hasValidLink": ${hasValidLink},
   "atraso": ${record.atraso},
   "inRange": ${inRange},
   "allCriteria": ${allCriteria}
 }`);
         }
         
-        // SÓ INCLUIR SE TIVER LINK DE BOLETO VÁLIDO
+        // REGRA ABSOLUTA: SÓ INCLUIR SE TIVER LINK DE BOLETO VÁLIDO
         return allCriteria;
       });
       
