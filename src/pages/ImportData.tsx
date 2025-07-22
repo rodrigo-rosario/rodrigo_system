@@ -153,6 +153,7 @@ export default function ImportData() {
       'dataenvio': 'dataEnvio',
       'atraso': 'atraso',
       // Coluna C: CPF/CNPJ limpo para pesquisa e cruzamento
+      'cpf/cnpj formatado': 'cpfCnpjPesquisa',
       'cpf/cnpj': 'cpfCnpjPesquisa',
       'cpf': 'cpfCnpjPesquisa',
       'cnpj': 'cpfCnpjPesquisa',
@@ -169,6 +170,8 @@ export default function ImportData() {
       'cpf/cnpj disparo': 'cpfCnpjInformativo',
       'valor -30%': 'valorMenos30',
       'risco total -30%': 'riscoTotalMenos30',
+      'qtde contratos': 'qtdeContratos',
+      'link do boleto': 'linkBoleto',
       'blocklist': 'blocklist'
     };
     return mappings[normalizedHeader] || null;
@@ -267,6 +270,8 @@ export default function ImportData() {
               cpfCnpjDisparo: String(rowData.cpfCnpjInformativo || '').trim(),
               valorMenos30: parseValueBrazilianFormat(rowData.valorMenos30),
               riscoTotalMenos30: parseValueBrazilianFormat(rowData.riscoTotalMenos30),
+              qtdeContratos: Number(rowData.qtdeContratos) || 1,
+              linkBoleto: String(rowData.linkBoleto || '').trim(),
               blocklist: String(rowData.blocklist || 'não').toLowerCase()
             };
           });
@@ -314,9 +319,9 @@ export default function ImportData() {
                 dataEnvio: convertExcelDate(getFieldValue(['data', 'data envio', 'data de envio'])),
                 atraso: Number(getFieldValue(['atraso'])) || 0,
                 // Coluna C: CPF/CNPJ limpo (apenas números) para pesquisa/cruzamento
-                cpfCnpjPesquisa: String(getFieldValue(['cpf', 'cnpj'])).replace(/\D/g, ''),
+                cpfCnpjPesquisa: String(getFieldValue(['cpf', 'cnpj', 'cpf/cnpj formatado'])).replace(/\D/g, ''),
                 // Manter cpfCnpj para compatibilidade (usando dados de pesquisa formatados)
-                cpfCnpj: formatCpfCnpj(getFieldValue(['cpf', 'cnpj'])),
+                cpfCnpj: formatCpfCnpj(getFieldValue(['cpf', 'cnpj', 'cpf/cnpj formatado'])),
                 cliente: String(getFieldValue(['cliente'])),
                 contrato: String(getFieldValue(['contrato'])),
                 vencimento: String(getFieldValue(['vencimento'])),
@@ -328,11 +333,13 @@ export default function ImportData() {
                 valorAtualizado: parseValueBrazilianFormat(getFieldValue(['risco total'])),
                 valorAtualizadoRiscoTotal: parseValueBrazilianFormat(getFieldValue(['valor atualizado risco'])),
                 // Coluna M: CPF/CNPJ informativo exatamente como veio (com texto descritivo)
-                cpfCnpjInformativo: String(getFieldValue(['disparo'])).trim() || String(getFieldValue(['cpf', 'cnpj'])).trim(),
+                cpfCnpjInformativo: String(getFieldValue(['disparo', 'cpf/cnpj disparo'])).trim() || String(getFieldValue(['cpf', 'cnpj'])).trim(),
                 // Manter cpfCnpjDisparo para compatibilidade
-                cpfCnpjDisparo: String(getFieldValue(['disparo'])).trim() || String(getFieldValue(['cpf', 'cnpj'])).trim(),
+                cpfCnpjDisparo: String(getFieldValue(['disparo', 'cpf/cnpj disparo'])).trim() || String(getFieldValue(['cpf', 'cnpj'])).trim(),
                 valorMenos30: parseValueBrazilianFormat(getFieldValue(['valor -30', 'valor 30'])),
                 riscoTotalMenos30: parseValueBrazilianFormat(getFieldValue(['risco total -30', 'risco 30'])),
+                qtdeContratos: Number(getFieldValue(['qtde contratos', 'quantidade contratos'])) || 1,
+                linkBoleto: String(getFieldValue(['link do boleto', 'link boleto'])).trim(),
                 blocklist: String(getFieldValue(['blocklist', 'bloqueio'])).toLowerCase() || 'não'
               };
             });

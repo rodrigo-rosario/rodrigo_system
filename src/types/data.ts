@@ -23,6 +23,8 @@ export interface ImportData {
   cpfCnpjDisparo: string;
   valorMenos30: number; // Nova coluna
   riscoTotalMenos30: number; // Nova coluna
+  qtdeContratos: number; // Nova coluna
+  linkBoleto?: string; // Nova coluna
   blocklist?: string;
   telefoneCelular?: string;
   telefoneComercial?: string;

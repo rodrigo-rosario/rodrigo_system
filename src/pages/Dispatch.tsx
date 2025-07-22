@@ -17,6 +17,9 @@ import { ConsultarLemitDialog } from "@/components/ConsultarLemitDialog";
 
 // Configuração detalhada por dia individual
 const dispatchConfigByDay = [{
+  day: "clientes-com-link-boleto",
+  parameters: ["Telefone", "Nome", "Vencimento", "Valor", "Link do Boleto"]
+}, {
   day: "d1",
   parameters: ["Telefone", "Nome", "Vencimento"]
 }, {
@@ -110,17 +113,41 @@ const Dispatch = () => {
 
   // Função para contar disparos por dia de atraso
   const getDispatchCountByDay = (day: string): number => {
-    if (day.includes("-")) {
+    if (day === "clientes-com-link-boleto") {
+      // Para clientes com link de boleto: qtdeContratos = 1 e linkBoleto não vazio
+      return importedData.filter(record => 
+        record.qtdeContratos === 1 && 
+        record.linkBoleto && 
+        record.linkBoleto.trim() !== ''
+      ).length;
+    } else if (day.includes("-")) {
       // Para faixas como d31-60, d61-120
       const [start, end] = day.replace("d", "").split("-").map(Number);
+      // Excluir clientes que já estão no parâmetro de link de boleto
+      const clientsWithBoleto = new Set(
+        importedData
+          .filter(record => record.qtdeContratos === 1 && record.linkBoleto && record.linkBoleto.trim() !== '')
+          .map(record => record.cpfCnpjDisparo)
+      );
+      
       return messagesSent.filter(msg => {
         const atraso = parseInt(msg.atraso?.toString() || "0");
-        return atraso >= start && atraso <= end;
+        return atraso >= start && atraso <= end && !clientsWithBoleto.has(msg.cpfCnpjDisparo);
       }).length;
     } else {
       // Para dias individuais como d1, d2, etc.
       const dayNumber = parseInt(day.replace("d", ""));
-      return messagesSent.filter(msg => parseInt(msg.atraso?.toString() || "0") === dayNumber).length;
+      // Excluir clientes que já estão no parâmetro de link de boleto
+      const clientsWithBoleto = new Set(
+        importedData
+          .filter(record => record.qtdeContratos === 1 && record.linkBoleto && record.linkBoleto.trim() !== '')
+          .map(record => record.cpfCnpjDisparo)
+      );
+      
+      return messagesSent.filter(msg => {
+        const atraso = parseInt(msg.atraso?.toString() || "0");
+        return atraso === dayNumber && !clientsWithBoleto.has(msg.cpfCnpjDisparo);
+      }).length;
     }
   };
 
@@ -248,16 +275,88 @@ const Dispatch = () => {
   // Função para exportar CSV por dia (chamada diretamente ou via modal)
   const exportCSVByDay = (day: string, parameters: string[]) => {
     let filteredData;
+    
+    if (day === "clientes-com-link-boleto") {
+      // Para clientes com link de boleto, usar dados importados diretamente
+      const clientsWithBoleto = importedData.filter(record => 
+        record.qtdeContratos === 1 && 
+        record.linkBoleto && 
+        record.linkBoleto.trim() !== ''
+      );
+      
+      if (clientsWithBoleto.length === 0) {
+        toast({
+          title: "Nenhum dado encontrado",
+          description: "Nenhum cliente com link de boleto encontrado",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Criar CSV específico para clientes com link de boleto
+      const headers = parameters;
+      const csvContent = [headers.join(","), ...clientsWithBoleto.map(record => {
+        return parameters.map(param => {
+          switch (param) {
+            case "Telefone":
+              return record.telefone || "";
+            case "Nome":
+              return record.cliente || "";
+            case "Vencimento":
+              return record.vencimento || "";
+            case "Valor":
+              return record.valorAtualizado || "";
+            case "Link do Boleto":
+              return record.linkBoleto || "";
+            default:
+              return "";
+          }
+        }).join(",");
+      })].join("\n");
+
+      const blob = new Blob([csvContent], {
+        type: "text/csv;charset=utf-8;"
+      });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute("download", `clientes_com_link_boleto.csv`);
+      link.style.visibility = "hidden";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return;
+    }
+    
+    // Lógica original para outros dias
     if (day.includes("-")) {
       const [start, end] = day.replace("d", "").split("-").map(Number);
+      // Excluir clientes que já estão no parâmetro de link de boleto
+      const clientsWithBoleto = new Set(
+        importedData
+          .filter(record => record.qtdeContratos === 1 && record.linkBoleto && record.linkBoleto.trim() !== '')
+          .map(record => record.cpfCnpjDisparo)
+      );
+      
       filteredData = messagesSent.filter(msg => {
         const atraso = parseInt(msg.atraso?.toString() || "0");
-        return atraso >= start && atraso <= end;
+        return atraso >= start && atraso <= end && !clientsWithBoleto.has(msg.cpfCnpjDisparo);
       });
     } else {
       const dayNumber = parseInt(day.replace("d", ""));
-      filteredData = messagesSent.filter(msg => parseInt(msg.atraso?.toString() || "0") === dayNumber);
+      // Excluir clientes que já estão no parâmetro de link de boleto
+      const clientsWithBoleto = new Set(
+        importedData
+          .filter(record => record.qtdeContratos === 1 && record.linkBoleto && record.linkBoleto.trim() !== '')
+          .map(record => record.cpfCnpjDisparo)
+      );
+      
+      filteredData = messagesSent.filter(msg => {
+        const atraso = parseInt(msg.atraso?.toString() || "0");
+        return atraso === dayNumber && !clientsWithBoleto.has(msg.cpfCnpjDisparo);
+      });
     }
+    
     if (filteredData.length === 0) {
       toast({
         title: "Nenhum dado encontrado",
@@ -327,6 +426,13 @@ const Dispatch = () => {
             return msg.cpfCnpjDisparo || "";
           case "Valor":
             return msg.valorAtualizado || "";
+          case "Link do Boleto":
+            // Buscar link do boleto nos dados importados
+            const importedRecordLink = importedData.find(record => 
+              record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 
+              record.contrato === msg.contrato
+            );
+            return importedRecordLink?.linkBoleto || "";
           default:
             return "";
         }
@@ -356,7 +462,8 @@ const Dispatch = () => {
       "Vencimento": "bg-orange-100 text-orange-800 border-orange-200",
       "Risco Total": "bg-red-100 text-red-800 border-red-200",
       "CPF/CNPJ DISPARO": "bg-purple-100 text-purple-800 border-purple-200",
-      "Valor": "bg-yellow-100 text-yellow-800 border-yellow-200"
+      "Valor": "bg-yellow-100 text-yellow-800 border-yellow-200",
+      "Link do Boleto": "bg-teal-100 text-teal-800 border-teal-200"
     };
     return colors[param as keyof typeof colors] || "bg-gray-100 text-gray-800 border-gray-200";
   };

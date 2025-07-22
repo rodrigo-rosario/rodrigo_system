@@ -190,6 +190,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         cpfCnpjDisparo: record.cpf_cnpj_disparo || '',
         valorMenos30: record.valor_menos30 || 0,
         riscoTotalMenos30: record.risco_total_menos30 || 0,
+        qtdeContratos: 1, // Valor padrão - será atualizado quando a coluna for adicionada ao banco
+        linkBoleto: '', // Valor padrão - será atualizado quando a coluna for adicionada ao banco
         blocklist: record.blocklist || 'não',
         isBlocked: record.is_blocked || false
       }));
