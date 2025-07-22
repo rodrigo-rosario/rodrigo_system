@@ -34,7 +34,8 @@ const availableFilters = [
   { id: "valorAtualizadoRiscoTotal", label: "Valor Atualizado Risco Total", required: false },
   { id: "cpfCnpjDisparo", label: "Cpf/Cnpj Disparo", required: false },
   { id: "valorMenos30", label: "Valor -30%", required: false },
-  { id: "riscoTotalMenos30", label: "Risco Total -30%", required: false }
+  { id: "riscoTotalMenos30", label: "Risco Total -30%", required: false },
+  { id: "linkBoleto", label: "Link do Boleto", required: false }
 ];
 
 const Strategies = () => {
@@ -444,6 +445,9 @@ const Strategies = () => {
               break;
             case "riscoTotalMenos30":
               filteredRow[filter.label] = 'riscoTotalMenos30' in row ? row.riscoTotalMenos30 : 0;
+              break;
+            case "linkBoleto":
+              filteredRow[filter.label] = 'linkBoleto' in row ? row.linkBoleto : '';
               break;
             default:
               filteredRow[filter.label] = "-";

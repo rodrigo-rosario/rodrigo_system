@@ -78,6 +78,12 @@ export function DispatchPreviewModal({ open, onOpenChange, day, parameters }: Pr
         return msg.cpfCnpjDisparo || "";
       case "Valor":
         return msg.valorAtualizado || "";
+      case "Link do Boleto":
+        const importedRecordBoleto = importedData.find(record => 
+          record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 
+          record.contrato === msg.contrato
+        );
+        return importedRecordBoleto?.linkBoleto || "";
       default:
         return "";
     }
