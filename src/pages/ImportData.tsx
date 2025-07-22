@@ -44,6 +44,34 @@ export default function ImportData() {
     return cleaned;
   };
 
+  // Função para converter valores no formato brasileiro (1.528,05) para número
+  const parseValueBrazilianFormat = (value: any): number => {
+    if (!value && value !== 0) return 0;
+    
+    let stringValue = String(value).trim();
+    
+    // Se já é um número, retornar
+    if (typeof value === 'number') return value;
+    
+    // Remover espaços e caracteres especiais, exceto números, vírgulas e pontos
+    stringValue = stringValue.replace(/[^0-9.,-]/g, '');
+    
+    // Se está vazio após limpeza, retornar 0
+    if (!stringValue) return 0;
+    
+    // Verificar se tem formato brasileiro (ponto como separador de milhares, vírgula como decimal)
+    // Ex: 1.528,05 ou 528,05 ou 1.528
+    if (stringValue.includes(',')) {
+      // Formato brasileiro: trocar ponto por nada (remover separador de milhares) e vírgula por ponto (decimal)
+      stringValue = stringValue.replace(/\./g, '').replace(',', '.');
+    }
+    // Se não tem vírgula mas tem ponto, assumir que é formato americano (ponto como decimal)
+    // Ex: 1528.05
+    
+    const numericValue = parseFloat(stringValue);
+    return isNaN(numericValue) ? 0 : numericValue;
+  };
+
   // Função para converter data do Excel
   const convertExcelDate = (value: any): string => {
     console.log('=== CONVERTENDO DATA ===');
@@ -226,19 +254,19 @@ export default function ImportData() {
               cliente: String(rowData.cliente || ''),
               contrato: String(rowData.contrato || ''),
               vencimento: String(rowData.vencimento || ''),
-              valor: Number(String(rowData.valor || '').replace(/[^0-9.-]/g, '')) || 0,
-              riscoTotal: Number(String(rowData.riscoTotal || '').replace(/[^0-9.-]/g, '')) || 0,
+              valor: parseValueBrazilianFormat(rowData.valor),
+              riscoTotal: parseValueBrazilianFormat(rowData.riscoTotal),
               scoreWhatsapp: Number(rowData.scoreWhatsapp) || 0,
               telefone: normalizePhone(String(rowData.telefone || '')),
               // Usar risco total (coluna H) como valor principal
-              valorAtualizado: Number(String(rowData.riscoTotal || '').replace(/[^0-9.-]/g, '')) || 0,
-              valorAtualizadoRiscoTotal: Number(String(rowData.valorAtualizadoRiscoTotal || '').replace(/[^0-9.-]/g, '')) || 0,
+              valorAtualizado: parseValueBrazilianFormat(rowData.riscoTotal),
+              valorAtualizadoRiscoTotal: parseValueBrazilianFormat(rowData.valorAtualizadoRiscoTotal),
               // Coluna M: CPF/CNPJ informativo exatamente como veio (com texto descritivo)
               cpfCnpjInformativo: String(rowData.cpfCnpjInformativo || '').trim(),
               // Manter cpfCnpjDisparo para compatibilidade
               cpfCnpjDisparo: String(rowData.cpfCnpjInformativo || '').trim(),
-              valorMenos30: Number(String(rowData.valorMenos30 || '').replace(/[^0-9.-]/g, '')) || 0,
-              riscoTotalMenos30: Number(String(rowData.riscoTotalMenos30 || '').replace(/[^0-9.-]/g, '')) || 0,
+              valorMenos30: parseValueBrazilianFormat(rowData.valorMenos30),
+              riscoTotalMenos30: parseValueBrazilianFormat(rowData.riscoTotalMenos30),
               blocklist: String(rowData.blocklist || 'não').toLowerCase()
             };
           });
@@ -292,19 +320,19 @@ export default function ImportData() {
                 cliente: String(getFieldValue(['cliente'])),
                 contrato: String(getFieldValue(['contrato'])),
                 vencimento: String(getFieldValue(['vencimento'])),
-                valor: Number(getFieldValue(['valor']).toString().replace(/[^0-9.-]/g, '')) || 0,
-                riscoTotal: Number(getFieldValue(['risco total']).toString().replace(/[^0-9.-]/g, '')) || 0,
+                valor: parseValueBrazilianFormat(getFieldValue(['valor'])),
+                riscoTotal: parseValueBrazilianFormat(getFieldValue(['risco total'])),
                 scoreWhatsapp: Number(getFieldValue(['score whatsapp'])) || 0,
                 telefone: normalizePhone(String(getFieldValue(['telefone']))),
                 // Usar risco total como valor principal para CSV também
-                valorAtualizado: Number(getFieldValue(['risco total']).toString().replace(/[^0-9.-]/g, '')) || 0,
-                valorAtualizadoRiscoTotal: Number(getFieldValue(['valor atualizado risco']).toString().replace(/[^0-9.-]/g, '')) || 0,
+                valorAtualizado: parseValueBrazilianFormat(getFieldValue(['risco total'])),
+                valorAtualizadoRiscoTotal: parseValueBrazilianFormat(getFieldValue(['valor atualizado risco'])),
                 // Coluna M: CPF/CNPJ informativo exatamente como veio (com texto descritivo)
                 cpfCnpjInformativo: String(getFieldValue(['disparo'])).trim() || String(getFieldValue(['cpf', 'cnpj'])).trim(),
                 // Manter cpfCnpjDisparo para compatibilidade
                 cpfCnpjDisparo: String(getFieldValue(['disparo'])).trim() || String(getFieldValue(['cpf', 'cnpj'])).trim(),
-                valorMenos30: Number(getFieldValue(['valor -30', 'valor 30']).toString().replace(/[^0-9.-]/g, '')) || 0,
-                riscoTotalMenos30: Number(getFieldValue(['risco total -30', 'risco 30']).toString().replace(/[^0-9.-]/g, '')) || 0,
+                valorMenos30: parseValueBrazilianFormat(getFieldValue(['valor -30', 'valor 30'])),
+                riscoTotalMenos30: parseValueBrazilianFormat(getFieldValue(['risco total -30', 'risco 30'])),
                 blocklist: String(getFieldValue(['blocklist', 'bloqueio'])).toLowerCase() || 'não'
               };
             });
