@@ -176,6 +176,9 @@ export default function SearchPage() {
                   <p className="text-3xl font-bold text-primary">
                     {disparosStats.total_disparos}
                   </p>
+                  <p className="text-sm text-muted-foreground">
+                    Enviados para {disparosStats.telefones_disparos.length} telefone{disparosStats.telefones_disparos.length !== 1 ? 's' : ''}
+                  </p>
                 </div>
 
                 {/* Telefones utilizados */}
