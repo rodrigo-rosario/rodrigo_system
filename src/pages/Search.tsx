@@ -37,11 +37,11 @@ export default function SearchPage() {
       // É CPF ou CNPJ
       results = searchByCpf(cleanTerm);
       
-      // Buscar estatísticas de disparos por telefone
+      // Buscar estatísticas baseadas nas bases importadas
       if (results.length > 0) {
         try {
           const { data: statsData, error } = await supabase
-            .rpc('get_disparos_stats_by_cpf', { cpf_search: cleanTerm });
+            .rpc('get_client_stats_by_cpf', { cpf_search: cleanTerm });
           
           if (!error && statsData && statsData.length > 0) {
             const stats = statsData[0];
@@ -56,7 +56,7 @@ export default function SearchPage() {
             });
           }
         } catch (error) {
-          console.error('Erro ao buscar estatísticas de disparos:', error);
+          console.error('Erro ao buscar estatísticas baseadas nas bases:', error);
         }
       }
     }

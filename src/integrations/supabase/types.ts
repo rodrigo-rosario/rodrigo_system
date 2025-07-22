@@ -1537,6 +1537,17 @@ export type Database = {
           roles: string[]
         }[]
       }
+      get_client_stats_by_cpf: {
+        Args: { cpf_search: string }
+        Returns: {
+          cpf_cnpj: string
+          total_disparos: number
+          telefones_disparos: Json
+          ultimo_disparo: string
+          primeiro_disparo: string
+          cliente: string
+        }[]
+      }
       get_disparos_stats_by_cpf: {
         Args: { cpf_search: string }
         Returns: {
