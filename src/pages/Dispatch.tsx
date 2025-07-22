@@ -124,23 +124,31 @@ const Dispatch = () => {
       console.log(`🔍 FILTRO 1-15-BOLETO - Iniciando contagem`);
       console.log(`📋 Dados importados disponíveis: ${importedData.length}`);
       
-      // Para clientes com link de boleto na faixa 1-15 dias
+      // REGRA OBRIGATÓRIA: Clientes SEM link de boleto NÃO podem aparecer em 1-15-boleto
       let clientsWithBoleto = importedData.filter(record => {
         const hasContract = record.qtdeContratos === 1;
-        const hasLink = record.linkBoleto && record.linkBoleto.trim() !== '';
+        const linkBoleto = record.linkBoleto || '';
+        const hasLink = linkBoleto.trim() !== ''; // DEVE ter link válido
         const inRange = record.atraso >= 1 && record.atraso <= 15;
         
-        console.log(`📋 Cliente ${record.cliente}:`, {
-          qtdeContratos: record.qtdeContratos,
-          hasContract,
-          linkBoleto: record.linkBoleto,
-          hasLink,
-          atraso: record.atraso,
-          inRange,
-          allCriteria: hasContract && hasLink && inRange
-        });
+        // CRITÉRIO OBRIGATÓRIO: DEVE ter link de boleto válido
+        const allCriteria = hasContract && hasLink && inRange;
         
-        return hasContract && hasLink && inRange;
+        // Log apenas para primeiros registros
+        if (importedData.indexOf(record) < 20) {
+          console.log(`📋 Cliente ${record.cpfCnpj} ${record.cliente}: {
+  "qtdeContratos": ${record.qtdeContratos},
+  "hasContract": ${hasContract},
+  "linkBoleto": "${linkBoleto}",
+  "hasLink": ${hasLink},
+  "atraso": ${record.atraso},
+  "inRange": ${inRange},
+  "allCriteria": ${allCriteria}
+}`);
+        }
+        
+        // SÓ INCLUIR SE TIVER LINK DE BOLETO VÁLIDO
+        return allCriteria;
       });
       
       console.log(`✅ Clientes com boleto encontrados ANTES do filtro de faixa: ${clientsWithBoleto.length}`);
