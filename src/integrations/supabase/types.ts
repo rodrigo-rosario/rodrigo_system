@@ -605,6 +605,8 @@ export type Database = {
           id: string
           imported_at: string
           is_blocked: boolean
+          link_boleto: string | null
+          qtde_contratos: number | null
           risco_total: number
           risco_total_menos30: number
           score_whatsapp: number
@@ -628,6 +630,8 @@ export type Database = {
           id?: string
           imported_at?: string
           is_blocked?: boolean
+          link_boleto?: string | null
+          qtde_contratos?: number | null
           risco_total?: number
           risco_total_menos30?: number
           score_whatsapp?: number
@@ -651,6 +655,8 @@ export type Database = {
           id?: string
           imported_at?: string
           is_blocked?: boolean
+          link_boleto?: string | null
+          qtde_contratos?: number | null
           risco_total?: number
           risco_total_menos30?: number
           score_whatsapp?: number

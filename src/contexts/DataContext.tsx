@@ -190,8 +190,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         cpfCnpjDisparo: record.cpf_cnpj_disparo || '',
         valorMenos30: record.valor_menos30 || 0,
         riscoTotalMenos30: record.risco_total_menos30 || 0,
-        qtdeContratos: 1, // Valor padrão - será atualizado quando a coluna for adicionada ao banco
-        linkBoleto: '', // Valor padrão - será atualizado quando a coluna for adicionada ao banco
+        qtdeContratos: record.qtde_contratos || 1, // NOVA COLUNA COM DADOS DO BANCO
+        linkBoleto: record.link_boleto || '', // NOVA COLUNA COM DADOS DO BANCO
         blocklist: record.blocklist || 'não',
         isBlocked: record.is_blocked || false
       }));
@@ -258,6 +258,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         cpf_cnpj_disparo: item.cpfCnpjDisparo,
         valor_menos30: item.valorMenos30,
         risco_total_menos30: item.riscoTotalMenos30,
+        qtde_contratos: item.qtdeContratos || 1, // NOVA COLUNA
+        link_boleto: item.linkBoleto || '', // NOVA COLUNA
         blocklist: item.blocklist,
         is_blocked: item.isBlocked || false
       }));
