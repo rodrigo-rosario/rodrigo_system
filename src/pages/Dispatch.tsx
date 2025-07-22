@@ -17,8 +17,10 @@ import { ConsultarLemitDialog } from "@/components/ConsultarLemitDialog";
 
 // Configuração detalhada por dia individual
 const dispatchConfigByDay = [{
-  day: "clientes-com-link-boleto",
-  parameters: ["Telefone", "Nome", "Vencimento", "Valor", "Link do Boleto"]
+  day: "1-15-boleto",
+  parameters: ["Telefone", "Nome", "Vencimento", "Valor", "Link do Boleto"],
+  hasFilter: true,
+  filterOptions: ["1-7", "8-15", "Todas"]
 }, {
   day: "d1",
   parameters: ["Telefone", "Nome", "Vencimento"]
