@@ -62,6 +62,7 @@ export default function HistoricoImportacoes() {
   };
 
   const estornarImportacao = async (id: string) => {
+    setEstornandoId(id);
     try {
       console.log('Estornando importação:', id);
       
@@ -80,34 +81,65 @@ export default function HistoricoImportacoes() {
       // Limpar dados relacionados à essa importação específica
       console.log('🧹 Limpando dados da importação...');
       
-      // Remover dados importados desta data específica
-      const { error: deleteImportedError } = await supabase
+      // ESTORNO MELHORADO: Usar range de tempo para capturar todos os dados da importação
+      const dataInicio = new Date(dataImportacao);
+      const dataFim = new Date(dataImportacao);
+      dataFim.setMinutes(dataFim.getMinutes() + 5); // 5 minutos de margem
+      
+      console.log('📅 Range de datas para estorno:', {
+        inicio: dataInicio.toISOString(),
+        fim: dataFim.toISOString()
+      });
+
+      // 1. Contar quantos registros serão removidos
+      const { count: countImported } = await supabase
         .from('imported_data_records')
-        .delete()
-        .eq('imported_at', dataImportacao);
+        .select('*', { count: 'exact', head: true })
+        .gte('imported_at', dataInicio.toISOString())
+        .lte('imported_at', dataFim.toISOString());
+
+      const { count: countMessages } = await supabase
+        .from('messages_sent_records')
+        .select('*', { count: 'exact', head: true })
+        .gte('created_at', dataInicio.toISOString())
+        .lte('created_at', dataFim.toISOString());
+
+      console.log(`📊 Registros que serão removidos: ${countImported || 0} dados importados, ${countMessages || 0} mensagens`);
+
+      // 2. Remover dados importados deste período
+      const { error: deleteImportedError, count: deletedImported } = await supabase
+        .from('imported_data_records')
+        .delete({ count: 'exact' })
+        .gte('imported_at', dataInicio.toISOString())
+        .lte('imported_at', dataFim.toISOString());
 
       if (deleteImportedError) {
         console.error('Erro ao remover dados importados:', deleteImportedError);
         throw deleteImportedError;
       }
 
-      // Remover mensagens enviadas desta importação (se existirem)
-      const { error: deleteMessagesError } = await supabase
+      console.log(`✅ Removidos ${deletedImported || 0} registros de dados importados`);
+
+      // 3. Remover mensagens enviadas deste período
+      const { error: deleteMessagesError, count: deletedMessages } = await supabase
         .from('messages_sent_records')
-        .delete()
-        .eq('data_envio', dataImportacao);
+        .delete({ count: 'exact' })
+        .gte('created_at', dataInicio.toISOString())
+        .lte('created_at', dataFim.toISOString());
 
       if (deleteMessagesError) {
         console.error('Erro ao remover mensagens:', deleteMessagesError);
         // Não falhar se não encontrar mensagens para remover
+      } else {
+        console.log(`✅ Removidas ${deletedMessages || 0} mensagens enviadas`);
       }
 
-      // Atualizar o status da importação para estornado
+      // 4. Atualizar o status da importação para estornado
       const { error: updateError } = await supabase
         .from('banco_importacoes')
         .update({
           status: 'Estornado',
-          observacao_estorno: motivoEstorno || null
+          observacao_estorno: motivoEstorno || `Estornado automaticamente. Removidos: ${deletedImported || 0} dados, ${deletedMessages || 0} mensagens`
         })
         .eq('id', id);
 
@@ -117,14 +149,15 @@ export default function HistoricoImportacoes() {
 
       toast({
         title: "Sucesso",
-        description: "Importação estornada e dados removidos com sucesso.",
+        description: `Importação estornada e dados removidos com sucesso. Removidos: ${deletedImported || 0} dados importados e ${deletedMessages || 0} mensagens.`,
       });
 
       setEstornandoId(null);
       setMotivoEstorno("");
       carregarImportacoes();
       
-      // Atualizar dados no contexto para refletir nos cards do dashboard
+      // 5. FORÇAR RECARREGAMENTO COMPLETO DOS DADOS
+      console.log('🔄 Forçando recarregamento completo dos dados...');
       await refreshAllData();
     } catch (error) {
       console.error('Erro ao estornar importação:', error);
