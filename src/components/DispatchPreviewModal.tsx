@@ -17,6 +17,25 @@ interface PreviewModalProps {
 export function DispatchPreviewModal({ open, onOpenChange, day, parameters }: PreviewModalProps) {
   const { messagesSent, importedData } = useData();
 
+  // Função para limpar e normalizar nomes de clientes
+  const cleanClientName = (nome: string): string => {
+    if (!nome) return '';
+    
+    return nome
+      // Remover vírgulas
+      .replace(/,/g, '')
+      // Remover acentos
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      // Remover pontuações (mantém apenas letras, números e espaços)
+      .replace(/[^\w\s]/g, '')
+      // Remover espaços duplicados e aparar
+      .replace(/\s+/g, ' ')
+      .trim()
+      // Converter para caixa alta
+      .toUpperCase();
+  };
+
   // Filtrar dados por dia
   const getFilteredData = () => {
     if (day === "1-15-boleto") {
@@ -61,7 +80,7 @@ export function DispatchPreviewModal({ open, onOpenChange, day, parameters }: Pr
       case "Telefone":
         return msg.telefone || "";
       case "Nome":
-        return (msg.cliente || "").replace(/,/g, '').trim(); // LIMPEZA DE VÍRGULAS
+        return cleanClientName(msg.cliente || ""); // NORMALIZAÇÃO COMPLETA
       case "Vencimento":
         const importedRecord = importedData.find(record => 
           record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 

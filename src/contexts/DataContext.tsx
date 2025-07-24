@@ -55,10 +55,23 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [isLoadingManualIndicators, setIsLoadingManualIndicators] = useState(false);
   const { gerarRegistroEnvio } = useRegistroEnvio();
 
-  // Função para limpar nomes de clientes (remover vírgulas)
+  // Função para limpar e normalizar nomes de clientes
   const cleanClientName = (nome: string): string => {
     if (!nome) return '';
-    return nome.replace(/,/g, '').trim();
+    
+    return nome
+      // Remover vírgulas
+      .replace(/,/g, '')
+      // Remover acentos
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      // Remover pontuações (mantém apenas letras, números e espaços)
+      .replace(/[^\w\s]/g, '')
+      // Remover espaços duplicados e aparar
+      .replace(/\s+/g, ' ')
+      .trim()
+      // Converter para caixa alta
+      .toUpperCase();
   };
 
   // Carregar dados do Supabase ao inicializar
