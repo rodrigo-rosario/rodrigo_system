@@ -417,17 +417,16 @@ export default function ImportData() {
       
       setImportedData(parsedData);
       
-      // Salvar na nova estrutura de banco_importacoes
+      // Filtrar apenas registros válidos antes de salvar
+      const registrosValidos = parsedData.filter(item => 
+        (item.cpfCnpjPesquisa || item.cpfCnpj) && item.cliente && item.telefone && item.dataEnvio
+      );
+
+      // Salvar dados na tabela imported_data_records
       try {
-        // Filtrar apenas registros válidos
-        const registrosValidos = parsedData.filter(item => 
-          (item.cpfCnpjPesquisa || item.cpfCnpj) && item.cliente && item.telefone && item.dataEnvio
-        );
-        
-        const registrosData = registrosValidos.map(item => ({
+        const dataToInsert = registrosValidos.map(item => ({
           data_envio: item.dataEnvio,
           atraso: item.atraso,
-          // Usar campo de pesquisa limpo para cpf_cnpj (apenas números)
           cpf_cnpj: item.cpfCnpjPesquisa || item.cpfCnpj.replace(/\D/g, ''),
           cliente: item.cliente,
           contrato: item.contrato,
@@ -438,41 +437,58 @@ export default function ImportData() {
           telefone: item.telefone,
           valor_atualizado: item.valorAtualizado,
           valor_atualizado_risco_total: item.valorAtualizadoRiscoTotal,
-          // Usar campo informativo para cpf_cnpj_disparo (com texto descritivo)
           cpf_cnpj_disparo: item.cpfCnpjInformativo || item.cpfCnpjDisparo,
           valor_menos30: item.valorMenos30,
           risco_total_menos30: item.riscoTotalMenos30,
+          qtde_contratos: item.qtdeContratos,
+          link_boleto: item.linkBoleto || '',
           blocklist: item.blocklist,
           is_blocked: item.blocklist?.toLowerCase() === 'sim'
         }));
 
-        const { error: insertError } = await supabase
+        const { error: dataInsertError } = await supabase
+          .from('imported_data_records')
+          .insert(dataToInsert);
+
+        if (dataInsertError) {
+          console.error('Erro ao salvar dados:', dataInsertError);
+          toast({
+            title: "Erro ao salvar dados",
+            description: "Erro ao salvar dados na tabela de registros importados.",
+            variant: "destructive"
+          });
+          return;
+        }
+
+        // Salvar no histórico de importações
+        const { error: historyInsertError } = await supabase
           .from('banco_importacoes')
           .insert({
             nome_arquivo: file.name,
             operador: user?.email || 'Usuário desconhecido',
             status: 'Importado',
-            quantidade_registros: registrosValidos.length,
-            registros: registrosData
+            registros: JSON.parse(JSON.stringify(registrosValidos)) // Converter para JSON válido
           });
 
-        if (insertError) {
-          console.error('Erro ao salvar importação:', insertError);
+        if (historyInsertError) {
+          console.error('Erro ao salvar no histórico:', historyInsertError);
           toast({
-            title: "Erro ao salvar dados",
-            description: "Os dados foram importados mas não foram salvos no banco.",
-            variant: "destructive"
+            title: "Aviso",
+            description: "Dados salvos mas não foi possível registrar no histórico de importações.",
+            variant: "default"
           });
         } else {
-          console.log('Importação salva no histórico');
+          console.log('✅ Importação salva no histórico e dados salvos na tabela');
         }
       } catch (error) {
-        console.error('Erro ao salvar importação:', error);
+        console.error('Erro ao salvar dados:', error);
+        toast({
+          title: "Erro ao salvar",
+          description: "Erro ao salvar dados no banco.",
+          variant: "destructive"
+        });
+        return;
       }
-      
-      const registrosValidos = parsedData.filter(item => 
-        (item.cpfCnpjPesquisa || item.cpfCnpj) && item.cliente && item.telefone && item.dataEnvio
-      );
       
       toast({
         title: "Importação concluída!",
