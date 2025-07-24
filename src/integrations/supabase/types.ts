@@ -1628,6 +1628,10 @@ export type Database = {
         Args: { _action: string; _description?: string; _details?: Json }
         Returns: string
       }
+      normalize_client_name: {
+        Args: { input_text: string }
+        Returns: string
+      }
       registrar_disparo: {
         Args: { p_cpf_cnpj: string; p_telefone: string; p_evento?: string }
         Returns: string
