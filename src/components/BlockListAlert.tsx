@@ -150,7 +150,7 @@ export default function BlockListAlert() {
     }
   };
 
-  const handleSavePhone = () => {
+  const handleSavePhone = async () => {
     if (!editingClient || !newPhone.trim()) {
       toast({
         title: "Erro",
@@ -160,18 +160,42 @@ export default function BlockListAlert() {
       return;
     }
 
-    // Atualizar o telefone do cliente
-    const updatedClient = { ...editingClient, telefone: newPhone.trim() };
-    updateClientData(editingClient, updatedClient);
+    try {
+      // Atualizar o telefone do cliente no estado local
+      const updatedClient = { ...editingClient, telefone: newPhone.trim() };
+      updateClientData(editingClient, updatedClient);
 
-    toast({
-      title: "Telefone atualizado",
-      description: `Telefone alterado para ${newPhone.trim()}`
-    });
+      // Atualizar também no banco de dados Supabase
+      const { error } = await supabase
+        .from('messages_sent_records')
+        .update({ telefone: newPhone.trim() })
+        .eq('message_id', editingClient.id);
 
-    setIsDialogOpen(false);
-    setEditingClient(null);
-    setNewPhone("");
+      if (error) {
+        console.error('Erro ao atualizar telefone no banco:', error);
+        toast({
+          title: "Atenção",
+          description: "Telefone atualizado localmente, mas pode não ter sido salvo no banco",
+          variant: "default"
+        });
+      }
+
+      toast({
+        title: "Telefone atualizado",
+        description: `Telefone alterado para ${newPhone.trim()}. Cliente removido da lista de bloqueados.`
+      });
+
+      setIsDialogOpen(false);
+      setEditingClient(null);
+      setNewPhone("");
+    } catch (error) {
+      console.error('Erro ao salvar telefone:', error);
+      toast({
+        title: "Erro",
+        description: "Erro ao salvar o telefone",
+        variant: "destructive"
+      });
+    }
   };
 
   const formatPhone = (phone: string): string => {
