@@ -18,7 +18,9 @@ import {
   Calendar,
   Link2,
   Check,
-  Copy
+  Copy,
+  Filter,
+  Loader2
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -49,6 +51,7 @@ const Templates = () => {
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
+  const [filterImageOnly, setFilterImageOnly] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -59,8 +62,7 @@ const Templates = () => {
       const { data, error } = await supabase
         .from('message_templates')
         .select('id, nome, dias_atraso_minimo, dias_atraso_maximo, mensagem, possui_imagem, imagem_url, link_url, botoes, created_at')
-        .order('created_at', { ascending: false }) // Mudando para descendente para mostrar mais recentes primeiro
-        .limit(50); // Limitando para evitar sobrecarga
+        .order('nome', { ascending: true }); // Ordenar por nome em ordem alfabética/numérica
 
       if (error) throw error;
 
@@ -83,7 +85,22 @@ const Templates = () => {
         criadoEm: new Date(template.created_at)
       }));
 
-      setTemplates(formattedTemplates);
+      // Ordenação numérica inteligente - se o nome contém números, ordena numericamente
+      const sortedTemplates = formattedTemplates.sort((a, b) => {
+        // Extrair números do nome se existirem
+        const aNum = parseInt(a.nome.match(/\d+/)?.[0] || '0');
+        const bNum = parseInt(b.nome.match(/\d+/)?.[0] || '0');
+        
+        // Se ambos têm números, ordenar por número
+        if (aNum && bNum && aNum !== bNum) {
+          return aNum - bNum;
+        }
+        
+        // Caso contrário, ordenar alfabeticamente
+        return a.nome.localeCompare(b.nome);
+      });
+
+      setTemplates(sortedTemplates);
     } catch (error) {
       console.error('Erro ao carregar templates:', error);
       toast({
@@ -386,6 +403,11 @@ const Templates = () => {
     );
   };
 
+  // Filtrar templates por imagem se necessário
+  const filteredTemplates = filterImageOnly 
+    ? templates.filter(template => template.possuiImagem && template.imagemUrl)
+    : templates;
+
   if (initialLoading) {
     return (
       <div className="p-6 space-y-6">
@@ -398,10 +420,14 @@ const Templates = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-48 bg-muted/20 rounded-lg animate-pulse" />
-          ))}
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-center space-y-4">
+            <Loader2 className="w-8 h-8 animate-spin mx-auto text-primary" />
+            <h3 className="text-lg font-semibold">Carregando Templates</h3>
+            <p className="text-muted-foreground">
+              Aguarde enquanto os templates são carregados...
+            </p>
+          </div>
         </div>
       </div>
     );
@@ -438,21 +464,60 @@ const Templates = () => {
         </TabsList>
 
         <TabsContent value="lista" className="space-y-4">
-          {templates.length === 0 ? (
+          {/* Filtros */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <Filter className="w-4 h-4 text-muted-foreground" />
+                <span className="text-sm font-medium">Filtros:</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="filter-image"
+                  checked={filterImageOnly}
+                  onCheckedChange={setFilterImageOnly}
+                />
+                <Label htmlFor="filter-image" className="text-sm cursor-pointer">
+                  <div className="flex items-center gap-1">
+                    <ImageIcon className="w-3 h-3" />
+                    Apenas com imagem
+                  </div>
+                </Label>
+              </div>
+            </div>
+            <div className="text-sm text-muted-foreground">
+              {filteredTemplates.length} de {templates.length} templates
+            </div>
+          </div>
+          {filteredTemplates.length === 0 ? (
             <Card className="p-8 text-center">
               <FileText className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Nenhum template criado</h3>
+              <h3 className="text-lg font-semibold mb-2">
+                {filterImageOnly ? "Nenhum template com imagem encontrado" : "Nenhum template criado"}
+              </h3>
               <p className="text-muted-foreground mb-4">
-                Crie seu primeiro template para começar a usar nas estratégias
+                {filterImageOnly 
+                  ? "Tente remover o filtro ou criar templates com imagem"
+                  : "Crie seu primeiro template para começar a usar nas estratégias"
+                }
               </p>
-              <Button onClick={() => setActiveTab("criar")}>
-                <Plus className="w-4 h-4 mr-2" />
-                Criar Template
+              <Button onClick={() => filterImageOnly ? setFilterImageOnly(false) : setActiveTab("criar")}>
+                {filterImageOnly ? (
+                  <>
+                    <Filter className="w-4 h-4 mr-2" />
+                    Remover Filtro
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Criar Template
+                  </>
+                )}
               </Button>
             </Card>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {templates.map((template) => (
+              {filteredTemplates.map((template) => (
                 <Card key={template.id} className="p-4 hover:shadow-lg transition-shadow">
                   <div className="space-y-3">
                     <div className="flex justify-between items-start">
