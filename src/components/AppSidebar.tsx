@@ -37,10 +37,6 @@ const getAllMenuGroups = () => [{
     url: "/data",
     icon: Database
   }, {
-    title: "Histórico de Dados",
-    url: "/historico-dados",
-    icon: History
-  }, {
     title: "Pesquisa Individual",
     url: "/search",
     icon: Search
