@@ -19,7 +19,29 @@ export function DispatchPreviewModal({ open, onOpenChange, day, parameters }: Pr
 
   // Filtrar dados por dia
   const getFilteredData = () => {
-    if (day.includes("-")) {
+    if (day === "1-15-boleto") {
+      // Para 1-15-boleto: filtrar apenas dados importados com link do boleto válido
+      return importedData.filter(record => {
+        const hasContract = record.qtdeContratos === 1;
+        const linkBoleto = String(record.linkBoleto || '').trim();
+        const hasValidLink = linkBoleto !== '' && linkBoleto !== 'undefined' && linkBoleto !== 'null';
+        const inRange = record.atraso >= 1 && record.atraso <= 15;
+        
+        return hasContract && hasValidLink && inRange;
+      }).map(record => ({
+        // Converter para formato MessageSent para compatibilidade
+        id: record.cpfCnpjDisparo + record.contrato,
+        cliente: record.cliente,
+        cpfCnpjDisparo: record.cpfCnpjDisparo,
+        contrato: record.contrato,
+        telefone: record.telefone,
+        scoreWhatsapp: record.scoreWhatsapp,
+        atraso: record.atraso,
+        valorAtualizado: record.valorAtualizado,
+        dataEnvio: record.dataEnvio,
+        status: 'Enviado' as const
+      }));
+    } else if (day.includes("-")) {
       const [start, end] = day.replace("d", "").split("-").map(Number);
       return messagesSent.filter(msg => {
         const atraso = parseInt(msg.atraso?.toString() || "0");

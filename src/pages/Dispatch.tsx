@@ -128,7 +128,16 @@ const Dispatch = () => {
       let clientsWithBoleto = importedData.filter(record => {
         const hasContract = record.qtdeContratos === 1;
         const linkBoleto = String(record.linkBoleto || '').trim();
-        const hasValidLink = linkBoleto !== '' && linkBoleto !== 'undefined' && linkBoleto !== 'null';
+        
+        // VALIDAÇÃO MAIS RIGOROSA DO LINK
+        const hasValidLink = linkBoleto !== '' && 
+                           linkBoleto !== 'undefined' && 
+                           linkBoleto !== 'null' && 
+                           linkBoleto !== 'NULL' &&
+                           linkBoleto !== '0' &&
+                           linkBoleto.length > 5 && // Link deve ter pelo menos 6 caracteres
+                           (linkBoleto.startsWith('http') || linkBoleto.startsWith('www')); // Deve parecer um link válido
+        
         const inRange = record.atraso >= 1 && record.atraso <= 15;
         
         // CRITÉRIO OBRIGATÓRIO: DEVE ter link de boleto válido E não vazio
@@ -141,7 +150,7 @@ const Dispatch = () => {
         
         // Log para casos incluídos
         if (allCriteria) {
-          console.log(`✅ INCLUÍDO NO 1-15-BOLETO - ${record.cliente}: com link válido`);
+          console.log(`✅ INCLUÍDO NO 1-15-BOLETO - ${record.cliente}: com link válido (${linkBoleto})`);
         }
         
         // REGRA ABSOLUTA: SÓ INCLUIR SE TIVER LINK DE BOLETO VÁLIDO
@@ -340,13 +349,23 @@ const Dispatch = () => {
     
     if (day === "1-15-boleto") {
       // Para clientes com link de boleto na faixa 1-15 dias, usar dados importados diretamente
-      let clientsWithBoleto = importedData.filter(record => 
-        record.qtdeContratos === 1 && 
-        record.linkBoleto && 
-        record.linkBoleto.trim() !== '' &&
-        record.atraso >= 1 && 
-        record.atraso <= 15
-      );
+      let clientsWithBoleto = importedData.filter(record => {
+        const hasContract = record.qtdeContratos === 1;
+        const linkBoleto = String(record.linkBoleto || '').trim();
+        
+        // VALIDAÇÃO MAIS RIGOROSA DO LINK (mesma do count)
+        const hasValidLink = linkBoleto !== '' && 
+                           linkBoleto !== 'undefined' && 
+                           linkBoleto !== 'null' && 
+                           linkBoleto !== 'NULL' &&
+                           linkBoleto !== '0' &&
+                           linkBoleto.length > 5 && // Link deve ter pelo menos 6 caracteres
+                           (linkBoleto.startsWith('http') || linkBoleto.startsWith('www')); // Deve parecer um link válido
+        
+        const inRange = record.atraso >= 1 && record.atraso <= 15;
+        
+        return hasContract && hasValidLink && inRange;
+      });
 
       // Aplicar filtro de faixa se não for "Todas"
       if (boletoFilter !== "Todas") {
