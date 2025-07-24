@@ -409,7 +409,14 @@ export default function Dashboard() {
 
   // Dados para gráfico de linhas - performance ao longo do tempo (agrupados por data e somados)
   const lineChartDataGrouped = filteredManualByDate.reduce((acc, item) => {
-    const dateStr = new Date(item.date).toLocaleDateString('pt-BR');
+    // Criar a data corretamente no fuso horário de São Paulo
+    const itemDate = new Date(item.date + 'T12:00:00.000-03:00');
+    const dateStr = itemDate.toLocaleDateString('pt-BR', { 
+      timeZone: 'America/Sao_Paulo',
+      day: '2-digit',
+      month: '2-digit', 
+      year: 'numeric'
+    });
     
     if (!acc[dateStr]) {
       acc[dateStr] = {
