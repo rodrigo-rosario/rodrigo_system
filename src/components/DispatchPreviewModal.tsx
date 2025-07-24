@@ -61,7 +61,7 @@ export function DispatchPreviewModal({ open, onOpenChange, day, parameters }: Pr
       case "Telefone":
         return msg.telefone || "";
       case "Nome":
-        return msg.cliente || "";
+        return (msg.cliente || "").replace(/,/g, '').trim(); // LIMPEZA DE VÍRGULAS
       case "Vencimento":
         const importedRecord = importedData.find(record => 
           record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 

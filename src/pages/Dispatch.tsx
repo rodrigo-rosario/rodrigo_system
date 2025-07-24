@@ -265,7 +265,7 @@ const Dispatch = () => {
               case "Telefone":
                 return msg.telefone || "";
               case "Nome":
-                return msg.cliente || "";
+                return (msg.cliente || "").replace(/,/g, '').trim(); // LIMPEZA DE VÍRGULAS
               case "Vencimento":
                 // Buscar vencimento nos dados importados
                 const importedRecord = importedData.find(record => 
@@ -393,7 +393,7 @@ const Dispatch = () => {
             case "Telefone":
               return record.telefone || "";
             case "Nome":
-              return record.cliente || "";
+              return (record.cliente || "").replace(/,/g, '').trim(); // LIMPEZA DE VÍRGULAS
             case "Vencimento":
               return record.vencimento || "";
             case "Valor":
@@ -478,7 +478,7 @@ const Dispatch = () => {
           case "Telefone":
             return msg.telefone || "";
           case "Nome":
-            return msg.cliente || "";
+            return (msg.cliente || "").replace(/,/g, '').trim(); // LIMPEZA DE VÍRGULAS
           case "Vencimento":
             // Buscar vencimento nos dados importados
             const importedRecord = importedData.find(record => 

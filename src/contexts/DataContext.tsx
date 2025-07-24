@@ -55,6 +55,12 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [isLoadingManualIndicators, setIsLoadingManualIndicators] = useState(false);
   const { gerarRegistroEnvio } = useRegistroEnvio();
 
+  // Função para limpar nomes de clientes (remover vírgulas)
+  const cleanClientName = (nome: string): string => {
+    if (!nome) return '';
+    return nome.replace(/,/g, '').trim();
+  };
+
   // Carregar dados do Supabase ao inicializar
   React.useEffect(() => {
     loadImportedDataFromSupabase();
@@ -175,7 +181,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         cpfCnpj: record.cpf_cnpj || '',
         // Adicionar campo de pesquisa limpo separadamente
         cpfCnpjPesquisa: record.cpf_cnpj || '',
-        cliente: record.cliente || '',
+        cliente: cleanClientName(record.cliente || ''), // LIMPEZA DE VÍRGULAS
         contrato: record.contrato || '',
         vencimento: record.vencimento || '',
         valor: record.valor || 0,
@@ -220,7 +226,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       console.log('✅ Mensagens enviadas carregadas:', data?.length || 0, 'registros');
       const transformedMessages: MessageSent[] = (data || []).map(record => ({
         id: record.message_id,
-        cliente: record.cliente,
+        cliente: cleanClientName(record.cliente), // LIMPEZA DE VÍRGULAS
         cpfCnpjDisparo: record.cpf_cnpj_disparo,
         contrato: record.contrato,
         telefone: record.telefone,
@@ -340,19 +346,20 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
     const blockedNumbers = new Set(blockedContacts.map((contact: any) => contact.telefone));
     
-    // Marcar dados bloqueados
+    // Marcar dados bloqueados e limpar nomes de clientes
     const dataWithBlockCheck = data.map(item => ({
       ...item,
+      cliente: cleanClientName(item.cliente), // LIMPEZA DE VÍRGULAS NA IMPORTAÇÃO
       isBlocked: blockedNumbers.has(item.telefoneCelular || '') || 
                  blockedNumbers.has(item.telefoneComercial || '') || 
                  blockedNumbers.has(item.telefone || '')
     }));
 
-    setImportedData(data);
-    console.log(`✅ setImportedData executado - Dados definidos: ${data.length} registros`);
+    setImportedData(dataWithBlockCheck);
+    console.log(`✅ setImportedData executado - Dados definidos: ${dataWithBlockCheck.length} registros`);
     
     // Log específico para dados de boleto
-    const clientsWithBoleto = data.filter(record => 
+    const clientsWithBoleto = dataWithBlockCheck.filter(record => 
       record.qtdeContratos === 1 && 
       record.linkBoleto && 
       record.linkBoleto.trim() !== '' &&
@@ -362,7 +369,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     console.log(`🎯 Clientes com critérios para 1-15-boleto: ${clientsWithBoleto.length}`);
     
     // Processar dados importados para gerar mensagens
-    processDataFromImported(data);
+    processDataFromImported(dataWithBlockCheck);
     console.log(`🔄 processDataFromImported executado`);
     
     // Salvar no banco após definir no estado
