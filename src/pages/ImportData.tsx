@@ -188,7 +188,8 @@ export default function ImportData() {
           const workbook = XLSX.read(data, {
             type: 'array',
             cellDates: false,
-            cellText: false
+            cellText: true,  // Forçar tudo como texto
+            raw: false        // Não usar valores brutos
           });
           const sheetName = workbook.SheetNames[0];
           const worksheet = workbook.Sheets[sheetName];
@@ -197,8 +198,8 @@ export default function ImportData() {
           const jsonData = XLSX.utils.sheet_to_json(worksheet, {
             header: 1,
             defval: '',
-            raw: false,
-            dateNF: 'yyyy-mm-dd'
+            raw: false,        // Não usar valores brutos
+            blankrows: false   // Ignorar linhas em branco
           });
           console.log(`Total de linhas lidas do Excel: ${jsonData.length}`);
           if (jsonData.length < 2) {
@@ -225,9 +226,11 @@ export default function ImportData() {
               console.log(`Headers mapeados:`, {
                 dataEnvio: rowData.dataEnvio,
                 cliente: rowData.cliente,
+                contrato: rowData.contrato, // Log específico do contrato
                 cpfCnpjPesquisa: rowData.cpfCnpjPesquisa,
                 cpfCnpjInformativo: rowData.cpfCnpjInformativo
               });
+              console.log(`Contrato DEBUG - Tipo: ${typeof rowData.contrato}, Valor: "${rowData.contrato}"`);
             }
             
             // Extrair apenas números da Coluna C para cpfCnpjPesquisa
