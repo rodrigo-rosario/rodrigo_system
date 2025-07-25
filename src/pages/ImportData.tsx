@@ -216,7 +216,13 @@ export default function ImportData() {
             headers.forEach((header, i) => {
               const key = mapHeaderToField(header);
               if (key) {
-                rowData[key] = row[i] || '';
+                // Forçar TODOS os valores como string para evitar conversões automáticas do Excel
+                let value = row[i] || '';
+                // Se for um número e o campo é 'contrato', manter como string
+                if (typeof value === 'number' && key === 'contrato') {
+                  value = String(value);
+                }
+                rowData[key] = value;
               }
             });
             
@@ -261,7 +267,11 @@ export default function ImportData() {
               // Manter cpfCnpj para compatibilidade (usando dados de pesquisa formatados)
               cpfCnpj: formatCpfCnpj(finalCpfCnpjPesquisa),
               cliente: String(rowData.cliente || ''),
-              contrato: String(rowData.contrato || ''),
+              contrato: (() => {
+                const contratoValue = String(rowData.contrato || '');
+                console.log(`🔍 CONTRATO DEBUG - Original: "${rowData.contrato}" (${typeof rowData.contrato}) -> Processado: "${contratoValue}"`);
+                return contratoValue;
+              })(),
               vencimento: String(rowData.vencimento || ''),
               valor: parseValueBrazilianFormat(rowData.valor),
               riscoTotal: parseValueBrazilianFormat(rowData.riscoTotal),
