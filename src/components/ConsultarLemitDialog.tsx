@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Phone, CheckCircle, AlertTriangle, Search } from "lucide-react";
+import { Loader2, Phone, CheckCircle, AlertTriangle, Search, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { formatCpfCnpj } from "@/lib/utils";
@@ -282,10 +282,15 @@ export function ConsultarLemitDialog({ open, onOpenChange }: ConsultarLemitDialo
                             </div>
                           </div>
                           <div className="flex gap-2">
-                            {telefone.whatsapp && (
+                            {telefone.whatsapp ? (
                               <Badge variant="default" className="bg-green-100 text-green-800">
                                 <CheckCircle className="w-3 h-3 mr-1" />
                                 WhatsApp
+                              </Badge>
+                            ) : (
+                              <Badge variant="secondary" className="bg-red-100 text-red-800">
+                                <X className="w-3 h-3 mr-1" />
+                                Não WhatsApp
                               </Badge>
                             )}
                             {telefone.ranking && (

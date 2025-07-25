@@ -219,6 +219,12 @@ export function TrocarTelefoneDialog({ open, onOpenChange }: TrocarTelefoneDialo
         description: "Telefone substituído com sucesso",
       });
 
+      // Atualizar a listagem removendo o cliente com telefone original
+      if (window.location.pathname.includes('disparo')) {
+        // Forçar refresh da página de disparo
+        window.location.reload();
+      }
+
       // Reset form
       setSearchTerm("");
       setNovoTelefone("");
