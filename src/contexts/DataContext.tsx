@@ -177,10 +177,15 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     console.log('🔄 Carregando dados de importações ativas do Supabase');
     try {
       // Buscar dados diretamente da tabela imported_data_records - FORÇAR SEM LIMITE
+      // IMPORTANTE: Supabase limita por padrão a 1000 registros, forçando range manual
       const { data: records, error, count } = await supabase
         .from('imported_data_records')
         .select('*', { count: 'exact' })
+        .range(0, 4999) // Aumentar limite para 5000 registros
         .order('created_at', { ascending: false });
+
+      console.log('🐛 DEBUG - Query executada com range(0, 4999)');
+      console.log('🐛 DEBUG - Error:', error);
 
       if (error) {
         console.error('❌ Erro ao carregar dados importados:', error);
@@ -229,10 +234,15 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const loadMessagesSentFromSupabase = async () => {
     console.log('🔄 Carregando mensagens enviadas do Supabase - TODOS OS DADOS');
     try {
+      // IMPORTANTE: Supabase limita por padrão a 1000 registros, forçando range manual
       const { data, error, count } = await supabase
         .from('messages_sent_records')
         .select('*', { count: 'exact' })
+        .range(0, 4999) // Aumentar limite para 5000 registros
         .order('created_at', { ascending: false });
+
+      console.log('🐛 DEBUG - Messages query executada com range(0, 4999)');
+      console.log('🐛 DEBUG - Messages Error:', error);
 
       if (error) {
         console.error('❌ Erro ao carregar mensagens enviadas:', error);
