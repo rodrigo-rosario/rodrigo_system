@@ -133,6 +133,42 @@ const Dispatch = () => {
       .toUpperCase();
   };
 
+  // Função para formatar datas do Excel/CSV para formato brasileiro
+  const formatDateForCSV = (dateValue: any): string => {
+    if (!dateValue) return "";
+    
+    // Verificar se é um número serial do Excel (mais de 5 dígitos)
+    if (typeof dateValue === 'string' && /^\d{5,}$/.test(dateValue)) {
+      // Converter número serial do Excel para data
+      const excelEpoch = new Date(1900, 0, 1);
+      const daysOffset = parseInt(dateValue) - 2; // Excel tem bug no ano 1900
+      const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+      return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
+    } else if (typeof dateValue === 'string') {
+      // Se é uma string de data válida
+      const dateStr = dateValue.trim();
+      let date;
+      
+      // Formato DD/MM/YYYY
+      if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateStr)) {
+        const [day, month, year] = dateStr.split('/');
+        date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+      } 
+      // Formato YYYY-MM-DD
+      else if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(dateStr)) {
+        date = new Date(dateStr);
+      }
+      // Outros formatos
+      else {
+        date = new Date(dateStr);
+      }
+      
+      return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
+    }
+    
+    return "";
+  };
+
   // Função para contar disparros por dia de atraso
   const getDispatchCountByDay = (day: string): number => {
     console.log(`🎯 DEBUG getDispatchCountByDay - Contando para: ${day}`);
@@ -294,40 +330,7 @@ const Dispatch = () => {
                   record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 
                   record.contrato === msg.contrato
                 );
-                if (importedRecord?.vencimento) {
-                  // Verificar se é um número serial do Excel (mais de 5 dígitos)
-                  if (typeof importedRecord.vencimento === 'string' && /^\d{5,}$/.test(importedRecord.vencimento)) {
-                    // Converter número serial do Excel para data
-                    const excelEpoch = new Date(1900, 0, 1);
-                    const daysOffset = parseInt(importedRecord.vencimento) - 2; // Excel tem bug no ano 1900
-                    const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
-                    return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
-                  } else {
-                    // Se é uma string de data válida
-                    if (typeof importedRecord.vencimento === 'string') {
-                      // Tentar diferentes formatos de data
-                      const dateStr = importedRecord.vencimento.trim();
-                      let date;
-                      
-                      // Formato DD/MM/YYYY
-                      if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateStr)) {
-                        const [day, month, year] = dateStr.split('/');
-                        date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-                      } 
-                      // Formato YYYY-MM-DD
-                      else if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(dateStr)) {
-                        date = new Date(dateStr);
-                      }
-                      // Outros formatos
-                      else {
-                        date = new Date(dateStr);
-                      }
-                      
-                      return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
-                    }
-                  }
-                }
-                return "";
+                return formatDateForCSV(importedRecord?.vencimento);
               case "Risco Total":
                 // Buscar risco total nos dados importados
                 const importedRecordRisk = importedData.find(record => 
@@ -431,7 +434,7 @@ const Dispatch = () => {
             case "Nome":
               return cleanClientName(record.cliente || ""); // NORMALIZAÇÃO COMPLETA
             case "Vencimento":
-              return record.vencimento || "";
+              return formatDateForCSV(record.vencimento);
             case "Valor":
               return record.valorAtualizado || "";
             case "Link do Boleto":
@@ -532,40 +535,7 @@ const Dispatch = () => {
               record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 
               record.contrato === msg.contrato
             );
-            if (importedRecord?.vencimento) {
-              // Verificar se é um número serial do Excel (mais de 5 dígitos)
-              if (typeof importedRecord.vencimento === 'string' && /^\d{5,}$/.test(importedRecord.vencimento)) {
-                // Converter número serial do Excel para data
-                const excelEpoch = new Date(1900, 0, 1);
-                const daysOffset = parseInt(importedRecord.vencimento) - 2; // Excel tem bug no ano 1900
-                const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
-                return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
-              } else {
-                // Se é uma string de data válida
-                if (typeof importedRecord.vencimento === 'string') {
-                  // Tentar diferentes formatos de data
-                  const dateStr = importedRecord.vencimento.trim();
-                  let date;
-                  
-                  // Formato DD/MM/YYYY
-                  if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateStr)) {
-                    const [day, month, year] = dateStr.split('/');
-                    date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-                  } 
-                  // Formato YYYY-MM-DD
-                  else if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(dateStr)) {
-                    date = new Date(dateStr);
-                  }
-                  // Outros formatos
-                  else {
-                    date = new Date(dateStr);
-                  }
-                  
-                  return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
-                }
-              }
-            }
-            return "";
+            return formatDateForCSV(importedRecord?.vencimento);
           case "Risco Total":
             // Buscar risco total nos dados importados
             const importedRecordRisk = importedData.find(record => 
