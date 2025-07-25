@@ -43,6 +43,8 @@ import Templates from "./pages/Templates";
 import Auth from "./pages/Auth";
 import Profile from "./pages/Profile";
 import HistoricoDados from "./pages/HistoricoDados";
+import { PoliticaPrivacidade } from "./pages/PoliticaPrivacidade";
+import { LGPDFooter } from "./components/LGPDFooter";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 
 const queryClient = new QueryClient();
@@ -102,10 +104,12 @@ const App = () => (
                         </Route>
                         <Route path="/planning" element={<ActionPlanning />} />
                         <Route path="/historico-dados" element={<HistoricoDados />} />
+                        <Route path="/politica-privacidade" element={<PoliticaPrivacidade />} />
                         <Route path="/profile" element={<Profile />} />
                         <Route path="*" element={<NotFound />} />
                       </Routes>
                     </Layout>
+                    <LGPDFooter />
                     <Toaster />
                     <Sonner />
                   </BrowserRouter>

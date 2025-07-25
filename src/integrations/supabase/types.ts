@@ -670,6 +670,162 @@ export type Database = {
         }
         Relationships: []
       }
+      lgpd_consents: {
+        Row: {
+          consent_date: string
+          consent_type: string
+          consented: boolean
+          context: string | null
+          created_at: string
+          email: string
+          id: string
+          ip_address: unknown | null
+          name: string | null
+          purpose: string
+          revoked_date: string | null
+          updated_at: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          consent_date?: string
+          consent_type: string
+          consented?: boolean
+          context?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          ip_address?: unknown | null
+          name?: string | null
+          purpose: string
+          revoked_date?: string | null
+          updated_at?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          consent_date?: string
+          consent_type?: string
+          consented?: boolean
+          context?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          ip_address?: unknown | null
+          name?: string | null
+          purpose?: string
+          revoked_date?: string | null
+          updated_at?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      lgpd_logs: {
+        Row: {
+          action_type: string
+          created_at: string
+          created_by: string | null
+          data_subject_cpf: string | null
+          data_subject_email: string | null
+          description: string
+          id: string
+          ip_address: unknown | null
+          metadata: Json | null
+          new_values: Json | null
+          old_values: Json | null
+          record_id: string | null
+          table_affected: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action_type: string
+          created_at?: string
+          created_by?: string | null
+          data_subject_cpf?: string | null
+          data_subject_email?: string | null
+          description: string
+          id?: string
+          ip_address?: unknown | null
+          metadata?: Json | null
+          new_values?: Json | null
+          old_values?: Json | null
+          record_id?: string | null
+          table_affected?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action_type?: string
+          created_at?: string
+          created_by?: string | null
+          data_subject_cpf?: string | null
+          data_subject_email?: string | null
+          description?: string
+          id?: string
+          ip_address?: unknown | null
+          metadata?: Json | null
+          new_values?: Json | null
+          old_values?: Json | null
+          record_id?: string | null
+          table_affected?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      lgpd_requests: {
+        Row: {
+          created_at: string
+          description: string | null
+          expires_at: string | null
+          id: string
+          justification: string | null
+          processed_at: string | null
+          processed_by: string | null
+          request_type: string
+          requested_data: Json | null
+          requester_cpf: string | null
+          requester_email: string
+          requester_name: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          justification?: string | null
+          processed_at?: string | null
+          processed_by?: string | null
+          request_type: string
+          requested_data?: Json | null
+          requester_cpf?: string | null
+          requester_email: string
+          requester_name: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          justification?: string | null
+          processed_at?: string | null
+          processed_by?: string | null
+          request_type?: string
+          requested_data?: Json | null
+          requester_cpf?: string | null
+          requester_email?: string
+          requester_name?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       maiores_valores_consolidado: {
         Row: {
           created_at: string
@@ -1623,6 +1779,20 @@ export type Database = {
       is_user_approved: {
         Args: { _user_id?: string }
         Returns: boolean
+      }
+      log_lgpd_action: {
+        Args: {
+          _data_subject_email: string
+          _data_subject_cpf?: string
+          _action_type?: string
+          _description?: string
+          _table_affected?: string
+          _record_id?: string
+          _old_values?: Json
+          _new_values?: Json
+          _metadata?: Json
+        }
+        Returns: string
       }
       log_system_action: {
         Args: { _action: string; _description?: string; _details?: Json }
