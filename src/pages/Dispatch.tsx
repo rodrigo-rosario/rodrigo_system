@@ -10,7 +10,7 @@ import { Search, Filter, Download, Send, Phone, Shield, Eye } from "lucide-react
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
 import BlockListAlert from "@/components/BlockListAlert";
-import { TrocarTelefoneDialog } from "@/components/TrocarTelefoneDialog";
+
 import { IncluirBlockListDialog } from "@/components/IncluirBlockListDialog";
 import { DispatchPreviewModal } from "@/components/DispatchPreviewModal";
 import { ConsultarLemitDialog } from "@/components/ConsultarLemitDialog";
@@ -107,7 +107,7 @@ const Dispatch = () => {
   const { messagesSent, importedData } = useData();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
-  const [trocarTelefoneOpen, setTrocarTelefoneOpen] = useState(false);
+  
   const [incluirBlockListOpen, setIncluirBlockListOpen] = useState(false);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<{day: string, parameters: string[]}>({day: "", parameters: []});
@@ -604,11 +604,11 @@ const Dispatch = () => {
         <div className="flex gap-2">
           <Button 
             variant="outline" 
-            onClick={() => setTrocarTelefoneOpen(true)}
+            onClick={() => setConsultarLemitOpen(true)}
             className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
           >
-            <Phone className="w-4 h-4 mr-2" />
-            Trocar Telefone
+            <Search className="w-4 h-4 mr-2" />
+            Consultar Lemit
           </Button>
           <Button 
             variant="outline" 
@@ -738,13 +738,13 @@ const Dispatch = () => {
         day={selectedDay.day}
         parameters={selectedDay.parameters}
       />
-      <TrocarTelefoneDialog 
-        open={trocarTelefoneOpen} 
-        onOpenChange={setTrocarTelefoneOpen} 
-      />
       <IncluirBlockListDialog 
         open={incluirBlockListOpen} 
         onOpenChange={setIncluirBlockListOpen}
+      />
+      <ConsultarLemitDialog 
+        open={consultarLemitOpen} 
+        onOpenChange={setConsultarLemitOpen}
       />
     </div>;
 };
