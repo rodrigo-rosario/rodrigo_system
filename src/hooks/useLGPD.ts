@@ -25,23 +25,29 @@ export const useLGPD = () => {
   const { toast } = useToast();
 
   const recordConsent = useCallback(async (consentData: ConsentData) => {
+    console.log('🔄 Iniciando registro de consentimento...', consentData);
     setLoading(true);
     try {
       const { data: userData } = await supabase.auth.getUser();
+      console.log('👤 Dados do usuário obtidos:', userData);
+      
+      const insertData = {
+        user_id: userData.user?.id || null,
+        email: consentData.email,
+        name: consentData.name,
+        consent_type: consentData.consentType,
+        purpose: consentData.purpose,
+        consented: consentData.consented,
+        context: consentData.context || 'app_usage',
+        ip_address: null, // Could be captured with external service
+        user_agent: navigator.userAgent
+      };
+      
+      console.log('📝 Dados que serão inseridos:', insertData);
       
       const { error } = await supabase
         .from('lgpd_consents')
-        .insert({
-          user_id: userData.user?.id || null,
-          email: consentData.email,
-          name: consentData.name,
-          consent_type: consentData.consentType,
-          purpose: consentData.purpose,
-          consented: consentData.consented,
-          context: consentData.context || 'app_usage',
-          ip_address: null, // Could be captured with external service
-          user_agent: navigator.userAgent
-        });
+        .insert(insertData);
 
       if (error) {
         console.error('Erro ao inserir consentimento:', error);
