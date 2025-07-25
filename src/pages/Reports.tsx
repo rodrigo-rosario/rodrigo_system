@@ -216,7 +216,7 @@ export default function Reports() {
         headers,
         ...recordsForDate.map(record => [
           record.cpfCnpj,                    // CPF/CNPJ - preencher
-          `'${record.contrato || ""}`,       // CONTRATO - forçar como texto
+          record.contrato || "",             // CONTRATO - incluir número do contrato
           fixedDateTime,                     // DATA E HORA - data da importação + 10:00
           "Envio em massa de WhatsApp",     // EVENTO
           "",                                // DESCRIÇÃO - em branco
@@ -856,7 +856,7 @@ export default function Reports() {
                             headers,
             ...filteredLogData.map(item => [
               item.cpfCnpj,                    // CPF/CNPJ - preenchido
-              `'${item.contrato || ""}`,       // CONTRATO - forçar como texto
+              item.contrato || "",             // CONTRATO - incluir número do contrato
               fixedDateTime,                   // DATA E HORA - data de hoje + 10:00:00
                               "Envio em massa de WhatsApp",   // EVENTO
                               "",                              // DESCRIÇÃO - em branco
