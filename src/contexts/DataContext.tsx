@@ -639,6 +639,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       const { data, error } = await supabase
         .from('manual_indicators')
         .select('*')
+        .range(0, 999999) // Remove limite padrão do Supabase
         .order('date', { ascending: false });
 
       if (error) {
