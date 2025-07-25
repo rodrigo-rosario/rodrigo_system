@@ -81,20 +81,20 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     getManualIndicators(); // Carregar indicadores manuais na inicialização
   }, []);
 
-  // Refresh automático quando o usuário volta para a página (visibility change)
-  React.useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (!document.hidden) {
-        console.log('🔄 Página visível novamente, recarregando dados gerais...');
-        loadImportedDataFromSupabase();
-        loadMessagesSentFromSupabase();
-        getManualIndicators();
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, []);
+  // Refresh automático desabilitado para evitar conflitos com importação
+  // React.useEffect(() => {
+  //   const handleVisibilityChange = () => {
+  //     if (!document.hidden) {
+  //       console.log('🔄 Página visível novamente, recarregando dados gerais...');
+  //       loadImportedDataFromSupabase();
+  //       loadMessagesSentFromSupabase();
+  //       getManualIndicators();
+  //     }
+  //   };
+  // 
+  //   document.addEventListener('visibilitychange', handleVisibilityChange);
+  //   return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  // }, []);
 
   // Adicionar função para refresh manual
   const refreshAllData = async () => {
@@ -176,16 +176,19 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const loadImportedDataFromSupabase = async () => {
     console.log('🔄 Carregando dados de importações ativas do Supabase');
     try {
-      // Buscar dados diretamente da tabela imported_data_records - SEM LIMITE
-      const { data: records, error } = await supabase
+      // Buscar dados diretamente da tabela imported_data_records - FORÇAR SEM LIMITE
+      const { data: records, error, count } = await supabase
         .from('imported_data_records')
-        .select('*')
+        .select('*', { count: 'exact' })
         .order('created_at', { ascending: false });
 
       if (error) {
         console.error('❌ Erro ao carregar dados importados:', error);
         return;
       }
+
+      console.log('📊 Total de registros no banco:', count);
+      console.log('📊 Registros retornados pela query:', records?.length || 0);
 
       const allData: ImportData[] = (records || []).map(record => ({
         dataEnvio: record.data_envio,
@@ -226,9 +229,9 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const loadMessagesSentFromSupabase = async () => {
     console.log('🔄 Carregando mensagens enviadas do Supabase - TODOS OS DADOS');
     try {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from('messages_sent_records')
-        .select('*')
+        .select('*', { count: 'exact' })
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -236,6 +239,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         return;
       }
 
+      console.log('📊 Total de mensagens no banco:', count);
+      console.log('📊 Mensagens retornadas pela query:', data?.length || 0);
       console.log('✅ Mensagens enviadas carregadas:', data?.length || 0, 'registros');
       const transformedMessages: MessageSent[] = (data || []).map(record => ({
         id: record.message_id,
