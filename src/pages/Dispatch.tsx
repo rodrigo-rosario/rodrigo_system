@@ -275,10 +275,13 @@ const Dispatch = () => {
         const atraso = parseInt(msg.atraso?.toString() || "0");
         return atraso >= start && atraso <= end;
       });
-      if (filteredData.length > 0) {
+      // Filtrar apenas registros com telefone
+      const dataWithPhone = filteredData.filter(msg => msg.telefone && msg.telefone.trim() !== "");
+      
+      if (dataWithPhone.length > 0) {
         const parameters = ["Telefone", "Nome", "Vencimento", "CPF/CNPJ DISPARO", "Valor"];
         const headers = parameters;
-        const csvContent = [headers.join(","), ...filteredData.map(msg => {
+        const csvContent = [headers.join(","), ...dataWithPhone.map(msg => {
           return parameters.map(param => {
             switch (param) {
               case "Telefone":
@@ -404,9 +407,23 @@ const Dispatch = () => {
         return;
       }
 
-      // Criar CSV específico para clientes com link de boleto
+      // Filtrar apenas registros com telefone válido
+      const clientsWithPhoneAndBoleto = clientsWithBoleto.filter(record => 
+        record.telefone && record.telefone.trim() !== ""
+      );
+      
+      if (clientsWithPhoneAndBoleto.length === 0) {
+        toast({
+          title: "Nenhum dado encontrado",
+          description: "Nenhum cliente com telefone e link de boleto encontrado na faixa selecionada",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Criar CSV específico para clientes com link de boleto e telefone
       const headers = parameters;
-      const csvContent = [headers.join(","), ...clientsWithBoleto.map(record => {
+      const csvContent = [headers.join(","), ...clientsWithPhoneAndBoleto.map(record => {
         return parameters.map(param => {
           switch (param) {
             case "Telefone":
@@ -489,9 +506,20 @@ const Dispatch = () => {
       return;
     }
 
-    // Criar CSV com base nos parâmetros solicitados
+    // Criar CSV com base nos parâmetros solicitados - Filtrar apenas registros com telefone
+    const dataWithPhone = filteredData.filter(msg => msg.telefone && msg.telefone.trim() !== "");
+    
+    if (dataWithPhone.length === 0) {
+      toast({
+        title: "Nenhum dado encontrado",
+        description: `Nenhum dado com telefone encontrado para ${day}`,
+        variant: "destructive",
+      });
+      return;
+    }
+    
     const headers = parameters;
-    const csvContent = [headers.join(","), ...filteredData.map(msg => {
+    const csvContent = [headers.join(","), ...dataWithPhone.map(msg => {
       return parameters.map(param => {
         switch (param) {
           case "Telefone":
