@@ -139,7 +139,7 @@ export function ConsultarLemitDialog({ open, onOpenChange }: ConsultarLemitDialo
     }
   };
 
-  const substituirTelefone = async (novoTelefone: string) => {
+  const substituirTelefone = async (novoTelefone: string, telefoneObj: TelefoneEncontrado) => {
     if (!clienteEncontrado) return;
 
     try {
@@ -157,7 +157,9 @@ export function ConsultarLemitDialog({ open, onOpenChange }: ConsultarLemitDialo
           .update({
             telefone_substituido: novoTelefone,
             data_troca: new Date().toISOString(),
-            usuario_id: (await supabase.auth.getUser()).data.user?.id
+            usuario_id: (await supabase.auth.getUser()).data.user?.id,
+            whatsapp: telefoneObj.whatsapp ? 1 : 0,
+            tipo: telefoneObj.tipo
           })
           .eq('cpf_cnpj', clienteEncontrado.cpfCnpj.replace(/\D/g, ''));
 
@@ -170,7 +172,9 @@ export function ConsultarLemitDialog({ open, onOpenChange }: ConsultarLemitDialo
             cpf_cnpj: clienteEncontrado.cpfCnpj.replace(/\D/g, ''),
             telefone_original: clienteEncontrado.telefoneAtual,
             telefone_substituido: novoTelefone,
-            usuario_id: (await supabase.auth.getUser()).data.user?.id
+            usuario_id: (await supabase.auth.getUser()).data.user?.id,
+            whatsapp: telefoneObj.whatsapp ? 1 : 0,
+            tipo: telefoneObj.tipo
           });
 
         if (error) throw error;
@@ -268,7 +272,7 @@ export function ConsultarLemitDialog({ open, onOpenChange }: ConsultarLemitDialo
                         <div
                           key={index}
                           className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 cursor-pointer transition-colors"
-                          onClick={() => substituirTelefone(telefone.numero)}
+                          onClick={() => substituirTelefone(telefone.numero, telefone)}
                         >
                           <div className="flex items-center gap-3">
                             <Phone className="w-4 h-4" />
