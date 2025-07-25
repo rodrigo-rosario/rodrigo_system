@@ -97,14 +97,15 @@ export function ConsultarLemitDialog({ open, onOpenChange }: ConsultarLemitDialo
           telefones = apiData.celulares.map((cel: any) => ({
             numero: `(${cel.ddd}) ${cel.numero}`,
             tipo: "Celular",
-            whatsapp: cel.whatsapp || false,
+            whatsapp: Boolean(cel.whatsapp === true || cel.whatsapp === 'true' || cel.whatsapp === 'S' || cel.whatsapp === 'SIM'),
             ranking: cel.ranking || 1
           }));
         } else if (apiData.telefones) {
           telefones = apiData.telefones.map((tel: any) => ({
             numero: tel.numero || tel.telefone,
             tipo: tel.tipo || "Principal",
-            whatsapp: tel.whatsapp || false
+            whatsapp: Boolean(tel.whatsapp === true || tel.whatsapp === 'true' || tel.whatsapp === 'S' || tel.whatsapp === 'SIM'),
+            ranking: tel.ranking || 1
           }));
         }
 
