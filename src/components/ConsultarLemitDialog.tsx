@@ -45,16 +45,7 @@ export function ConsultarLemitDialog({ open, onOpenChange }: ConsultarLemitDialo
       return;
     }
 
-    // Buscar API Key do localStorage
-    const apiKey = localStorage.getItem('lemit_api_key');
-    if (!apiKey) {
-      toast({
-        title: "API Key não configurada",
-        description: "Configure a API Key da Lemit na aba de Higienização primeiro.",
-        variant: "destructive",
-      });
-      return;
-    }
+    // A API key está configurada no Supabase secrets
 
     setIsLoading(true);
 
@@ -86,8 +77,7 @@ export function ConsultarLemitDialog({ open, onOpenChange }: ConsultarLemitDialo
           'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhqeWVydXBpeGV0eWFvemZmanNpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTIzNjU1MjUsImV4cCI6MjA2Nzk0MTUyNX0.qb075v2LrRxsjCRb42tIHU8L91ipotyqAH_KSfErJ58`
         },
         body: JSON.stringify({
-          cpfCnpj: searchTerm,
-          apiKey: apiKey
+          cpfCnpj: searchTerm
         })
       });
 
