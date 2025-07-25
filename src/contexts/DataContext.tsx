@@ -180,7 +180,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       const { data: records, error } = await supabase
         .from('imported_data_records')
         .select('*')
-        .range(0, 999999) // Remove limite padrão do Supabase
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -230,7 +229,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       const { data, error } = await supabase
         .from('messages_sent_records')
         .select('*')
-        .range(0, 999999) // Remove limite padrão do Supabase
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -639,7 +637,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       const { data, error } = await supabase
         .from('manual_indicators')
         .select('*')
-        .range(0, 999999) // Remove limite padrão do Supabase
         .order('date', { ascending: false });
 
       if (error) {
