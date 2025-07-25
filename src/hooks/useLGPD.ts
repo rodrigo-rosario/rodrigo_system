@@ -43,19 +43,34 @@ export const useLGPD = () => {
           user_agent: navigator.userAgent
         });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Erro ao inserir consentimento:', error);
+        throw error;
+      }
 
-      // Log the consent action
-      await supabase.rpc('log_lgpd_action', {
-        _data_subject_email: consentData.email,
-        _action_type: consentData.consented ? 'consent_given' : 'consent_revoked',
-        _description: `Consentimento ${consentData.consented ? 'concedido' : 'revogado'} para ${consentData.purpose}`,
-        _table_affected: 'lgpd_consents',
-        _metadata: { 
-          consent_type: consentData.consentType,
-          context: consentData.context 
+      console.log('Consentimento inserido com sucesso, registrando log...');
+
+      // Log the consent action (não bloquear se falhar)
+      try {
+        const { error: logError } = await supabase.rpc('log_lgpd_action', {
+          _data_subject_email: consentData.email,
+          _action_type: consentData.consented ? 'consent_given' : 'consent_revoked',
+          _description: `Consentimento ${consentData.consented ? 'concedido' : 'revogado'} para ${consentData.purpose}`,
+          _table_affected: 'lgpd_consents',
+          _metadata: { 
+            consent_type: consentData.consentType,
+            context: consentData.context 
+          }
+        });
+        
+        if (logError) {
+          console.error('Erro ao registrar log LGPD (não crítico):', logError);
+        } else {
+          console.log('Log LGPD registrado com sucesso');
         }
-      });
+      } catch (logError) {
+        console.error('Erro ao chamar função de log LGPD (não crítico):', logError);
+      }
 
       toast({
         title: "Consentimento registrado",
