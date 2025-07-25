@@ -71,10 +71,10 @@ export const LGPDConsentDialog: React.FC<LGPDConsentDialogProps> = ({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Shield className="h-5 w-5 text-primary" />
-            Consentimento LGPD - Proteção de Dados
+            Consentimento LGPD - Processamento de Dados de Clientes
           </DialogTitle>
           <DialogDescription>
-            Para continuar, precisamos do seu consentimento para o tratamento dos seus dados pessoais.
+            Como funcionário, você precisa consentir com o processamento de dados pessoais de clientes.
           </DialogDescription>
         </DialogHeader>
 
@@ -88,24 +88,24 @@ export const LGPDConsentDialog: React.FC<LGPDConsentDialogProps> = ({
             </Alert>
 
             <div className="space-y-3">
-              <h4 className="font-medium text-sm">Como trataremos seus dados:</h4>
+              <h4 className="font-medium text-sm">Como funcionário, você processará dados de clientes para:</h4>
               <ul className="text-sm text-muted-foreground space-y-2 ml-4">
-                <li>• <strong>Coleta:</strong> Apenas dados necessários para a finalidade descrita</li>
-                <li>• <strong>Uso:</strong> Exclusivamente para a finalidade consentida</li>
-                <li>• <strong>Armazenamento:</strong> Em servidores seguros com criptografia</li>
-                <li>• <strong>Compartilhamento:</strong> Não compartilhamos com terceiros</li>
-                <li>• <strong>Retenção:</strong> Mantidos apenas pelo tempo necessário</li>
+                <li>• <strong>Importação:</strong> Carregar dados de clientes no sistema</li>
+                <li>• <strong>Gestão:</strong> Visualizar e gerenciar informações de cobrança</li>
+                <li>• <strong>Comunicação:</strong> Realizar contatos para recuperação de crédito</li>
+                <li>• <strong>Relatórios:</strong> Gerar análises e estatísticas internas</li>
+                <li>• <strong>Auditoria:</strong> Registros serão mantidos para conformidade</li>
               </ul>
             </div>
 
             <div className="space-y-3">
-              <h4 className="font-medium text-sm">Seus direitos:</h4>
+              <h4 className="font-medium text-sm">Suas responsabilidades como funcionário:</h4>
               <ul className="text-sm text-muted-foreground space-y-2 ml-4">
-                <li>• Confirmar a existência de tratamento dos seus dados</li>
-                <li>• Acessar os seus dados</li>
-                <li>• Corrigir dados incompletos, inexatos ou desatualizados</li>
-                <li>• Solicitar a exclusão dos dados</li>
-                <li>• Revogar o consentimento a qualquer momento</li>
+                <li>• Manter confidencialidade dos dados de clientes</li>
+                <li>• Usar dados apenas para finalidades autorizadas</li>
+                <li>• Não compartilhar informações com pessoas não autorizadas</li>
+                <li>• Reportar imediatamente qualquer incidente de segurança</li>
+                <li>• Seguir as políticas internas de proteção de dados</li>
               </ul>
             </div>
 
@@ -120,7 +120,7 @@ export const LGPDConsentDialog: React.FC<LGPDConsentDialogProps> = ({
                   htmlFor="data-processing"
                   className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                 >
-                  Consinto com o tratamento dos meus dados pessoais para a finalidade descrita acima
+                  Como funcionário, consinto em processar dados pessoais de clientes para as finalidades descritas acima
                 </label>
               </div>
 
@@ -140,7 +140,7 @@ export const LGPDConsentDialog: React.FC<LGPDConsentDialogProps> = ({
                     className="text-primary hover:underline inline-flex items-center gap-1"
                     onClick={() => window.open('/politica-privacidade', '_blank')}
                   >
-                    Política de Privacidade
+                    Política de Privacidade Interna
                     <ExternalLink className="h-3 w-3" />
                   </button>
                 </label>

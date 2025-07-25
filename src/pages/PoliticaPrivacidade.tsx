@@ -31,10 +31,10 @@ export const PoliticaPrivacidade: React.FC = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <FileText className="h-5 w-5" />
-              Lei Geral de Proteção de Dados (LGPD)
+              Política de Privacidade Interna - LGPD
             </CardTitle>
             <p className="text-sm text-muted-foreground">
-              Última atualização: {new Date().toLocaleDateString('pt-BR')}
+              Diretrizes para funcionários - Última atualização: {new Date().toLocaleDateString('pt-BR')}
             </p>
           </CardHeader>
           
@@ -42,11 +42,19 @@ export const PoliticaPrivacidade: React.FC = () => {
             <ScrollArea className="h-[70vh] pr-4">
               <div className="space-y-6">
                 <section>
-                  <h2 className="text-lg font-semibold mb-3">1. Informações Gerais</h2>
+                  <h2 className="text-lg font-semibold mb-3">1. Propósito desta Política</h2>
                   <p className="text-sm text-muted-foreground mb-2">
-                    Esta Política de Privacidade descreve como coletamos, usamos, armazenamos e protegemos 
-                    suas informações pessoais em conformidade com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018).
+                    Esta Política de Privacidade estabelece diretrizes para funcionários e colaboradores 
+                    sobre como tratar dados pessoais de clientes durante as atividades operacionais, 
+                    em conformidade com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018).
                   </p>
+                  <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg">
+                    <p className="text-sm font-medium">Importante:</p>
+                    <p className="text-sm">
+                      Como funcionário, você é responsável por garantir que o tratamento de dados pessoais 
+                      de clientes seja feito de forma segura, transparente e em conformidade com a LGPD.
+                    </p>
+                  </div>
                 </section>
 
                 <section>
@@ -61,25 +69,27 @@ export const PoliticaPrivacidade: React.FC = () => {
                 </section>
 
                 <section>
-                  <h2 className="text-lg font-semibold mb-3">3. Dados Coletados</h2>
+                  <h2 className="text-lg font-semibold mb-3">3. Dados de Clientes que Processamos</h2>
                   <div className="space-y-3">
                     <div>
-                      <h3 className="font-medium">Dados Pessoais:</h3>
+                      <h3 className="font-medium">Dados Pessoais de Clientes:</h3>
                       <ul className="text-sm text-muted-foreground ml-4 mt-1 space-y-1">
                         <li>• Nome completo</li>
-                        <li>• Endereço de e-mail</li>
                         <li>• CPF/CNPJ</li>
                         <li>• Número de telefone</li>
                         <li>• Endereço residencial/comercial</li>
+                        <li>• Informações contratuais e financeiras</li>
+                        <li>• Histórico de pagamentos</li>
+                        <li>• Dados de contato e comunicação</li>
                       </ul>
                     </div>
                     <div>
-                      <h3 className="font-medium">Dados Técnicos:</h3>
+                      <h3 className="font-medium">Dados do Sistema (Funcionários):</h3>
                       <ul className="text-sm text-muted-foreground ml-4 mt-1 space-y-1">
-                        <li>• Endereço IP</li>
-                        <li>• Informações do navegador</li>
-                        <li>• Data e hora de acesso</li>
-                        <li>• Logs de atividade</li>
+                        <li>• Nome e e-mail corporativo</li>
+                        <li>• Logs de acesso e atividade</li>
+                        <li>• Registros de ações realizadas</li>
+                        <li>• Histórico de importações e processamentos</li>
                       </ul>
                     </div>
                   </div>
@@ -89,9 +99,15 @@ export const PoliticaPrivacidade: React.FC = () => {
                   <h2 className="text-lg font-semibold mb-3">4. Finalidades do Tratamento</h2>
                   <div className="space-y-2">
                     <div className="border-l-4 border-primary pl-4">
-                      <h3 className="font-medium">Gestão de Relacionamento</h3>
+                      <h3 className="font-medium">Gestão de Relacionamento com Clientes</h3>
                       <p className="text-sm text-muted-foreground">
-                        Comunicação com clientes, processamento de solicitações e suporte técnico.
+                        Comunicação, cobrança, suporte e recuperação de crédito.
+                      </p>
+                    </div>
+                    <div className="border-l-4 border-primary pl-4">
+                      <h3 className="font-medium">Análise e Relatórios Internos</h3>
+                      <p className="text-sm text-muted-foreground">
+                        Geração de estatísticas, dashboards e relatórios gerenciais.
                       </p>
                     </div>
                     <div className="border-l-4 border-primary pl-4">
@@ -101,41 +117,40 @@ export const PoliticaPrivacidade: React.FC = () => {
                       </p>
                     </div>
                     <div className="border-l-4 border-primary pl-4">
-                      <h3 className="font-medium">Segurança da Informação</h3>
+                      <h3 className="font-medium">Auditoria e Conformidade</h3>
                       <p className="text-sm text-muted-foreground">
-                        Prevenção de fraudes e proteção do sistema contra atividades maliciosas.
+                        Registro de ações, logs de sistema e controle de acesso.
                       </p>
                     </div>
                   </div>
                 </section>
 
                 <section>
-                  <h2 className="text-lg font-semibold mb-3">5. Base Legal</h2>
-                  <p className="text-sm text-muted-foreground mb-2">
-                    O tratamento dos seus dados pessoais é fundamentado nas seguintes bases legais:
-                  </p>
-                  <ul className="text-sm text-muted-foreground ml-4 space-y-1">
-                    <li>• <strong>Consentimento:</strong> Para finalidades específicas com sua autorização expressa</li>
-                    <li>• <strong>Execução de contrato:</strong> Para cumprimento de obrigações contratuais</li>
-                    <li>• <strong>Legítimo interesse:</strong> Para segurança e melhoria dos serviços</li>
-                    <li>• <strong>Cumprimento de obrigação legal:</strong> Para atender exigências regulatórias</li>
-                  </ul>
+                  <h2 className="text-lg font-semibold mb-3">5. Responsabilidades dos Funcionários</h2>
+                  <div className="bg-red-50 border border-red-200 p-4 rounded-lg space-y-2">
+                    <p className="text-sm font-medium">Como funcionário, você DEVE:</p>
+                    <ul className="text-sm ml-4 space-y-1">
+                      <li>• Tratar dados de clientes apenas para finalidades autorizadas</li>
+                      <li>• Não compartilhar dados pessoais com pessoas não autorizadas</li>
+                      <li>• Utilizar senhas seguras e não compartilhar credenciais</li>
+                      <li>• Reportar imediatamente qualquer vazamento ou incidente</li>
+                      <li>• Seguir os procedimentos de segurança estabelecidos</li>
+                      <li>• Manter confidencialidade sobre informações de clientes</li>
+                    </ul>
+                  </div>
                 </section>
 
                 <section>
-                  <h2 className="text-lg font-semibold mb-3">6. Compartilhamento de Dados</h2>
-                  <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-lg">
-                    <p className="text-sm">
-                      <strong>Importante:</strong> Não compartilhamos seus dados pessoais com terceiros, 
-                      exceto nas seguintes situações:
-                    </p>
-                    <ul className="text-sm mt-2 ml-4 space-y-1">
-                      <li>• Cumprimento de ordem judicial ou legal</li>
-                      <li>• Proteção dos direitos da empresa</li>
-                      <li>• Prestadores de serviços sob contrato de confidencialidade</li>
-                      <li>• Com seu consentimento expresso</li>
-                    </ul>
-                  </div>
+                  <h2 className="text-lg font-semibold mb-3">6. Base Legal para Funcionários</h2>
+                  <p className="text-sm text-muted-foreground mb-2">
+                    O tratamento de dados de clientes pelos funcionários é fundamentado em:
+                  </p>
+                  <ul className="text-sm text-muted-foreground ml-4 space-y-1">
+                    <li>• <strong>Legítimo interesse:</strong> Gestão e cobrança de clientes</li>
+                    <li>• <strong>Execução de contrato:</strong> Cumprimento de obrigações contratuais</li>
+                    <li>• <strong>Cumprimento de obrigação legal:</strong> Exigências regulatórias</li>
+                    <li>• <strong>Consentimento do funcionário:</strong> Para processamento e importação de dados</li>
+                  </ul>
                 </section>
 
                 <section>
@@ -162,36 +177,38 @@ export const PoliticaPrivacidade: React.FC = () => {
                 </section>
 
                 <section>
-                  <h2 className="text-lg font-semibold mb-3">8. Seus Direitos como Titular</h2>
-                  <div className="bg-green-50 border border-green-200 p-4 rounded-lg space-y-2">
-                    <p className="text-sm font-medium">Você tem os seguintes direitos garantidos pela LGPD:</p>
+                  <h2 className="text-lg font-semibold mb-3">8. Monitoramento e Auditoria</h2>
+                  <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg space-y-2">
+                    <p className="text-sm font-medium">O sistema registra automaticamente:</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
-                      <div>• Confirmação da existência de tratamento</div>
-                      <div>• Acesso aos dados</div>
-                      <div>• Correção de dados incompletos/inexatos</div>
-                      <div>• Anonimização, bloqueio ou eliminação</div>
-                      <div>• Portabilidade dos dados</div>
-                      <div>• Eliminação dos dados tratados com consentimento</div>
-                      <div>• Informação sobre compartilhamento</div>
-                      <div>• Revogação do consentimento</div>
+                      <div>• Acessos aos dados de clientes</div>
+                      <div>• Importações e exportações</div>
+                      <div>• Consultas realizadas</div>
+                      <div>• Modificações em registros</div>
+                      <div>• Ações de usuários</div>
+                      <div>• Horários de acesso</div>
                     </div>
+                    <p className="text-sm mt-2">
+                      <strong>Importante:</strong> Todas as suas ações no sistema são monitoradas 
+                      para fins de auditoria e conformidade com a LGPD.
+                    </p>
                   </div>
                 </section>
 
                 <section>
-                  <h2 className="text-lg font-semibold mb-3">9. Como Exercer seus Direitos</h2>
+                  <h2 className="text-lg font-semibold mb-3">9. Procedimentos em Caso de Incidentes</h2>
                   <div className="space-y-3">
                     <p className="text-sm text-muted-foreground">
-                      Para exercer qualquer um dos seus direitos, entre em contato conosco através dos canais:
+                      Em caso de vazamento, acesso não autorizado ou qualquer incidente:
                     </p>
-                    <div className="bg-muted p-4 rounded-lg space-y-2">
-                      <div className="flex items-center gap-2">
-                        <Mail className="h-4 w-4" />
-                        <span className="text-sm"><strong>E-mail:</strong> privacidade@empresa.com</span>
-                      </div>
-                      <p className="text-sm text-muted-foreground">
-                        <strong>Prazo de resposta:</strong> Até 15 dias úteis conforme Art. 19 da LGPD
-                      </p>
+                    <div className="bg-red-50 border border-red-200 p-4 rounded-lg space-y-2">
+                      <p className="text-sm font-medium">Ação imediata necessária:</p>
+                      <ol className="text-sm ml-4 space-y-1">
+                        <li>1. Interrompa imediatamente a ação que causou o incidente</li>
+                        <li>2. Comunique o DPO em: <strong>dpo@empresa.com</strong></li>
+                        <li>3. Documente o ocorrido detalhadamente</li>
+                        <li>4. Aguarde orientações para remedição</li>
+                      </ol>
                     </div>
                   </div>
                 </section>
@@ -213,12 +230,16 @@ export const PoliticaPrivacidade: React.FC = () => {
                 </section>
 
                 <section>
-                  <h2 className="text-lg font-semibold mb-3">11. Alterações nesta Política</h2>
-                  <p className="text-sm text-muted-foreground">
-                    Esta Política de Privacidade pode ser atualizada periodicamente. Sempre que houver 
-                    alterações substanciais, notificaremos você através do e-mail cadastrado ou por meio 
-                    de aviso em destaque na plataforma.
-                  </p>
+                  <h2 className="text-lg font-semibold mb-3">11. Contato - Encarregado de Dados (DPO)</h2>
+                  <div className="bg-muted p-4 rounded-lg space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Mail className="h-4 w-4" />
+                      <span className="text-sm"><strong>E-mail:</strong> dpo@empresa.com</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      <strong>Para funcionários:</strong> Dúvidas sobre tratamento de dados, incidentes ou orientações LGPD
+                    </p>
+                  </div>
                 </section>
 
                 <section>
@@ -237,8 +258,11 @@ export const PoliticaPrivacidade: React.FC = () => {
 
                 <section className="border-t pt-4">
                   <div className="text-center text-sm text-muted-foreground">
-                    <p>Esta Política de Privacidade está em conformidade com a Lei nº 13.709/2018 (LGPD)</p>
-                    <p className="mt-1">Documento gerado em {new Date().toLocaleDateString('pt-BR')}</p>
+                    <p>Política de Privacidade Interna em conformidade com a Lei nº 13.709/2018 (LGPD)</p>
+                    <p className="mt-1">Documento para uso interno - Gerado em {new Date().toLocaleDateString('pt-BR')}</p>
+                    <p className="mt-2 font-medium">
+                      Todos os funcionários devem conhecer e seguir estas diretrizes.
+                    </p>
                   </div>
                 </section>
               </div>
