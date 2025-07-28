@@ -47,74 +47,73 @@ export default function ImportData() {
     return cleaned;
   };
 
-  // Função para converter valores no formato brasileiro (1.528,05) para número
+  // Função COMPLETAMENTE REESCRITA para converter valores no formato brasileiro
   const parseValueBrazilianFormat = (value: any): number => {
+    console.log(`💰 ENTRADA DA FUNÇÃO: "${value}" (tipo: ${typeof value})`);
+    
     if (!value && value !== 0) return 0;
     
-    let stringValue = String(value).trim();
-    const originalValue = stringValue; // Para debug
-    
     // Se já é um número, retornar
-    if (typeof value === 'number') return value;
+    if (typeof value === 'number') {
+      console.log(`💰 JÁ É NÚMERO: ${value}`);
+      return value;
+    }
     
-    // Remover espaços e caracteres especiais, exceto números, vírgulas e pontos
+    let stringValue = String(value).trim();
+    console.log(`💰 COMO STRING: "${stringValue}"`);
+    
+    // Remover tudo exceto números, vírgulas e pontos
     stringValue = stringValue.replace(/[^0-9.,-]/g, '');
+    console.log(`💰 APÓS LIMPEZA: "${stringValue}"`);
     
-    // Se está vazio após limpeza, retornar 0
     if (!stringValue) return 0;
     
-    let numericValue: number;
+    let result: number;
     
-    // Detectar formato baseado na estrutura
+    // CASO 1: Tem vírgula (formato brasileiro)
     if (stringValue.includes(',')) {
+      console.log(`💰 DETECTADO FORMATO COM VÍRGULA`);
       const parts = stringValue.split(',');
+      console.log(`💰 PARTES: [${parts.join(', ')}]`);
       
-      if (parts.length === 2) {
-        const beforeComma = parts[0];
-        const afterComma = parts[1];
-        
-        // Se a parte após a vírgula tem exatamente 2 dígitos, é decimal brasileiro
-        if (afterComma.length === 2) {
-          // Formato brasileiro padrão: 6.104,43 -> 6104.43
-          const integerPart = beforeComma.replace(/\./g, ''); // Remove separadores de milhares
-          stringValue = integerPart + '.' + afterComma;
-          numericValue = parseFloat(stringValue);
-        } else {
-          // Se não tem 2 dígitos após vírgula, tratar como formato inválido
-          // Exemplo: "6,104" -> "6104" (remover vírgula)
-          stringValue = stringValue.replace(/[,.]/g, '');
-          numericValue = parseFloat(stringValue);
-        }
+      if (parts.length === 2 && parts[1].length === 2) {
+        // Formato brasileiro: 6.104,43 ou 6104,43
+        const integerPart = parts[0].replace(/\./g, ''); // Remove separadores de milhares
+        const decimalPart = parts[1];
+        const finalValue = `${integerPart}.${decimalPart}`;
+        console.log(`💰 FORMATO BRASILEIRO: "${integerPart}" + "." + "${decimalPart}" = "${finalValue}"`);
+        result = parseFloat(finalValue);
       } else {
-        // Múltiplas vírgulas - formato inválido
-        stringValue = stringValue.replace(/[,.]/g, '');
-        numericValue = parseFloat(stringValue);
+        // Formato inválido com vírgula
+        console.log(`💰 FORMATO INVÁLIDO COM VÍRGULA - REMOVENDO VÍRGULAS`);
+        result = parseFloat(stringValue.replace(/,/g, ''));
       }
-    } else if (stringValue.includes('.')) {
+    }
+    // CASO 2: Tem ponto (formato americano ou separador de milhares)
+    else if (stringValue.includes('.')) {
+      console.log(`💰 DETECTADO FORMATO COM PONTO`);
       const parts = stringValue.split('.');
       
-      // Se a última parte tem exatamente 2 dígitos, é decimal americano
       if (parts.length === 2 && parts[1].length === 2) {
         // Formato americano: 6104.43
-        numericValue = parseFloat(stringValue);
+        console.log(`💰 FORMATO AMERICANO: "${stringValue}"`);
+        result = parseFloat(stringValue);
       } else {
-        // Separador de milhares: 1.234 ou 1.234.567
-        stringValue = stringValue.replace(/\./g, '');
-        numericValue = parseFloat(stringValue);
+        // Separador de milhares: 1.234 -> 1234
+        console.log(`💰 SEPARADOR DE MILHARES - REMOVENDO PONTOS`);
+        result = parseFloat(stringValue.replace(/\./g, ''));
       }
-    } else {
-      // Apenas números
-      numericValue = parseFloat(stringValue);
+    }
+    // CASO 3: Apenas números
+    else {
+      console.log(`💰 APENAS NÚMEROS: "${stringValue}"`);
+      result = parseFloat(stringValue);
     }
     
-    const result = isNaN(numericValue) ? 0 : numericValue;
+    const finalResult = isNaN(result) ? 0 : result;
+    console.log(`💰 RESULTADO FINAL: ${finalResult}`);
     
-    // Debug para casos específicos
-    if (originalValue.includes('6104') || originalValue.includes('MENNU') || (result > 600000 && originalValue.length < 10)) {
-      console.log(`💰 VALOR DEBUG - Original: "${originalValue}" -> Processado: "${stringValue}" -> Resultado: ${result}`);
-    }
-    
-    return result;
+    return finalResult;
   };
 
   // Função para converter data do Excel
@@ -190,7 +189,7 @@ export default function ImportData() {
     return String(value);
   };
   const mapHeaderToField = (header: string): string | null => {
-    const normalizedHeader = header.toLowerCase().trim();
+    const normalizedHeader = header.toLowerCase().trim().replace(/[^\w\s]/g, '').replace(/\s+/g, ' ');
     const mappings: Record<string, string> = {
       'data': 'dataEnvio',
       'data envio': 'dataEnvio',
@@ -206,17 +205,24 @@ export default function ImportData() {
       'contrato': 'contrato',
       'vencimento': 'vencimento',
       'valor': 'valor',
-      'risco total': 'riscoTotal',
-      'score whatsapp': 'scoreWhatsapp',
-      'telefone': 'telefone',
-      'valor atualizado': 'valorAtualizado',
-      'valor atualizado risco total': 'valorAtualizadoRiscoTotal',
-      // Coluna M: CPF/CNPJ com texto descritivo para exibição
-      'cpf/cnpj disparo': 'cpfCnpjInformativo',
-      'valor -30%': 'valorMenos30',
-      'risco total -30%': 'riscoTotalMenos30',
-      'qtde contratos': 'qtdeContratos',
-      'link do boleto': 'linkBoleto',
+       'risco total': 'riscoTotal',
+       'score whatsapp': 'scoreWhatsapp',
+       'telefone': 'telefone',
+       'valor atualizado': 'valorAtualizado',
+       'valor atualizado risco total': 'valorAtualizadoRiscoTotal',
+       'valor risco total atualizado': 'valorAtualizadoRiscoTotal', // Alternativo
+       'valor risco total': 'valorAtualizadoRiscoTotal', // Caso esteja sem "atualizado"
+       // Coluna M: CPF/CNPJ com texto descritivo para exibição
+       'cpf cnpj disparo': 'cpfCnpjInformativo',
+       'cpf cnpj para disparo': 'cpfCnpjInformativo',
+       'valor 30': 'valorMenos30',
+       'valor menos 30': 'valorMenos30',
+       'risco total 30': 'riscoTotalMenos30',
+       'risco total menos 30': 'riscoTotalMenos30',
+       'qtde contratos': 'qtdeContratos',
+       'quantidade contratos': 'qtdeContratos',
+       'link do boleto': 'linkBoleto',
+       'link boleto': 'linkBoleto',
       'blocklist': 'blocklist'
     };
     return mappings[normalizedHeader] || null;
@@ -255,16 +261,16 @@ export default function ImportData() {
           console.log(`Linhas de dados: ${rows.length}`);
           const parsedData: ImportDataType[] = rows.map((row, index) => {
             const rowData: any = {};
-            headers.forEach((header, i) => {
-              const key = mapHeaderToField(header);
-              if (key) {
-                // Forçar TODOS os valores como string para evitar conversões automáticas do Excel
-                let value = row[i] || '';
-                // Se for um número e o campo é 'contrato', manter como string
-                if (typeof value === 'number' && key === 'contrato') {
-                  value = String(value);
-                }
-                rowData[key] = value;
+          headers.forEach((header, i) => {
+            const key = mapHeaderToField(header);
+            if (key) {
+              // Forçar TODOS os valores como string para evitar conversões automáticas do Excel
+              let value = row[i] || '';
+              // Log específico para MENNU ou valores suspeitos
+              if (String(value).includes('MENNU') || String(value).includes('6104')) {
+                console.log(`🔍 VALOR SUSPEITO - Header: "${header}" -> Campo: "${key}" -> Valor Original: "${value}" (${typeof value})`);
+              }
+              rowData[key] = value;
               }
             });
             
@@ -388,8 +394,8 @@ export default function ImportData() {
                 scoreWhatsapp: Number(getFieldValue(['score whatsapp'])) || 0,
                 telefone: normalizePhone(String(getFieldValue(['telefone']))),
                 // Usar valor atualizado risco total como valor principal para CSV também
-                valorAtualizado: parseValueBrazilianFormat(getFieldValue(['valor atualizado risco'])),
-                valorAtualizadoRiscoTotal: parseValueBrazilianFormat(getFieldValue(['valor atualizado risco'])),
+                valorAtualizado: parseValueBrazilianFormat(getFieldValue(['valor atualizado risco total', 'valor risco total', 'valor atualizado risco'])),
+                valorAtualizadoRiscoTotal: parseValueBrazilianFormat(getFieldValue(['valor atualizado risco total', 'valor risco total', 'valor atualizado risco'])),
                 // Coluna M: CPF/CNPJ informativo exatamente como veio (com texto descritivo)
                 cpfCnpjInformativo: String(getFieldValue(['disparo', 'cpf/cnpj disparo'])).trim() || String(getFieldValue(['cpf', 'cnpj'])).trim(),
                 // Manter cpfCnpjDisparo para compatibilidade
