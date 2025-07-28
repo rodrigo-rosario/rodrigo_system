@@ -63,42 +63,42 @@ export default function ImportData() {
     // Se está vazio após limpeza, retornar 0
     if (!stringValue) return 0;
     
-    // Lógica melhorada para detectar formato brasileiro vs americano
     let numericValue: number;
     
+    // Detectar formato baseado na estrutura
     if (stringValue.includes(',')) {
-      // Verifica se tem formato brasileiro válido
       const parts = stringValue.split(',');
       
       if (parts.length === 2) {
-        // Tem vírgula: pode ser formato brasileiro
         const beforeComma = parts[0];
         const afterComma = parts[1];
         
-        // Se a parte após a vírgula tem mais de 2 dígitos, provavelmente não é decimal
-        if (afterComma.length > 2) {
-          // Casos como "6,104" - tratar como um número inteiro mal formatado
-          stringValue = stringValue.replace(/[,\.]/g, '');
+        // Se a parte após a vírgula tem exatamente 2 dígitos, é decimal brasileiro
+        if (afterComma.length === 2) {
+          // Formato brasileiro padrão: 6.104,43 -> 6104.43
+          const integerPart = beforeComma.replace(/\./g, ''); // Remove separadores de milhares
+          stringValue = integerPart + '.' + afterComma;
           numericValue = parseFloat(stringValue);
         } else {
-          // Formato brasileiro padrão: remover pontos (separador de milhares) e trocar vírgula por ponto
-          stringValue = beforeComma.replace(/\./g, '') + '.' + afterComma;
+          // Se não tem 2 dígitos após vírgula, tratar como formato inválido
+          // Exemplo: "6,104" -> "6104" (remover vírgula)
+          stringValue = stringValue.replace(/[,.]/g, '');
           numericValue = parseFloat(stringValue);
         }
       } else {
-        // Múltiplas vírgulas - formato inválido, remover tudo exceto números
-        stringValue = stringValue.replace(/[,\.]/g, '');
+        // Múltiplas vírgulas - formato inválido
+        stringValue = stringValue.replace(/[,.]/g, '');
         numericValue = parseFloat(stringValue);
       }
     } else if (stringValue.includes('.')) {
-      // Apenas pontos - pode ser formato americano ou separador de milhares brasileiro
       const parts = stringValue.split('.');
       
-      if (parts.length === 2 && parts[1].length <= 2) {
-        // Formato americano: 1234.56
+      // Se a última parte tem exatamente 2 dígitos, é decimal americano
+      if (parts.length === 2 && parts[1].length === 2) {
+        // Formato americano: 6104.43
         numericValue = parseFloat(stringValue);
       } else {
-        // Separador de milhares brasileiro: 1.234 ou 1.234.567
+        // Separador de milhares: 1.234 ou 1.234.567
         stringValue = stringValue.replace(/\./g, '');
         numericValue = parseFloat(stringValue);
       }
@@ -109,8 +109,8 @@ export default function ImportData() {
     
     const result = isNaN(numericValue) ? 0 : numericValue;
     
-    // Debug para valores específicos
-    if (originalValue.includes('6104') || originalValue.includes('MENNU') || result < 10 && originalValue.length > 3) {
+    // Debug para casos específicos
+    if (originalValue.includes('6104') || originalValue.includes('MENNU') || (result > 600000 && originalValue.length < 10)) {
       console.log(`💰 VALOR DEBUG - Original: "${originalValue}" -> Processado: "${stringValue}" -> Resultado: ${result}`);
     }
     
