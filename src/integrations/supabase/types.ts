@@ -887,6 +887,7 @@ export type Database = {
           imported_by: string | null
           nota_fiscal: string
           parcela: string | null
+          risco_total: number | null
           tipo_base: string
           updated_at: string
           valor: number
@@ -901,6 +902,7 @@ export type Database = {
           imported_by?: string | null
           nota_fiscal: string
           parcela?: string | null
+          risco_total?: number | null
           tipo_base: string
           updated_at?: string
           valor: number
@@ -915,6 +917,7 @@ export type Database = {
           imported_by?: string | null
           nota_fiscal?: string
           parcela?: string | null
+          risco_total?: number | null
           tipo_base?: string
           updated_at?: string
           valor?: number

@@ -38,7 +38,7 @@ export default function MaioresValoresDashboard() {
         registros: 0
       };
     }
-    acc[key].valor += item.valor;
+    acc[key].valor += (item.risco_total || item.valor);
     acc[key].registros += 1;
     return acc;
   }, {} as Record<string, {
