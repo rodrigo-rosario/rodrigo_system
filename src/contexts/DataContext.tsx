@@ -235,7 +235,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         riscoTotal: record.risco_total || 0,
         scoreWhatsapp: record.score_whatsapp || 0,
         telefone: record.telefone || '',
-        valorAtualizado: record.valor_atualizado || 0,
+        valorAtualizado: record.valor_atualizado_risco_total || 0,
         valorAtualizadoRiscoTotal: record.valor_atualizado_risco_total || 0,
         // Campo informativo preserva texto descritivo (cpf_cnpj_disparo)
         cpfCnpjInformativo: record.cpf_cnpj_disparo || '',

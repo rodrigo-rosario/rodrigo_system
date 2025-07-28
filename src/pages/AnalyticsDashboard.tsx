@@ -75,7 +75,7 @@ export default function Dashboard() {
 
   // Calcular clientes únicos e ticket médio baseado no modo de visualização
   const uniqueClients = new Set(filteredMessages.map(m => m.cpfCnpjDisparo)).size;
-  const totalValue = filteredMessages.reduce((sum, msg) => sum + (msg.valorAtualizado || 0), 0);
+   const totalValue = filteredMessages.reduce((sum, msg) => sum + (msg.valorAtualizado || 0), 0);
   
   // Calcular valores baseados no modo de visualização
   const displayClients = viewMode === "unificada" ? uniqueClients : totalMessages;
@@ -85,7 +85,7 @@ export default function Dashboard() {
     ? Array.from(new Set(filteredMessages.map(m => m.cpfCnpjDisparo))).reduce((sum, cpfCnpj) => {
         // Para cada cliente único, somar todos os seus valores
         const clientMessages = filteredMessages.filter(m => m.cpfCnpjDisparo === cpfCnpj);
-        return sum + clientMessages.reduce((clientSum, msg) => clientSum + (msg.valorAtualizado || 0), 0);
+         return sum + clientMessages.reduce((clientSum, msg) => clientSum + (msg.valorAtualizado || 0), 0);
       }, 0)
     : totalValue;
   
@@ -94,7 +94,7 @@ export default function Dashboard() {
   // Top 10 Maiores Clientes - ordenar por valor e desempate por dias
   const topClients = Array.from(new Set(filteredMessages.map(m => m.cpfCnpjDisparo))).map(cpfCnpj => {
     const clientMessages = filteredMessages.filter(m => m.cpfCnpjDisparo === cpfCnpj);
-    const totalClientValue = clientMessages.reduce((sum, msg) => sum + (msg.valorAtualizado || 0), 0);
+     const totalClientValue = clientMessages.reduce((sum, msg) => sum + (msg.valorAtualizado || 0), 0);
     const minDaysLate = Math.min(...clientMessages.map(m => m.atraso || 0));
     const clientName = clientMessages[0]?.cliente || 'N/A';
     return {
@@ -388,7 +388,7 @@ export default function Dashboard() {
   // Calcular dados de aging baseado nos dados importados
   filteredMessages.forEach(msg => {
     const atraso = msg.atraso || 0;
-    const valor = msg.valorAtualizado || 0;
+     const valor = msg.valorAtualizado || 0;
     if (atraso >= 1 && atraso <= 7) {
       agingData[0].count++;
       agingData[0].value += valor;

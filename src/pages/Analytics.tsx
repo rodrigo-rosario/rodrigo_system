@@ -70,7 +70,7 @@ export default function Analytics() {
     return ranges.map(range => {
       // Dados dos disparos processados
       const messagesInRange = getFilteredMessages().filter(msg => msg.atraso >= range.min && msg.atraso <= range.max);
-      const valorTotal = messagesInRange.reduce((sum, msg) => sum + msg.valorAtualizado, 0);
+       const valorTotal = messagesInRange.reduce((sum, msg) => sum + msg.valorAtualizado, 0);
       const quantidade = messagesInRange.length;
       const ticketMedio = quantidade > 0 ? valorTotal / quantidade : 0;
 
@@ -167,7 +167,7 @@ export default function Analytics() {
     const percentualEntregues = totalMensagens > 0 ? mensagensEntregues / totalMensagens * 100 : 0;
     const percentualLidas = mensagensEntregues > 0 ? mensagensLidas / mensagensEntregues * 100 : 0;
     const percentualFalhas = totalMensagens > 0 ? mensagensFalha / totalMensagens * 100 : 0;
-    const valorTotalCobranca = filteredMessages.reduce((sum, msg) => sum + msg.valorAtualizado, 0);
+     const valorTotalCobranca = filteredMessages.reduce((sum, msg) => sum + msg.valorAtualizado, 0);
     return {
       totalMensagens,
       mensagensEntregues,

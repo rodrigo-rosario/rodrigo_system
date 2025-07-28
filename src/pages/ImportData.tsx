@@ -277,9 +277,9 @@ export default function ImportData() {
               riscoTotal: parseValueBrazilianFormat(rowData.riscoTotal),
               scoreWhatsapp: Number(rowData.scoreWhatsapp) || 0,
               telefone: normalizePhone(String(rowData.telefone || '')),
-              // Usar risco total (coluna H) como valor principal
-              valorAtualizado: parseValueBrazilianFormat(rowData.riscoTotal),
-              valorAtualizadoRiscoTotal: parseValueBrazilianFormat(rowData.valorAtualizadoRiscoTotal),
+               // Usar valor atualizado risco total como valor principal
+               valorAtualizado: parseValueBrazilianFormat(rowData.valorAtualizadoRiscoTotal),
+               valorAtualizadoRiscoTotal: parseValueBrazilianFormat(rowData.valorAtualizadoRiscoTotal),
               // Coluna M: CPF/CNPJ informativo exatamente como veio (com texto descritivo)
               cpfCnpjInformativo: String(rowData.cpfCnpjInformativo || '').trim(),
               // Manter cpfCnpjDisparo para compatibilidade
@@ -345,8 +345,8 @@ export default function ImportData() {
                 riscoTotal: parseValueBrazilianFormat(getFieldValue(['risco total'])),
                 scoreWhatsapp: Number(getFieldValue(['score whatsapp'])) || 0,
                 telefone: normalizePhone(String(getFieldValue(['telefone']))),
-                // Usar risco total como valor principal para CSV também
-                valorAtualizado: parseValueBrazilianFormat(getFieldValue(['risco total'])),
+                // Usar valor atualizado risco total como valor principal para CSV também
+                valorAtualizado: parseValueBrazilianFormat(getFieldValue(['valor atualizado risco'])),
                 valorAtualizadoRiscoTotal: parseValueBrazilianFormat(getFieldValue(['valor atualizado risco'])),
                 // Coluna M: CPF/CNPJ informativo exatamente como veio (com texto descritivo)
                 cpfCnpjInformativo: String(getFieldValue(['disparo', 'cpf/cnpj disparo'])).trim() || String(getFieldValue(['cpf', 'cnpj'])).trim(),

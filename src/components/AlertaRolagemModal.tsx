@@ -43,13 +43,13 @@ export default function AlertaRolagemModal({ isOpen, onClose, data, importedData
           clientesMap.set(key, {
             cpfCnpj: item.cpfCnpjDisparo,
             cliente: item.cliente,
-            valor: item.valorAtualizado,
+             valor: item.valorAtualizado,
             telefone: item.telefone
           });
         } else {
           // Se já existe, somar o valor
           const existing = clientesMap.get(key)!;
-          existing.valor += item.valorAtualizado;
+           existing.valor += item.valorAtualizado;
         }
       }
     });
