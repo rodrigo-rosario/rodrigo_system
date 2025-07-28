@@ -52,6 +52,7 @@ export default function ImportData() {
     if (!value && value !== 0) return 0;
     
     let stringValue = String(value).trim();
+    const originalValue = stringValue; // Para debug
     
     // Se já é um número, retornar
     if (typeof value === 'number') return value;
@@ -62,17 +63,58 @@ export default function ImportData() {
     // Se está vazio após limpeza, retornar 0
     if (!stringValue) return 0;
     
-    // Verificar se tem formato brasileiro (ponto como separador de milhares, vírgula como decimal)
-    // Ex: 1.528,05 ou 528,05 ou 1.528
-    if (stringValue.includes(',')) {
-      // Formato brasileiro: trocar ponto por nada (remover separador de milhares) e vírgula por ponto (decimal)
-      stringValue = stringValue.replace(/\./g, '').replace(',', '.');
-    }
-    // Se não tem vírgula mas tem ponto, assumir que é formato americano (ponto como decimal)
-    // Ex: 1528.05
+    // Lógica melhorada para detectar formato brasileiro vs americano
+    let numericValue: number;
     
-    const numericValue = parseFloat(stringValue);
-    return isNaN(numericValue) ? 0 : numericValue;
+    if (stringValue.includes(',')) {
+      // Verifica se tem formato brasileiro válido
+      const parts = stringValue.split(',');
+      
+      if (parts.length === 2) {
+        // Tem vírgula: pode ser formato brasileiro
+        const beforeComma = parts[0];
+        const afterComma = parts[1];
+        
+        // Se a parte após a vírgula tem mais de 2 dígitos, provavelmente não é decimal
+        if (afterComma.length > 2) {
+          // Casos como "6,104" - tratar como um número inteiro mal formatado
+          stringValue = stringValue.replace(/[,\.]/g, '');
+          numericValue = parseFloat(stringValue);
+        } else {
+          // Formato brasileiro padrão: remover pontos (separador de milhares) e trocar vírgula por ponto
+          stringValue = beforeComma.replace(/\./g, '') + '.' + afterComma;
+          numericValue = parseFloat(stringValue);
+        }
+      } else {
+        // Múltiplas vírgulas - formato inválido, remover tudo exceto números
+        stringValue = stringValue.replace(/[,\.]/g, '');
+        numericValue = parseFloat(stringValue);
+      }
+    } else if (stringValue.includes('.')) {
+      // Apenas pontos - pode ser formato americano ou separador de milhares brasileiro
+      const parts = stringValue.split('.');
+      
+      if (parts.length === 2 && parts[1].length <= 2) {
+        // Formato americano: 1234.56
+        numericValue = parseFloat(stringValue);
+      } else {
+        // Separador de milhares brasileiro: 1.234 ou 1.234.567
+        stringValue = stringValue.replace(/\./g, '');
+        numericValue = parseFloat(stringValue);
+      }
+    } else {
+      // Apenas números
+      numericValue = parseFloat(stringValue);
+    }
+    
+    const result = isNaN(numericValue) ? 0 : numericValue;
+    
+    // Debug para valores específicos
+    if (originalValue.includes('6104') || originalValue.includes('MENNU') || result < 10 && originalValue.length > 3) {
+      console.log(`💰 VALOR DEBUG - Original: "${originalValue}" -> Processado: "${stringValue}" -> Resultado: ${result}`);
+    }
+    
+    return result;
   };
 
   // Função para converter data do Excel
