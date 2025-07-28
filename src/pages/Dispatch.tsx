@@ -10,7 +10,7 @@ import { Search, Filter, Download, Send, Phone, Shield, Eye } from "lucide-react
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
 import BlockListAlert from "@/components/BlockListAlert";
-
+import { TrocarTelefoneDialog } from "@/components/TrocarTelefoneDialog";
 import { IncluirBlockListDialog } from "@/components/IncluirBlockListDialog";
 import { DispatchPreviewModal } from "@/components/DispatchPreviewModal";
 import { ConsultarLemitDialog } from "@/components/ConsultarLemitDialog";
@@ -107,7 +107,7 @@ const Dispatch = () => {
   const { messagesSent, importedData } = useData();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
-  
+  const [trocarTelefoneOpen, setTrocarTelefoneOpen] = useState(false);
   const [incluirBlockListOpen, setIncluirBlockListOpen] = useState(false);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<{day: string, parameters: string[]}>({day: "", parameters: []});
@@ -131,42 +131,6 @@ const Dispatch = () => {
       .trim()
       // Converter para caixa alta
       .toUpperCase();
-  };
-
-  // Função para formatar datas do Excel/CSV para formato brasileiro
-  const formatDateForCSV = (dateValue: any): string => {
-    if (!dateValue) return "";
-    
-    // Verificar se é um número serial do Excel (mais de 5 dígitos)
-    if (typeof dateValue === 'string' && /^\d{5,}$/.test(dateValue)) {
-      // Converter número serial do Excel para data
-      const excelEpoch = new Date(1900, 0, 1);
-      const daysOffset = parseInt(dateValue) - 2; // Excel tem bug no ano 1900
-      const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
-      return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
-    } else if (typeof dateValue === 'string') {
-      // Se é uma string de data válida
-      const dateStr = dateValue.trim();
-      let date;
-      
-      // Formato DD/MM/YYYY
-      if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateStr)) {
-        const [day, month, year] = dateStr.split('/');
-        date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-      } 
-      // Formato YYYY-MM-DD
-      else if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(dateStr)) {
-        date = new Date(dateStr);
-      }
-      // Outros formatos
-      else {
-        date = new Date(dateStr);
-      }
-      
-      return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
-    }
-    
-    return "";
   };
 
   // Função para contar disparros por dia de atraso
@@ -311,13 +275,10 @@ const Dispatch = () => {
         const atraso = parseInt(msg.atraso?.toString() || "0");
         return atraso >= start && atraso <= end;
       });
-      // Filtrar apenas registros com telefone
-      const dataWithPhone = filteredData.filter(msg => msg.telefone && msg.telefone.trim() !== "");
-      
-      if (dataWithPhone.length > 0) {
+      if (filteredData.length > 0) {
         const parameters = ["Telefone", "Nome", "Vencimento", "CPF/CNPJ DISPARO", "Valor"];
         const headers = parameters;
-        const csvContent = [headers.join(","), ...dataWithPhone.map(msg => {
+        const csvContent = [headers.join(","), ...filteredData.map(msg => {
           return parameters.map(param => {
             switch (param) {
               case "Telefone":
@@ -330,7 +291,40 @@ const Dispatch = () => {
                   record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 
                   record.contrato === msg.contrato
                 );
-                return formatDateForCSV(importedRecord?.vencimento);
+                if (importedRecord?.vencimento) {
+                  // Verificar se é um número serial do Excel (mais de 5 dígitos)
+                  if (typeof importedRecord.vencimento === 'string' && /^\d{5,}$/.test(importedRecord.vencimento)) {
+                    // Converter número serial do Excel para data
+                    const excelEpoch = new Date(1900, 0, 1);
+                    const daysOffset = parseInt(importedRecord.vencimento) - 2; // Excel tem bug no ano 1900
+                    const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+                    return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
+                  } else {
+                    // Se é uma string de data válida
+                    if (typeof importedRecord.vencimento === 'string') {
+                      // Tentar diferentes formatos de data
+                      const dateStr = importedRecord.vencimento.trim();
+                      let date;
+                      
+                      // Formato DD/MM/YYYY
+                      if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateStr)) {
+                        const [day, month, year] = dateStr.split('/');
+                        date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                      } 
+                      // Formato YYYY-MM-DD
+                      else if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(dateStr)) {
+                        date = new Date(dateStr);
+                      }
+                      // Outros formatos
+                      else {
+                        date = new Date(dateStr);
+                      }
+                      
+                      return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
+                    }
+                  }
+                }
+                return "";
               case "Risco Total":
                 // Buscar risco total nos dados importados
                 const importedRecordRisk = importedData.find(record => 
@@ -410,23 +404,9 @@ const Dispatch = () => {
         return;
       }
 
-      // Filtrar apenas registros com telefone válido
-      const clientsWithPhoneAndBoleto = clientsWithBoleto.filter(record => 
-        record.telefone && record.telefone.trim() !== ""
-      );
-      
-      if (clientsWithPhoneAndBoleto.length === 0) {
-        toast({
-          title: "Nenhum dado encontrado",
-          description: "Nenhum cliente com telefone e link de boleto encontrado na faixa selecionada",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      // Criar CSV específico para clientes com link de boleto e telefone
+      // Criar CSV específico para clientes com link de boleto
       const headers = parameters;
-      const csvContent = [headers.join(","), ...clientsWithPhoneAndBoleto.map(record => {
+      const csvContent = [headers.join(","), ...clientsWithBoleto.map(record => {
         return parameters.map(param => {
           switch (param) {
             case "Telefone":
@@ -434,7 +414,7 @@ const Dispatch = () => {
             case "Nome":
               return cleanClientName(record.cliente || ""); // NORMALIZAÇÃO COMPLETA
             case "Vencimento":
-              return formatDateForCSV(record.vencimento);
+              return record.vencimento || "";
             case "Valor":
               return record.valorAtualizado || "";
             case "Link do Boleto":
@@ -509,20 +489,9 @@ const Dispatch = () => {
       return;
     }
 
-    // Criar CSV com base nos parâmetros solicitados - Filtrar apenas registros com telefone
-    const dataWithPhone = filteredData.filter(msg => msg.telefone && msg.telefone.trim() !== "");
-    
-    if (dataWithPhone.length === 0) {
-      toast({
-        title: "Nenhum dado encontrado",
-        description: `Nenhum dado com telefone encontrado para ${day}`,
-        variant: "destructive",
-      });
-      return;
-    }
-    
+    // Criar CSV com base nos parâmetros solicitados
     const headers = parameters;
-    const csvContent = [headers.join(","), ...dataWithPhone.map(msg => {
+    const csvContent = [headers.join(","), ...filteredData.map(msg => {
       return parameters.map(param => {
         switch (param) {
           case "Telefone":
@@ -535,7 +504,40 @@ const Dispatch = () => {
               record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 
               record.contrato === msg.contrato
             );
-            return formatDateForCSV(importedRecord?.vencimento);
+            if (importedRecord?.vencimento) {
+              // Verificar se é um número serial do Excel (mais de 5 dígitos)
+              if (typeof importedRecord.vencimento === 'string' && /^\d{5,}$/.test(importedRecord.vencimento)) {
+                // Converter número serial do Excel para data
+                const excelEpoch = new Date(1900, 0, 1);
+                const daysOffset = parseInt(importedRecord.vencimento) - 2; // Excel tem bug no ano 1900
+                const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+                return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
+              } else {
+                // Se é uma string de data válida
+                if (typeof importedRecord.vencimento === 'string') {
+                  // Tentar diferentes formatos de data
+                  const dateStr = importedRecord.vencimento.trim();
+                  let date;
+                  
+                  // Formato DD/MM/YYYY
+                  if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateStr)) {
+                    const [day, month, year] = dateStr.split('/');
+                    date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                  } 
+                  // Formato YYYY-MM-DD
+                  else if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(dateStr)) {
+                    date = new Date(dateStr);
+                  }
+                  // Outros formatos
+                  else {
+                    date = new Date(dateStr);
+                  }
+                  
+                  return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
+                }
+              }
+            }
+            return "";
           case "Risco Total":
             // Buscar risco total nos dados importados
             const importedRecordRisk = importedData.find(record => 
@@ -602,11 +604,11 @@ const Dispatch = () => {
         <div className="flex gap-2">
           <Button 
             variant="outline" 
-            onClick={() => setConsultarLemitOpen(true)}
+            onClick={() => setTrocarTelefoneOpen(true)}
             className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
           >
-            <Search className="w-4 h-4 mr-2" />
-            Consultar Lemit
+            <Phone className="w-4 h-4 mr-2" />
+            Trocar Telefone
           </Button>
           <Button 
             variant="outline" 
@@ -736,13 +738,13 @@ const Dispatch = () => {
         day={selectedDay.day}
         parameters={selectedDay.parameters}
       />
+      <TrocarTelefoneDialog 
+        open={trocarTelefoneOpen} 
+        onOpenChange={setTrocarTelefoneOpen} 
+      />
       <IncluirBlockListDialog 
         open={incluirBlockListOpen} 
         onOpenChange={setIncluirBlockListOpen}
-      />
-      <ConsultarLemitDialog 
-        open={consultarLemitOpen} 
-        onOpenChange={setConsultarLemitOpen}
       />
     </div>;
 };

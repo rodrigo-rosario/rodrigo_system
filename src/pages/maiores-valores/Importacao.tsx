@@ -218,7 +218,6 @@ export default function MaioresValoresImportacao() {
           parcela: tipoBase === 'outros' ? row[notaFiscalField].toString().trim() : null,
           vencimento,
           valor: parseFloat(row['VALOR'].toString().replace(',', '.')),
-          risco_total: parseFloat(row['VALOR'].toString().replace(',', '.')), // Usar valor como risco_total por padrão
           tipo_base: tipoBase,
           imported_by: null  // DADOS GLOBAIS - não vinculados a usuário específico
         };

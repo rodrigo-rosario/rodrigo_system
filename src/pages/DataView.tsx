@@ -54,8 +54,8 @@ export default function DataView() {
     date,
     items,
     totalRecords: items.length,
-     totalValue: items.reduce((sum: number, item: any) => sum + (item.valorAtualizado || 0), 0),
-     avgValue: items.length > 0 ? items.reduce((sum: number, item: any) => sum + (item.valorAtualizado || 0), 0) / items.length : 0,
+    totalValue: items.reduce((sum: number, item: any) => sum + (item.valorAtualizado || 0), 0),
+    avgValue: items.length > 0 ? items.reduce((sum: number, item: any) => sum + (item.valorAtualizado || 0), 0) / items.length : 0,
     avgDelay: items.length > 0 ? items.reduce((sum: number, item: any) => sum + (item.atraso || 0), 0) / items.length : 0
   }));
   
@@ -64,7 +64,7 @@ export default function DataView() {
   
   // Calcular estatísticas baseado no modo de visualização
   const uniqueClients = new Set(filteredData.map(item => item.cpfCnpjDisparo)).size;
-   const totalValue = filteredData.reduce((sum, item) => sum + (item.valorAtualizado || 0), 0);
+  const totalValue = filteredData.reduce((sum, item) => sum + (item.valorAtualizado || 0), 0);
   const totalRecords = filteredData.length;
   
   // Calcular valores baseados no modo de visualização

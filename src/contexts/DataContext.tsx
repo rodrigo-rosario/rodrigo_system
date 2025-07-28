@@ -81,20 +81,20 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     getManualIndicators(); // Carregar indicadores manuais na inicialização
   }, []);
 
-  // Refresh automático desabilitado para evitar conflitos com importação
-  // React.useEffect(() => {
-  //   const handleVisibilityChange = () => {
-  //     if (!document.hidden) {
-  //       console.log('🔄 Página visível novamente, recarregando dados gerais...');
-  //       loadImportedDataFromSupabase();
-  //       loadMessagesSentFromSupabase();
-  //       getManualIndicators();
-  //     }
-  //   };
-  // 
-  //   document.addEventListener('visibilitychange', handleVisibilityChange);
-  //   return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  // }, []);
+  // Refresh automático quando o usuário volta para a página (visibility change)
+  React.useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        console.log('🔄 Página visível novamente, recarregando dados gerais...');
+        loadImportedDataFromSupabase();
+        loadMessagesSentFromSupabase();
+        getManualIndicators();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, []);
 
   // Adicionar função para refresh manual
   const refreshAllData = async () => {
@@ -174,54 +174,20 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   // Carregar dados importados do Supabase da tabela de dados reais
   const loadImportedDataFromSupabase = async () => {
-    console.log('🔄 Carregando dados de importações ativas do Supabase - TODOS OS REGISTROS');
+    console.log('🔄 Carregando dados de importações ativas do Supabase');
     try {
-      let allRecords: any[] = [];
-      let start = 0;
-      const batchSize = 1000;
-      let hasMoreData = true;
-      
-      // Primeiro, buscar o total de registros
-      const { count } = await supabase
+      // Buscar dados diretamente da tabela imported_data_records
+      const { data: records, error } = await supabase
         .from('imported_data_records')
-        .select('*', { count: 'exact', head: true });
+        .select('*')
+        .order('created_at', { ascending: false });
 
-      console.log('📊 Total de registros no banco:', count);
-
-      // Buscar dados em lotes até pegar todos os registros
-      while (hasMoreData) {
-        console.log(`🔄 Carregando lote ${Math.floor(start / batchSize) + 1} - registros ${start} até ${start + batchSize - 1}`);
-        
-        const { data: batch, error } = await supabase
-          .from('imported_data_records')
-          .select('*')
-          .range(start, start + batchSize - 1)
-          .order('created_at', { ascending: false });
-
-        if (error) {
-          console.error('❌ Erro ao carregar lote de dados importados:', error);
-          break;
-        }
-
-        if (!batch || batch.length === 0) {
-          hasMoreData = false;
-          break;
-        }
-
-        allRecords = allRecords.concat(batch);
-        console.log(`✅ Lote carregado: ${batch.length} registros (Total acumulado: ${allRecords.length})`);
-
-        // Se o lote retornado é menor que o batchSize, não há mais dados
-        if (batch.length < batchSize) {
-          hasMoreData = false;
-        } else {
-          start += batchSize;
-        }
+      if (error) {
+        console.error('❌ Erro ao carregar dados importados:', error);
+        return;
       }
 
-      console.log('📊 Total de registros carregados:', allRecords.length);
-
-      const allData: ImportData[] = allRecords.map(record => ({
+      const allData: ImportData[] = (records || []).map(record => ({
         dataEnvio: record.data_envio,
         atraso: record.atraso || 0,
         // Usar campo de pesquisa limpo para cpfCnpj (cpf_cnpj contém apenas números)
@@ -235,7 +201,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         riscoTotal: record.risco_total || 0,
         scoreWhatsapp: record.score_whatsapp || 0,
         telefone: record.telefone || '',
-        valorAtualizado: record.valor_atualizado_risco_total || 0,
+        valorAtualizado: record.valor_atualizado || 0,
         valorAtualizadoRiscoTotal: record.valor_atualizado_risco_total || 0,
         // Campo informativo preserva texto descritivo (cpf_cnpj_disparo)
         cpfCnpjInformativo: record.cpf_cnpj_disparo || '',
@@ -258,53 +224,20 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   // Carregar mensagens enviadas do Supabase
   const loadMessagesSentFromSupabase = async () => {
-    console.log('🔄 Carregando mensagens enviadas do Supabase - TODOS OS REGISTROS');
+    console.log('🔄 Carregando mensagens enviadas do Supabase - TODOS OS DADOS');
     try {
-      let allMessages: any[] = [];
-      let start = 0;
-      const batchSize = 1000;
-      let hasMoreData = true;
-      
-      // Primeiro, buscar o total de mensagens
-      const { count } = await supabase
+      const { data, error } = await supabase
         .from('messages_sent_records')
-        .select('*', { count: 'exact', head: true });
+        .select('*')
+        .order('created_at', { ascending: false });
 
-      console.log('📊 Total de mensagens no banco:', count);
-
-      // Buscar mensagens em lotes até pegar todas
-      while (hasMoreData) {
-        console.log(`🔄 Carregando lote ${Math.floor(start / batchSize) + 1} - mensagens ${start} até ${start + batchSize - 1}`);
-        
-        const { data: batch, error } = await supabase
-          .from('messages_sent_records')
-          .select('*')
-          .range(start, start + batchSize - 1)
-          .order('created_at', { ascending: false });
-
-        if (error) {
-          console.error('❌ Erro ao carregar lote de mensagens:', error);
-          break;
-        }
-
-        if (!batch || batch.length === 0) {
-          hasMoreData = false;
-          break;
-        }
-
-        allMessages = allMessages.concat(batch);
-        console.log(`✅ Lote carregado: ${batch.length} mensagens (Total acumulado: ${allMessages.length})`);
-
-        // Se o lote retornado é menor que o batchSize, não há mais dados
-        if (batch.length < batchSize) {
-          hasMoreData = false;
-        } else {
-          start += batchSize;
-        }
+      if (error) {
+        console.error('❌ Erro ao carregar mensagens enviadas:', error);
+        return;
       }
 
-      console.log('✅ Mensagens enviadas carregadas:', allMessages.length, 'registros');
-      const transformedMessages: MessageSent[] = allMessages.map(record => ({
+      console.log('✅ Mensagens enviadas carregadas:', data?.length || 0, 'registros');
+      const transformedMessages: MessageSent[] = (data || []).map(record => ({
         id: record.message_id,
         cliente: cleanClientName(record.cliente), // LIMPEZA DE VÍRGULAS
         cpfCnpjDisparo: record.cpf_cnpj_disparo,

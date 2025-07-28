@@ -11,7 +11,6 @@ export interface MaioresValoresData {
   parcela?: string;
   vencimento: string;
   valor: number;
-  risco_total: number;
   tipo_base: 'cayena' | 'outros';
   data_importacao: string;
   imported_by: string;
@@ -359,7 +358,7 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
 
   // Statistics
   const getStats = (): MaioresValoresStats => {
-    const totalImportado = data.reduce((sum, item) => sum + (item.risco_total || item.valor), 0);
+    const totalImportado = data.reduce((sum, item) => sum + item.valor, 0);
     const totalRegistros = data.length;
     const valorMedio = totalRegistros > 0 ? totalImportado / totalRegistros : 0;
     const clientesUnicos = new Set(data.map(item => item.cpf_cnpj)).size;
@@ -403,10 +402,10 @@ export const MaioresValoresProvider: React.FC<MaioresValoresProviderProps> = ({ 
       if (filters.dataFim && item.vencimento > filters.dataFim) {
         return false;
       }
-      if (filters.valorMin && (item.risco_total || item.valor) < filters.valorMin) {
+      if (filters.valorMin && item.valor < filters.valorMin) {
         return false;
       }
-      if (filters.valorMax && (item.risco_total || item.valor) > filters.valorMax) {
+      if (filters.valorMax && item.valor > filters.valorMax) {
         return false;
       }
       return true;

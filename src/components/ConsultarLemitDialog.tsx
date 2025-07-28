@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Phone, CheckCircle, AlertTriangle, Search, X } from "lucide-react";
+import { Loader2, Phone, CheckCircle, AlertTriangle, Search } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { formatCpfCnpj } from "@/lib/utils";
@@ -97,15 +97,14 @@ export function ConsultarLemitDialog({ open, onOpenChange }: ConsultarLemitDialo
           telefones = apiData.celulares.map((cel: any) => ({
             numero: `(${cel.ddd}) ${cel.numero}`,
             tipo: "Celular",
-            whatsapp: Boolean(cel.whatsapp === true || cel.whatsapp === 'true' || cel.whatsapp === 'S' || cel.whatsapp === 'SIM'),
+            whatsapp: cel.whatsapp || false,
             ranking: cel.ranking || 1
           }));
         } else if (apiData.telefones) {
           telefones = apiData.telefones.map((tel: any) => ({
             numero: tel.numero || tel.telefone,
             tipo: tel.tipo || "Principal",
-            whatsapp: Boolean(tel.whatsapp === true || tel.whatsapp === 'true' || tel.whatsapp === 'S' || tel.whatsapp === 'SIM'),
-            ranking: tel.ranking || 1
+            whatsapp: tel.whatsapp || false
           }));
         }
 
@@ -140,7 +139,7 @@ export function ConsultarLemitDialog({ open, onOpenChange }: ConsultarLemitDialo
     }
   };
 
-  const substituirTelefone = async (novoTelefone: string, telefoneObj: TelefoneEncontrado) => {
+  const substituirTelefone = async (novoTelefone: string) => {
     if (!clienteEncontrado) return;
 
     try {
@@ -158,9 +157,7 @@ export function ConsultarLemitDialog({ open, onOpenChange }: ConsultarLemitDialo
           .update({
             telefone_substituido: novoTelefone,
             data_troca: new Date().toISOString(),
-            usuario_id: (await supabase.auth.getUser()).data.user?.id,
-            whatsapp: telefoneObj.whatsapp ? 1 : 0,
-            tipo: telefoneObj.tipo
+            usuario_id: (await supabase.auth.getUser()).data.user?.id
           })
           .eq('cpf_cnpj', clienteEncontrado.cpfCnpj.replace(/\D/g, ''));
 
@@ -173,9 +170,7 @@ export function ConsultarLemitDialog({ open, onOpenChange }: ConsultarLemitDialo
             cpf_cnpj: clienteEncontrado.cpfCnpj.replace(/\D/g, ''),
             telefone_original: clienteEncontrado.telefoneAtual,
             telefone_substituido: novoTelefone,
-            usuario_id: (await supabase.auth.getUser()).data.user?.id,
-            whatsapp: telefoneObj.whatsapp ? 1 : 0,
-            tipo: telefoneObj.tipo
+            usuario_id: (await supabase.auth.getUser()).data.user?.id
           });
 
         if (error) throw error;
@@ -273,7 +268,7 @@ export function ConsultarLemitDialog({ open, onOpenChange }: ConsultarLemitDialo
                         <div
                           key={index}
                           className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 cursor-pointer transition-colors"
-                          onClick={() => substituirTelefone(telefone.numero, telefone)}
+                          onClick={() => substituirTelefone(telefone.numero)}
                         >
                           <div className="flex items-center gap-3">
                             <Phone className="w-4 h-4" />
@@ -283,15 +278,10 @@ export function ConsultarLemitDialog({ open, onOpenChange }: ConsultarLemitDialo
                             </div>
                           </div>
                           <div className="flex gap-2">
-                            {telefone.whatsapp ? (
+                            {telefone.whatsapp && (
                               <Badge variant="default" className="bg-green-100 text-green-800">
                                 <CheckCircle className="w-3 h-3 mr-1" />
                                 WhatsApp
-                              </Badge>
-                            ) : (
-                              <Badge variant="secondary" className="bg-red-100 text-red-800">
-                                <X className="w-3 h-3 mr-1" />
-                                Não WhatsApp
                               </Badge>
                             )}
                             {telefone.ranking && (

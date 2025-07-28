@@ -110,7 +110,7 @@ export default function ClientListModal({ isOpen, onClose, clients, title, statu
                         </div>
                         
                         <div className="text-sm font-medium">
-                           {formatCurrency(client.valorAtualizado || 0)}
+                          {formatCurrency(client.valorAtualizado || 0)}
                         </div>
                       </div>
                     </div>

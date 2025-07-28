@@ -15,7 +15,6 @@ import * as XLSX from 'xlsx';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ManualDataTab from "@/components/ManualDataTab";
-import { LGPDConsentDialog } from '@/components/LGPDConsentDialog';
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -23,8 +22,6 @@ import { useAuth } from "@/contexts/AuthContext";
 export default function ImportData() {
   const { user } = useAuth();
   const [isUploading, setIsUploading] = useState(false);
-  const [showConsentDialog, setShowConsentDialog] = useState(false);
-  const [pendingData, setPendingData] = useState<ImportDataType[] | null>(null);
   const [fileName, setFileName] = useState("");
   
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -47,73 +44,32 @@ export default function ImportData() {
     return cleaned;
   };
 
-  // Função COMPLETAMENTE REESCRITA para converter valores no formato brasileiro
+  // Função para converter valores no formato brasileiro (1.528,05) para número
   const parseValueBrazilianFormat = (value: any): number => {
-    console.log(`💰 ENTRADA DA FUNÇÃO: "${value}" (tipo: ${typeof value})`);
-    
     if (!value && value !== 0) return 0;
     
-    // Se já é um número, retornar
-    if (typeof value === 'number') {
-      console.log(`💰 JÁ É NÚMERO: ${value}`);
-      return value;
-    }
-    
     let stringValue = String(value).trim();
-    console.log(`💰 COMO STRING: "${stringValue}"`);
     
-    // Remover tudo exceto números, vírgulas e pontos
+    // Se já é um número, retornar
+    if (typeof value === 'number') return value;
+    
+    // Remover espaços e caracteres especiais, exceto números, vírgulas e pontos
     stringValue = stringValue.replace(/[^0-9.,-]/g, '');
-    console.log(`💰 APÓS LIMPEZA: "${stringValue}"`);
     
+    // Se está vazio após limpeza, retornar 0
     if (!stringValue) return 0;
     
-    let result: number;
-    
-    // CASO 1: Tem vírgula (formato brasileiro)
+    // Verificar se tem formato brasileiro (ponto como separador de milhares, vírgula como decimal)
+    // Ex: 1.528,05 ou 528,05 ou 1.528
     if (stringValue.includes(',')) {
-      console.log(`💰 DETECTADO FORMATO COM VÍRGULA`);
-      const parts = stringValue.split(',');
-      console.log(`💰 PARTES: [${parts.join(', ')}]`);
-      
-      if (parts.length === 2 && parts[1].length === 2) {
-        // Formato brasileiro: 6.104,43 ou 6104,43
-        const integerPart = parts[0].replace(/\./g, ''); // Remove separadores de milhares
-        const decimalPart = parts[1];
-        const finalValue = `${integerPart}.${decimalPart}`;
-        console.log(`💰 FORMATO BRASILEIRO: "${integerPart}" + "." + "${decimalPart}" = "${finalValue}"`);
-        result = parseFloat(finalValue);
-      } else {
-        // Formato inválido com vírgula
-        console.log(`💰 FORMATO INVÁLIDO COM VÍRGULA - REMOVENDO VÍRGULAS`);
-        result = parseFloat(stringValue.replace(/,/g, ''));
-      }
+      // Formato brasileiro: trocar ponto por nada (remover separador de milhares) e vírgula por ponto (decimal)
+      stringValue = stringValue.replace(/\./g, '').replace(',', '.');
     }
-    // CASO 2: Tem ponto (formato americano ou separador de milhares)
-    else if (stringValue.includes('.')) {
-      console.log(`💰 DETECTADO FORMATO COM PONTO`);
-      const parts = stringValue.split('.');
-      
-      if (parts.length === 2 && parts[1].length === 2) {
-        // Formato americano: 6104.43
-        console.log(`💰 FORMATO AMERICANO: "${stringValue}"`);
-        result = parseFloat(stringValue);
-      } else {
-        // Separador de milhares: 1.234 -> 1234
-        console.log(`💰 SEPARADOR DE MILHARES - REMOVENDO PONTOS`);
-        result = parseFloat(stringValue.replace(/\./g, ''));
-      }
-    }
-    // CASO 3: Apenas números
-    else {
-      console.log(`💰 APENAS NÚMEROS: "${stringValue}"`);
-      result = parseFloat(stringValue);
-    }
+    // Se não tem vírgula mas tem ponto, assumir que é formato americano (ponto como decimal)
+    // Ex: 1528.05
     
-    const finalResult = isNaN(result) ? 0 : result;
-    console.log(`💰 RESULTADO FINAL: ${finalResult}`);
-    
-    return finalResult;
+    const numericValue = parseFloat(stringValue);
+    return isNaN(numericValue) ? 0 : numericValue;
   };
 
   // Função para converter data do Excel
@@ -189,7 +145,7 @@ export default function ImportData() {
     return String(value);
   };
   const mapHeaderToField = (header: string): string | null => {
-    const normalizedHeader = header.toLowerCase().trim().replace(/[^\w\s]/g, '').replace(/\s+/g, ' ');
+    const normalizedHeader = header.toLowerCase().trim();
     const mappings: Record<string, string> = {
       'data': 'dataEnvio',
       'data envio': 'dataEnvio',
@@ -205,24 +161,17 @@ export default function ImportData() {
       'contrato': 'contrato',
       'vencimento': 'vencimento',
       'valor': 'valor',
-       'risco total': 'riscoTotal',
-       'score whatsapp': 'scoreWhatsapp',
-       'telefone': 'telefone',
-       'valor atualizado': 'valorAtualizado',
-       'valor atualizado risco total': 'valorAtualizadoRiscoTotal',
-       'valor risco total atualizado': 'valorAtualizadoRiscoTotal', // Alternativo
-       'valor risco total': 'valorAtualizadoRiscoTotal', // Caso esteja sem "atualizado"
-       // Coluna M: CPF/CNPJ com texto descritivo para exibição
-       'cpf cnpj disparo': 'cpfCnpjInformativo',
-       'cpf cnpj para disparo': 'cpfCnpjInformativo',
-       'valor 30': 'valorMenos30',
-       'valor menos 30': 'valorMenos30',
-       'risco total 30': 'riscoTotalMenos30',
-       'risco total menos 30': 'riscoTotalMenos30',
-       'qtde contratos': 'qtdeContratos',
-       'quantidade contratos': 'qtdeContratos',
-       'link do boleto': 'linkBoleto',
-       'link boleto': 'linkBoleto',
+      'risco total': 'riscoTotal',
+      'score whatsapp': 'scoreWhatsapp',
+      'telefone': 'telefone',
+      'valor atualizado': 'valorAtualizado',
+      'valor atualizado risco total': 'valorAtualizadoRiscoTotal',
+      // Coluna M: CPF/CNPJ com texto descritivo para exibição
+      'cpf/cnpj disparo': 'cpfCnpjInformativo',
+      'valor -30%': 'valorMenos30',
+      'risco total -30%': 'riscoTotalMenos30',
+      'qtde contratos': 'qtdeContratos',
+      'link do boleto': 'linkBoleto',
       'blocklist': 'blocklist'
     };
     return mappings[normalizedHeader] || null;
@@ -236,8 +185,7 @@ export default function ImportData() {
           const workbook = XLSX.read(data, {
             type: 'array',
             cellDates: false,
-            cellText: true,  // Forçar tudo como texto
-            raw: false        // Não usar valores brutos
+            cellText: false
           });
           const sheetName = workbook.SheetNames[0];
           const worksheet = workbook.Sheets[sheetName];
@@ -246,8 +194,8 @@ export default function ImportData() {
           const jsonData = XLSX.utils.sheet_to_json(worksheet, {
             header: 1,
             defval: '',
-            raw: false,        // Não usar valores brutos
-            blankrows: false   // Ignorar linhas em branco
+            raw: false,
+            dateNF: 'yyyy-mm-dd'
           });
           console.log(`Total de linhas lidas do Excel: ${jsonData.length}`);
           if (jsonData.length < 2) {
@@ -261,16 +209,10 @@ export default function ImportData() {
           console.log(`Linhas de dados: ${rows.length}`);
           const parsedData: ImportDataType[] = rows.map((row, index) => {
             const rowData: any = {};
-          headers.forEach((header, i) => {
-            const key = mapHeaderToField(header);
-            if (key) {
-              // Forçar TODOS os valores como string para evitar conversões automáticas do Excel
-              let value = row[i] || '';
-              // Log específico para MENNU ou valores suspeitos
-              if (String(value).includes('MENNU') || String(value).includes('6104')) {
-                console.log(`🔍 VALOR SUSPEITO - Header: "${header}" -> Campo: "${key}" -> Valor Original: "${value}" (${typeof value})`);
-              }
-              rowData[key] = value;
+            headers.forEach((header, i) => {
+              const key = mapHeaderToField(header);
+              if (key) {
+                rowData[key] = row[i] || '';
               }
             });
             
@@ -280,11 +222,9 @@ export default function ImportData() {
               console.log(`Headers mapeados:`, {
                 dataEnvio: rowData.dataEnvio,
                 cliente: rowData.cliente,
-                contrato: rowData.contrato, // Log específico do contrato
                 cpfCnpjPesquisa: rowData.cpfCnpjPesquisa,
                 cpfCnpjInformativo: rowData.cpfCnpjInformativo
               });
-              console.log(`Contrato DEBUG - Tipo: ${typeof rowData.contrato}, Valor: "${rowData.contrato}"`);
             }
             
             // Extrair apenas números da Coluna C para cpfCnpjPesquisa
@@ -315,19 +255,15 @@ export default function ImportData() {
               // Manter cpfCnpj para compatibilidade (usando dados de pesquisa formatados)
               cpfCnpj: formatCpfCnpj(finalCpfCnpjPesquisa),
               cliente: String(rowData.cliente || ''),
-              contrato: (() => {
-                const contratoValue = String(rowData.contrato || '');
-                console.log(`🔍 CONTRATO DEBUG - Original: "${rowData.contrato}" (${typeof rowData.contrato}) -> Processado: "${contratoValue}"`);
-                return contratoValue;
-              })(),
+              contrato: String(rowData.contrato || ''),
               vencimento: String(rowData.vencimento || ''),
               valor: parseValueBrazilianFormat(rowData.valor),
               riscoTotal: parseValueBrazilianFormat(rowData.riscoTotal),
               scoreWhatsapp: Number(rowData.scoreWhatsapp) || 0,
               telefone: normalizePhone(String(rowData.telefone || '')),
-               // Usar valor atualizado risco total como valor principal
-               valorAtualizado: parseValueBrazilianFormat(rowData.valorAtualizadoRiscoTotal),
-               valorAtualizadoRiscoTotal: parseValueBrazilianFormat(rowData.valorAtualizadoRiscoTotal),
+              // Usar risco total (coluna H) como valor principal
+              valorAtualizado: parseValueBrazilianFormat(rowData.riscoTotal),
+              valorAtualizadoRiscoTotal: parseValueBrazilianFormat(rowData.valorAtualizadoRiscoTotal),
               // Coluna M: CPF/CNPJ informativo exatamente como veio (com texto descritivo)
               cpfCnpjInformativo: String(rowData.cpfCnpjInformativo || '').trim(),
               // Manter cpfCnpjDisparo para compatibilidade
@@ -393,9 +329,9 @@ export default function ImportData() {
                 riscoTotal: parseValueBrazilianFormat(getFieldValue(['risco total'])),
                 scoreWhatsapp: Number(getFieldValue(['score whatsapp'])) || 0,
                 telefone: normalizePhone(String(getFieldValue(['telefone']))),
-                // Usar valor atualizado risco total como valor principal para CSV também
-                valorAtualizado: parseValueBrazilianFormat(getFieldValue(['valor atualizado risco total', 'valor risco total', 'valor atualizado risco'])),
-                valorAtualizadoRiscoTotal: parseValueBrazilianFormat(getFieldValue(['valor atualizado risco total', 'valor risco total', 'valor atualizado risco'])),
+                // Usar risco total como valor principal para CSV também
+                valorAtualizado: parseValueBrazilianFormat(getFieldValue(['risco total'])),
+                valorAtualizadoRiscoTotal: parseValueBrazilianFormat(getFieldValue(['valor atualizado risco'])),
                 // Coluna M: CPF/CNPJ informativo exatamente como veio (com texto descritivo)
                 cpfCnpjInformativo: String(getFieldValue(['disparo', 'cpf/cnpj disparo'])).trim() || String(getFieldValue(['cpf', 'cnpj'])).trim(),
                 // Manter cpfCnpjDisparo para compatibilidade
@@ -445,24 +381,6 @@ export default function ImportData() {
     return { isValid: errors.length === 0, errors };
   };
 
-  const handleConsentGiven = async () => {
-    if (pendingData) {
-      await processImportData(pendingData);
-      setPendingData(null);
-    }
-  };
-
-  const processImportData = async (parsedData: ImportDataType[]) => {
-    setImportedData(parsedData);
-    
-    // Salvar dados processados no Supabase
-    console.log('✅ Dados processados e salvos com consentimento LGPD');
-    toast({
-      title: "Importação concluída!",
-      description: `${parsedData.length} registros foram importados com consentimento LGPD.`
-    });
-  };
-
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -497,19 +415,85 @@ export default function ImportData() {
         return;
       }
       
-      // Verificar se há dados pessoais e solicitar consentimento LGPD
-      const hasPersonalData = parsedData.some(item => 
-        item.cpfCnpjPesquisa || item.telefone || item.cliente
-      );
+      setImportedData(parsedData);
       
-      if (hasPersonalData && user?.email) {
-        setPendingData(parsedData);
-        setShowConsentDialog(true);
-        setIsUploading(false);
+      // Filtrar apenas registros válidos antes de salvar
+      const registrosValidos = parsedData.filter(item => 
+        (item.cpfCnpjPesquisa || item.cpfCnpj) && item.cliente && item.telefone && item.dataEnvio
+      );
+
+      // Salvar dados na tabela imported_data_records
+      try {
+        const dataToInsert = registrosValidos.map(item => ({
+          data_envio: item.dataEnvio,
+          atraso: item.atraso,
+          cpf_cnpj: item.cpfCnpjPesquisa || item.cpfCnpj.replace(/\D/g, ''),
+          cliente: item.cliente,
+          contrato: item.contrato,
+          vencimento: item.vencimento,
+          valor: item.valor,
+          risco_total: item.riscoTotal,
+          score_whatsapp: item.scoreWhatsapp,
+          telefone: item.telefone,
+          valor_atualizado: item.valorAtualizado,
+          valor_atualizado_risco_total: item.valorAtualizadoRiscoTotal,
+          cpf_cnpj_disparo: item.cpfCnpjInformativo || item.cpfCnpjDisparo,
+          valor_menos30: item.valorMenos30,
+          risco_total_menos30: item.riscoTotalMenos30,
+          qtde_contratos: item.qtdeContratos,
+          link_boleto: item.linkBoleto || '',
+          blocklist: item.blocklist,
+          is_blocked: item.blocklist?.toLowerCase() === 'sim'
+        }));
+
+        const { error: dataInsertError } = await supabase
+          .from('imported_data_records')
+          .insert(dataToInsert);
+
+        if (dataInsertError) {
+          console.error('Erro ao salvar dados:', dataInsertError);
+          toast({
+            title: "Erro ao salvar dados",
+            description: "Erro ao salvar dados na tabela de registros importados.",
+            variant: "destructive"
+          });
+          return;
+        }
+
+        // Salvar no histórico de importações
+        const { error: historyInsertError } = await supabase
+          .from('banco_importacoes')
+          .insert({
+            nome_arquivo: file.name,
+            operador: user?.email || 'Usuário desconhecido',
+            status: 'Importado',
+            registros: JSON.parse(JSON.stringify(registrosValidos)) // Converter para JSON válido
+          });
+
+        if (historyInsertError) {
+          console.error('Erro ao salvar no histórico:', historyInsertError);
+          toast({
+            title: "Aviso",
+            description: "Dados salvos mas não foi possível registrar no histórico de importações.",
+            variant: "default"
+          });
+        } else {
+          console.log('✅ Importação salva no histórico e dados salvos na tabela');
+        }
+      } catch (error) {
+        console.error('Erro ao salvar dados:', error);
+        toast({
+          title: "Erro ao salvar",
+          description: "Erro ao salvar dados no banco.",
+          variant: "destructive"
+        });
         return;
       }
       
-      await processImportData(parsedData);
+      toast({
+        title: "Importação concluída!",
+        description: `${registrosValidos.length} registros válidos foram importados e salvos no histórico.`
+      });
     } catch (error) {
       console.error('Erro na importação:', error);
       toast({
@@ -521,172 +505,140 @@ export default function ImportData() {
       setIsUploading(false);
     }
   };
-  
-  const continueImportWithoutConsent = async () => {
-    await processImportData(pendingData || []);
-    setPendingData(null);
-  };
-  
-  const cancelImport = () => {
-    setPendingData(null);
-    setShowConsentDialog(false);
-    toast({
-      title: "Importação cancelada",
-      description: "A importação foi cancelada conforme solicitado.",
-    });
-  };
-  
-  const handleFileUploadOld = async (parsedData: ImportDataType[]) => {
-    // Função antiga - removida pois agora usamos processImportData
-  };
   const requiredFields = ["ATRASO", "CPF/CNPJ", "CLIENTE", "CONTRATO", "VENCIMENTO", "VALOR", "RISCO TOTAL", "SCORE WHATSAPP", "TELEFONE", "VALOR ATUALIZADO", "VALOR ATUALIZADO RISCO TOTAL", "CPF/CNPJ DISPARO", "VALOR -30%", "RISCO TOTAL -30%"];
-  return (
-    <>
-      <div className="space-y-6">
-        {/* Header */}
-        <div>
-          <h1 className="text-3xl font-bold">Gestão de Dados</h1>
-          <p className="text-muted-foreground">
-            Importe planilhas ou cadastre dados manualmente
-          </p>
-        </div>
+  return <div className="space-y-6">
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-bold">Gestão de Dados</h1>
+        <p className="text-muted-foreground">
+          Importe planilhas ou cadastre dados manualmente
+        </p>
+      </div>
 
-        {/* Tabs para dividir importação e dados manuais */}
-        <Tabs defaultValue="import" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="import">Importar Planilhas</TabsTrigger>
-            <TabsTrigger value="manual">Dados Manuais</TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="import" className="space-y-6">
-            {/* Upload Area */}
-            <Card className="bg-gradient-card border-0 shadow-custom-sm">
+      {/* Tabs para dividir importação e dados manuais */}
+      <Tabs defaultValue="import" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="import">Importar Planilhas</TabsTrigger>
+          <TabsTrigger value="manual">Dados Manuais</TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="import" className="space-y-6">
+          {/* Upload Area */}
+          <Card className="bg-gradient-card border-0 shadow-custom-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Upload className="h-5 w-5" />
+                Upload de Planilha
+              </CardTitle>
+              <CardDescription>
+                Selecione um arquivo CSV ou Excel com os dados de disparos
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="file-upload">Arquivo de dados</Label>
+                <Input id="file-upload" type="file" accept=".csv,.xlsx,.xls" onChange={handleFileUpload} disabled={isUploading} ref={fileInputRef} className="cursor-pointer" />
+              </div>
+              
+              {fileName && <div className="flex items-center gap-2 p-3 bg-success-light rounded-lg">
+                  <FileSpreadsheet className="h-4 w-4 text-success" />
+                  <span className="text-sm font-medium">{fileName}</span>
+                  <Badge variant="secondary" className="ml-auto">
+                    {importedData.length} registros
+                  </Badge>
+                </div>}
+
+              {isUploading && <div className="flex items-center gap-2 p-3 bg-primary/10 rounded-lg">
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
+                  <span className="text-sm">Processando arquivo...</span>
+                </div>}
+            </CardContent>
+          </Card>
+
+          {/* Data Summary */}
+          {(fileName || importedData.length > 0) && <Card className="bg-gradient-card border-0 shadow-custom-sm">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Upload className="h-5 w-5" />
-                  Upload de Planilha
+                  <CheckCircle className="h-5 w-5 text-success" />
+                  Dados Importados
                 </CardTitle>
                 <CardDescription>
-                  Selecione um arquivo CSV ou Excel com os dados de disparos
+                  Resumo dos dados carregados no sistema
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="file-upload">Arquivo de dados</Label>
-                  <Input id="file-upload" type="file" accept=".csv,.xlsx,.xls" onChange={handleFileUpload} disabled={isUploading} ref={fileInputRef} className="cursor-pointer" />
-                </div>
-                
-                {fileName && <div className="flex items-center gap-2 p-3 bg-success-light rounded-lg">
-                    <FileSpreadsheet className="h-4 w-4 text-success" />
-                    <span className="text-sm font-medium">{fileName}</span>
-                    <Badge variant="secondary" className="ml-auto">
-                      {importedData.length} registros
-                    </Badge>
-                  </div>}
-
-                {isUploading && <div className="flex items-center gap-2 p-3 bg-primary/10 rounded-lg">
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
-                    <span className="text-sm">Processando arquivo...</span>
-                  </div>}
-              </CardContent>
-            </Card>
-
-            {/* Data Summary */}
-            {(fileName || importedData.length > 0) && <Card className="bg-gradient-card border-0 shadow-custom-sm">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <CheckCircle className="h-5 w-5 text-success" />
-                    Dados Importados
-                  </CardTitle>
-                  <CardDescription>
-                    Resumo dos dados carregados no sistema
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="text-center p-3 bg-background/50 rounded-lg">
-                      <p className="text-2xl font-bold text-primary">{importedData.length}</p>
-                      <p className="text-sm text-muted-foreground">Total de registros</p>
-                    </div>
-                    <div className="text-center p-3 bg-background/50 rounded-lg">
-                      <p className="text-2xl font-bold text-success">
-                        {importedData.filter(d => d.telefone && d.telefone.trim() !== '').length}
-                      </p>
-                      <p className="text-sm text-muted-foreground">Com telefone</p>
-                    </div>
-                    <div className="text-center p-3 bg-background/50 rounded-lg">
-                      <p className="text-2xl font-bold text-warning">
-                        {(() => {
-                      // Buscar contacts bloqueados do localStorage
-                      const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
-                      const blockedNumbers = new Set(blockedContacts.map((contact: any) => normalizePhone(contact.telefone || '')));
-
-                      // Contar registros bloqueados (por blocklist=sim OU telefone na block list)
-                      return importedData.filter(d => d.blocklist === "sim" || blockedNumbers.has(normalizePhone(d.telefone || ''))).length;
-                    })()}
-                      </p>
-                      <p className="text-sm text-muted-foreground">Bloqueados</p>
-                    </div>
-                    <div className="text-center p-3 bg-background/50 rounded-lg">
-                      <p className="text-2xl font-bold text-foreground">
-                        R$ {importedData.reduce((sum, item) => sum + item.valor, 0).toLocaleString('pt-BR', {
-                      minimumFractionDigits: 2
-                    })}
-                      </p>
-                      <p className="text-sm text-muted-foreground">Valor total</p>
-                    </div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="text-center p-3 bg-background/50 rounded-lg">
+                    <p className="text-2xl font-bold text-primary">{importedData.length}</p>
+                    <p className="text-sm text-muted-foreground">Total de registros</p>
                   </div>
-
-                  <Separator />
-
-                  <div className="text-center">
-                    <p className="text-sm text-muted-foreground">
-                      Os dados são automaticamente salvos no histórico de importações.
+                  <div className="text-center p-3 bg-background/50 rounded-lg">
+                    <p className="text-2xl font-bold text-success">
+                      {importedData.filter(d => d.telefone && d.telefone.trim() !== '').length}
                     </p>
+                    <p className="text-sm text-muted-foreground">Com telefone</p>
                   </div>
-                </CardContent>
-              </Card>}
+                  <div className="text-center p-3 bg-background/50 rounded-lg">
+                    <p className="text-2xl font-bold text-warning">
+                      {(() => {
+                    // Buscar contacts bloqueados do localStorage
+                    const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
+                    const blockedNumbers = new Set(blockedContacts.map((contact: any) => normalizePhone(contact.telefone || '')));
 
-            {/* Required Fields */}
-            <Card className="bg-gradient-card border-0 shadow-custom-sm">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <AlertTriangle className="h-5 w-5 text-warning" />
-                  Estrutura da Planilha
-                </CardTitle>
-                <CardDescription>
-                  ⚠️ <strong>Coluna C:</strong> CPF/CNPJ (apenas números) - usado para pesquisa e cruzamento<br/>
-                  ⚠️ <strong>Coluna M:</strong> CPF/CNPJ DISPARO (com texto descritivo) - apenas informativo
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-                  {requiredFields.map((field, index) => <div key={index} className="flex items-center gap-2 p-2 bg-background/30 rounded">
-                      <CheckCircle className="h-3 w-3 text-success" />
-                      <span className="text-sm font-mono">{field}</span>
-                    </div>)}
+                    // Contar registros bloqueados (por blocklist=sim OU telefone na block list)
+                    return importedData.filter(d => d.blocklist === "sim" || blockedNumbers.has(normalizePhone(d.telefone || ''))).length;
+                  })()}
+                    </p>
+                    <p className="text-sm text-muted-foreground">Bloqueados</p>
+                  </div>
+                  <div className="text-center p-3 bg-background/50 rounded-lg">
+                    <p className="text-2xl font-bold text-foreground">
+                      R$ {importedData.reduce((sum, item) => sum + item.valor, 0).toLocaleString('pt-BR', {
+                    minimumFractionDigits: 2
+                  })}
+                    </p>
+                    <p className="text-sm text-muted-foreground">Valor total</p>
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div className="text-center">
+                  <p className="text-sm text-muted-foreground">
+                    Os dados são automaticamente salvos no histórico de importações.
+                  </p>
                 </div>
               </CardContent>
-            </Card>
-          </TabsContent>
+            </Card>}
 
-          <TabsContent value="manual">
-            <ManualDataTab />
-          </TabsContent>
-        </Tabs>
-      </div>
+          {/* Required Fields */}
+          <Card className="bg-gradient-card border-0 shadow-custom-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <AlertTriangle className="h-5 w-5 text-warning" />
+                Estrutura da Planilha
+              </CardTitle>
+              <CardDescription>
+                ⚠️ <strong>Coluna C:</strong> CPF/CNPJ (apenas números) - usado para pesquisa e cruzamento<br/>
+                ⚠️ <strong>Coluna M:</strong> CPF/CNPJ DISPARO (com texto descritivo) - apenas informativo
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                {requiredFields.map((field, index) => <div key={index} className="flex items-center gap-2 p-2 bg-background/30 rounded">
+                    <CheckCircle className="h-3 w-3 text-success" />
+                    <span className="text-sm font-mono">{field}</span>
+                  </div>)}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="manual">
+          <ManualDataTab />
+        </TabsContent>
+      </Tabs>
+
       
-      {/* Diálogo de Consentimento LGPD */}
-      <LGPDConsentDialog
-        open={showConsentDialog}
-        onOpenChange={setShowConsentDialog}
-        userEmail={user?.email || ''}
-        userName={user?.user_metadata?.full_name}
-        context="importacao_dados"
-        purpose="Processamento de dados pessoais para gestão de relacionamento e comunicação com clientes, incluindo CPF/CNPJ, nomes, telefones e informações financeiras para fins de cobrança e recuperação de crédito"
-        onConsentGiven={handleConsentGiven}
-        required={true}
-      />
-    </>
-  );
+    </div>;
 }
