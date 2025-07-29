@@ -46,12 +46,12 @@ export const useRegistroEnvio = () => {
       const dataHoraFixa = `${dataImportacaoFormatada} 10:00:00`;
       
       const dadosExcel = dadosImportados.map((item, index) => ({
-        'CPF/CNPJ': item.cpfCnpjDisparo || item.cpfCnpj,  // CPF/CNPJ - usar cpfCnpjDisparo ou cpfCnpj
-        'CONTRATO': item.contrato || '',                   // CONTRATO - número do contrato
-        'DATA E HORA': dataHoraFixa,                      // DATA E HORA - data da importação + 10:00
-        'EVENTO': 'Envio em massa de WhatsApp',           // EVENTO
-        'DESCRIÇÃO': '',                                   // DESCRIÇÃO - em branco
-        'OPERADOR': ''                                     // OPERADOR - em branco
+        'CPF/CNPJ': item.cpfCnpjDisparo || item.cpfCnpj || '',  // CPF/CNPJ - preencher
+        'CONTRATO': item.contrato || '',                        // CONTRATO - preencher
+        'DATA E HORA': dataHoraFixa,                           // DATA E HORA - data do dia + 10:00:00
+        'EVENTO': 'Envio em massa de WhatsApp',                // EVENTO
+        'DESCRIÇÃO': '',                                        // DESCRIÇÃO - em branco
+        'OPERADOR': ''                                          // OPERADOR - em branco
       }));
 
       // Criar workbook

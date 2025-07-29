@@ -414,7 +414,37 @@ const Dispatch = () => {
             case "Nome":
               return cleanClientName(record.cliente || ""); // NORMALIZAÇÃO COMPLETA
             case "Vencimento":
-              return record.vencimento || "";
+              // Verificar se é um número (serial do Excel) ou string  
+              const vencimentoValue = record.vencimento;
+              if (typeof vencimentoValue === 'number' || /^\d{5,}$/.test(String(vencimentoValue))) {
+                const serialNumber = typeof vencimentoValue === 'number' ? vencimentoValue : parseInt(String(vencimentoValue));
+                // Converter número serial do Excel para data
+                const excelEpoch = new Date(1900, 0, 1);
+                const daysOffset = serialNumber - 2; // Excel tem bug no ano 1900
+                const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+                return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+              } else if (typeof vencimentoValue === 'string') {
+                // Tentar diferentes formatos de data
+                const dateStr = vencimentoValue.trim();
+                let date;
+                
+                // Formato DD/MM/YYYY
+                if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateStr)) {
+                  const [day, month, year] = dateStr.split('/');
+                  date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                } 
+                // Formato YYYY-MM-DD
+                else if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(dateStr)) {
+                  date = new Date(dateStr);
+                }
+                // Outros formatos
+                else {
+                  date = new Date(dateStr);
+                }
+                
+                return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+              }
+              return "";
             case "Valor":
               return record.valorAtualizado || "";
             case "Link do Boleto":
@@ -505,18 +535,22 @@ const Dispatch = () => {
               record.contrato === msg.contrato
             );
             if (importedRecord?.vencimento) {
-              // Verificar se é um número serial do Excel (mais de 5 dígitos)
-              if (typeof importedRecord.vencimento === 'string' && /^\d{5,}$/.test(importedRecord.vencimento)) {
+              // Verificar se é um número (serial do Excel) ou string
+              const vencimentoValue = importedRecord.vencimento;
+              
+              // Se é um número (incluindo número serial do Excel)
+              if (typeof vencimentoValue === 'number' || /^\d{5,}$/.test(String(vencimentoValue))) {
+                const serialNumber = typeof vencimentoValue === 'number' ? vencimentoValue : parseInt(String(vencimentoValue));
                 // Converter número serial do Excel para data
                 const excelEpoch = new Date(1900, 0, 1);
-                const daysOffset = parseInt(importedRecord.vencimento) - 2; // Excel tem bug no ano 1900
+                const daysOffset = serialNumber - 2; // Excel tem bug no ano 1900
                 const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
                 return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
               } else {
                 // Se é uma string de data válida
-                if (typeof importedRecord.vencimento === 'string') {
+                if (typeof vencimentoValue === 'string') {
                   // Tentar diferentes formatos de data
-                  const dateStr = importedRecord.vencimento.trim();
+                  const dateStr = vencimentoValue.trim();
                   let date;
                   
                   // Formato DD/MM/YYYY
