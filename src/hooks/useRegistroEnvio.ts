@@ -47,7 +47,7 @@ export const useRegistroEnvio = () => {
       
       const dadosExcel = dadosImportados.map((item, index) => ({
         'CPF/CNPJ': item.cpfCnpj,           // CPF/CNPJ - preencher
-        'CONTRATO': '',                      // CONTRATO - em branco
+        'CONTRATO': item.contrato || '',     // CONTRATO - número do contrato
         'DATA E HORA': dataHoraFixa,        // DATA E HORA - data da importação + 10:00
         'EVENTO': 'Envio em massa de WhatsApp', // EVENTO
         'DESCRIÇÃO': '',                     // DESCRIÇÃO - em branco
