@@ -41,33 +41,18 @@ export const useRegistroEnvio = () => {
         nomeArquivoOriginal 
       });
 
-      // DEBUG: Verificar estrutura dos dados
-      console.log('📊 Amostra dos dados importados:', dadosImportados.slice(0, 3));
-      console.log('📊 Campos disponíveis no primeiro registro:', Object.keys(dadosImportados[0] || {}));
-
       // Preparar dados para o Excel no formato específico solicitado
       const dataImportacaoFormatada = new Date(dataImportacao).toLocaleDateString('pt-BR');
       const dataHoraFixa = `${dataImportacaoFormatada} 10:00:00`;
       
-      const dadosExcel = dadosImportados.map((item, index) => {
-        // DEBUG: Log para verificar cada item
-        if (index < 3) {
-          console.log(`📋 Item ${index}:`, {
-            contrato: item.contrato,
-            cpfCnpj: item.cpfCnpj,
-            cpfCnpjDisparo: item.cpfCnpjDisparo
-          });
-        }
-
-        return {
-          'CPF/CNPJ': item.cpfCnpjDisparo || item.cpfCnpj || '',  // CPF/CNPJ - preencher
-          'CONTRATO': item.contrato || '',                        // CONTRATO - preencher
-          'DATA E HORA': dataHoraFixa,                           // DATA E HORA - data do dia + 10:00:00
-          'EVENTO': 'Envio em massa de WhatsApp',                // EVENTO
-          'DESCRIÇÃO': '',                                        // DESCRIÇÃO - em branco
-          'OPERADOR': ''                                          // OPERADOR - em branco
-        };
-      });
+      const dadosExcel = dadosImportados.map((item, index) => ({
+        'CPF/CNPJ': item.cpfCnpjDisparo || item.cpfCnpj || '',  // CPF/CNPJ - preencher
+        'CONTRATO': item.contrato || '',                        // CONTRATO - preencher
+        'DATA E HORA': dataHoraFixa,                           // DATA E HORA - data do dia + 10:00:00
+        'EVENTO': 'Envio em massa de WhatsApp',                // EVENTO
+        'DESCRIÇÃO': '',                                        // DESCRIÇÃO - em branco
+        'OPERADOR': ''                                          // OPERADOR - em branco
+      }));
 
       // Criar workbook
       const workbook = XLSX.utils.book_new();
