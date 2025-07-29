@@ -298,7 +298,7 @@ const Dispatch = () => {
                     const excelEpoch = new Date(1900, 0, 1);
                     const daysOffset = parseInt(importedRecord.vencimento) - 2; // Excel tem bug no ano 1900
                     const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
-                    return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
+                    return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
                   } else {
                     // Se é uma string de data válida
                     if (typeof importedRecord.vencimento === 'string') {
@@ -320,7 +320,7 @@ const Dispatch = () => {
                         date = new Date(dateStr);
                       }
                       
-                      return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
+                       return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
                     }
                   }
                 }
@@ -511,7 +511,7 @@ const Dispatch = () => {
                 const excelEpoch = new Date(1900, 0, 1);
                 const daysOffset = parseInt(importedRecord.vencimento) - 2; // Excel tem bug no ano 1900
                 const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
-                return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
+                return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
               } else {
                 // Se é uma string de data válida
                 if (typeof importedRecord.vencimento === 'string') {
@@ -533,7 +533,7 @@ const Dispatch = () => {
                     date = new Date(dateStr);
                   }
                   
-                  return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR');
+                  return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
                 }
               }
             }
