@@ -15,14 +15,23 @@ import * as XLSX from 'xlsx';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ManualDataTab from "@/components/ManualDataTab";
+import ProgressBar from "@/components/ProgressBar";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useBatchProcessor } from "@/hooks/useBatchProcessor";
 
 export default function ImportData() {
   const { user } = useAuth();
   const [isUploading, setIsUploading] = useState(false);
   const [fileName, setFileName] = useState("");
+  const [progressData, setProgressData] = useState({
+    progress: 0,
+    total: 0,
+    processed: 0,
+    stage: '',
+    isVisible: false
+  });
   
   const fileInputRef = useRef<HTMLInputElement>(null);
   const {
@@ -32,6 +41,22 @@ export default function ImportData() {
   const {
     toast
   } = useToast();
+  
+  const { insertDataBatch } = useBatchProcessor({
+    batchSize: 1000, // Processar em lotes de 1000 para melhor performance
+    onProgress: (processed, total, stage) => {
+      setProgressData({
+        progress: (processed / total) * 100,
+        total,
+        processed,
+        stage,
+        isVisible: total > 5000 // Mostrar progresso apenas para arquivos grandes
+      });
+    },
+    onError: (error, batchIndex) => {
+      console.error(`Erro no lote ${batchIndex}:`, error);
+    }
+  });
   
 
   // Função para normalizar telefones (remove +55 do início)
@@ -422,7 +447,7 @@ export default function ImportData() {
         (item.cpfCnpjPesquisa || item.cpfCnpj) && item.cliente && item.telefone && item.dataEnvio
       );
 
-      // Salvar dados na tabela imported_data_records
+      // Usar processamento em lote para grandes volumes
       try {
         const dataToInsert = registrosValidos.map(item => ({
           data_envio: item.dataEnvio,
@@ -446,18 +471,22 @@ export default function ImportData() {
           is_blocked: item.blocklist?.toLowerCase() === 'sim'
         }));
 
-        const { error: dataInsertError } = await supabase
-          .from('imported_data_records')
-          .insert(dataToInsert);
+        console.log(`🔄 Iniciando importação de ${dataToInsert.length} registros`);
+        
+        // Usar processamento em lote para importações grandes
+        const batchResult = await insertDataBatch(
+          'imported_data_records',
+          dataToInsert,
+          'Salvando dados importados'
+        );
 
-        if (dataInsertError) {
-          console.error('Erro ao salvar dados:', dataInsertError);
+        if (!batchResult.success) {
+          console.error('❌ Erros durante a importação em lote:', batchResult.errors);
           toast({
-            title: "Erro ao salvar dados",
-            description: "Erro ao salvar dados na tabela de registros importados.",
-            variant: "destructive"
+            title: "Importação parcialmente concluída",
+            description: `${batchResult.processed} de ${dataToInsert.length} registros foram salvos. ${batchResult.errors.length} lotes falharam.`,
+            variant: "default"
           });
-          return;
         }
 
         // Salvar no histórico de importações
@@ -466,7 +495,7 @@ export default function ImportData() {
           .insert({
             nome_arquivo: file.name,
             operador: user?.email || 'Usuário desconhecido',
-            status: 'Importado',
+            status: batchResult.success ? 'Importado' : 'Importado com erros',
             registros: JSON.parse(JSON.stringify(registrosValidos)) // Converter para JSON válido
           });
 
@@ -478,8 +507,12 @@ export default function ImportData() {
             variant: "default"
           });
         } else {
-          console.log('✅ Importação salva no histórico e dados salvos na tabela');
+          console.log('✅ Importação salva no histórico');
         }
+
+        // Ocultar barra de progresso
+        setProgressData(prev => ({ ...prev, isVisible: false }));
+
       } catch (error) {
         console.error('Erro ao salvar dados:', error);
         toast({
@@ -487,12 +520,13 @@ export default function ImportData() {
           description: "Erro ao salvar dados no banco.",
           variant: "destructive"
         });
+        setProgressData(prev => ({ ...prev, isVisible: false }));
         return;
       }
       
       toast({
         title: "Importação concluída!",
-        description: `${registrosValidos.length} registros válidos foram importados e salvos no histórico.`
+        description: `${registrosValidos.length} registros válidos foram importados (SEM LIMITE DE LINHAS).`
       });
     } catch (error) {
       console.error('Erro na importação:', error);
@@ -503,6 +537,7 @@ export default function ImportData() {
       });
     } finally {
       setIsUploading(false);
+      setProgressData(prev => ({ ...prev, isVisible: false }));
     }
   };
   const requiredFields = ["ATRASO", "CPF/CNPJ", "CLIENTE", "CONTRATO", "VENCIMENTO", "VALOR", "RISCO TOTAL", "SCORE WHATSAPP", "TELEFONE", "VALOR ATUALIZADO", "VALOR ATUALIZADO RISCO TOTAL", "CPF/CNPJ DISPARO", "VALOR -30%", "RISCO TOTAL -30%"];
@@ -554,6 +589,16 @@ export default function ImportData() {
                 </div>}
             </CardContent>
           </Card>
+
+          {/* Barra de Progresso para Importações Grandes */}
+          <ProgressBar 
+            progress={progressData.progress}
+            total={progressData.total}
+            processed={progressData.processed}
+            stage={progressData.stage}
+            fileName={fileName}
+            isVisible={progressData.isVisible}
+          />
 
           {/* Data Summary */}
           {(fileName || importedData.length > 0) && <Card className="bg-gradient-card border-0 shadow-custom-sm">

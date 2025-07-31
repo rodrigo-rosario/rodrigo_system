@@ -9,6 +9,8 @@ import { supabase } from '@/integrations/supabase/client';
 import * as XLSX from 'xlsx';
 import { parse } from 'papaparse';
 import { createDateKeyInSaoPaulo } from '@/lib/timezone-utils';
+import { useBatchProcessor } from '@/hooks/useBatchProcessor';
+import ProgressBar from '@/components/ProgressBar';
 
 interface ImportedData {
   date: string;
@@ -30,6 +32,29 @@ const MessageReturnImport = ({ onImportSuccess }: { onImportSuccess: () => void 
   const [fileName, setFileName] = useState<string>('');
   const [validationErrors, setValidationErrors] = useState<ValidationError[]>([]);
   const [processedData, setProcessedData] = useState<ImportedData[]>([]);
+  const [progressData, setProgressData] = useState({
+    progress: 0,
+    total: 0,
+    processed: 0,
+    stage: '',
+    isVisible: false
+  });
+
+  const { upsertDataBatch } = useBatchProcessor({
+    batchSize: 500,
+    onProgress: (processed, total, stage) => {
+      setProgressData({
+        progress: (processed / total) * 100,
+        total,
+        processed,
+        stage,
+        isVisible: total > 100 // Mostrar progresso para arquivos com mais de 100 registros
+      });
+    },
+    onError: (error, batchIndex) => {
+      console.error(`Erro no lote ${batchIndex}:`, error);
+    }
+  });
 
   const normalizeHeader = (header: string): string => {
     return header
@@ -282,15 +307,18 @@ const MessageReturnImport = ({ onImportSuccess }: { onImportSuccess: () => void 
       source: 'planilha'
     }));
 
-    // Upsert: inserir ou atualizar se já existir registro com mesma data e dias de atraso
-    for (const record of records) {
-      const { error } = await supabase
-        .from('manual_indicators')
-        .upsert(record, {
-          onConflict: 'date,days_late'
-        });
+    console.log(`🔄 Importando ${records.length} registros de retorno de mensagens`);
+    
+    // Usar processamento em lote para grandes volumes
+    const result = await upsertDataBatch(
+      'manual_indicators',
+      records,
+      ['date', 'days_late'],
+      'Salvando dados de retorno'
+    );
 
-      if (error) throw error;
+    if (!result.success) {
+      throw new Error(`Falha na importação: ${result.errors.length} lotes falharam`);
     }
   };
 
@@ -394,6 +422,16 @@ const MessageReturnImport = ({ onImportSuccess }: { onImportSuccess: () => void 
             Processando arquivo...
           </div>
         )}
+
+        {/* Barra de Progresso */}
+        <ProgressBar 
+          progress={progressData.progress}
+          total={progressData.total}
+          processed={progressData.processed}
+          stage={progressData.stage}
+          fileName={fileName}
+          isVisible={progressData.isVisible}
+        />
 
         {validationErrors.length > 0 && (
           <div className="space-y-2">

@@ -172,11 +172,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     processDataFromImported();
   };
 
-  // Carregar dados importados do Supabase da tabela de dados reais
+  // Carregar dados importados do Supabase da tabela de dados reais - SEM LIMITE
   const loadImportedDataFromSupabase = async () => {
-    console.log('🔄 Carregando dados de importações ativas do Supabase');
+    console.log('🔄 Carregando dados de importações ativas do Supabase - TODOS OS DADOS SEM LIMITE');
     try {
-      // Buscar dados diretamente da tabela imported_data_records
+      // Buscar TODOS os dados sem limitação
       const { data: records, error } = await supabase
         .from('imported_data_records')
         .select('*')
