@@ -22,6 +22,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Badge } from '@/components/ui/badge';
 import { cn, formatNumberBR } from '@/lib/utils';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
+import MessageReturnImport from '@/components/MessageReturnImport';
 
 const buttonOptions = [
   'Receber 2ª via',
@@ -636,6 +637,8 @@ const ManualDataTab = () => {
           </DialogContent>
         </Dialog>
       </div>
+
+      <MessageReturnImport onImportSuccess={fetchIndicators} />
 
       <Card>
         <CardHeader>
