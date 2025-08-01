@@ -176,7 +176,7 @@ const Dispatch = () => {
         return allCriteria;
       });
       
-      console.log(`✅ Clientes com boleto encontrados ANTES do filtro de faixa: ${clientsWithBoleto.length}`);
+      console.log(`✅ Registros com boleto encontrados ANTES do filtro de faixa: ${clientsWithBoleto.length}`);
 
       // Aplicar filtro de faixa se não for "Todas"
       if (boletoFilter !== "Todas") {
@@ -196,7 +196,13 @@ const Dispatch = () => {
         }
       }
 
-      console.log(`✅ Total final de clientes 1-15-boleto: ${clientsWithBoleto.length}`);
+      // NOVA LÓGICA: Contar clientes únicos, mas considerar todos os telefones
+      const uniqueClients = new Set(clientsWithBoleto.map(record => record.cpfCnpjDisparo));
+      console.log(`📞 Total de registros (incluindo múltiplos telefones): ${clientsWithBoleto.length}`);
+      console.log(`👥 Clientes únicos: ${uniqueClients.size}`);
+      console.log(`📋 Para contagem, usamos registros totais (cada telefone = linha separada)`);
+      
+      // Retorna total de registros (cada telefone é uma linha separada)
       return clientsWithBoleto.length;
     } else if (day.includes("-")) {
       // Para faixas como d31-60, d61-120
