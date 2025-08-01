@@ -220,9 +220,10 @@ const Dispatch = () => {
           .map(record => record.cpfCnpjDisparo)
       );
       
-      return messagesSent.filter(msg => {
-        const atraso = parseInt(msg.atraso?.toString() || "0");
-        return atraso >= start && atraso <= end && !clientsWithBoleto.has(msg.cpfCnpjDisparo);
+      // USAR DADOS IMPORTADOS EM VEZ DE messagesSent para incluir todos os telefones
+      return importedData.filter(record => {
+        const atraso = parseInt(record.atraso?.toString() || "0");
+        return atraso >= start && atraso <= end && !clientsWithBoleto.has(record.cpfCnpjDisparo);
       }).length;
     } else {
       // Para dias individuais como d1, d2, etc.
@@ -240,9 +241,10 @@ const Dispatch = () => {
           .map(record => record.cpfCnpjDisparo)
       );
       
-      return messagesSent.filter(msg => {
-        const atraso = parseInt(msg.atraso?.toString() || "0");
-        return atraso === dayNumber && !clientsWithBoleto.has(msg.cpfCnpjDisparo);
+      // USAR DADOS IMPORTADOS EM VEZ DE messagesSent para incluir todos os telefones
+      return importedData.filter(record => {
+        const atraso = parseInt(record.atraso?.toString() || "0");
+        return atraso === dayNumber && !clientsWithBoleto.has(record.cpfCnpjDisparo);
       }).length;
     }
   };
@@ -475,7 +477,7 @@ const Dispatch = () => {
       return;
     }
     
-    // Lógica original para outros dias
+    // Lógica para outros dias - USAR DADOS IMPORTADOS para incluir todos os telefones
     if (day.includes("-")) {
       const [start, end] = day.replace("d", "").split("-").map(Number);
       // Excluir clientes que já estão no parâmetro de link de boleto
@@ -491,9 +493,9 @@ const Dispatch = () => {
           .map(record => record.cpfCnpjDisparo)
       );
       
-      filteredData = messagesSent.filter(msg => {
-        const atraso = parseInt(msg.atraso?.toString() || "0");
-        return atraso >= start && atraso <= end && !clientsWithBoleto.has(msg.cpfCnpjDisparo);
+      filteredData = importedData.filter(record => {
+        const atraso = parseInt(record.atraso?.toString() || "0");
+        return atraso >= start && atraso <= end && !clientsWithBoleto.has(record.cpfCnpjDisparo);
       });
     } else {
       const dayNumber = parseInt(day.replace("d", ""));
@@ -510,9 +512,9 @@ const Dispatch = () => {
           .map(record => record.cpfCnpjDisparo)
       );
       
-      filteredData = messagesSent.filter(msg => {
-        const atraso = parseInt(msg.atraso?.toString() || "0");
-        return atraso === dayNumber && !clientsWithBoleto.has(msg.cpfCnpjDisparo);
+      filteredData = importedData.filter(record => {
+        const atraso = parseInt(record.atraso?.toString() || "0");
+        return atraso === dayNumber && !clientsWithBoleto.has(record.cpfCnpjDisparo);
       });
     }
     
@@ -527,75 +529,58 @@ const Dispatch = () => {
 
     // Criar CSV com base nos parâmetros solicitados
     const headers = parameters;
-    const csvContent = [headers.join(","), ...filteredData.map(msg => {
+    const csvContent = [headers.join(","), ...filteredData.map(record => {
       return parameters.map(param => {
         switch (param) {
           case "Telefone":
-            return msg.telefone || "";
+            return record.telefone || "";
           case "Nome":
-            return cleanClientName(msg.cliente || ""); // NORMALIZAÇÃO COMPLETA
+            return cleanClientName(record.cliente || ""); // NORMALIZAÇÃO COMPLETA
           case "Vencimento":
-            // Buscar vencimento nos dados importados
-            const importedRecord = importedData.find(record => 
-              record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 
-              record.contrato === msg.contrato
-            );
-            if (importedRecord?.vencimento) {
-              // Verificar se é um número (serial do Excel) ou string
-              const vencimentoValue = importedRecord.vencimento;
-              
-              // Se é um número (incluindo número serial do Excel)
-              if (typeof vencimentoValue === 'number' || /^\d{5,}$/.test(String(vencimentoValue))) {
-                const serialNumber = typeof vencimentoValue === 'number' ? vencimentoValue : parseInt(String(vencimentoValue));
-                // Converter número serial do Excel para data
-                const excelEpoch = new Date(1900, 0, 1);
-                const daysOffset = serialNumber - 2; // Excel tem bug no ano 1900
-                const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
-                return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-              } else {
-                // Se é uma string de data válida
-                if (typeof vencimentoValue === 'string') {
-                  // Tentar diferentes formatos de data
-                  const dateStr = vencimentoValue.trim();
-                  let date;
-                  
-                  // Formato DD/MM/YYYY
-                  if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateStr)) {
-                    const [day, month, year] = dateStr.split('/');
-                    date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-                  } 
-                  // Formato YYYY-MM-DD
-                  else if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(dateStr)) {
-                    date = new Date(dateStr);
-                  }
-                  // Outros formatos
-                  else {
-                    date = new Date(dateStr);
-                  }
-                  
-                  return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            // Usar vencimento diretamente do registro
+            const vencimentoValue = record.vencimento;
+            
+            // Se é um número (incluindo número serial do Excel)
+            if (typeof vencimentoValue === 'number' || /^\d{5,}$/.test(String(vencimentoValue))) {
+              const serialNumber = typeof vencimentoValue === 'number' ? vencimentoValue : parseInt(String(vencimentoValue));
+              // Converter número serial do Excel para data
+              const excelEpoch = new Date(1900, 0, 1);
+              const daysOffset = serialNumber - 2; // Excel tem bug no ano 1900
+              const date = new Date(excelEpoch.getTime() + daysOffset * 24 * 60 * 60 * 1000);
+              return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            } else {
+              // Se é uma string de data válida
+              if (typeof vencimentoValue === 'string') {
+                // Tentar diferentes formatos de data
+                const dateStr = vencimentoValue.trim();
+                let date;
+                
+                // Formato DD/MM/YYYY
+                if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateStr)) {
+                  const [day, month, year] = dateStr.split('/');
+                  date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                } 
+                // Formato YYYY-MM-DD
+                else if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(dateStr)) {
+                  date = new Date(dateStr);
                 }
+                // Outros formatos
+                else {
+                  date = new Date(dateStr);
+                }
+                
+                return isNaN(date.getTime()) ? "" : date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
               }
             }
             return "";
           case "Risco Total":
-            // Buscar risco total nos dados importados
-            const importedRecordRisk = importedData.find(record => 
-              record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 
-              record.contrato === msg.contrato
-            );
-            return importedRecordRisk?.riscoTotal || "";
+            return record.riscoTotal || "";
           case "CPF/CNPJ DISPARO":
-            return msg.cpfCnpjDisparo || "";
+            return record.cpfCnpjDisparo || "";
           case "Valor":
-            return msg.valorAtualizado || "";
+            return record.valorAtualizado || "";
           case "Link do Boleto":
-            // Buscar link do boleto nos dados importados
-            const importedRecordLink = importedData.find(record => 
-              record.cpfCnpjDisparo === msg.cpfCnpjDisparo && 
-              record.contrato === msg.contrato
-            );
-            return importedRecordLink?.linkBoleto || "";
+            return record.linkBoleto || "";
           default:
             return "";
         }
