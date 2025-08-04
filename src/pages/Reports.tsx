@@ -309,67 +309,57 @@ export default function Reports() {
 
   const ReportTable = ({ data, title }: { data: any[], title: string }) => (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div className="text-center p-4 bg-background/30 rounded-lg">
-          <p className="text-2xl font-bold text-primary">
-            {data.reduce((sum, item) => sum + item.quantidade, 0).toLocaleString()}
+      {/* Resumo compacto */}
+      <div className="grid grid-cols-2 gap-3">
+        <div className="text-center p-3 bg-background/20 rounded-md">
+          <p className="text-lg font-bold text-success">
+            R$ {data.reduce((sum, item) => sum + item.valorTotal, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
           </p>
-          <p className="text-sm text-muted-foreground">Total de Disparos</p>
+          <p className="text-xs text-muted-foreground">Valor Total</p>
         </div>
-        <div className="text-center p-4 bg-background/30 rounded-lg">
-          <p className="text-2xl font-bold text-success">
-            {data.reduce((sum, item) => sum + item.valorTotal, 0).toLocaleString()}
+        <div className="text-center p-3 bg-background/20 rounded-md">
+          <p className="text-lg font-bold text-warning">
+            R$ {data.length > 0 ? (data.reduce((sum, item) => sum + item.ticketMedio, 0) / data.length).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '0,00'}
           </p>
-          <p className="text-sm text-muted-foreground">Valor Total</p>
-        </div>
-        <div className="text-center p-4 bg-background/30 rounded-lg">
-          <p className="text-2xl font-bold text-warning">
-            {data.length > 0 ? (data.reduce((sum, item) => sum + item.ticketMedio, 0) / data.length).toLocaleString() : '0'}
-          </p>
-          <p className="text-sm text-muted-foreground">Ticket Médio</p>
+          <p className="text-xs text-muted-foreground">Ticket Médio</p>
         </div>
       </div>
 
-      <div className="space-y-3">
+      {/* Lista compacta */}
+      <div className="space-y-2">
         {data.map((item, index) => (
-          <div key={index} className="p-4 bg-background/30 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <Badge variant="outline" className="font-mono">
+          <div key={index} className="flex items-center justify-between p-3 bg-background/20 rounded-md hover:bg-background/30 transition-colors">
+            <div className="flex items-center gap-3">
+              <Badge variant="secondary" className="text-xs font-mono min-w-[80px] justify-center">
                 {item.faixa}
               </Badge>
-              <span className="text-sm text-muted-foreground">
-                {item.quantidade} disparos
-              </span>
+              <div className="text-sm">
+                <span className="font-medium">{item.quantidade}</span>
+                <span className="text-muted-foreground ml-1">clientes</span>
+              </div>
             </div>
-            <div className="grid grid-cols-3 gap-4 text-sm">
-              <div>
-                <p className="text-muted-foreground">Quantidade</p>
-                <p className="font-semibold">{item.quantidade}</p>
-              </div>
-              <div>
-                <p className="text-muted-foreground">Valor Total</p>
-                <p className="font-semibold">{item.valorTotal.toLocaleString()}</p>
-              </div>
-              <div>
-                <p className="text-muted-foreground">Ticket Médio</p>
-                <p className="font-semibold">{item.ticketMedio.toLocaleString()}</p>
-              </div>
+            <div className="text-right">
+              <p className="text-sm font-semibold">
+                R$ {item.valorTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Ticket: R$ {item.ticketMedio.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+              </p>
             </div>
           </div>
         ))}
       </div>
       
-      {/* Botão de exportar para cada relatório */}
-      <div className="mt-4">
-        <Button 
-          onClick={() => exportReport(data, title)}
-          className="w-full"
-          disabled={data.length === 0}
-        >
-          <Download className="h-4 w-4 mr-2" />
-          Exportar {title}
-        </Button>
-      </div>
+      {/* Botão de exportar */}
+      <Button 
+        onClick={() => exportReport(data, title)}
+        className="w-full"
+        variant="outline"
+        disabled={data.length === 0}
+      >
+        <Download className="h-4 w-4 mr-2" />
+        Exportar {title}
+      </Button>
     </div>
   );
 
