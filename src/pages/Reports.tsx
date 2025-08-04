@@ -325,26 +325,65 @@ export default function Reports() {
         </div>
       </div>
 
-      {/* Lista compacta */}
-      <div className="space-y-2">
+      {/* Lista moderna */}
+      <div className="space-y-3">
         {data.map((item, index) => (
-          <div key={index} className="flex items-center justify-between p-3 bg-background/20 rounded-md hover:bg-background/30 transition-colors">
-            <div className="flex items-center gap-3">
-              <Badge variant="secondary" className="text-xs font-mono min-w-[80px] justify-center">
-                {item.faixa}
-              </Badge>
-              <div className="text-sm">
-                <span className="font-medium">{item.quantidade}</span>
-                <span className="text-muted-foreground ml-1">clientes</span>
+          <div 
+            key={index} 
+            className="group relative overflow-hidden bg-gradient-to-r from-background/40 to-background/20 backdrop-blur-sm border border-border/50 rounded-xl p-4 hover:from-background/60 hover:to-background/40 hover:border-border/80 transition-all duration-300 hover:shadow-lg hover:scale-[1.02] animate-fade-in"
+            style={{ animationDelay: `${index * 50}ms` }}
+          >
+            {/* Background gradient effect */}
+            <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            
+            <div className="relative flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="relative">
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent rounded-lg blur-sm opacity-20 group-hover:opacity-40 transition-opacity duration-300" />
+                  <Badge variant="secondary" className="relative text-sm font-mono px-4 py-2 bg-background/80 backdrop-blur-sm border-0 shadow-sm">
+                    {item.faixa}
+                  </Badge>
+                </div>
+                <div className="flex flex-col">
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-2xl font-bold text-foreground group-hover:text-primary transition-colors duration-300">
+                      {item.quantidade}
+                    </span>
+                    <span className="text-sm text-muted-foreground font-medium">
+                      cliente{item.quantidade !== 1 ? 's' : ''}
+                    </span>
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    Período de atraso
+                  </div>
+                </div>
+              </div>
+              
+              <div className="text-right space-y-1">
+                <div className="flex flex-col items-end">
+                  <p className="text-lg font-bold text-success group-hover:scale-105 transition-transform duration-300">
+                    R$ {item.valorTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </p>
+                  <p className="text-xs text-muted-foreground">Valor total</p>
+                </div>
+                <div className="flex flex-col items-end">
+                  <p className="text-sm font-semibold text-warning">
+                    R$ {item.ticketMedio.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </p>
+                  <p className="text-xs text-muted-foreground">Ticket médio</p>
+                </div>
               </div>
             </div>
-            <div className="text-right">
-              <p className="text-sm font-semibold">
-                R$ {item.valorTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Ticket: R$ {item.ticketMedio.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-              </p>
+            
+            {/* Progress bar visual effect */}
+            <div className="mt-3 h-1 bg-border/30 rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-gradient-to-r from-primary to-accent rounded-full transition-all duration-700 group-hover:from-primary/80 group-hover:to-accent/80"
+                style={{ 
+                  width: `${Math.min((item.quantidade / Math.max(...data.map(d => d.quantidade))) * 100, 100)}%`,
+                  transitionDelay: `${index * 100}ms`
+                }}
+              />
             </div>
           </div>
         ))}
