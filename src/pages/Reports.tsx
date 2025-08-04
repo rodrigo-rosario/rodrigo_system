@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -20,7 +21,9 @@ import {
   Filter,
   Phone,
   PhoneOff,
-  CalendarIcon
+  CalendarIcon,
+  Image,
+  ChevronDown
 } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
@@ -165,6 +168,154 @@ export default function Reports() {
         description: `${reportName} foi exportado com sucesso.`,
       });
     });
+  };
+
+  // Função para exportar relatório em PNG
+  const exportReportAsPNG = async (reportData: any[], reportName: string) => {
+    if (reportData.length === 0) {
+      toast({
+        title: "Nenhum dado para exportar",
+        description: "Não há dados suficientes para gerar o relatório.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      // Importar html2canvas dinamicamente
+      const html2canvas = await import('html2canvas');
+
+      // Criar elemento temporário para renderizar o relatório
+      const reportElement = document.createElement('div');
+      reportElement.style.position = 'absolute';
+      reportElement.style.left = '-9999px';
+      reportElement.style.width = '2800px';
+      reportElement.style.height = '1600px';
+      reportElement.style.backgroundColor = '#ffffff';
+      reportElement.style.padding = '40px';
+      reportElement.style.fontFamily = 'Inter, system-ui, sans-serif';
+
+      // Criar o conteúdo do relatório
+      reportElement.innerHTML = `
+        <div style="height: 100%; display: flex; flex-direction: column;">
+          <div style="text-align: center; margin-bottom: 40px;">
+            <h1 style="font-size: 48px; font-weight: bold; color: #1a1a1a; margin: 0;">${reportName}</h1>
+            <p style="font-size: 24px; color: #666; margin: 20px 0 0 0;">Gerado em ${new Date().toLocaleDateString('pt-BR')}</p>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 40px;">
+            <div style="text-align: center; padding: 30px; background: #f8f9fa; border-radius: 12px;">
+              <p style="font-size: 36px; font-weight: bold; color: #059669; margin: 0;">
+                R$ ${reportData.reduce((sum, item) => sum + item.valorTotal, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+              </p>
+              <p style="font-size: 18px; color: #666; margin: 10px 0 0 0;">Valor Total</p>
+            </div>
+            <div style="text-align: center; padding: 30px; background: #f8f9fa; border-radius: 12px;">
+              <p style="font-size: 36px; font-weight: bold; color: #d97706; margin: 0;">
+                R$ ${reportData.length > 0 ? (reportData.reduce((sum, item) => sum + item.ticketMedio, 0) / reportData.length).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '0,00'}
+              </p>
+              <p style="font-size: 18px; color: #666; margin: 10px 0 0 0;">Ticket Médio</p>
+            </div>
+          </div>
+          
+          <div style="flex: 1; overflow: hidden;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(600px, 1fr)); gap: 20px;">
+              ${reportData.map(item => `
+                <div style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border: 1px solid #dee2e6; border-radius: 12px; padding: 24px; position: relative; overflow: hidden;">
+                  <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #3b82f6, #8b5cf6);"></div>
+                  
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                      <div style="background: #3b82f6; color: white; padding: 8px 16px; border-radius: 8px; font-family: monospace; font-size: 14px; font-weight: bold;">
+                        ${item.faixa}
+                      </div>
+                      <div>
+                        <div style="display: flex; align-items: baseline; gap: 8px;">
+                          <span style="font-size: 28px; font-weight: bold; color: #1a1a1a;">
+                            ${item.quantidade}
+                          </span>
+                          <span style="font-size: 14px; color: #666; font-weight: 500;">
+                            cliente${item.quantidade !== 1 ? 's' : ''}
+                          </span>
+                        </div>
+                        <div style="font-size: 12px; color: #666; opacity: 0.7;">
+                          Período de atraso
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div style="text-align: right;">
+                      <div style="margin-bottom: 8px;">
+                        <p style="font-size: 18px; font-weight: bold; color: #059669; margin: 0;">
+                          R$ ${item.valorTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                        </p>
+                        <p style="font-size: 12px; color: #666; opacity: 0.7; margin: 2px 0 0 0;">Valor total</p>
+                      </div>
+                      <div>
+                        <p style="font-size: 14px; font-weight: 600; color: #d97706; margin: 0;">
+                          R$ ${item.ticketMedio.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                        </p>
+                        <p style="font-size: 12px; color: #666; opacity: 0.7; margin: 2px 0 0 0;">Ticket médio</p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div style="height: 4px; background: #e5e7eb; border-radius: 2px; overflow: hidden;">
+                    <div style="height: 100%; background: linear-gradient(90deg, #3b82f6, #8b5cf6); border-radius: 2px; width: ${Math.min((item.quantidade / Math.max(...reportData.map(d => d.quantidade))) * 100, 100)}%; transition: width 0.5s ease;"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Adicionar ao DOM temporariamente
+      document.body.appendChild(reportElement);
+
+      // Aguardar um frame para garantir que o elemento foi renderizado
+      await new Promise(resolve => requestAnimationFrame(resolve));
+
+      // Capturar como canvas
+      const canvas = await html2canvas.default(reportElement, {
+        width: 2800,
+        height: 1600,
+        scale: 1,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff'
+      });
+
+      // Remover elemento temporário
+      document.body.removeChild(reportElement);
+
+      // Converter para blob e fazer download
+      canvas.toBlob((blob) => {
+        if (blob) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${reportName}_${new Date().toISOString().split('T')[0]}.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+
+          toast({
+            title: "Relatório exportado",
+            description: `${reportName} foi exportado como PNG com sucesso.`,
+          });
+        }
+      }, 'image/png');
+
+    } catch (error) {
+      console.error('Erro ao exportar PNG:', error);
+      toast({
+        title: "Erro na exportação",
+        description: "Não foi possível exportar o relatório como PNG.",
+        variant: "destructive",
+      });
+    }
   };
 
   // Função para obter datas de importação disponíveis
@@ -389,16 +540,30 @@ export default function Reports() {
         ))}
       </div>
       
-      {/* Botão de exportar */}
-      <Button 
-        onClick={() => exportReport(data, title)}
-        className="w-full"
-        variant="outline"
-        disabled={data.length === 0}
-      >
-        <Download className="h-4 w-4 mr-2" />
-        Exportar {title}
-      </Button>
+      {/* Botão de exportar com dropdown */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button 
+            className="w-full"
+            variant="outline"
+            disabled={data.length === 0}
+          >
+            <Download className="h-4 w-4 mr-2" />
+            Exportar {title}
+            <ChevronDown className="h-4 w-4 ml-2" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-56">
+          <DropdownMenuItem onClick={() => exportReport(data, title)}>
+            <FileText className="h-4 w-4 mr-2" />
+            Exportar como Excel (.xlsx)
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => exportReportAsPNG(data, title)}>
+            <Image className="h-4 w-4 mr-2" />
+            Exportar como PNG (2800x1600)
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 
