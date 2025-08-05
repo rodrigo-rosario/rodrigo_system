@@ -49,23 +49,48 @@ export const useRegistroEnvio = () => {
       const dataImportacaoFormatada = new Date(dataImportacao).toLocaleDateString('pt-BR');
       const dataHoraFixa = `${dataImportacaoFormatada} 10:00:00`;
       
-      const dadosExcel = dadosImportados.map((item, index) => {
-        // DEBUG: Log para verificar cada item
-        if (index < 3) {
-          console.log(`📋 Item ${index}:`, {
-            contrato: item.contrato,
+      // Filtrar apenas registros válidos (com CPF/CNPJ e contrato)
+      const dadosValidos = dadosImportados.filter(item => {
+        const temCpfCnpj = item.cpfCnpjDisparo || item.cpfCnpj || item.cpfCnpjInformativo;
+        const temContrato = item.contrato && item.contrato.trim() !== '';
+        
+        if (!temCpfCnpj || !temContrato) {
+          console.warn('⚠️ Registro inválido ignorado:', {
+            cpfCnpjDisparo: item.cpfCnpjDisparo,
             cpfCnpj: item.cpfCnpj,
-            cpfCnpjDisparo: item.cpfCnpjDisparo
+            cpfCnpjInformativo: item.cpfCnpjInformativo,
+            contrato: item.contrato,
+            cliente: item.cliente
+          });
+          return false;
+        }
+        return true;
+      });
+      
+      console.log(`📊 Registros válidos para exportação: ${dadosValidos.length} de ${dadosImportados.length} total`);
+      
+      const dadosExcel = dadosValidos.map((item, index) => {
+        // DEBUG: Log para verificar primeiros itens
+        if (index < 3) {
+          console.log(`📋 Item válido ${index}:`, {
+            contrato: item.contrato,
+            cpfCnpjDisparo: item.cpfCnpjDisparo,
+            cpfCnpjInformativo: item.cpfCnpjInformativo,
+            cpfCnpj: item.cpfCnpj,
+            cliente: item.cliente
           });
         }
 
+        // Usar o melhor CPF/CNPJ disponível (priorizar o informativo que tem o formato correto)
+        const cpfCnpjFinal = item.cpfCnpjDisparo || item.cpfCnpjInformativo || item.cpfCnpj || '';
+        
         return {
-          'CPF/CNPJ': item.cpfCnpjDisparo || item.cpfCnpj || '',  // CPF/CNPJ - preencher
-          'CONTRATO': item.contrato || '',                        // CONTRATO - preencher
-          'DATA E HORA': dataHoraFixa,                           // DATA E HORA - data do dia + 10:00:00
-          'EVENTO': 'Envio em massa de WhatsApp',                // EVENTO
-          'DESCRIÇÃO': '',                                        // DESCRIÇÃO - em branco
-          'OPERADOR': ''                                          // OPERADOR - em branco
+          'CPF/CNPJ': cpfCnpjFinal,
+          'CONTRATO': item.contrato || '',
+          'DATA E HORA': dataHoraFixa,
+          'EVENTO': 'Envio em massa de WhatsApp',
+          'DESCRIÇÃO': '',
+          'OPERADOR': ''
         };
       });
 
@@ -122,7 +147,7 @@ export const useRegistroEnvio = () => {
           data_importacao: dataImportacao,
           nome_arquivo: nomeArquivo,
           arquivo_url: urlData.publicUrl,
-          total_registros: dadosImportados.length,
+          total_registros: dadosValidos.length, // Usar contagem de registros válidos
           status: 'gerado'
         });
 
@@ -135,7 +160,7 @@ export const useRegistroEnvio = () => {
       return {
         nomeArquivo,
         url: urlData.publicUrl,
-        totalRegistros: dadosImportados.length
+        totalRegistros: dadosValidos.length // Usar contagem de registros válidos exportados
       };
 
     } catch (error) {
