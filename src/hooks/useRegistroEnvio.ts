@@ -81,8 +81,8 @@ export const useRegistroEnvio = () => {
           });
         }
 
-        // Usar o melhor CPF/CNPJ disponível (priorizar o informativo que tem o formato correto)
-        const cpfCnpjFinal = item.cpfCnpjDisparo || item.cpfCnpjInformativo || item.cpfCnpj || '';
+        // Usar o CPF/CNPJ da coluna C (apenas números, sem prefixos)
+        const cpfCnpjFinal = item.cpfCnpjPesquisa || item.cpfCnpj || '';
         
         return {
           'CPF/CNPJ': cpfCnpjFinal,
