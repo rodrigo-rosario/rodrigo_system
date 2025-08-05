@@ -27,11 +27,13 @@ import {
 } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
+import { useRegistroEnvio } from "@/hooks/useRegistroEnvio";
 import { cn } from "@/lib/utils";
 
 export default function Reports() {
   const { messagesSent, importedData } = useData();
   const { toast } = useToast();
+  const { gerarRegistroEnvio } = useRegistroEnvio();
   const [activeTab, setActiveTab] = useState("report1");
   const [selectedDate, setSelectedDate] = useState<Date>();
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
@@ -332,7 +334,7 @@ export default function Reports() {
     return Object.keys(datasByDate).map(dateStr => new Date(dateStr)).sort((a, b) => b.getTime() - a.getTime());
   };
 
-  const exportRegistroEnvioByDate = (selectedDate: Date) => {
+  const exportRegistroEnvioByDate = async (selectedDate: Date) => {
     if (!selectedDate) {
       toast({
         title: "Data não selecionada",
@@ -357,39 +359,28 @@ export default function Reports() {
       return;
     }
 
-    // Importar XLSX dinamicamente
-    import('xlsx').then((XLSX) => {
-      const headers = ["CPF/CNPJ", "CONTRATO", "DATA E HORA", "EVENTO", "DESCRIÇÃO", "OPERADOR"];
-      const importDate = selectedDate.toLocaleDateString('pt-BR');
-      const fixedDateTime = `${importDate} 10:00:00`;
-      
-      const data = [
-        headers,
-        ...recordsForDate.map(record => [
-          record.cpfCnpj,                    // CPF/CNPJ - preencher
-          "",                                // CONTRATO - em branco
-          fixedDateTime,                     // DATA E HORA - data da importação + 10:00
-          "Envio em massa de WhatsApp",     // EVENTO
-          "",                                // DESCRIÇÃO - em branco
-          ""                                 // OPERADOR - em branco
-        ])
-      ];
-
-      const ws = XLSX.utils.aoa_to_sheet(data);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Registro de Envio");
-      
-      const fileName = `registro_envio_${importDate.replace(/\//g, '-')}.xlsx`;
-      XLSX.writeFile(wb, fileName);
+    try {
+      const result = await gerarRegistroEnvio(
+        recordsForDate,
+        selectedDate.toISOString(),
+        `dados_${selectedDate.toLocaleDateString('pt-BR').replace(/\//g, '-')}.xlsx`
+      );
 
       toast({
         title: "Registro de envio exportado",
-        description: `Arquivo Excel com ${recordsForDate.length} registros da data ${importDate} foi exportado.`,
+        description: `Arquivo Excel com ${result.totalRegistros} registros da data ${selectedDate.toLocaleDateString('pt-BR')} foi gerado e baixado automaticamente.`,
       });
       
       setIsDatePickerOpen(false);
       setSelectedDate(undefined);
-    });
+    } catch (error) {
+      console.error('Erro ao exportar registro de envio:', error);
+      toast({
+        title: "Erro na exportação",
+        description: "Ocorreu um erro ao gerar o registro de envio.",
+        variant: "destructive",
+      });
+    }
   };
 
   // Função para exportar telefones da block list
@@ -1049,8 +1040,8 @@ export default function Reports() {
                           const data = [
                             headers,
                             ...filteredLogData.map(item => [
-                              item.cpfCnpj,                    // CPF/CNPJ - preenchido
-                              "",                              // CONTRATO - em branco
+                              item.cpfCnpjDisparo || item.cpfCnpjInformativo || item.cpfCnpj || '',  // CPF/CNPJ - preenchido
+                              item.contrato || '',             // CONTRATO - preenchido com o contrato real
                               fixedDateTime,                   // DATA E HORA - data de hoje + 10:00:00
                               "Envio em massa de WhatsApp",   // EVENTO
                               "",                              // DESCRIÇÃO - em branco
