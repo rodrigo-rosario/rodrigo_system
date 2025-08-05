@@ -473,6 +473,43 @@ export default function ImportData() {
 
         console.log(`🔄 Iniciando importação de ${dataToInsert.length} registros`);
         
+        // LIMPAR DADOS ANTIGOS ANTES DE IMPORTAR NOVOS
+        console.log('🗑️ Limpando dados antigos das tabelas...');
+        
+        // Limpar tabela de dados importados
+        const { error: deleteDataError } = await supabase
+          .from('imported_data_records')
+          .delete()
+          .neq('id', '00000000-0000-0000-0000-000000000000'); // Deletar todos os registros
+        
+        if (deleteDataError) {
+          console.error('❌ Erro ao limpar dados importados antigos:', deleteDataError);
+          toast({
+            title: "Erro ao limpar dados antigos",
+            description: "Não foi possível limpar os dados importados anteriores.",
+            variant: "destructive"
+          });
+          return;
+        }
+        
+        // Limpar tabela de mensagens enviadas
+        const { error: deleteMessagesError } = await supabase
+          .from('messages_sent_records')
+          .delete()
+          .neq('id', '00000000-0000-0000-0000-000000000000'); // Deletar todos os registros
+        
+        if (deleteMessagesError) {
+          console.error('❌ Erro ao limpar mensagens enviadas antigas:', deleteMessagesError);
+          toast({
+            title: "Erro ao limpar mensagens antigas",
+            description: "Não foi possível limpar as mensagens enviadas anteriores.",
+            variant: "destructive"
+          });
+          return;
+        }
+        
+        console.log('✅ Dados antigos removidos com sucesso das duas tabelas');
+        
         // Usar processamento em lote para importações grandes
         const batchResult = await insertDataBatch(
           'imported_data_records',
