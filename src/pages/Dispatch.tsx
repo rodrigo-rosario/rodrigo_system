@@ -196,14 +196,14 @@ const Dispatch = () => {
         }
       }
 
-      // NOVA LÓGICA: Contar clientes únicos, mas considerar todos os telefones
+      // CORREÇÃO: Contar apenas clientes únicos (1 cliente = 1 disparo, independente de quantos telefones tenha)
       const uniqueClients = new Set(clientsWithBoleto.map(record => record.cpfCnpjDisparo));
-      console.log(`📞 Total de registros (incluindo múltiplos telefones): ${clientsWithBoleto.length}`);
-      console.log(`👥 Clientes únicos: ${uniqueClients.size}`);
-      console.log(`📋 Para contagem, usamos registros totais (cada telefone = linha separada)`);
+      console.log(`📞 Total de registros na base: ${clientsWithBoleto.length}`);
+      console.log(`👥 Clientes únicos (disparos reais): ${uniqueClients.size}`);
+      console.log(`📋 Para contagem correta, usamos clientes únicos`);
       
-      // Retorna total de registros (cada telefone é uma linha separada)
-      return clientsWithBoleto.length;
+      // RETORNA CLIENTES ÚNICOS, NÃO REGISTROS TOTAIS
+      return uniqueClients.size;
     } else if (day.includes("-")) {
       // Para faixas como d31-60, d61-120
       const [start, end] = day.replace("d", "").split("-").map(Number);
@@ -220,11 +220,15 @@ const Dispatch = () => {
           .map(record => record.cpfCnpjDisparo)
       );
       
-      // USAR DADOS IMPORTADOS EM VEZ DE messagesSent para incluir todos os telefones
-      return importedData.filter(record => {
+      // Filtrar registros na faixa e obter clientes únicos
+      const filteredRecords = importedData.filter(record => {
         const atraso = parseInt(record.atraso?.toString() || "0");
         return atraso >= start && atraso <= end && !clientsWithBoleto.has(record.cpfCnpjDisparo);
-      }).length;
+      });
+      
+      // Contar apenas clientes únicos
+      const uniqueClients = new Set(filteredRecords.map(record => record.cpfCnpjDisparo));
+      return uniqueClients.size;
     } else {
       // Para dias individuais como d1, d2, etc.
       const dayNumber = parseInt(day.replace("d", ""));
@@ -241,11 +245,15 @@ const Dispatch = () => {
           .map(record => record.cpfCnpjDisparo)
       );
       
-      // USAR DADOS IMPORTADOS EM VEZ DE messagesSent para incluir todos os telefones
-      return importedData.filter(record => {
+      // Filtrar registros do dia e obter clientes únicos
+      const filteredRecords = importedData.filter(record => {
         const atraso = parseInt(record.atraso?.toString() || "0");
         return atraso === dayNumber && !clientsWithBoleto.has(record.cpfCnpjDisparo);
-      }).length;
+      });
+      
+      // Contar apenas clientes únicos
+      const uniqueClients = new Set(filteredRecords.map(record => record.cpfCnpjDisparo));
+      return uniqueClients.size;
     }
   };
 
