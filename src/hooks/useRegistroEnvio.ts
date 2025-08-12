@@ -82,8 +82,8 @@ export const useRegistroEnvio = () => {
           });
         }
 
-        // Usar APENAS os números do CPF/CNPJ (campo cpfCnpjPesquisa já vem limpo)
-        const cpfCnpjFinal = item.cpfCnpjPesquisa || removeCpfCnpjMask(item.cpfCnpj || '');
+        // Usar DIRETAMENTE a coluna C (cpfCnpjPesquisa) que já contém apenas números
+        const cpfCnpjFinal = item.cpfCnpjPesquisa || '';
         
         return {
           'CPF/CNPJ': cpfCnpjFinal,
