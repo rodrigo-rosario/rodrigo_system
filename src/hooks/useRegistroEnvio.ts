@@ -81,8 +81,13 @@ export const useRegistroEnvio = () => {
           });
         }
 
-        // Usar o CPF/CNPJ da coluna C (apenas números, sem prefixos)
-        const cpfCnpjFinal = item.cpfCnpjPesquisa || item.cpfCnpj || '';
+        // Usar o CPF/CNPJ formatado da coluna C (sem prefixos CPF: ou CNPJ:)
+        let cpfCnpjFinal = item.cpfCnpjPesquisa || item.cpfCnpj || '';
+        
+        // Remover prefixos "CPF:" ou "CNPJ:" se existirem
+        if (cpfCnpjFinal.startsWith('CPF:') || cpfCnpjFinal.startsWith('CNPJ:')) {
+          cpfCnpjFinal = cpfCnpjFinal.replace(/^(CPF:|CNPJ:)\s*/, '').trim();
+        }
         
         return {
           'CPF/CNPJ': cpfCnpjFinal,
