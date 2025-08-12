@@ -31,7 +31,7 @@ import { useRegistroEnvio } from "@/hooks/useRegistroEnvio";
 import { cn } from "@/lib/utils";
 
 export default function Reports() {
-  const { messagesSent, importedData } = useData();
+  const { messagesSent, importedData, getDataCalculations, getFilteredDataCalculations } = useData();
   const { toast } = useToast();
   const { gerarRegistroEnvio } = useRegistroEnvio();
   const [activeTab, setActiveTab] = useState("report1");
@@ -47,6 +47,9 @@ export default function Reports() {
     temTelefone: "todos", // "sim", "nao", "todos"
     selectedDelayRanges: [] as string[]
   });
+
+  // Usar cálculos centralizados
+  const calculations = getDataCalculations();
 
   // Função para aplicar filtros
   const applyFilters = (data: any[]) => {

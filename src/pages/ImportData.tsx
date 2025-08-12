@@ -16,6 +16,7 @@ import * as XLSX from 'xlsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ManualDataTab from "@/components/ManualDataTab";
 import ProgressBar from "@/components/ProgressBar";
+import ImportDataSummary from "./ImportDataSummary";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -637,61 +638,8 @@ export default function ImportData() {
             isVisible={progressData.isVisible}
           />
 
-          {/* Data Summary */}
-          {(fileName || importedData.length > 0) && <Card className="bg-gradient-card border-0 shadow-custom-sm">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <CheckCircle className="h-5 w-5 text-success" />
-                  Dados Importados
-                </CardTitle>
-                <CardDescription>
-                  Resumo dos dados carregados no sistema
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="text-center p-3 bg-background/50 rounded-lg">
-                    <p className="text-2xl font-bold text-primary">{importedData.length}</p>
-                    <p className="text-sm text-muted-foreground">Total de registros</p>
-                  </div>
-                  <div className="text-center p-3 bg-background/50 rounded-lg">
-                    <p className="text-2xl font-bold text-success">
-                      {importedData.filter(d => d.telefone && d.telefone.trim() !== '').length}
-                    </p>
-                    <p className="text-sm text-muted-foreground">Com telefone</p>
-                  </div>
-                  <div className="text-center p-3 bg-background/50 rounded-lg">
-                    <p className="text-2xl font-bold text-warning">
-                      {(() => {
-                    // Buscar contacts bloqueados do localStorage
-                    const blockedContacts = JSON.parse(localStorage.getItem('blockedContacts') || '[]');
-                    const blockedNumbers = new Set(blockedContacts.map((contact: any) => normalizePhone(contact.telefone || '')));
-
-                    // Contar registros bloqueados (por blocklist=sim OU telefone na block list)
-                    return importedData.filter(d => d.blocklist === "sim" || blockedNumbers.has(normalizePhone(d.telefone || ''))).length;
-                  })()}
-                    </p>
-                    <p className="text-sm text-muted-foreground">Bloqueados</p>
-                  </div>
-                  <div className="text-center p-3 bg-background/50 rounded-lg">
-                    <p className="text-2xl font-bold text-foreground">
-                      R$ {importedData.reduce((sum, item) => sum + item.valor, 0).toLocaleString('pt-BR', {
-                    minimumFractionDigits: 2
-                  })}
-                    </p>
-                    <p className="text-sm text-muted-foreground">Valor total</p>
-                  </div>
-                </div>
-
-                <Separator />
-
-                <div className="text-center">
-                  <p className="text-sm text-muted-foreground">
-                    Os dados são automaticamente salvos no histórico de importações.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>}
+          {/* Resumo dos Dados Importados usando componente centralizado */}
+          {(fileName || importedData.length > 0) && <ImportDataSummary />}
 
           {/* Required Fields */}
           <Card className="bg-gradient-card border-0 shadow-custom-sm">

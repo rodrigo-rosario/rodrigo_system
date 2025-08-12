@@ -3,6 +3,7 @@ import { ImportData, MessageSent, SearchResult, ManualIndicator } from '../types
 import { supabase } from '@/integrations/supabase/client';
 import { getCurrentDateInSaoPaulo, getCurrentTimeInSaoPaulo, formatDateInSaoPaulo } from '@/lib/timezone-utils';
 import { useRegistroEnvio } from '@/hooks/useRegistroEnvio';
+import { useDataCalculations, DataCalculations } from '@/hooks/useDataCalculations';
 
 interface DataContextType {
   importedData: ImportData[];
@@ -30,6 +31,9 @@ interface DataContextType {
     errorRate: number;
   };
   refreshAllData: () => Promise<void>;
+  // Nova função para cálculos centralizados
+  getDataCalculations: () => DataCalculations;
+  getFilteredDataCalculations: (filtros?: any) => DataCalculations;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -54,6 +58,104 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [manualIndicators, setManualIndicators] = useState<ManualIndicator[]>([]);
   const [isLoadingManualIndicators, setIsLoadingManualIndicators] = useState(false);
   const { gerarRegistroEnvio } = useRegistroEnvio();
+
+  // Hook para cálculos centralizados dos dados principais
+  const dataCalculations = useDataCalculations({ dados: importedData });
+
+  // Função para obter cálculos centralizados (sem filtros)
+  const getDataCalculations = (): DataCalculations => {
+    return dataCalculations;
+  };
+
+  // Função para obter cálculos com filtros aplicados
+  const getFilteredDataCalculations = (filtros?: any): DataCalculations => {
+    if (!filtros) return dataCalculations;
+    
+    // Aplicar filtros nos dados
+    let dadosFiltrados = importedData;
+    
+    if (filtros.atrasoMinimo !== undefined) {
+      dadosFiltrados = dadosFiltrados.filter(item => item.atraso >= filtros.atrasoMinimo);
+    }
+    
+    if (filtros.atrasoMaximo !== undefined) {
+      dadosFiltrados = dadosFiltrados.filter(item => item.atraso <= filtros.atrasoMaximo);
+    }
+    
+    if (filtros.valorMinimo !== undefined) {
+      dadosFiltrados = dadosFiltrados.filter(item => (item.valorAtualizado || item.valor || 0) >= filtros.valorMinimo);
+    }
+    
+    if (filtros.valorMaximo !== undefined) {
+      dadosFiltrados = dadosFiltrados.filter(item => (item.valorAtualizado || item.valor || 0) <= filtros.valorMaximo);
+    }
+    
+    if (filtros.apenasComTelefone) {
+      dadosFiltrados = dadosFiltrados.filter(item => item.telefone && item.telefone.trim() !== '');
+    }
+
+    // Criar descrição do filtro
+    const descricoes = [];
+    if (filtros.atrasoMinimo !== undefined || filtros.atrasoMaximo !== undefined) {
+      descricoes.push(`Atraso: ${filtros.atrasoMinimo || 0}-${filtros.atrasoMaximo || '∞'} dias`);
+    }
+    if (filtros.valorMinimo !== undefined || filtros.valorMaximo !== undefined) {
+      descricoes.push(`Valor: R$ ${filtros.valorMinimo || 0} - R$ ${filtros.valorMaximo || '∞'}`);
+    }
+    if (filtros.apenasComTelefone) {
+      descricoes.push('Apenas com telefone');
+    }
+    
+    const filtroDescricao = descricoes.length > 0 ? descricoes.join(', ') : 'Filtros aplicados';
+
+    // Calcular manualmente os valores filtrados
+    const totalRegistros = dadosFiltrados.length;
+    const totalComTelefone = dadosFiltrados.filter(item => item.telefone && item.telefone.trim() !== '').length;
+    const totalBloqueados = dadosFiltrados.filter(item => item.blocklist === 'sim' || item.isBlocked).length;
+    
+    const valorTotal = dadosFiltrados.reduce((sum, item) => sum + (item.valorAtualizado || item.valor || 0), 0);
+    const ticketMedio = totalRegistros > 0 ? valorTotal / totalRegistros : 0;
+
+    // Cálculo por faixas de atraso
+    const faixasAtraso = {
+      dias1_7: dadosFiltrados.filter(item => item.atraso >= 1 && item.atraso <= 7).length,
+      dias8_30: dadosFiltrados.filter(item => item.atraso >= 8 && item.atraso <= 30).length,
+      dias31_60: dadosFiltrados.filter(item => item.atraso >= 31 && item.atraso <= 60).length,
+      dias61_120: dadosFiltrados.filter(item => item.atraso >= 61 && item.atraso <= 120).length,
+      dias121_mais: dadosFiltrados.filter(item => item.atraso >= 121).length,
+    };
+
+    // Valor por faixas de atraso
+    const valorPorFaixa = {
+      dias1_7: dadosFiltrados
+        .filter(item => item.atraso >= 1 && item.atraso <= 7)
+        .reduce((sum, item) => sum + (item.valorAtualizado || item.valor || 0), 0),
+      dias8_30: dadosFiltrados
+        .filter(item => item.atraso >= 8 && item.atraso <= 30)
+        .reduce((sum, item) => sum + (item.valorAtualizado || item.valor || 0), 0),
+      dias31_60: dadosFiltrados
+        .filter(item => item.atraso >= 31 && item.atraso <= 60)
+        .reduce((sum, item) => sum + (item.valorAtualizado || item.valor || 0), 0),
+      dias61_120: dadosFiltrados
+        .filter(item => item.atraso >= 61 && item.atraso <= 120)
+        .reduce((sum, item) => sum + (item.valorAtualizado || item.valor || 0), 0),
+      dias121_mais: dadosFiltrados
+        .filter(item => item.atraso >= 121)
+        .reduce((sum, item) => sum + (item.valorAtualizado || item.valor || 0), 0),
+    };
+
+    return {
+      totalRegistros,
+      totalComTelefone,
+      totalBloqueados,
+      valorTotal,
+      ticketMedio,
+      faixasAtraso,
+      valorPorFaixa,
+      isFiltered: true,
+      filtroDescricao
+    };
+  };
 
   // Função para limpar e normalizar nomes de clientes
   const cleanClientName = (nome: string): string => {
@@ -777,7 +879,9 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         getManualIndicators,
         updateClientData,
         getCombinedStats,
-        refreshAllData
+        refreshAllData,
+        getDataCalculations,
+        getFilteredDataCalculations
       }}
     >
       {children}
