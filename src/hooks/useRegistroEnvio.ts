@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import * as XLSX from 'xlsx';
 import type { ImportData } from "@/types/data";
+import { removeCpfCnpjMask } from "@/lib/utils";
 
 export interface RegistroEnvioArquivo {
   id: string;
@@ -81,13 +82,9 @@ export const useRegistroEnvio = () => {
           });
         }
 
-        // Usar o CPF/CNPJ formatado da coluna C (sem prefixos CPF: ou CNPJ:)
-        let cpfCnpjFinal = item.cpfCnpjPesquisa || item.cpfCnpj || '';
-        
-        // Remover prefixos "CPF:" ou "CNPJ:" se existirem
-        if (cpfCnpjFinal.startsWith('CPF:') || cpfCnpjFinal.startsWith('CNPJ:')) {
-          cpfCnpjFinal = cpfCnpjFinal.replace(/^(CPF:|CNPJ:)\s*/, '').trim();
-        }
+        // Usar APENAS os números do CPF/CNPJ (sem formatação, letras ou pontuação)
+        let cpfCnpjOriginal = item.cpfCnpjPesquisa || item.cpfCnpj || '';
+        const cpfCnpjFinal = removeCpfCnpjMask(cpfCnpjOriginal);
         
         return {
           'CPF/CNPJ': cpfCnpjFinal,
