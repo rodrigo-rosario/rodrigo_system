@@ -278,18 +278,38 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const loadImportedDataFromSupabase = async () => {
     console.log('🔄 Carregando dados de importações ativas do Supabase - TODOS OS DADOS SEM LIMITE');
     try {
-      // Buscar TODOS os dados sem limitação
-      const { data: records, error } = await supabase
-        .from('imported_data_records')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const PAGE_SIZE = 1000;
+      let from = 0;
+      let to = PAGE_SIZE - 1;
+      const allRecords: any[] = [];
+      let page = 1;
 
-      if (error) {
-        console.error('❌ Erro ao carregar dados importados:', error);
-        return;
+      while (true) {
+        const { data: records, error } = await supabase
+          .from('imported_data_records')
+          .select('*')
+          .order('created_at', { ascending: true })
+          .range(from, to);
+
+        if (error) {
+          console.error('❌ Erro ao carregar dados importados (página ' + page + '):', error);
+          break;
+        }
+
+        const batch = records || [];
+        console.log(`📥 Página ${page}: recebidos ${batch.length} registros`);
+        allRecords.push(...batch);
+
+        if (batch.length < PAGE_SIZE) break;
+        from += PAGE_SIZE;
+        to += PAGE_SIZE;
+        page += 1;
       }
 
-      const allData: ImportData[] = (records || []).map(record => ({
+      // Garantir ordem decrescente como antes
+      allRecords.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+      const mapped: ImportData[] = allRecords.map(record => ({
         dataEnvio: record.data_envio,
         atraso: record.atraso || 0,
         // Usar campo de pesquisa limpo para cpfCnpj (cpf_cnpj contém apenas números)
@@ -317,29 +337,50 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         isBlocked: record.is_blocked || false
       }));
 
-      console.log('✅ Dados carregados:', allData.length, 'registros');
-      setImportedData(allData);
+      console.log('✅ Dados carregados (total):', mapped.length, 'registros');
+      setImportedData(mapped);
     } catch (error) {
       console.error('Erro ao carregar dados importados:', error);
     }
   };
 
-  // Carregar mensagens enviadas do Supabase
+  // Carregar mensagens enviadas do Supabase (paginado)
   const loadMessagesSentFromSupabase = async () => {
-    console.log('🔄 Carregando mensagens enviadas do Supabase - TODOS OS DADOS');
+    console.log('🔄 Carregando mensagens enviadas do Supabase - TODOS OS DADOS (paginado)');
     try {
-      const { data, error } = await supabase
-        .from('messages_sent_records')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const PAGE_SIZE = 1000;
+      let from = 0;
+      let to = PAGE_SIZE - 1;
+      const all: any[] = [];
+      let page = 1;
 
-      if (error) {
-        console.error('❌ Erro ao carregar mensagens enviadas:', error);
-        return;
+      while (true) {
+        const { data, error } = await supabase
+          .from('messages_sent_records')
+          .select('*')
+          .order('created_at', { ascending: true })
+          .range(from, to);
+
+        if (error) {
+          console.error('❌ Erro ao carregar mensagens (página ' + page + '):', error);
+          break;
+        }
+
+        const batch = data || [];
+        console.log(`📨 Página ${page}: recebidas ${batch.length} mensagens`);
+        all.push(...batch);
+
+        if (batch.length < PAGE_SIZE) break;
+        from += PAGE_SIZE;
+        to += PAGE_SIZE;
+        page += 1;
       }
 
-      console.log('✅ Mensagens enviadas carregadas:', data?.length || 0, 'registros');
-      const transformedMessages: MessageSent[] = (data || []).map(record => ({
+      // Ordenar decrescente para exibição
+      all.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+      console.log('✅ Mensagens enviadas carregadas (total):', all.length, 'registros');
+      const transformedMessages: MessageSent[] = all.map(record => ({
         id: record.message_id,
         cliente: cleanClientName(record.cliente), // LIMPEZA DE VÍRGULAS
         cpfCnpjDisparo: record.cpf_cnpj_disparo,
@@ -840,11 +881,14 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     try {
       console.log('💾 Limpando dados do Supabase...');
       
-      // Limpar dados importados
+      // Limpar dados importados e derivados
       await supabase.from('imported_data_records').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      
-      // Limpar mensagens enviadas
       await supabase.from('messages_sent_records').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      await supabase.from('banco_importacoes').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      await supabase.from('registros_envio_arquivos').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      await supabase.from('dados_historicos_detalhados').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      await supabase.from('mensagens_historicas_detalhadas').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      await supabase.from('dados_historicos_snapshots').delete().neq('id', '00000000-0000-0000-0000-000000000000');
       
       console.log('✅ Dados do Supabase limpos com sucesso');
     } catch (error) {

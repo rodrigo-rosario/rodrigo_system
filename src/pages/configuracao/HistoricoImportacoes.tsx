@@ -184,7 +184,7 @@ export default function HistoricoImportacoes() {
     try {
       console.log('🧹 Limpando dados importados por arquivos...');
       
-      // Remover todos os dados importados por arquivos
+      // Remover todos os dados importados por arquivos e derivados
       const { error: deleteImportedError } = await supabase
         .from('imported_data_records')
         .delete()
@@ -192,13 +192,37 @@ export default function HistoricoImportacoes() {
 
       if (deleteImportedError) throw deleteImportedError;
 
-      // Remover todas as mensagens enviadas relacionadas aos dados importados
       const { error: deleteMessagesError } = await supabase
         .from('messages_sent_records')
         .delete()
         .gte('created_at', '1900-01-01'); // Remove todas as mensagens
 
       if (deleteMessagesError) throw deleteMessagesError;
+
+      // Remover derivados/históricos
+      const { error: deleteHistDet } = await supabase
+        .from('dados_historicos_detalhados')
+        .delete()
+        .gte('created_at', '1900-01-01');
+      if (deleteHistDet) throw deleteHistDet;
+
+      const { error: deleteMsgHistDet } = await supabase
+        .from('mensagens_historicas_detalhadas')
+        .delete()
+        .gte('created_at', '1900-01-01');
+      if (deleteMsgHistDet) throw deleteMsgHistDet;
+
+      const { error: deleteSnapshots } = await supabase
+        .from('dados_historicos_snapshots')
+        .delete()
+        .gte('created_at', '1900-01-01');
+      if (deleteSnapshots) throw deleteSnapshots;
+
+      const { error: deleteRegArquivos } = await supabase
+        .from('registros_envio_arquivos')
+        .delete()
+        .gte('created_at', '1900-01-01');
+      if (deleteRegArquivos) throw deleteRegArquivos;
 
       // Remover todo o histórico de importações de arquivos
       const { error: deleteImportacoesError } = await supabase
