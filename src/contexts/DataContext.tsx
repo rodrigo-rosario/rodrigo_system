@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { ImportData, MessageSent, SearchResult, ManualIndicator } from '../types/data';
 import { supabase } from '@/integrations/supabase/client';
 import { getCurrentDateInSaoPaulo, getCurrentTimeInSaoPaulo, formatDateInSaoPaulo } from '@/lib/timezone-utils';
-import { useRegistroEnvio } from '@/hooks/useRegistroEnvio';
+
 import { useDataCalculations, DataCalculations } from '@/hooks/useDataCalculations';
 
 interface DataContextType {
@@ -57,7 +57,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [dateFilter, setDateFilter] = useState<{ start: Date | null; end: Date | null }>({ start: null, end: null });
   const [manualIndicators, setManualIndicators] = useState<ManualIndicator[]>([]);
   const [isLoadingManualIndicators, setIsLoadingManualIndicators] = useState(false);
-  const { gerarRegistroEnvio } = useRegistroEnvio();
+  
 
   // Hook para cálculos centralizados dos dados principais
   const dataCalculations = useDataCalculations({ dados: importedData });
@@ -528,25 +528,9 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     processDataFromImported(dataWithBlockCheck);
     console.log(`🔄 processDataFromImported executado`);
     
-    // Salvar no banco após definir no estado
-    if (data.length > 0) {
-      try {
-        await saveImportedDataToSupabase(data);
-        console.log(`💾 Dados salvos no Supabase com sucesso`);
-      } catch (error) {
-        console.error('❌ Erro ao salvar no Supabase:', error);
-      }
-    }
-    
-    // Gerar registro de envio se tiver dados
-    if (data.length > 0) {
-      try {
-        await gerarRegistroEnvio(data, formatDateInSaoPaulo(now), 'dados_importados.xlsx');
-        console.log(`📝 Registro de envio gerado com sucesso`);
-      } catch (error) {
-        console.error('❌ Erro ao gerar registro de envio:', error);
-      }
-    }
+    // Persistência centralizada: a tela de importação já salva imported_data_records e histórico.
+    // Aqui não salvamos no banco nem geramos Registro de Envio automaticamente.
+    // Apenas mantemos o estado e processamos mensagens.
   };
 
   // Função para normalizar telefones (remove +55 do início)

@@ -70,30 +70,30 @@ export const useRegistroEnvio = () => {
       
       console.log(`📊 Registros válidos para exportação: ${dadosValidos.length} de ${dadosImportados.length} total`);
       
-      const dadosExcel = dadosValidos.map((item, index) => {
-        // DEBUG: Log para verificar primeiros itens
+      // Remover duplicados por CPF/CNPJ + CONTRATO
+      const uniqueKeys = new Set<string>();
+      const dadosExcel = dadosValidos.reduce((acc: any[], item, index) => {
+        const cpfCnpjFinal = item.cpfCnpjPesquisa || '';
+        const key = `${cpfCnpjFinal}-${item.contrato || ''}`;
+        if (uniqueKeys.has(key)) return acc;
+        uniqueKeys.add(key);
         if (index < 3) {
-          console.log(`📋 Item válido ${index}:`, {
+          console.log(`📋 Item único ${index}:`, {
             contrato: item.contrato,
-            cpfCnpjDisparo: item.cpfCnpjDisparo,
-            cpfCnpjInformativo: item.cpfCnpjInformativo,
-            cpfCnpj: item.cpfCnpj,
+            cpfCnpjFinal,
             cliente: item.cliente
           });
         }
-
-        // Usar DIRETAMENTE a coluna C (cpfCnpjPesquisa) que já contém apenas números
-        const cpfCnpjFinal = item.cpfCnpjPesquisa || '';
-        
-        return {
+        acc.push({
           'CPF/CNPJ': cpfCnpjFinal,
           'CONTRATO': item.contrato || '',
           'DATA E HORA': dataHoraFixa,
           'EVENTO': 'Envio em massa de WhatsApp',
           'DESCRIÇÃO': '',
           'OPERADOR': ''
-        };
-      });
+        });
+        return acc;
+      }, [] as any[]);
 
       // Criar workbook
       const workbook = XLSX.utils.book_new();
@@ -142,15 +142,46 @@ export const useRegistroEnvio = () => {
         .getPublicUrl(nomeArquivo);
 
       // Salvar registro na tabela
-      const { error: insertError } = await supabase
+      // Evitar duplicações no histórico: atualizar se já existir para a mesma data e nome
+      const { data: existentes, error: findError } = await supabase
         .from('registros_envio_arquivos')
-        .insert({
-          data_importacao: dataImportacao,
-          nome_arquivo: nomeArquivo,
-          arquivo_url: urlData.publicUrl,
-          total_registros: dadosValidos.length, // Usar contagem de registros válidos
-          status: 'gerado'
-        });
+        .select('id')
+        .eq('nome_arquivo', nomeArquivo)
+        .eq('data_importacao', dataImportacao);
+
+      if (findError) {
+        console.error('Erro ao verificar registros existentes:', findError);
+      }
+
+      if (existentes && existentes.length > 0) {
+        const { error: updateError } = await supabase
+          .from('registros_envio_arquivos')
+          .update({
+            arquivo_url: urlData.publicUrl,
+            total_registros: dadosExcel.length,
+            status: 'gerado',
+            updated_at: new Date().toISOString()
+          })
+          .in('id', existentes.map(r => r.id));
+        if (updateError) {
+          console.error('Erro ao atualizar registro de envio:', updateError);
+          throw updateError;
+        }
+      } else {
+        const { error: insertError } = await supabase
+          .from('registros_envio_arquivos')
+          .insert({
+            data_importacao: dataImportacao,
+            nome_arquivo: nomeArquivo,
+            arquivo_url: urlData.publicUrl,
+            total_registros: dadosExcel.length,
+            status: 'gerado'
+          });
+        if (insertError) {
+          console.error('Erro ao salvar registro:', insertError);
+          throw insertError;
+        }
+      }
 
       if (insertError) {
         console.error('Erro ao salvar registro:', insertError);

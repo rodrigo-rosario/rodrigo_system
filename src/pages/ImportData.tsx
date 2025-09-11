@@ -441,7 +441,7 @@ export default function ImportData() {
         return;
       }
       
-      setImportedData(parsedData);
+      // Estado será atualizado após salvar no banco
       
       // Filtrar apenas registros válidos antes de salvar
       const registrosValidos = parsedData.filter(item => 
@@ -547,6 +547,9 @@ export default function ImportData() {
         } else {
           console.log('✅ Importação salva no histórico');
         }
+
+        // Atualiza estado e processa mensagens após salvar no banco
+        setImportedData(registrosValidos);
 
         // Ocultar barra de progresso
         setProgressData(prev => ({ ...prev, isVisible: false }));
