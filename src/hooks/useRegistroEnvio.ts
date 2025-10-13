@@ -183,11 +183,6 @@ export const useRegistroEnvio = () => {
         }
       }
 
-      if (insertError) {
-        console.error('Erro ao salvar registro:', insertError);
-        throw insertError;
-      }
-
       console.log('✅ Registro de envio gerado com sucesso:', nomeArquivo);
       return {
         nomeArquivo,

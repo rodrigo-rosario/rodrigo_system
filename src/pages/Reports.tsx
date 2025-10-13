@@ -29,6 +29,8 @@ import { useData } from "@/contexts/DataContext";
 import { useToast } from "@/hooks/use-toast";
 import { useRegistroEnvio } from "@/hooks/useRegistroEnvio";
 import { cn } from "@/lib/utils";
+import DelayReportChart from "@/components/DelayReportChart";
+import ChartTableToggle from "@/components/ChartTableToggle";
 
 export default function Reports() {
   const { messagesSent, importedData, getDataCalculations, getFilteredDataCalculations } = useData();
@@ -452,114 +454,43 @@ export default function Reports() {
   const report2Data = generateReport2Data();
   const report3Data = generateReport3Data();
 
-  const ReportTable = ({ data, title }: { data: any[], title: string }) => (
-    <div className="space-y-4">
-      {/* Resumo compacto */}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="text-center p-3 bg-background/20 rounded-md">
-          <p className="text-lg font-bold text-success">
-            R$ {data.reduce((sum, item) => sum + item.valorTotal, 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-          </p>
-          <p className="text-xs text-muted-foreground">Valor Total</p>
-        </div>
-        <div className="text-center p-3 bg-background/20 rounded-md">
-          <p className="text-lg font-bold text-warning">
-            R$ {data.length > 0 ? (data.reduce((sum, item) => sum + item.ticketMedio, 0) / data.length).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '0,00'}
-          </p>
-          <p className="text-xs text-muted-foreground">Ticket Médio</p>
-        </div>
-      </div>
+  // Formatadores para as colunas da tabela
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+      minimumFractionDigits: 2,
+    }).format(value);
+  };
 
-      {/* Lista moderna */}
-      <div className="space-y-2">
-        {data.map((item, index) => (
-          <div 
-            key={index} 
-            className="group relative overflow-hidden bg-gradient-to-r from-background/40 to-background/20 backdrop-blur-sm border border-border/50 rounded-lg p-3 hover:from-background/60 hover:to-background/40 hover:border-border/80 transition-all duration-300 hover:shadow-md hover:scale-[1.01] animate-fade-in"
-            style={{ animationDelay: `${index * 30}ms` }}
-          >
-            {/* Background gradient effect */}
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/3 to-accent/3 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            
-            <div className="relative flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="relative">
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent rounded-md blur-sm opacity-15 group-hover:opacity-30 transition-opacity duration-300" />
-                  <Badge variant="secondary" className="relative text-xs font-mono px-3 py-1.5 bg-background/80 backdrop-blur-sm border-0 shadow-sm">
-                    {item.faixa}
-                  </Badge>
-                </div>
-                <div className="flex flex-col">
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-lg font-bold text-foreground group-hover:text-primary transition-colors duration-300">
-                      {item.quantidade}
-                    </span>
-                    <span className="text-xs text-muted-foreground font-medium">
-                      cliente{item.quantidade !== 1 ? 's' : ''}
-                    </span>
-                  </div>
-                  <div className="text-xs text-muted-foreground opacity-70">
-                    Período de atraso
-                  </div>
-                </div>
-              </div>
-              
-              <div className="text-right space-y-0.5">
-                <div className="flex flex-col items-end">
-                  <p className="text-sm font-bold text-success group-hover:scale-105 transition-transform duration-300">
-                    R$ {item.valorTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                  </p>
-                  <p className="text-xs text-muted-foreground opacity-70">Valor total</p>
-                </div>
-                <div className="flex flex-col items-end">
-                  <p className="text-xs font-semibold text-warning">
-                    R$ {item.ticketMedio.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                  </p>
-                  <p className="text-xs text-muted-foreground opacity-70">Ticket médio</p>
-                </div>
-              </div>
-            </div>
-            
-            {/* Progress bar visual effect */}
-            <div className="mt-2 h-0.5 bg-border/20 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-gradient-to-r from-primary to-accent rounded-full transition-all duration-500 group-hover:from-primary/80 group-hover:to-accent/80"
-                style={{ 
-                  width: `${Math.min((item.quantidade / Math.max(...data.map(d => d.quantidade))) * 100, 100)}%`,
-                  transitionDelay: `${index * 80}ms`
-                }}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
-      
-      {/* Botão de exportar com dropdown */}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button 
-            className="w-full"
-            variant="outline"
-            disabled={data.length === 0}
-          >
-            <Download className="h-4 w-4 mr-2" />
-            Exportar {title}
-            <ChevronDown className="h-4 w-4 ml-2" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-56">
-          <DropdownMenuItem onClick={() => exportReport(data, title)}>
-            <FileText className="h-4 w-4 mr-2" />
-            Exportar como Excel (.xlsx)
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => exportReportAsPNG(data, title)}>
-            <Image className="h-4 w-4 mr-2" />
-            Exportar como PNG (2800x1600)
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-  );
+  const formatNumber = (value: number) => {
+    return new Intl.NumberFormat('pt-BR').format(value);
+  };
+
+  // Configuração das colunas para as tabelas
+  const reportTableColumns = [
+    {
+      key: 'faixa',
+      label: 'Faixa de Atraso',
+    },
+    {
+      key: 'quantidade',
+      label: 'Quantidade',
+      formatter: formatNumber,
+    },
+    {
+      key: 'valorTotal',
+      label: 'Valor Total',
+      formatter: formatCurrency,
+    },
+    {
+      key: 'ticketMedio',
+      label: 'Ticket Médio',
+      formatter: formatCurrency,
+    },
+  ];
+
+  // Removido componente ReportTable - agora usando ChartTableToggle
 
   return (
     <div className="space-y-6">
@@ -1086,57 +1017,47 @@ export default function Reports() {
         </TabsList>
 
         <TabsContent value="report1" className="space-y-4">
-          <Card className="bg-gradient-card border-0 shadow-custom-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Calendar className="h-5 w-5" />
-                Relatório 1-7 dias
-              </CardTitle>
-              <CardDescription>
-                Relatório por dias individuais de atraso
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ReportTable data={report1Data} title="Relatório 1 - 7 dias" />
-            </CardContent>
-          </Card>
+          <ChartTableToggle
+            chartComponent={
+              <DelayReportChart 
+                data={report1Data} 
+                title="Relatório 1-7 dias - Análise por Dias Individuais" 
+              />
+            }
+            tableData={report1Data}
+            tableColumns={reportTableColumns}
+            title="Relatório 1-7 dias - Análise por Dias Individuais"
+          />
         </TabsContent>
 
         <TabsContent value="report2" className="space-y-4">
-          <Card className="bg-gradient-card border-0 shadow-custom-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <BarChart3 className="h-5 w-5" />
-                Relatório 8-30 dias
-              </CardTitle>
-              <CardDescription>
-                Relatório por faixas específicas de atraso
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ReportTable data={report2Data} title="Relatório 8 - 30 dias" />
-            </CardContent>
-          </Card>
+          <ChartTableToggle
+            chartComponent={
+              <DelayReportChart 
+                data={report2Data} 
+                title="Relatório 8-30 dias - Análise por Dias Individuais" 
+              />
+            }
+            tableData={report2Data}
+            tableColumns={reportTableColumns}
+            title="Relatório 8-30 dias - Análise por Dias Individuais"
+          />
         </TabsContent>
 
         <TabsContent value="report3" className="space-y-4">
-          <Card className="bg-gradient-card border-0 shadow-custom-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <DollarSign className="h-5 w-5" />
-                Relatório 31-365+ dias
-              </CardTitle>
-              <CardDescription>
-                Relatório por faixas estendidas de atraso
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ReportTable data={report3Data} title="Relatório 31 - 365+ dias" />
-            </CardContent>
-          </Card>
+          <ChartTableToggle
+            chartComponent={
+              <DelayReportChart 
+                data={report3Data} 
+                title="Relatório 31-365+ dias - Análise por Faixas de Atraso" 
+              />
+            }
+            tableData={report3Data}
+            tableColumns={reportTableColumns}
+            title="Relatório 31-365+ dias - Análise por Faixas de Atraso"
+          />
         </TabsContent>
       </Tabs>
-
     </div>
   );
 }
