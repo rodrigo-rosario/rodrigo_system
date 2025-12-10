@@ -31,14 +31,14 @@ export function AprovarFeriasDialog({ open, onOpenChange, solicitacao, onSuccess
   const { toast } = useToast();
   const { user } = useAuth();
 
-  // Verificar se o usuário pode aprovar (apenas jessica@cayena.com)
-  const canApprove = user?.email === 'jessica@cayena.com';
+  // Verificar se o usuário pode aprovar
+  const canApprove = user?.email === 'jessica@cayena.com' || user?.email === 'paulo.souza@cayena.com';
 
   const handleApproval = async (approved: boolean) => {
     if (!canApprove) {
       toast({
         title: "Erro",
-        description: "Apenas jessica@cayena.com pode aprovar solicitações.",
+        description: "Você não tem permissão para aprovar solicitações de férias.",
         variant: "destructive"
       });
       return;
@@ -98,7 +98,7 @@ export function AprovarFeriasDialog({ open, onOpenChange, solicitacao, onSuccess
             <DialogTitle>Acesso Negado</DialogTitle>
           </DialogHeader>
           <p className="text-muted-foreground">
-            Apenas jessica@cayena.com pode aprovar solicitações de férias.
+            Você não tem permissão para aprovar solicitações de férias.
           </p>
           <Button onClick={() => onOpenChange(false)}>Fechar</Button>
         </DialogContent>

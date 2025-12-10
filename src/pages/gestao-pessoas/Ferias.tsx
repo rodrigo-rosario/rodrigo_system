@@ -2,14 +2,17 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Calendar, Plus, User } from 'lucide-react';
+import { Calendar, Plus, User, Trash2, Settings } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { SolicitarFeriasDialog } from './components/SolicitarFeriasDialog';
+import { LancarFeriasDialog } from './components/LancarFeriasDialog';
 import { AprovarFeriasDialog } from './components/AprovarFeriasDialog';
+import { AjustarSaldoFeriasDialog } from './components/AjustarSaldoFeriasDialog';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
@@ -22,6 +25,7 @@ interface Pessoa {
 }
 interface FeriasHistorico {
   id: string;
+  pessoa_id: string;
   data_inicio: string;
   data_fim: string;
   total_dias: number;
@@ -51,7 +55,11 @@ export function Ferias() {
   const [solicitacoes, setSolicitacoes] = useState<FeriasSolicitacao[]>([]);
   const [loading, setLoading] = useState(true);
   const [solicitarDialogOpen, setSolicitarDialogOpen] = useState(false);
+  const [lancarDialogOpen, setLancarDialogOpen] = useState(false);
+  const [ajustarSaldoDialogOpen, setAjustarSaldoDialogOpen] = useState(false);
   const [aprovarDialogOpen, setAprovarDialogOpen] = useState(false);
+  const [canManageFerias, setCanManageFerias] = useState(false);
+  const [filtroAno, setFiltroAno] = useState<number>(new Date().getFullYear());
   const [solicitacaoSelecionada, setSolicitacaoSelecionada] = useState<FeriasSolicitacao | null>(null);
   const {
     toast
@@ -68,12 +76,21 @@ export function Ferias() {
       if (error) throw error;
       setPessoas(data || []);
 
-      // Encontrar a pessoa do usuário logado
-      const pessoaUsuario = data?.find(p => p.user_id === user?.id);
-      if (pessoaUsuario && !pessoaSelecionada) {
-        setPessoaSelecionada(pessoaUsuario);
-      } else if (data && data.length > 0 && !pessoaSelecionada) {
-        setPessoaSelecionada(data[0]);
+      // Se já existe uma pessoa selecionada, atualizar com os dados mais recentes
+      if (pessoaSelecionada && data) {
+        const pessoaAtualizada = data.find(p => p.id === pessoaSelecionada.id);
+        if (pessoaAtualizada) {
+          setPessoaSelecionada(pessoaAtualizada);
+        }
+      } 
+      // Se não há pessoa selecionada, encontrar a pessoa do usuário logado
+      else if (data) {
+        const pessoaUsuario = data.find(p => p.user_id === user?.id);
+        if (pessoaUsuario) {
+          setPessoaSelecionada(pessoaUsuario);
+        } else if (data.length > 0) {
+          setPessoaSelecionada(data[0]);
+        }
       }
     } catch (error) {
       console.error('Erro ao buscar pessoas:', error);
@@ -86,12 +103,22 @@ export function Ferias() {
   };
   const fetchHistoricoFerias = async (pessoaId: string) => {
     try {
+      // Buscar histórico com filtro de ano
+      const anoInicio = `${filtroAno}-01-01`;
+      const anoFim = `${filtroAno}-12-31`;
+      
       const {
         data,
         error
-      } = await supabase.from('ferias_historico').select('*').eq('pessoa_id', pessoaId).order('data_inicio', {
-        ascending: false
-      });
+      } = await supabase
+        .from('ferias_historico')
+        .select('*')
+        .eq('pessoa_id', pessoaId)
+        .gte('data_inicio', anoInicio)
+        .lte('data_inicio', anoFim)
+        .order('data_inicio', {
+          ascending: false
+        });
       if (error) throw error;
       setHistoricoFerias(data || []);
     } catch (error) {
@@ -123,6 +150,12 @@ export function Ferias() {
       setLoading(true);
       await fetchPessoas();
       await fetchSolicitacoes();
+      
+      // Verificar se o usuário pode gerenciar férias
+      const { data: { user } } = await supabase.auth.getUser();
+      const canManage = user?.email === 'paulo.souza@cayena.com' || user?.email === 'jessica@cayena.com';
+      setCanManageFerias(canManage);
+      
       setLoading(false);
     };
     loadData();
@@ -131,26 +164,181 @@ export function Ferias() {
     if (pessoaSelecionada) {
       fetchHistoricoFerias(pessoaSelecionada.id);
     }
-  }, [pessoaSelecionada]);
+  }, [pessoaSelecionada, filtroAno]);
+  useEffect(() => {
+    if (!pessoaSelecionada?.id) return;
+
+    const channel = supabase
+      .channel(`pessoas-updates-${pessoaSelecionada.id}`)
+      .on('postgres_changes', {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'pessoas',
+        filter: `id=eq.${pessoaSelecionada.id}`,
+      }, (payload) => {
+        const novoSaldo = (payload.new as any)?.saldo_ferias;
+        if (typeof novoSaldo === 'number') {
+          setPessoaSelecionada(prev => prev ? { ...prev, saldo_ferias: novoSaldo } : prev);
+        }
+        // Atualiza a lista para refletir alterações em outros campos
+        fetchPessoas();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [pessoaSelecionada?.id]);
+
   const getInitials = (nome: string) => {
     return nome.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
   };
-  const handleDeleteSolicitacao = async (id: string) => {
+  const handleDeleteSolicitacao = async (solicitacao: FeriasSolicitacao) => {
+    const statusTexto = solicitacao.status === 'aprovado' ? 'aprovada' : 
+                       solicitacao.status === 'reprovado' ? 'reprovada' : 'em análise';
+    
+    if (!confirm(`Tem certeza que deseja excluir esta solicitação ${statusTexto}?`)) {
+      return;
+    }
+
     try {
-      const {
-        error
-      } = await supabase.from('ferias_solicitacoes').delete().eq('id', id);
-      if (error) throw error;
+      // Remover imediatamente da lista local para feedback instantâneo
+      setSolicitacoes(prev => prev.filter(s => s.id !== solicitacao.id));
+
+      // Se a solicitação foi aprovada, devolver os dias ao saldo
+      if (solicitacao.status === 'aprovado') {
+        const { data: pessoa, error: pessoaError } = await supabase
+          .from('pessoas')
+          .select('saldo_ferias')
+          .eq('id', solicitacao.pessoa_id)
+          .maybeSingle();
+
+        if (pessoaError) throw pessoaError;
+        
+        if (pessoa) {
+          // Devolver os dias ao saldo
+          const novoSaldo = (pessoa.saldo_ferias || 0) + solicitacao.total_dias;
+          const { error: updateError } = await supabase
+            .from('pessoas')
+            .update({ saldo_ferias: novoSaldo })
+            .eq('id', solicitacao.pessoa_id);
+
+          if (updateError) throw updateError;
+
+          // Remover do histórico se existir
+          await supabase
+            .from('ferias_historico')
+            .delete()
+            .eq('pessoa_id', solicitacao.pessoa_id)
+            .gte('data_inicio', solicitacao.data_inicio)
+            .lte('data_fim', solicitacao.data_fim)
+            .eq('tipo', 'ferias');
+        }
+      }
+
+      // Excluir a solicitação do banco
+      const { error: deleteError } = await supabase
+        .from('ferias_solicitacoes')
+        .delete()
+        .eq('id', solicitacao.id);
+
+      if (deleteError) throw deleteError;
+
       toast({
         title: "Sucesso",
-        description: "Solicitação excluída com sucesso."
+        description: solicitacao.status === 'aprovado' 
+          ? `Solicitação excluída e ${solicitacao.total_dias} dias devolvidos ao saldo.`
+          : "Solicitação excluída com sucesso."
       });
-      fetchSolicitacoes();
+
+      // Recarregar apenas os dados necessários (não solicitações, pois já removemos localmente)
+      await fetchPessoas();
+      
+      // Recarregar pessoa selecionada e histórico
+      if (pessoaSelecionada) {
+        const { data: pessoaAtualizada } = await supabase
+          .from('pessoas')
+          .select('id, nome_completo, foto_url, saldo_ferias, user_id')
+          .eq('id', pessoaSelecionada.id)
+          .maybeSingle();
+        
+        if (pessoaAtualizada) {
+          setPessoaSelecionada(pessoaAtualizada);
+        }
+        
+        await fetchHistoricoFerias(pessoaSelecionada.id);
+      }
     } catch (error) {
       console.error('Erro ao excluir solicitação:', error);
+      
+      // Recarregar solicitações em caso de erro para garantir consistência
+      await fetchSolicitacoes();
+      
       toast({
         title: "Erro",
         description: "Não foi possível excluir a solicitação.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleDeleteHistorico = async (historico: FeriasHistorico) => {
+    if (!confirm(`Tem certeza que deseja excluir este registro de férias (${historico.total_dias} dias)?`)) {
+      return;
+    }
+
+    try {
+      // Buscar a pessoa relacionada
+      const { data: pessoa, error: pessoaError } = await supabase
+        .from('pessoas')
+        .select('saldo_ferias')
+        .eq('id', historico.pessoa_id)
+        .single();
+
+      if (pessoaError) throw pessoaError;
+
+      // Excluir o registro do histórico
+      const { error: deleteError } = await supabase
+        .from('ferias_historico')
+        .delete()
+        .eq('id', historico.id);
+
+      if (deleteError) throw deleteError;
+
+      // Devolver os dias ao saldo de férias
+      const novoSaldo = (pessoa.saldo_ferias || 0) + historico.total_dias;
+      const { error: updateError } = await supabase
+        .from('pessoas')
+        .update({ saldo_ferias: novoSaldo })
+        .eq('id', historico.pessoa_id);
+
+      if (updateError) throw updateError;
+
+      toast({
+        title: "Sucesso",
+        description: `Férias excluídas. ${historico.total_dias} dias devolvidos ao saldo.`
+      });
+
+      // Atualizar dados
+      await fetchPessoas();
+      if (pessoaSelecionada) {
+        const { data: pessoaAtualizada } = await supabase
+          .from('pessoas')
+          .select('id, nome_completo, foto_url, saldo_ferias, user_id')
+          .eq('id', pessoaSelecionada.id)
+          .single();
+        
+        if (pessoaAtualizada) {
+          setPessoaSelecionada(pessoaAtualizada);
+        }
+        
+        await fetchHistoricoFerias(pessoaSelecionada.id);
+      }
+    } catch (error) {
+      console.error('Erro ao excluir histórico:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível excluir o registro de férias.",
         variant: "destructive"
       });
     }
@@ -364,26 +552,67 @@ export function Ferias() {
                     </div>
                   </div>
                   
-                  {podeRequisitarFerias(pessoaSelecionada) ? <Button onClick={() => setSolicitarDialogOpen(true)} className="w-full">
-                      <Plus className="h-4 w-4 mr-2" />
-                      Solicitar Férias
-                    </Button> : <p className="text-sm text-muted-foreground text-center py-2">
+                  {podeRequisitarFerias(pessoaSelecionada) ? (
+                    <div className="space-y-2">
+                      <Button onClick={() => setSolicitarDialogOpen(true)} className="w-full">
+                        <Plus className="h-4 w-4 mr-2" />
+                        Solicitar Férias
+                      </Button>
+                      <Button 
+                        onClick={() => setLancarDialogOpen(true)} 
+                        variant="outline"
+                        className="w-full"
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Lançar Férias (Retroativo)
+                      </Button>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground text-center py-2">
                       Apenas o próprio usuário pode solicitar férias
-                    </p>}
+                    </p>
+                  )}
                 </CardContent>
               </Card>
 
               {/* Histórico de férias */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Histórico de Férias</CardTitle>
+                  <div className="flex items-center justify-between">
+                    <CardTitle>Histórico de Férias</CardTitle>
+                    <Select value={filtroAno.toString()} onValueChange={(value) => setFiltroAno(parseInt(value))}>
+                      <SelectTrigger className="w-32">
+                        <SelectValue placeholder="Ano" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i).map(ano => (
+                          <SelectItem key={ano} value={ano.toString()}>
+                            {ano}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </CardHeader>
                 <CardContent>
+                  {canManageFerias && pessoaSelecionada && (
+                    <div className="mb-4">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setAjustarSaldoDialogOpen(true)}
+                        className="w-full"
+                      >
+                        <Settings className="h-4 w-4 mr-2" />
+                        Ajustar Saldo Total
+                      </Button>
+                    </div>
+                  )}
                   {historicoFerias.length === 0 ? <p className="text-muted-foreground text-center py-4">
-                      Nenhuma entrada no histórico
+                      Nenhuma entrada no histórico para {filtroAno}
                     </p> : <div className="space-y-3 max-h-60 overflow-y-auto">
                       {historicoFerias.map(entrada => <div key={entrada.id} className="flex justify-between items-center p-3 bg-muted rounded-lg">
-                          <div>
+                          <div className="flex-1">
                             <p className="font-medium">
                               {(() => {
                                 const [yearInicio, monthInicio, dayInicio] = entrada.data_inicio.split('-').map(Number);
@@ -396,6 +625,16 @@ export function Ferias() {
                             </p>
                             {entrada.observacoes && <p className="text-xs text-muted-foreground mt-1">{entrada.observacoes}</p>}
                           </div>
+                          {canManageFerias && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleDeleteHistorico(entrada)}
+                              className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          )}
                         </div>)}
                     </div>}
                 </CardContent>
@@ -443,10 +682,19 @@ export function Ferias() {
                     }}>
                               Avaliar
                             </Button>
-                            <Button size="sm" variant="destructive" onClick={() => handleDeleteSolicitacao(solicitacao.id)}>
+                            <Button size="sm" variant="destructive" onClick={() => handleDeleteSolicitacao(solicitacao)}>
                               Excluir
                             </Button>
                           </>}
+                        {canManageFerias && solicitacao.status === 'aprovado' && (
+                          <Button 
+                            size="sm" 
+                            variant="destructive" 
+                            onClick={() => handleDeleteSolicitacao(solicitacao)}
+                          >
+                            Excluir
+                          </Button>
+                        )}
                       </div>
                     </div>)}
                 </div>}
@@ -457,22 +705,121 @@ export function Ferias() {
 
       {/* Diálogo de solicitação - sempre disponível para o usuário logado */}
       {(() => {
-      const pessoaParaSolicitar = encontrarPessoaDoUsuario();
-      return pessoaParaSolicitar ? <SolicitarFeriasDialog open={solicitarDialogOpen} onOpenChange={setSolicitarDialogOpen} pessoa={pessoaParaSolicitar} onSuccess={() => {
-        fetchSolicitacoes();
-        fetchPessoas();
-        setSolicitarDialogOpen(false);
-      }} /> : null;
-    })()}
+        const pessoaParaSolicitar = encontrarPessoaDoUsuario();
+        return pessoaParaSolicitar ? (
+          <>
+            <SolicitarFeriasDialog 
+              open={solicitarDialogOpen} 
+              onOpenChange={setSolicitarDialogOpen} 
+              pessoa={pessoaParaSolicitar} 
+              onSuccess={async () => {
+                await fetchSolicitacoes();
+                await fetchPessoas();
+                
+                // Recarregar pessoa selecionada com dados atualizados
+                if (pessoaSelecionada) {
+                  const { data } = await supabase
+                    .from('pessoas')
+                    .select('id, nome_completo, foto_url, saldo_ferias, user_id')
+                    .eq('id', pessoaSelecionada.id)
+                    .single();
+                  
+                  if (data) {
+                    setPessoaSelecionada(data);
+                  }
+                }
+                
+                setSolicitarDialogOpen(false);
+              }} 
+            />
+            <LancarFeriasDialog
+              open={lancarDialogOpen}
+              onOpenChange={setLancarDialogOpen}
+              pessoa={pessoaParaSolicitar}
+              onSuccess={async () => {
+                // Recarregar lista de pessoas
+                await fetchPessoas();
+                
+                // Recarregar pessoa selecionada com dados atualizados
+                if (pessoaSelecionada) {
+                  const { data } = await supabase
+                    .from('pessoas')
+                    .select('id, nome_completo, foto_url, saldo_ferias, user_id')
+                    .eq('id', pessoaSelecionada.id)
+                    .single();
+                  
+                  if (data) {
+                    setPessoaSelecionada(data);
+                  }
+                  
+                  // Recarregar histórico
+                  await fetchHistoricoFerias(pessoaSelecionada.id);
+                }
+                
+                setLancarDialogOpen(false);
+              }}
+            />
+            {canManageFerias && (
+              <AjustarSaldoFeriasDialog
+                open={ajustarSaldoDialogOpen}
+                onOpenChange={setAjustarSaldoDialogOpen}
+                pessoa={pessoaParaSolicitar}
+                onSuccess={async () => {
+                  // Recarregar lista de pessoas
+                  await fetchPessoas();
+                  
+                  // Recarregar pessoa selecionada com dados atualizados
+                  if (pessoaSelecionada) {
+                    const { data } = await supabase
+                      .from('pessoas')
+                      .select('id, nome_completo, foto_url, saldo_ferias, user_id')
+                      .eq('id', pessoaSelecionada.id)
+                      .single();
+                    
+                    if (data) {
+                      setPessoaSelecionada(data);
+                    }
+                    
+                    // Recarregar histórico
+                    await fetchHistoricoFerias(pessoaSelecionada.id);
+                  }
+                  
+                  setAjustarSaldoDialogOpen(false);
+                }}
+              />
+            )}
+          </>
+        ) : null;
+      })()}
 
-      {solicitacaoSelecionada && <AprovarFeriasDialog open={aprovarDialogOpen} onOpenChange={setAprovarDialogOpen} solicitacao={solicitacaoSelecionada} onSuccess={() => {
-      fetchSolicitacoes();
-      fetchPessoas();
-      if (pessoaSelecionada) {
-        fetchHistoricoFerias(pessoaSelecionada.id);
-      }
-      setAprovarDialogOpen(false);
-      setSolicitacaoSelecionada(null);
-    }} />}
+      {solicitacaoSelecionada && (
+        <AprovarFeriasDialog 
+          open={aprovarDialogOpen} 
+          onOpenChange={setAprovarDialogOpen} 
+          solicitacao={solicitacaoSelecionada} 
+          onSuccess={async () => {
+            await fetchSolicitacoes();
+            await fetchPessoas();
+            
+            // Recarregar pessoa selecionada com dados atualizados
+            if (pessoaSelecionada) {
+              const { data } = await supabase
+                .from('pessoas')
+                .select('id, nome_completo, foto_url, saldo_ferias, user_id')
+                .eq('id', pessoaSelecionada.id)
+                .single();
+              
+              if (data) {
+                setPessoaSelecionada(data);
+              }
+              
+              await fetchHistoricoFerias(pessoaSelecionada.id);
+            }
+            
+            setAprovarDialogOpen(false);
+            setSolicitacaoSelecionada(null);
+          }} 
+        />
+      )}
     </div>;
 }

@@ -92,7 +92,8 @@ export default {
 				'gradient-primary': 'var(--gradient-primary)',
 				'gradient-success': 'var(--gradient-success)',
 				'gradient-card': 'var(--gradient-card)',
-				'gradient-hero': 'var(--gradient-hero)'
+				'gradient-hero': 'var(--gradient-hero)',
+				'gradient-vibrant': 'var(--gradient-vibrant)'
 			},
 			boxShadow: {
 				'custom-sm': 'var(--shadow-sm)',
@@ -135,12 +136,68 @@ export default {
 						opacity: '1',
 						transform: 'translateY(0)'
 					}
+				},
+				'float-slow': {
+					'0%, 100%': {
+						transform: 'translate(0, 0) scale(1)'
+					},
+					'33%': {
+						transform: 'translate(8px, -12px) scale(1.01)'
+					},
+					'66%': {
+						transform: 'translate(-6px, 8px) scale(0.99)'
+					}
+				},
+				'float-medium': {
+					'0%, 100%': {
+						transform: 'translate(0, 0) scale(1)'
+					},
+					'50%': {
+						transform: 'translate(-12px, 10px) scale(1.02)'
+					}
+				},
+				'float-fast': {
+					'0%, 100%': {
+						transform: 'translate(0, 0)'
+					},
+					'25%': {
+						transform: 'translate(6px, -10px)'
+					},
+					'50%': {
+						transform: 'translate(-10px, 4px)'
+					},
+					'75%': {
+						transform: 'translate(4px, 8px)'
+					}
+				},
+				'float-laptop': {
+					'0%, 100%': {
+						transform: 'translateY(0) rotate(0deg)'
+					},
+					'50%': {
+						transform: 'translateY(-15px) rotate(1deg)'
+					}
+				},
+				'pulse-glow': {
+					'0%, 100%': {
+						opacity: '0.6',
+						transform: 'scale(1)'
+					},
+					'50%': {
+						opacity: '0.8',
+						transform: 'scale(1.05)'
+					}
 				}
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
-				'fade-in': 'fade-in 0.8s ease-out forwards'
+				'fade-in': 'fade-in 0.8s ease-out forwards',
+				'float-slow': 'float-slow 25s ease-in-out infinite',
+				'float-medium': 'float-medium 20s ease-in-out infinite',
+				'float-fast': 'float-fast 15s ease-in-out infinite',
+				'float-laptop': 'float-laptop 6s ease-in-out infinite',
+				'pulse-glow': 'pulse-glow 4s ease-in-out infinite'
 			}
 		}
 	},

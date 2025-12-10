@@ -27,6 +27,13 @@ const getAllMenuGroups = () => [{
     icon: Calendar
   }]
 }, {
+  label: "Gestão de Equipe",
+  items: [{
+    title: "Gestão de Demandas",
+    url: "/gestao-demandas",
+    icon: ClipboardList
+  }]
+}, {
   label: "Gestão de Dados",
   items: [{
     title: "Importar Dados",

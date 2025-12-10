@@ -7,7 +7,7 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instanciate createClient with right options
+  // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "12.2.3 (519615d)"
@@ -238,6 +238,36 @@ export type Database = {
         }
         Relationships: []
       }
+      colaboradores_demandas: {
+        Row: {
+          cargo: string
+          created_at: string
+          created_by: string | null
+          foto_url: string | null
+          id: string
+          nome: string
+          updated_at: string
+        }
+        Insert: {
+          cargo: string
+          created_at?: string
+          created_by?: string | null
+          foto_url?: string | null
+          id?: string
+          nome: string
+          updated_at?: string
+        }
+        Update: {
+          cargo?: string
+          created_at?: string
+          created_by?: string | null
+          foto_url?: string | null
+          id?: string
+          nome?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       dados_historicos_detalhados: {
         Row: {
           atraso: number
@@ -452,6 +482,107 @@ export type Database = {
             columns: ["pessoa_id"]
             isOneToOne: false
             referencedRelation: "pessoas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      demandas_backup: {
+        Row: {
+          backup_colaborador_id: string
+          created_at: string
+          created_by: string | null
+          data_fim: string
+          data_inicio: string
+          demanda_id: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          backup_colaborador_id: string
+          created_at?: string
+          created_by?: string | null
+          data_fim: string
+          data_inicio: string
+          demanda_id: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          backup_colaborador_id?: string
+          created_at?: string
+          created_by?: string | null
+          data_fim?: string
+          data_inicio?: string
+          demanda_id?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demandas_backup_backup_colaborador_id_fkey"
+            columns: ["backup_colaborador_id"]
+            isOneToOne: false
+            referencedRelation: "colaboradores_demandas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "demandas_backup_demanda_id_fkey"
+            columns: ["demanda_id"]
+            isOneToOne: false
+            referencedRelation: "demandas_cobranca"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      demandas_cobranca: {
+        Row: {
+          categoria: string | null
+          colaborador_id: string
+          created_at: string
+          created_by: string | null
+          criticidade: string
+          descricao: string | null
+          frequencia: string
+          id: string
+          nome: string
+          status: string
+          ultima_atualizacao: string
+          updated_at: string
+        }
+        Insert: {
+          categoria?: string | null
+          colaborador_id: string
+          created_at?: string
+          created_by?: string | null
+          criticidade: string
+          descricao?: string | null
+          frequencia: string
+          id?: string
+          nome: string
+          status?: string
+          ultima_atualizacao?: string
+          updated_at?: string
+        }
+        Update: {
+          categoria?: string | null
+          colaborador_id?: string
+          created_at?: string
+          created_by?: string | null
+          criticidade?: string
+          descricao?: string | null
+          frequencia?: string
+          id?: string
+          nome?: string
+          status?: string
+          ultima_atualizacao?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demandas_cobranca_colaborador_id_fkey"
+            columns: ["colaborador_id"]
+            isOneToOne: false
+            referencedRelation: "colaboradores_demandas"
             referencedColumns: ["id"]
           },
         ]
@@ -679,7 +810,7 @@ export type Database = {
           created_at: string
           email: string
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           name: string | null
           purpose: string
           revoked_date: string | null
@@ -695,7 +826,7 @@ export type Database = {
           created_at?: string
           email: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           name?: string | null
           purpose: string
           revoked_date?: string | null
@@ -711,7 +842,7 @@ export type Database = {
           created_at?: string
           email?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           name?: string | null
           purpose?: string
           revoked_date?: string | null
@@ -730,7 +861,7 @@ export type Database = {
           data_subject_email: string | null
           description: string
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           metadata: Json | null
           new_values: Json | null
           old_values: Json | null
@@ -747,7 +878,7 @@ export type Database = {
           data_subject_email?: string | null
           description: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           metadata?: Json | null
           new_values?: Json | null
           old_values?: Json | null
@@ -764,7 +895,7 @@ export type Database = {
           data_subject_email?: string | null
           description?: string
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           metadata?: Json | null
           new_values?: Json | null
           old_values?: Json | null
@@ -1023,6 +1154,53 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      material_apoio: {
+        Row: {
+          conteudo_texto: string | null
+          conteudo_url: string | null
+          created_at: string
+          created_by: string | null
+          demanda_id: string
+          id: string
+          observacoes: string | null
+          tipo: string
+          titulo: string | null
+          updated_at: string
+        }
+        Insert: {
+          conteudo_texto?: string | null
+          conteudo_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          demanda_id: string
+          id?: string
+          observacoes?: string | null
+          tipo: string
+          titulo?: string | null
+          updated_at?: string
+        }
+        Update: {
+          conteudo_texto?: string | null
+          conteudo_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          demanda_id?: string
+          id?: string
+          observacoes?: string | null
+          tipo?: string
+          titulo?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "material_apoio_demanda_id_fkey"
+            columns: ["demanda_id"]
+            isOneToOne: false
+            referencedRelation: "demandas_cobranca"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       mensagens_historicas_detalhadas: {
         Row: {
@@ -1330,6 +1508,51 @@ export type Database = {
         }
         Relationships: []
       }
+      projetos_gestao: {
+        Row: {
+          ano: string
+          areas_externas: string | null
+          created_at: string
+          created_by: string | null
+          descricao: string
+          id: string
+          mes: string
+          nome: string
+          pessoas: Json
+          prazo: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          ano: string
+          areas_externas?: string | null
+          created_at?: string
+          created_by?: string | null
+          descricao: string
+          id?: string
+          mes: string
+          nome: string
+          pessoas?: Json
+          prazo: string
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          ano?: string
+          areas_externas?: string | null
+          created_at?: string
+          created_by?: string | null
+          descricao?: string
+          id?: string
+          mes?: string
+          nome?: string
+          pessoas?: Json
+          prazo?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       registros_envio_arquivos: {
         Row: {
           arquivo_url: string
@@ -1472,7 +1695,7 @@ export type Database = {
           description: string | null
           details: Json | null
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           user_agent: string | null
           user_id: string
         }
@@ -1482,7 +1705,7 @@ export type Database = {
           description?: string | null
           details?: Json | null
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           user_agent?: string | null
           user_id: string
         }
@@ -1492,7 +1715,7 @@ export type Database = {
           description?: string | null
           details?: Json | null
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           user_agent?: string | null
           user_id?: string
         }
@@ -1623,50 +1846,27 @@ export type Database = {
       }
     }
     Functions: {
-      admin_delete_user: {
-        Args: { target_user_id: string }
-        Returns: boolean
-      }
+      admin_delete_user: { Args: { target_user_id: string }; Returns: boolean }
       admin_reset_user_password: {
-        Args: { target_user_id: string; new_password: string }
+        Args: { new_password: string; target_user_id: string }
         Returns: boolean
       }
       approve_user: {
-        Args: { _user_id: string; _level?: string }
+        Args: { _level?: string; _user_id: string }
         Returns: boolean
       }
-      assign_master_to_paulo: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      calcular_idade: {
-        Args: { data_nascimento: string }
-        Returns: number
-      }
+      assign_master_to_paulo: { Args: never; Returns: undefined }
+      calcular_idade: { Args: { data_nascimento: string }; Returns: number }
       can_access_module: {
         Args: { _module: string; _user_id?: string }
         Returns: boolean
       }
-      can_access_settings: {
-        Args: { _user_id?: string }
-        Returns: boolean
-      }
-      can_approve_ferias: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
-      can_approve_users: {
-        Args: { _user_id?: string }
-        Returns: boolean
-      }
-      can_edit_others_data: {
-        Args: { _user_id?: string }
-        Returns: boolean
-      }
-      can_import_data: {
-        Args: { _user_id?: string }
-        Returns: boolean
-      }
+      can_access_settings: { Args: { _user_id?: string }; Returns: boolean }
+      can_approve_ferias: { Args: never; Returns: boolean }
+      can_approve_users: { Args: { _user_id?: string }; Returns: boolean }
+      can_edit_others_data: { Args: { _user_id?: string }; Returns: boolean }
+      can_import_data: { Args: { _user_id?: string }; Returns: boolean }
+      can_manage_ferias: { Args: never; Returns: boolean }
       can_write_data: {
         Args: { _action: string; _user_id?: string }
         Returns: boolean
@@ -1679,79 +1879,70 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
       }
-      current_user_is_cayena: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
-      current_user_is_master: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
-      ensure_first_user_is_master: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      current_user_is_cayena: { Args: never; Returns: boolean }
+      current_user_is_master: { Args: never; Returns: boolean }
+      ensure_first_user_is_master: { Args: never; Returns: undefined }
       get_all_users_with_roles: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
-          user_id: string
-          email: string
-          full_name: string
           avatar_url: string
           created_at: string
+          email: string
+          full_name: string
           roles: string[]
+          user_id: string
         }[]
       }
       get_client_stats_by_cpf: {
         Args: { cpf_search: string }
         Returns: {
-          cpf_cnpj: string
-          total_disparos: number
-          telefones_disparos: Json
-          ultimo_disparo: string
-          primeiro_disparo: string
           cliente: string
+          cpf_cnpj: string
+          primeiro_disparo: string
+          telefones_disparos: Json
+          total_disparos: number
+          ultimo_disparo: string
         }[]
       }
       get_disparos_stats_by_cpf: {
         Args: { cpf_search: string }
         Returns: {
           cpf_cnpj: string
-          total_disparos: number
-          telefones_disparos: Json
-          ultimo_disparo: string
           primeiro_disparo: string
+          telefones_disparos: Json
+          total_disparos: number
+          ultimo_disparo: string
         }[]
       }
       get_pending_users: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
-          user_id: string
-          email: string
-          full_name: string
           avatar_url: string
           created_at: string
+          email: string
+          full_name: string
+          user_id: string
           user_status: string
         }[]
       }
       get_system_logs: {
         Args: {
-          _limit?: number
-          _offset?: number
           _action_filter?: string
-          _user_filter?: string
           _date_from?: string
           _date_to?: string
+          _limit?: number
+          _offset?: number
+          _user_filter?: string
         }
         Returns: {
-          id: string
-          user_id: string
-          user_name: string
-          user_email: string
           action: string
+          created_at: string
           description: string
           details: Json
-          created_at: string
+          id: string
+          user_email: string
+          user_id: string
+          user_name: string
         }[]
       }
       get_user_level: {
@@ -1759,41 +1950,35 @@ export type Database = {
         Returns: Database["public"]["Enums"]["user_level"]
       }
       get_user_stats: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
-          total_users: number
           admin_count: number
           manager_count: number
-          user_count: number
           master_count: number
+          total_users: number
+          user_count: number
         }[]
       }
       has_role: {
         Args: {
-          _user_id: string
           _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
         }
         Returns: boolean
       }
-      is_cayena_email: {
-        Args: { email_address: string }
-        Returns: boolean
-      }
-      is_user_approved: {
-        Args: { _user_id?: string }
-        Returns: boolean
-      }
+      is_cayena_email: { Args: { email_address: string }; Returns: boolean }
+      is_user_approved: { Args: { _user_id?: string }; Returns: boolean }
       log_lgpd_action: {
         Args: {
-          _data_subject_email: string
-          _data_subject_cpf?: string
           _action_type?: string
+          _data_subject_cpf?: string
+          _data_subject_email: string
           _description?: string
-          _table_affected?: string
-          _record_id?: string
-          _old_values?: Json
-          _new_values?: Json
           _metadata?: Json
+          _new_values?: Json
+          _old_values?: Json
+          _record_id?: string
+          _table_affected?: string
         }
         Returns: string
       }
@@ -1801,20 +1986,17 @@ export type Database = {
         Args: { _action: string; _description?: string; _details?: Json }
         Returns: string
       }
-      normalize_client_name: {
-        Args: { input_text: string }
-        Returns: string
-      }
+      normalize_client_name: { Args: { input_text: string }; Returns: string }
       registrar_disparo: {
-        Args: { p_cpf_cnpj: string; p_telefone: string; p_evento?: string }
+        Args: { p_cpf_cnpj: string; p_evento?: string; p_telefone: string }
         Returns: string
       }
       reject_user: {
-        Args: { _user_id: string; _reason: string }
+        Args: { _reason: string; _user_id: string }
         Returns: boolean
       }
       request_access: {
-        Args: { _permission: string; _level?: string; _reason?: string }
+        Args: { _level?: string; _permission: string; _reason?: string }
         Returns: string
       }
       salvar_snapshot_historico: {
@@ -1823,8 +2005,8 @@ export type Database = {
       }
       user_has_permission: {
         Args: {
-          _user_id: string
           _permission: Database["public"]["Enums"]["system_permission"]
+          _user_id: string
         }
         Returns: boolean
       }

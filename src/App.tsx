@@ -15,6 +15,11 @@ import Dashboard from "./pages/Dashboard";
 import AnalyticsDashboard from "./pages/AnalyticsDashboard";
 import { MaioresValoresLayout } from "./pages/maiores-valores/MaioresValoresLayout";
 import GestaoPessoas from "./pages/GestaoPessoas";
+import DashboardGestaoDemandas from "./pages/gestao-demandas/Dashboard";
+import GestaoDemandas from "./pages/gestao-demandas/GestaoDemandas";
+import ColaboradorDetalhes from "./pages/gestao-demandas/ColaboradorDetalhes";
+import Projetos from "./pages/gestao-demandas/Projetos";
+import { GestaoDemandasLayout } from "./pages/gestao-demandas/GestaoDemandasLayout";
 import MaioresValoresImportacao from "./pages/maiores-valores/Importacao";
 import MaioresValoresRelatorios from "./pages/maiores-valores/Relatorios";
 import MaioresValoresHistorico from "./pages/maiores-valores/Historico";
@@ -76,6 +81,16 @@ const App = () => (
                           </ProtectedRoute>
                         } />
                         <Route path="/gestao-pessoas/*" element={<GestaoPessoas />} />
+                        <Route path="/gestao-demandas/*" element={
+                          <GestaoDemandasLayout>
+                            <Routes>
+                              <Route index element={<DashboardGestaoDemandas />} />
+                              <Route path="demandas" element={<GestaoDemandas />} />
+                              <Route path="projetos" element={<Projetos />} />
+                              <Route path="colaborador/:id" element={<ColaboradorDetalhes />} />
+                            </Routes>
+                          </GestaoDemandasLayout>
+                        } />
                         <Route path="/import" element={<ImportData />} />
                         <Route path="/search" element={<Search />} />
                         <Route path="/data" element={<DataView />} />

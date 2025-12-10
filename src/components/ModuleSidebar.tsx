@@ -23,13 +23,15 @@ interface ModuleSidebarProps {
     title: string;
     status: string;
   };
+  footerContent?: React.ReactNode;
 }
 
 export function ModuleSidebar({ 
   moduleTitle, 
   moduleIcon: ModuleIcon, 
   menuGroups,
-  footerInfo
+  footerInfo,
+  footerContent
 }: ModuleSidebarProps) {
   const { state } = useSidebar();
   const location = useLocation();
@@ -143,6 +145,13 @@ export function ModuleSidebar({
               </div>
               <div className="ml-auto w-2 h-2 bg-success rounded-full animate-pulse" />
             </div>
+          </div>
+        )}
+        
+        {/* Custom Footer Content */}
+        {!collapsed && footerContent && (
+          <div className="mt-auto p-4 border-t border-border/20">
+            {footerContent}
           </div>
         )}
       </SidebarContent>

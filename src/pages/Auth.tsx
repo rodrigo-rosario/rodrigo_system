@@ -88,10 +88,18 @@ export default function Auth() {
       const { error } = await signIn(loginData.email, loginData.password);
       
       if (error) {
-        if (error.message.includes('Invalid login credentials')) {
-          setError('E-mail ou senha incorretos');
+        const errorMsg = error.message?.toLowerCase() || '';
+        const errorCode = (error as any)?.code?.toLowerCase() || '';
+        
+        if (errorMsg.includes('invalid') || errorMsg.includes('credentials') || errorCode === 'invalid_credentials') {
+          setError('E-mail ou senha incorretos. Verifique suas credenciais.');
+        } else if (errorMsg.includes('email not confirmed')) {
+          setError('E-mail não confirmado. Verifique sua caixa de entrada.');
+        } else if (errorMsg.includes('too many requests')) {
+          setError('Muitas tentativas. Aguarde alguns minutos.');
         } else {
-          setError('Erro ao fazer login. Tente novamente.');
+          console.error('Erro de login:', error);
+          setError('E-mail ou senha incorretos. Verifique suas credenciais.');
         }
         return;
       }
@@ -103,6 +111,7 @@ export default function Auth() {
       
       navigate('/');
     } catch (error) {
+      console.error('Erro inesperado:', error);
       setError('Erro inesperado. Tente novamente.');
     } finally {
       setIsLoading(false);
@@ -160,28 +169,28 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-primary/5 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-primary/5 flex items-center justify-center p-4 py-8">
       <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="flex justify-center mb-6">
+        <div className="text-center mb-6">
+          <div className="flex justify-center mb-4">
             <img 
               src="/lovable-uploads/6d667bdf-1f11-43d4-b6dd-aab7a9f57b60.png" 
               alt="Cayena" 
-              className="h-16 w-auto object-contain"
+              className="h-12 w-auto object-contain"
             />
           </div>
-          <h1 className="text-3xl font-bold text-foreground mb-2">Bem-vindo</h1>
-          <p className="text-muted-foreground">Faça login ou crie sua conta</p>
+          <h1 className="text-2xl font-bold text-foreground mb-1">Bem-vindo</h1>
+          <p className="text-sm text-muted-foreground">Faça login ou crie sua conta</p>
         </div>
 
         <Card className="bg-card/80 backdrop-blur-xl border-border/50 shadow-custom-lg">
-          <CardHeader className="text-center">
-            <CardTitle className="text-xl">Acesse sua conta</CardTitle>
-            <CardDescription>
+          <CardHeader className="text-center pb-2 pt-5">
+            <CardTitle className="text-lg">Acesse sua conta</CardTitle>
+            <CardDescription className="text-sm">
               Entre com suas credenciais ou crie uma nova conta
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pb-5">
             <Tabs defaultValue="login" className="w-full">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="login">Entrar</TabsTrigger>
@@ -243,19 +252,19 @@ export default function Auth() {
                 </form>
               </TabsContent>
 
-              <TabsContent value="signup" className="space-y-4">
-                <form onSubmit={handleSignup} className="space-y-4">
+              <TabsContent value="signup" className="space-y-3">
+                <form onSubmit={handleSignup} className="space-y-3">
                   {/* Avatar Upload */}
-                  <div className="flex flex-col items-center space-y-2">
-                    <Avatar className="h-20 w-20">
+                  <div className="flex flex-col items-center space-y-1">
+                    <Avatar className="h-16 w-16">
                       <AvatarImage src={avatarPreview} />
                       <AvatarFallback>
-                        <User className="h-8 w-8" />
+                        <User className="h-6 w-6" />
                       </AvatarFallback>
                     </Avatar>
                     <Label htmlFor="avatar-upload" className="cursor-pointer">
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                        <Camera className="h-4 w-4" />
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
+                        <Camera className="h-3.5 w-3.5" />
                         Foto (opcional)
                       </div>
                       <Input

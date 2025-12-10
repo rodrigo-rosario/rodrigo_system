@@ -219,8 +219,17 @@ export function FichaPessoa() {
     if (!id || !pessoa) return;
 
     try {
-      // Upload da imagem para o Supabase Storage
-      const fileName = `pessoa-${id}-${Date.now()}.jpg`;
+      // Upload da imagem para o Supabase Storage (com pasta pessoa-{id})
+      const fileName = `pessoa-${id}/avatar-${Date.now()}.jpg`;
+      
+      // Deletar foto antiga se existir
+      if (pessoa.foto_url) {
+        const oldFileName = pessoa.foto_url.split('/avatars/')[1];
+        if (oldFileName) {
+          await supabase.storage.from('avatars').remove([oldFileName]);
+        }
+      }
+      
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from('avatars')
         .upload(fileName, croppedImage);
@@ -358,7 +367,8 @@ export function FichaPessoa() {
   // Verificar se o usuário pode editar esta ficha
   const canEdit = currentUser && (
     currentUser.id === pessoa.user_id || // O próprio usuário
-    currentUser.email === 'jessica@cayena.com' // Admin específico
+    currentUser.email === 'jessica@cayena.com' || // Admin específico
+    currentUser.email === 'paulo.souza@cayena.com' // Admin específico
   );
 
   if (!pessoa) {
